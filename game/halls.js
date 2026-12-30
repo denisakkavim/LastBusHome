@@ -42,7 +42,10 @@ const halls=[
    'Sorry. Wasn’t expecting to need a chair to get to them.'],
   ['Cryfield',.846,3.16,6.64,16,'basin',0x405766,1,'Joy',2,
    'Any chance of a proper brew with two sugars? The induction hob won’t recognise my little pan.',
-   'The kettle, however, will boil anything. I found a raviolo in it.']
+   'The kettle, however, will boil anything. I found a raviolo in it.'],
+  ['Sherbourne',1.16,4.08,6.765,13,'suite',0x365871,-1,'Malika',3,
+   'Peppermint, please. I can make the nine o’clock from here if I leave at ten to. This is what I shall keep telling myself.',
+   'You know the best part of getting back from the Copper Rooms? You come round the lake and you can see who’s got the kettle on.']
 ]
 const drinks=['Black tea','Tea with milk','Strong, two sugars','Peppermint']
 function kettleCard(h){
@@ -51,7 +54,7 @@ function kettleCard(h){
     const list=complete()
     const last=list.length===halls.length
     if(list.includes(h.name))return '<strong>'+h.who+'</strong>   “'+h.reply+'”</p><p>'+
-      (last?'Eleven kitchens, eleven mugs. In your pigeonhole, a postcard with eleven signatures and a tea stain exactly the shape of Coventry.':'Tea round · '+list.length+' of '+halls.length+' kitchens visited with the right order.')
+      (last?'Twelve kitchens, twelve mugs. In your pigeonhole, a postcard with twelve signatures and a tea stain exactly the shape of Coventry.':'Tea round · '+list.length+' of '+halls.length+' kitchens visited with the right order.')
     return 'Someone’s put the kettle on for '+h.who+'. There’s a note with the order in the open bedroom. What are you making?'
   }
   function pour(i){
@@ -167,7 +170,7 @@ function keepsakes(h){
     ['POP!','WED   /   SU',0xaa334d],['LIBRARY','24 HOURS',navy],['THE BOAR','OCT 2018',pine],
     ['LIGHT LEAK','14 – 28 OCT',0xb04f26],['TOCIL WOOD','WALKS',pine],['FILM SOC','FRI   /   L3',red],
     ['BADMINTON','TERM ONE',blue],['OPEN MIC','THE DUCK',violet],['FOOD DRIVE','OCTOBER',red],
-    ['JAZZ','THURSDAY',navy],['RAᴡ','1251 AM',0x347690]
+    ['JAZZ','THURSDAY',navy],['RAᴡ','1251 AM',0x347690],['LAKESIDE','NIGHT WALK',0x3c7760]
   ][h.id]
   T(1.674,1.663,h.depth-1.366,-q)
   B(.36,0,0,.627,.865,.017,tint)
@@ -281,7 +284,7 @@ function common(h){
   P()
 }
 function kitchen(h){
-  const {d,w,id}=h, long=h.count>12, face=h.double?0xcfd9dc:long?0xbf895a:0x9e7352
+  const {d,w,id}=h, long=h.count>12, face=h.name==='Sherbourne'?0xd9d2bd:h.double?0xcfd9dc:long?0xbf895a:0x9e7352
   const rand=G.rand(3196+id)
   opening(h,2*w,1.223,2.57,d,false)
   exterior(h,d,id)

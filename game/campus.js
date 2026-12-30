@@ -201,11 +201,59 @@ for(let i=0;i<2;i++)lot('bluebell','Bluebell',-943+i*31,-4268-i*18,29,17,14,S)
 trees([[-1093,-4335,7],[-1022,-4365,7],[-1107,-4365,6],[-1032,-4364,7],[-1002,-4358,6],[-1123,-4373,8]])
 for(let i=0;i<6;i++)trees([[-1124,-4441-20*i],[-1023,-4448-23*i],[-927,-4334+20*i]])
 for(let i=0;i<7;i++)trees([[-849,-4500-12*i],[-1108,-4293+10*i],[-1315,-4576-18*i]])
+// Sherbourne's double courts, west of Lakeside. The middle path runs
+// between the red brick faces and back to the north end of the lake.
+path('Sherbourne Walk',[[-1478,-4513],[-1517,-4509],[-1546,-4509],[-1592,-4509],[-1638,-4509],[-1678,-4509]])
+path('Sherbourne Green',[[-1517,-4509],[-1517,-4571],[-1501,-4571]])
+path('Sherbourne Court',[[-1678,-4509],[-1678,-4571],[-1638,-4571],[-1592,-4571],[-1546,-4571],[-1517,-4571]])
+park('Sherbourne Green',[[-1697,-4620],[-1512,-4620],[-1512,-4478],[-1697,-4453]],.09)
+for(let i=0;i<9;i++){
+  const line=Math.floor(i/3),x=-1546-(i%3)*46,z=[-4487,-4537,-4594][line]
+  const b=hall('Sherbourne',x,z,38,16,12.85,line?S:N)
+  b.sher=i+1
+}
+point('Sherbourne',-1546,-4499,'halls')
 // Extra street elevations and forecourt furniture, rendered in world space.
 // The operating stop is supplied by bus.js; these give it its adjacent bays.
 const standard=window.building
 window.building=function(b,lod){
   const {box:B,cyl:C,sign:L}=G, dark=0x343f46,glass=0x43616c,ivory=0xf2eedf,plum=0x512c60
+  if(b.sher){
+    G.push(b.x,0,b.z,b.yaw)
+    B(0,7.97,0,38,9.77,16,b.sher>6?0x964d38:0xab5e48,'brick')
+    B(0,1.55,0,38,3.1,16,0x454556,'brick')
+    B(0,12.92,0,38.35,.19,16.31,dark,'metal')
+    if(lod<2){
+      for(let k of [-1,1]){
+        B(0,6.52,8.18*k,4.7,12.83,.53,dark,'metal')
+        for(let j=0;j<4;j++){
+          let y=1.62+j*3.21
+          B(0,y,k*8.49,4.44,2.94,.11,0x648594,'darkglass')
+          for(let i=0;i<12;i++){
+            let x=(i-5.5)*2.66+(i<6?-1.83:1.83)
+            B(x,y,k*8.04,1.77,2.23,.16,dark,'metal')
+            B(x,y+.03,k*8.15,1.59,2.04,.11,0x536c7a,'glass')
+            if(!lod){
+              B(x+.43,y,k*8.22,.069,2.09,.078,ivory)
+              B(x,y-.99,k*8.221,1.86,.08,.22,0x9b9fa2)
+              if(!(i%5))B(x,y+1.02,k*8.22,1.76,.23,.091,0xbb8457,'wood')
+            }
+          }
+        }
+        for(let i=-2;i<=2;i++)B(i*.98,6.45,k*8.6,.091,12.8,.074,0x9b9fa2)
+      }
+      B(0,2.93,-9.13,5,.18,2.41,dark)
+      L(0,3.38,-9.97,4.78,.77,'SHERBOURNE   '+b.sher,plum,ivory)
+      for(let k of [-1,1]){
+        B(.714*k,1.46,-8.85,1.42,2.79,.17,dark)
+        B(.714*k,1.5,-8.97,1.31,2.48,.067,glass,'darkglass')
+        B(.147*k,1.46,-9.05,.061,.63,.051,ivory)
+        B(2.26*k,1.46,-9.77,.104,2.82,.11,0x9b9fa2)
+      }
+      B(0,.024,-9.83,5.15,.167,3.75,0xb2aca2,'paving')
+    }
+    G.pop();return
+  }
   if(b.type==='msb'){
     B(b.x,10.5,b.z,46,21,34,0xc7c0b4,'brick')
     B(b.x+15,10.65,b.z,6.5,21.3,34.6,0xa35942,'brick')

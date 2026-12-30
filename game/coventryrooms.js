@@ -1,4 +1,4 @@
-/* Cora • Coventry's city rooms. The coordinates of these seven sets are tied
+/* Cora • Coventry's city rooms. The coordinates of these sets are tied
    to street doors in atlas.js and venues.js. See COVENTRY.md for sources. */
 (() => {
 'use strict'
@@ -634,4 +634,42 @@ rooms.add({name:'FarGo Village',aliases:['FarGo Market Hall','independent shops'
   spots:[picture(-2.79,4.48,2),
     spot(-2.79,9.93,'Lost vinyl','There’s a rubber stamp on the inner sleeve. “Property of the University of Warwick.” Someone’s written “So am I” underneath.'),
     spot(2.79,15.38,'The second-hand rail','One very small dinner jacket, one very large dinner jacket. The only thing in your size is an apron from a chip shop on the Foleshill Road.')]})
+// Unit 2H. A single shared table set for twelve, behind the counter.
+function kitchen(){
+  shell(7,10,3.66,0x995847,slate,coal,'brick')
+  floorGrid(7,10,.45,iron)
+  for(let i=0;i<5;i++)bulb(0,3.77+i*.77,2.34,1.32,.219)
+  B(0,.895,5.638,1.38,.105,4.55,wood,'wood')
+  for(let s of both){
+    for(let k of both)B(s*.51,.49,5.638+k*1.944,.086,.88,.087,coal)
+    for(let j=0;j<6;j++){
+      let z=3.78+j*.745
+      B(s*1.041,.59,z,.486,.083,.47,oak,'wood')
+      B(s*1.252,.839,z,.082,.529,.466,coal)
+      for(let k of both)B(1.041*s,.324,z+k*.171,.059,.46,.056,iron)
+      C(.411*s,.958,z,.356,.022,.356,pale)
+      C(.411*s,.974,z,.291,.015,.29,tile)
+      for(let k of both)B(.433*s,.961,z+k*.231,.222,.019,.023,steel,'metal')
+      C(.158*s,.997,z-.202,.096,.11,.097,mist,'darkglass')
+    }
+    for(let i=0;i<4;i++){T(s*3.42,1.76,i*2+1,s===1?-H:H);poster(0,0,0,1.01,1.336,i+1);P()}
+  }
+  B(0,.558,9.46,6.89,.876,1.01,steel,'metal')
+  B(0,1.014,9.41,6.91,.076,1.102,iron)
+  for(let i=-4;i<=4;i++){
+    B(i*.743,.561,8.92,.707,.731,.061,slate)
+    B(i*.743,.818,8.873,.38,.058,.055,steel)
+    C(i*.743,1.12,9.24,.424,.16,.424,iron)
+    E(i*.743,1.214,9.24,.317,.084,.318,orange)
+  }
+  B(0,2.51,9.419,4.21,.59,1.114,steel,'metal')
+  B(0,2.209,9.318,4.08,.064,.849,warm,'lit')
+  B(0,3.12,9.52,1.59,.947,.756,grey)
+  plaque(0,2.492,8.81,3.96,.414,'GOURMET FOOD KITCHEN')
+}
+rooms.add({name:'Gourmet Food Kitchen',aliases:['GFK','2H','brunch'],x:2081.52,z:-5850.4,yaw:PI,w:7,d:10,door:2.39,
+  draw:kitchen,sound:'cafe',blocks:[[0,5.638,2.61,4.55],[0,9.49,7,1.04]],lights:[[0,2.67,3,1],[0,2.67,6,1.16],[0,2.43,8.42,1.6]],
+  animate(t){person(1.34+.49*sin(t*.6),8.491,247,PI+.211*sin(t))},
+  spots:[spot(-1.82,4.84,'A single table','Twelve places, one table. You practise the sentence “Would you mind passing the water?” while the chef puts a jug at each end.'),
+    spot(1.74,8.23,'At the pass','Your order is ready. Take it outside to meet the delivery rider. There might be a shift going to Pool Meadow.')]})
 })()

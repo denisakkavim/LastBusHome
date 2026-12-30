@@ -65,12 +65,15 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 057 | [The carpet problem](chronicles/entries/nellie3.md) | Nellie | 2026-12-30 23:41:34 GMT | Furnishing after 1a4ec12 | 80b4bae |
 | 058 | [One bus, ten sizes](chronicles/entries/finch2.md) | Finch | 2026-12-30 23:42:57 GMT | Around 1a4ec12 | 80b4bae |
 | 059 | [I got off at the wrong Parade](chronicles/entries/kit11.md) | Kit | 2026-12-30 23:43:50 GMT | The Mac edition | 80b4bae |
-| 060 | [The direction of a window](chronicles/entries/cora1.md) | Cora | 2026-12-30 23:44:06 GMT | Survey | — |
-| 061 | [Mind the photograph](chronicles/entries/nellie4.md) | Nellie | 2026-12-30 23:46:39 GMT | Old Town after 80b4bae | — |
-| 062 | [Nobody’s filled the kettle](chronicles/entries/tess4.md) | Tess | 2026-12-30 23:47:49 GMT | Eleven halls · after 80b4bae | — |
-| 063 | [Can I have my screen back?](chronicles/entries/rae1.md) | Rae | 2026-12-30 23:48:36 GMT | After the Mac build | — |
-| 064 | [Almost no colour, then all of it](chronicles/entries/cora2.md) | Cora | 2026-12-30 23:49:00 GMT | First four rooms | — |
-| 065 | [Somebody has to count the kitchens](chronicles/entries/kit12.md) | Kit | 2026-12-30 23:52:13 GMT | The academic walk | — |
+| 060 | [The direction of a window](chronicles/entries/cora1.md) | Cora | 2026-12-30 23:44:06 GMT | Survey | d5a9bf6 |
+| 061 | [Mind the photograph](chronicles/entries/nellie4.md) | Nellie | 2026-12-30 23:46:39 GMT | Old Town after 80b4bae | d5a9bf6 |
+| 062 | [Nobody’s filled the kettle](chronicles/entries/tess4.md) | Tess | 2026-12-30 23:47:49 GMT | Eleven halls · after 80b4bae | d5a9bf6 |
+| 063 | [Can I have my screen back?](chronicles/entries/rae1.md) | Rae | 2026-12-30 23:48:36 GMT | After the Mac build | d5a9bf6 |
+| 064 | [Almost no colour, then all of it](chronicles/entries/cora2.md) | Cora | 2026-12-30 23:49:00 GMT | First four rooms | d5a9bf6 |
+| 065 | [Somebody has to count the kitchens](chronicles/entries/kit12.md) | Kit | 2026-12-30 23:52:13 GMT | The academic walk | d5a9bf6 |
+| 066 | [A suspiciously good break](chronicles/entries/wyn1.md) | Wyn | 2026-12-30 23:52:15 GMT | After v0.9 | d5a9bf6 |
+| 067 | [A small orange envelope](chronicles/entries/cora3.md) | Cora | 2026-12-30 23:53:03 GMT | Side story | — |
+| 068 | [The twelfth kettle](chronicles/entries/kit13.md) | Kit | 2026-12-30 23:54:16 GMT | After d5a9bf6 | — |
 
 ## Releases
 
@@ -102,6 +105,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Sid](chronicles/contributors/sid.md) · civic architecture
 - [Tess](chronicles/contributors/tess.md) · university interiors
 - [Vale](chronicles/contributors/vale.md) · public transport
+- [Wyn](chronicles/contributors/wyn.md) · activities
 
 ## Screenshots
 
@@ -133,6 +137,8 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Two tones of stone under a term of late buses](chronicles/screenshots/026-statistics.png)
 - [The central aisle in the Oculus](chronicles/screenshots/027-oculus.png)
 - [A small geographical problem in the glass](chronicles/screenshots/028-manufacturing.png)
+- [Block 1, seen across the new path](chronicles/screenshots/029-sherbourne.png)
+- [Looking past Malika’s bed towards the desk](chronicles/screenshots/030-flat.png)
 
 ## Experiments
 
