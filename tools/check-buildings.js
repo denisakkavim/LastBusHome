@@ -18,11 +18,20 @@ const capture = () => {
       const batch=G.end()
       const label=b.type+' at '+b.x+', '+b.z+' lod '+lod
       assert.ok(Object.keys(batch).length>0,'Empty '+label)
+      // Cells regenerate after a sufficiently long trip away. A revisit
+      // must preserve every transform, material and lettering index.
+      G.begin()
+      building(b,lod)
+      assert.deepStrictEqual(G.end(),batch,'Changed on revisit '+label)
       for(const [shape,data] of Object.entries(batch)) {
         assert.ok(G.meshes[shape],'Unknown '+shape)
         assert.ok(data.every(Number.isFinite),'Non-finite transform '+label)
         for(let i=0;i<data.length;i+=16) {
-          if(shape==='tri')continue
+          if(shape==='tri'){
+            const [x,y,z,,a,b,c]=data.subarray(i,i+7)
+            assert.ok(Math.hypot(y*c-z*b,z*a-x*c,x*b-y*a)>.00001,'Flat triangle '+label)
+            continue
+          }
           for(let j=0;j<12;j+=4) {
             const size=Math.hypot(...data.subarray(i+j,i+j+3))
             assert.ok(size>.0001&&size<300,'Unexpected '+shape+' axis '+size+' in '+label)

@@ -696,6 +696,115 @@ window.building = function (b,lod) {
       bar(3.12,.26,-.69,1.76,cement,4.02)
     }
   }
+  // Shelters and a bicycle pulled up to a Sheffield stand. The wheel rims
+  // are open, so the surrounding building remains visible through the spokes.
+  function cycleStand(x,z,yaw=0) {
+    T(x,0,z,yaw)
+    for(let j=0;j<4;j++){
+      B(0,.79,j*.86,1.07,.061,.061,lead,'metal')
+      for(const s of sides)B(.55*s,.388,j*.86,.061,.79,.061,lead,'metal')
+    }
+    T(.093,0,.156)
+    const spoke=0x767568,frame=(b.seed&1)?0xde6a32:0x2b6668
+    for(const x of [-.54,.54]){
+      for(let j=0;j<12;j++){
+        const a=j*pi/6
+        B(x+.32*Math.cos(a),.36+.32*Math.sin(a),0,.048,.179,.054,black,'plain',0,0,a)
+        if(j%2===0)B(x,.36,0,.009,.62,.013,spoke,'metal',0,0,a)
+      }
+    }
+    function tube(a,b,c,d,color=frame) {
+      B((a+c)*.5,(b+d)*.5,.02,.038,Math.hypot(a-c,b-d),.041,color,'metal',0,0,Math.atan2(a-c,d-b))
+    }
+    tube(-.54,.36,-.18,.83)
+    tube(-.54,.36,-.048,.32)
+    tube(-.048,.32,-.21,.982)
+    tube(-.048,.32,.34,.77)
+    tube(.34,.77,-.18,.83)
+    tube(.54,.36,.282,.988)
+    B(-.21,.98,0,.266,.071,.149,black)
+    B(.281,1,0,.042,.04,.56,iron,'metal')
+    C(-.05,.32,.04,.195,.05,.195,lead,'metal',0,pi/2)
+    P();P()
+  }
+  function hallBoard(x,z) {
+    B(x,1.64,z,2.02,1.47,.11,oak,'wood')
+    B(x,1.64,z-.063,1.91,1.31,.028,0xbb9463)
+    for(let i=0;i<7;i++) {
+      const c=[0xf3e9d0,0xdccbae,0xe8d65f,0x76b2bf,0xf4dfa8,0xdaa2a7,0xefdaa2][i]
+      B(x+X(i%4,4,1.85),i<4?1.936:1.34,z-.094,.397,.51,.021,c,'plain',0,0,.15*Math.sin(i+3))
+    }
+    label(x-.24,1.89,z-.129,.37,.14,'FOUND',0xdccbae,iron)
+    label(x+.2,1.31,z-.129,.38,.12,'WEEK 4',0xefdaa2,iron)
+  }
+  function academicDetail() {
+    if (type==='dcs') {
+      const xx=-W*.62
+      B(xx,h*.5,-.89,7.52,h+1.02,2.13,0x965742,'brick')
+      bar(h+.53,.34,-1.01,2.47,0x66757b,7.83,xx)
+      curtain(xx,-2.02,.48,h-.32,3.18,3,4)
+      if(near){
+        B(W*.55,4.9,-.24,7.33,2.03,.41,0x137881)
+        label(W*.55,4.9,-.463,7.18,1.12,'COMPUTER SCIENCE',0x137881,pale)
+        cycleStand(W-5,-3,.18)
+      }
+    }
+    if(type==='maths') {
+      const radius=3.94
+      for (let j=0;j<5;j++) {
+        const y=(j+.5)*h*.2
+        C(W-radius,y,2,2*radius,h*.19,2*radius,tint,'darkglass')
+        C(W-radius,y+h*.094,2,2*radius+.19,.47,2*radius+.19,cream,'metal')
+      }
+      if(near)for(let j=0;j<7;j++) {
+        const a=-1.26+j*.39
+        B(W-radius+radius*Math.sin(a),h*.5,2-radius*Math.cos(a),.15,h,.15,lead,'metal')
+      }
+    }
+    if(type==='bluebell'&&near) {
+      for (const s of sides) {
+        T(s*W,0,D,s*pi/2)
+        curtain(0,-.22,.76,h-1.31,d*.44,5,5)
+        for(let j=0;j<4;j++)B(-d*.33+j*.484,h*.5,-.19,.356,h,.29,j%2?0xad7b54:0xb38b6b,'wood')
+        P()
+      }
+    }
+    if (near&&['rootes','lakeside','arthur','jack','westwood','bluebell'].includes(type)) {
+      hallBoard(5.97,-.37)
+      cycleStand(-W*.63,-3.27,-.9)
+      for (let j=0;j<3;j++)bin(W-2-j*.71,-.74,[0x25483d,0x374752,0x295176][j])
+    }
+    if(near&&type==='halls'&&(b.seed&3)===0)hallBoard(4.97,-.247)
+  }
+  function forecourt() {
+    // Overlap the street footway from underneath. Keeping the slab below
+    // road level avoids clipping the carriageway on unusual angled lots.
+    const pad=type==='su'||type==='arts'?11:type==='godiva'?1:
+      ['station','covstation','library','pump','townhall','precinct','oculus','cannon','pool'].includes(type)?6.9:
+      type==='terrace'||type==='farm'||type==='cottage'?2.33:4.17
+    bar(-.134,.241,D-pad*.5,d+pad+.28,0xa59e91,w+.14,0,'paving')
+    if(!near)return
+    if(type==='su') {
+      cycleStand(W-4,-4.17,-pi/2)
+      hallBoard(-W+20.04,-.153)
+    }
+    if(type==='library') {
+      cycleStand(-W+4,-4.7,pi*.5)
+      cycleStand(W-4,-4.7,pi*.5)
+    }
+    if(type==='station'||type==='covstation') {
+      cycleStand(-W+7,-3.77,pi*.5)
+      for(const s of sides) {
+        const x=(W-1.13)*s
+        C(x,1.84,-2.19,.116,3.71,.116,iron,'metal')
+        B(x,3.51,-2.19,1.24,.79,.154,red)
+        label(x,3.51,-2.29,1.23,.48,'RAIL',red,pale)
+        B(x,1.43,-2.19,1.04,1.68,.15,iron,'metal')
+        B(x,1.43,-2.28,.88,1.51,.05,0xf0da87)
+        for(let j=0;j<9;j++)B(x,1.98-j*.124,-2.319,.68,.031,.02,j%3?lead:iron)
+      }
+    }
+  }
   function cannon() {
     wall(h,0xb47b55,'brick',2.38)
     bar(h-.06,.41,D,d+.25,lead)
@@ -923,6 +1032,7 @@ window.building = function (b,lod) {
   }
   T(b.x,0,b.z,b.yaw)
   T(0,0,-D)
+  forecourt()
   switch(type){
     case 'terrace':case 'cottage':case 'farm': houses();break
     case 'industrial': shed();break
@@ -944,7 +1054,7 @@ window.building = function (b,lod) {
     case 'cannon': cannon();break
     case 'rootes':case 'jack':case 'arthur':case 'bluebell':case 'lakeside':case 'westwood':
     case 'maths':case 'dcs':case 'uni':case 'gibbet':case 'office':case 'slab':case 'halls':case 'campus':
-      academic();break
+      academic();if(!far)academicDetail();break
     default: street()
   }
   P();P()

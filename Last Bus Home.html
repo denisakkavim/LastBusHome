@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Bus Home · Mill Weir Studio</title>
+<link rel="stylesheet" href="game/style.css">
+</head>
+<body>
+<canvas id="screen"></canvas><canvas id="weather"></canvas>
+<div id="hud">
+  <div id="corner"><div id="badge">LB<span>H</span> <b>18</b></div><div><div id="street">The Parade</div><small id="district">Royal Leamington Spa</small></div></div>
+  <div id="clock"></div><div id="task"></div>
+  <div id="radar"><canvas id="mini" width="396" height="396"></canvas><div id="next"></div></div>
+  <div id="speed"></div><div id="prompt"></div><div id="notice"></div>
+  <div id="tips"><b>W A S D</b> move &nbsp; <b>Shift</b> run &nbsp; <b>E</b> use &nbsp; <b>M</b> map &nbsp; <b>?</b> controls</div>
+  <div id="target"></div>
+</div>
+<div id="sheet" hidden></div><div id="fault" hidden></div>
+<script>
+window.onerror=(msg,file,line,col,err)=>{let box=document.querySelector('#fault');box.hidden=false;box.textContent='Last Bus Home  /  '+msg+'\n'+(err?.stack||file+' '+line)}
+</script>
+<script src="game/geometry.js"></script><script src="game/shaders.js"></script><script src="game/render.js"></script>
+<script src="game/atlas.js"></script><script src="game/buildings.js"></script><script src="game/cast.js"></script>
+<script src="game/streets.js"></script><script src="game/world.js"></script><script src="game/bus.js"></script>
+<script src="game/core.js"></script><script src="game/ui.js"></script>
+<script src="tools/lens.js"></script><script>game.start()</script>
+</body></html>

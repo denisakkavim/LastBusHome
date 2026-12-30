@@ -71,7 +71,7 @@ function person(p,lod=0) {
     E(0,.498*h,.132,.443,.206*h,.201,coat,fleece,0,-.31);
     C(0,.57*h,0,.319,.109,.265,hero?0x26394a:accent,fleece);
   }
-  const umbrella=p.umbrella && !hero;
+  const umbrella=p.umbrella;
   for(const k of side) {
     const x=(.247+.023*amt)*k, held=umbrella&&k===1;
     const swing=(.132+.119*run)*walk*k;
@@ -138,9 +138,21 @@ function person(p,lod=0) {
   }
   pop(); pop();
   if(umbrella) {
-    C(.249,1.555*h,-.196,.018,.913*h,.018,ink,chrome);
-    K(.249,1.995*h,-.196,1.175,.291,1.175,accent,fleece);
-    C(.249,2.124*h,-.196,.031,.104,.031,boots,fleece);
+    // Pivot at the wrist so the canopy follows the upper body in the rain.
+    push(sway,hip*h,0,-.14*walk,-.075-.185*run+nod,.035*walk);
+    push(.247+.023*amt,.31*h,-.234*h,0,.024+.167*run,-.048*walk-.045);
+    C(0,.324,0,.018,.913,.018,ink,chrome);
+    K(0,.772,0,1.175,.291,1.175,hero?0x364254:accent,fleece);
+    C(0,.915,0,.031,.104,.031,boots,fleece);
+    if(!lod){
+      C(0,-.014,0,.038,.167,.038,boots,fleece);
+      for(let i=0;i<10;i++) {
+        push(0,.627,0,i*tau/10);
+        B(.287,.14,0,.648,.012,.013,0x524f55,chrome,0,0,-.461);
+        pop();
+      }
+    }
+    pop();pop();
   }
   pop();
 }
@@ -155,7 +167,8 @@ function car(car,lod=0) {
   const pixo=type==='pixo', bus=type==='bus', van=type==='van', taxi=type==='taxi', estate=type==='estate';
   const n=(car.seed||0)>>>0;
   const [w,l,h]=size(type), W=w/2,L=l/2;
-  const paint=car.color??(bus?0xece7da:van?0xe7e8dd:taxi?0x222329:bodies[n%bodies.length]);
+  const medical=van&&car.service==='medical';
+  const paint=car.color??(medical?0xd5dd42:bus?0xece7da:van?0xe7e8dd:taxi?0x222329:bodies[n%bodies.length]);
   const head=lights?0xffebc0:0xbecacf, tail=brake?0xff4526:(lights?0xd82d1c:0x931b14);
   const hm=lights?'lit':chrome,tm=brake||lights?'lit':chrome;
   const r=bus?.507:van?.379:pixo?.279:.324, axle=bus?2.94:van?1.61:pixo?1.18:.303*l;
@@ -182,6 +195,11 @@ function car(car,lod=0) {
     }
     push((W-.083)*k,r,wz,j<0?car.steer||0:0,car.spin||0);
     C(0,0,0,2*r,.224,2*r,tyre,'plain',0,0,pi/2);
+    if(pixo&&k===1&&j===1){
+      C(.115,0,0,.35,.022,.35,0x343538,chrome,0,0,pi/2);
+      C(.134,0,0,.106,.027,.106,0x655747,chrome,0,0,pi/2);
+      pop();continue;
+    }
     C(k*.114,0,0,r*1.244,.026,r*1.244,hub,chrome,0,0,pi/2);
     if(!lod){
       C(k*.129,0,0,r*1.015,.019,r*1.015,rim,chrome,0,0,pi/2);
@@ -224,7 +242,9 @@ function car(car,lod=0) {
       B(0,sill-.032,end-.012,w-.159,.059,.154,paint,chrome,0,.065);
       // Rear wiper and the inset handle above the registration.
       push(0,sill,end,0,Math.atan2(R-end,gy));
-      B(-.148,.105,.021,.489,.019,.02,tyre,'plain',0,0,-.137);
+      const sweep=car.wet>.12?.5-.5*cos((clock||0)*2.3):0;
+      const angle=-.137-sweep*.72;
+      B(.081-.229*cos(angle),.073-.229*sin(angle),.021,.489,.019,.02,tyre,'plain',0,0,angle);
       B(.081,.073,.024,.058,.034,.036,rim,chrome);
       pop();
       B(0,.468,L+.012,.599,.16,.034,tyre);
@@ -240,6 +260,19 @@ function car(car,lod=0) {
         B(0,h+.012,(F+R)/2,w-.345,.035,R-F-.63,paint,chrome);
         B(0,(h+.324)/2,L,.022,h-.391,.013,rim);
         B(.094,1.092,L+.01,.144,.045,.029,tyre);
+      }
+    }
+    if(medical){
+      // A non-emergency patient transport van, sharing normal traffic rules.
+      B(0,h+.078,F+.39,1.35,.12,.321,0x376ca1,chrome);
+      for(const k of side){
+        B(W*k,.92,.093,.044,.348,l-.53,0x267551);
+        if(!lod){
+          for(let i=0;i<7;i++)B(W*k,.91+(i%2?1:-1)*.085,-1.99+i*.69,.052,.177,.69,0xe4df49);
+          S(W*k,1.639,.997,2.744,.277,'PATIENT TRANSPORT',paint,0x185839,-k*pi/2);
+          if(k===1)S(0,1.67,L+.022,1.492,.21,'AMBULANCE',paint,0x185839,pi);
+          for(let i=0;i<4;i++)B(k*.431,.958+.174*i,L+.025,.951,.088,.021,0xde4a2e,chrome,0,0,k*.336);
+        }
       }
     }
     if(taxi) {
@@ -270,6 +303,10 @@ function car(car,lod=0) {
       B((W+.05)*k,sill+.07,start+.151,.235,.114,.162,paint,chrome);
       B((W-.268)*k,.641,-L+.025,.358,.158,.09,head,hm,0,-.062,k*-.103);
       B((W-.217)*k,.704,L-.023,.267,van?.484:.174,.117,tail,tm);
+      if(car.blink===k){
+        B((W-.133)*k,.698,-L-.041,.104,.07,.035,0xff9b1b,'lit');
+        B((W-.149)*k,.727,L+.057,.122,.076,.034,0xff9b1b,'lit');
+      }
       if(!lod){
         if(!van){
           B((W-.084)*k,.664,L-.104,.135,.176,.168,tail,tm);
@@ -306,8 +343,6 @@ function car(car,lod=0) {
       B(-.41,1.112,end-.085,.196,.084,.037,0xfde098,'plain',0,-.4);
       S(-.36,.651,L+.054,.253,.082,'P I X O',paint,cream,pi);
       S(.37,.649,L+.054,.247,.069,'NISSAN',paint,cream,pi);
-      C(.883,.279,1.18,.35,.022,.35,0x343538,chrome,0,0,pi/2);
-      C(.902,.279,1.18,.106,.027,.106,0x655747,chrome,0,0,pi/2);
     }
     if(interior) cockpit(w,h,start,van,car);
   }
@@ -355,6 +390,14 @@ function doubleDecker(car,lod,w,l,h,paint) {
     B(k*(W-.049),2.61,-L+.043,.126,2.92,.143,blue,chrome);
     for(let i=0;i<6;i++) B(k*(W-.034),2.576,-L+1.65+i*1.481,.077,2.92,.075,blue,chrome);
     if(!lod) {
+      // Passengers seen through smoked glass, just inside each mullion.
+      for(let seat=0;seat<10;seat++){
+        const seed=(car.seed||0)+seat*11+(k+1)*3;
+        if(seed%5>2)continue;
+        const z=-L+2.181+(seat%5)*1.481, y=seat<5?1.72:3.412;
+        G.ball(k*(W-.011),y,z,.026,.258,.29,0x202b36,dark);
+        G.ball(k*(W-.012),y-.187,z,.026,.215,.423,seed%2?0x405066:0x283648,dark);
+      }
       B(k*(W+.13),2.215,-L+.13,.362,.044,.059,tyre);
       B(k*(W+.236),2.039,-L+.126,.167,.351,.135,tyre);
       for(let j=0;j<2;j++) B(k*W,2.103+j*1.719,0,.011,.039,l-.093,rim,chrome);
@@ -388,7 +431,7 @@ function drive(c,input,dt,blocked) {
   const hand=!!input.handbrake, steer=+!!input.right-+!!input.left;
   let x=c.x,z=c.z,yaw=c.yaw||0,v=c.speed||0,turn=c.steer||0;
   const n=Math.ceil(dt*60), t=dt/n;
-  function hits(X,Z,R) {
+  function hits(X,Z,R,station) {
     if(blocked(X,Z,R)) return true;
     for(let i=0;i<traffic.length;i++){
       const a=traffic[i], dx=X-a.x,dz=Z-a.z;
@@ -396,7 +439,16 @@ function drive(c,input,dt,blocked) {
       const [W,L]=size(a.type),s=sin(a.yaw),u=cos(a.yaw);
       const gap=Math.max(0,abs(dx*u+dz*s)-W*.5);
       const end=Math.max(0,abs(dz*u-dx*s)-L*.5);
-      if (gap*gap+end*end<R*R) {
+      const separation=gap*gap+end*end;
+      if (separation<R*R) {
+        // A moving neighbour can intrude slightly between physics steps.
+        // Permit an input which separates an existing contact. Reject any
+        // new contact and anything which would deepen the overlap.
+        const bx=x+sin(yaw)*station-a.x,bz=z-cos(yaw)*station-a.z;
+        const oldSide=Math.max(0,abs(bx*u+bz*s)-W*.5);
+        const oldEnd=Math.max(0,abs(bz*u-bx*s)-L*.5);
+        const before=oldSide*oldSide+oldEnd*oldEnd;
+        if(separation>before+1e-10 || (before===0&&dx*dx+dz*dz>bx*bx+bz*bz))continue;
         a.speed=0;a.hold=.8;
         return true;
       }
@@ -406,7 +458,7 @@ function drive(c,input,dt,blocked) {
   function crash(X,Z,heading){
     const S=sin(heading), U=cos(heading), m=Math.ceil(reach/r);
     for(let i=-m;i<=m;i++){
-      if(hits(X+S*reach*i/m,Z-U*reach*i/m,r)) return true;
+      if(hits(X+S*reach*i/m,Z-U*reach*i/m,r,reach*i/m)) return true;
     }
     return false;
   }
@@ -441,7 +493,7 @@ function drive(c,input,dt,blocked) {
         v=speed>1.5?-.152*v:0;c.slip=0;
       }
     } else { x=X;z=Z;yaw=heading; }
-    c.spin=((c.spin||0)-v*t/(c.type==='van'?.379:.324))%tau;
+    c.spin=((c.spin||0)-v*t/(c.type==='van'?.379:c.type==='pixo'?.279:.324))%tau;
     const pitch=clamp((v-prev)/t,-13,7)*.0033, roll=clamp(yawRate*v,-11,11)*(c.type==='van'?.008:.0049);
     for(const axis of ['pitch','roll']){
       const val=c[axis]||0, key=axis+'Rate', aim=axis==='pitch'?pitch:roll;
@@ -629,10 +681,11 @@ function motor(c,dt,ctx) {
     if(ahead<.02||ahead>48)return;
     const side=dx*U+dz*S;
     const dims=human?null:size(o.type);
-    const sideReach=near[0]*.5+(human?.415:dims[0]*.5)+.125;
-    if(abs(side)>sideReach+.31)return;
+    const turning=!human&&o.parked===false;
+    const co=turning?abs(cos(c.yaw-o.yaw)):1,si=turning?abs(sin(c.yaw-o.yaw)):0;
+    const sideReach=near[0]*.5+(human?.415:(co*dims[0]+si*dims[1])*.5)+.125;
     if(abs(side)>=sideReach)return;
-    const gap=ahead-front-(human?.37:dims[1]*.5);
+    const gap=ahead-front-(human?.37:(si*dims[0]+co*dims[1])*.5);
     const closing=human?0:Math.max(0,(o.speed||0)*cos(c.yaw-o.yaw));
     const following=Math.min(13,1.9+c.speed*.71);
     if(gap<following+.6*c.speed) target=Math.min(target,Math.max(0,closing+(gap-following)*.95));
@@ -648,6 +701,9 @@ function motor(c,dt,ctx) {
   const angle=Math.atan2(c.offset-prev,dt*Math.max(6,c.speed));
   c.swerve=approach(c.swerve||0,angle,.55*dt);
   if(c.hold>0){c.hold-=dt;target=0}
+  const turn=delta(e.yaw,c.next.yaw);
+  c.blink=remaining<19&&abs(turn)>.66&&((clock+c.seed%2)%.72<.36)?Math.sign(turn):0;
+  c.wet=ctx.rain;
   c.lights=ctx.hour>16.97||ctx.hour<7.26||ctx.rain>.31;
   const v=approach(c.speed,target,dt*(target<c.speed?5.88:2.54));
   c.brake=v<c.speed-.01||v<.4;
@@ -824,6 +880,7 @@ function populate(ctx,reset) {
     if(s<7||e.len-s<15)continue;
     const f=rng(), type=f<.51?'hatch':f<.755?'estate':f<.88?'taxi':'van';
     const c={type,seed:Math.floor(rng()*2147483647),temper:.8+rng()*.26,speed:e.speed*.576,spin:0,offset:0};
+    if(type==='van'&&c.seed%7===0)c.service='medical';
     route(c,e,s);if(c.gone)continue;
     pose(c,0);
     if(sqDist(ctx,c)<(reset?10:106)**2||traffic.some(o=>sqDist(o,c)<121)||ctx.nearby.some(o=>sqDist(o,c)<(o.parked?225:74))) continue;

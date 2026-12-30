@@ -16,12 +16,13 @@ function counts(){
   }
   return {parts,tris};
 }
-const vehicles=['hatch','estate','taxi','van'];
+const vehicles=['pixo','hatch','estate','taxi','van'];
 const budget={};
-for(const type of ['ped','hero',...vehicles,'bus']){
+for(const type of ['ped','hero',...vehicles,'medical','bus']){
   const row=budget[type]={};
   for(let lod=0;lod<3;lod++){
     const c={type,x:0,z:0,seed:4123,umbrella:true,phase:.5,speed:3,player:type==='hero'};
+    if(type==='medical'){c.type='van';c.service='medical'}
     G.begin();
     if(c.player||type==='ped')cast.person(c,lod);else cast.car(c,lod);
     const {parts,tris}=counts();
@@ -55,6 +56,16 @@ for(const type of vehicles){
   }
 }
 console.table(drive);
+// A southbound hatch clipped the Pixo mid-turn and blocked even reverse.
+// Reproduce the contact independently of traffic timings.
+const trapped={type:'pixo',x:3.93589,z:-125.22766,yaw:3.53587885,speed:0};
+cast.traffic.push({type:'hatch',x:2.05,z:-126.74614,yaw:Math.PI,speed:0});
+for(let i=0;i<60;i++)cast.drive(trapped,{gas:true,left:true},1/30,()=>false);
+assert(trapped.speed>1&&trapped.x>4.5,'Overlapping car prevented steering clear');
+const nose={type:'pixo',x:2.05,z:-130.48,yaw:Math.PI,speed:0};
+for(let i=0;i<45;i++)cast.drive(nose,{brake:true},1/30,()=>false);
+assert(nose.speed< -1&&nose.z< -131,'Front contact prevented reversing away');
+cast.traffic.length=0;
 let parking=world.parked;
 if(pinch){
   parking=[{x:-4.55,z:-136,speed:0,yaw:0,type:'hatch',parked:true}];

@@ -1,10 +1,10 @@
-// node tools/check-bus.js [--traffic]. Exercises the live atlas and route planner.
+// node tools/check-bus.js [--traffic] [--commute]. Uses the game's route planner.
 'use strict';
 global.window=global;
 const assert=require('node:assert/strict');
 for(const file of ['geometry','atlas','cast','world','bus'])require('../game/'+file+'.js');
 const init=()=>{bus.init(world.nodes,world.route);cast.init(atlas,world.nodes)};
-const traffic=process.argv.includes('--traffic');
+const commute=process.argv.includes('--commute'),traffic=process.argv.includes('--traffic')||commute;
 init();
 const legs=new Set();
 let pairs=0;
@@ -28,17 +28,21 @@ for(const {name,stops} of atlas.lines){
 assert.equal(bus.call('Bath Street','Pool Meadow'),null);
 assert.equal(bus.call('Parade','Parade'),null);
 console.log('Valid pairs:',pairs,'unique directions:',legs.size,'platforms:',bus.platforms.length,'vehicles:',bus.cars.length);
-for(const run of legs){
+for(const run of legs)for(const hour of commute?[8.1,15.1,17.6,23.4]:[13.2]){
   assert(run.points.every(p=>p.v>0&&Number.isFinite(p.s)&&!world.blocked(p.x,p.z,1.26)));
   init();
-  const origin=run.calls[0].name,destination=run.calls.at(-1).name,c=bus.call(origin,destination);
+  const outbound=run.calls.at(-1).name==='Westwood';
+  const subset=commute&&run.line==='U1';
+  const origin=subset?(outbound?'Parade':'University Interchange'):run.calls[0].name;
+  const destination=subset?(outbound?'University Interchange':'Parade'):run.calls.at(-1).name;
+  const c=bus.call(origin,destination);
   c.boarded=true;
-  const ctx={x:c.x,z:c.z,player:null,nearby:[],blocked:world.blocked,rain:.23,hour:13.2};
+  const ctx={x:c.x,z:c.z,player:null,nearby:[],blocked:world.blocked,rain:commute?(hour===17.6?.95:.05):.23,hour};
   const dt=1/20;
   let elapsed=0,moved=0,longest=0,delay=0,next=0;
   const seen=[];
   while(elapsed<1500&&!c.arrived){
-    ctx.x=c.x;ctx.z=c.z;ctx.hour=(13.2+elapsed/180)%24;
+    ctx.x=c.x;ctx.z=c.z;ctx.hour=(hour+elapsed/360)%24;
     if(traffic){
       if((next++%20)===0)ctx.nearby=world.parked.filter(o=>Math.hypot(ctx.x-o.x,ctx.z-o.z)<225);
       cast.update(dt,{...ctx,nearby:ctx.nearby.concat(bus.cars)});
@@ -56,11 +60,14 @@ for(const run of legs){
       break;
     }
   }
-  console.log(c.route,origin,'→',destination,'|',c.s.toFixed(1),'m in',elapsed.toFixed(1),'s. Moving',Math.round(moved*dt/elapsed*100)+'%. Longest halt',longest.toFixed(1),'s.');
+  console.log(c.route,hour,origin,'→',destination,'|',(c.s-run.calls.find(o=>o.name===origin).s).toFixed(1),'m in',elapsed.toFixed(1),'s. Moving',Math.round(moved*dt/elapsed*100)+'%. Longest halt',longest.toFixed(1),'s.');
   assert(c.arrived,'journey stalled');
-  assert.deepEqual(seen,run.calls.map(o=>o.name));
+  const names=run.calls.map(o=>o.name);
+  assert.deepEqual(seen,names.slice(names.indexOf(origin),names.indexOf(destination)+1));
   assert.equal(c.stopName,destination);
-  G.begin();bus.draw(c);
-  for(const data of Object.values(G.end()))assert(data.every(Number.isFinite));
+  for(const interior of [true,false]){
+    c.interior=interior;G.begin();bus.draw(c);
+    for(const data of Object.values(G.end()))assert(data.every(Number.isFinite));
+  }
   c.boarded=false;bus.update(.2,ctx);assert(!c.arrived);
 }

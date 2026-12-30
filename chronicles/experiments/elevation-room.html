@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The elevation room · Mill Weir Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f1e5;color:#173836;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1450px;margin:auto;padding:clamp(15px,3vw,40px)}
+header,.row,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding-bottom:12px;border-bottom:1px solid currentColor}
+h1{font:normal clamp(32px,4.1vw,76px)/1 Georgia,serif;letter-spacing:-.05em;margin:.3em 0}
+small,label,a,output,#serial{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+a{color:inherit;text-underline-offset:4px}a:hover{color:#a9452a}
+.row{justify-content:start;padding:17px 0}
+#serial{margin-left:auto;color:#96442b}
+button,select{font:inherit;color:inherit;padding:.54em .8em;border:1px solid #8c9591;border-radius:3px;cursor:pointer;background:transparent}
+button:hover,button:focus,select:focus{background:#173836;color:white}
+input{accent-color:#b95635;vertical-align:middle;max-width:120px}
+canvas{width:100%;height:clamp(320px,58vh,820px);display:block;cursor:grab;touch-action:none;background:#d4d9d3}
+canvas:active{cursor:grabbing}
+footer{border-top:1px solid #97a49d;align-items:start}footer p{max-width:60ch;margin:1em 0;color:#3d5753}footer output{padding:1.4em 0}
+#failure{background:#f4dec2;border-left:3px solid #b95635;padding:1em}
+@media(max-width:660px){.row{gap:7px}button,select{padding:.4em}#serial{display:none}canvas{height:47vh}}
+</style>
+<main>
+<header><div><small>Mill Weir Studio · Fern’s model bench</small><h1>The elevation room</h1></div>
+<a href="../index.html">Back to the journal</a></header>
+<div class="row">
+<button id="prev" aria-label="Previous building">←</button>
+<select id="lot" aria-label="Building"></select>
+<button id="next" aria-label="Next building">→</button>
+<button id="another">Another plot</button>
+<output id="serial"></output>
+</div>
+<div id="failure" hidden></div>
+<canvas id="stage" aria-label="Drag to rotate the selected building, scroll to zoom" tabindex="0"></canvas>
+<div class="row">
+<label>Sun <input type="range" id="sun" min="7" max="20" step=".2" value="14.4"></label>
+<label>Rain <input type="range" id="rain" min="0" max="1" step=".1" value=".2"></label>
+<label>Model <select id="detail"><option value="0">Near</option><option value="1">Middle</option><option value="2">Far</option></select></label>
+<button id="reset">Reset view</button>
+</div>
+<footer><p>Drag to turn the model, then scroll to get closer. Compare the three distances to see which details survive a bus ride. These are the current game models rendered on a test floor. Their plots and neighbours change what you see in the streets.</p><output id="units"></output></footer>
+</main>
+<script src="../../game/geometry.js"></script>
+<script src="../../game/shaders.js"></script>
+<script src="../../game/render.js"></script>
+<script src="../../game/atlas.js"></script>
+<script src="../../game/buildings.js"></script>
+<script>
+'use strict'
+try {
+  const $=id=>document.getElementById(id), stage=$('stage'), picker=$('lot')
+  const renderer=createRenderer(stage)
+  const titles={
+    pump:'Royal Pump Rooms',townhall:'Town Hall',saints:'All Saints',station:'Leamington station',pavilion:'Jephson Glasshouse',
+    shops:'Parade shops',regency:'Regency houses',highstreet:'Old Town shops',pub:'Public house',terrace:'Terraced houses',
+    cottage:'Cottage',farm:'Farmhouse',industrial:'Industrial unit',
+    arts:'Warwick Arts Centre',su:'Students’ Union',library:'University library',oculus:'The Oculus',
+    maths:'Mathematics',dcs:'Computer Science',rootes:'Rootes',jack:'Jack Martin',arthur:'Arthur Vick',bluebell:'Bluebell',
+    lakeside:'Lakeside',westwood:'Westwood',gibbet:'Gibbet Hill',uni:'University House',cannon:'Cannon Park',halls:'Other halls',campus:'Academic block',
+    covstation:'Coventry station',cathedral:'Coventry Cathedral',ruins:'Old cathedral',godiva:'Lady Godiva',pool:'Pool Meadow',precinct:'Precinct',fargo:'FarGo Village',office:'Office block',slab:'Flats'
+  }
+  const groups=Object.keys(titles).map(k=>atlas.buildings.filter(b=>b.type===k)).filter(a=>a.length)
+  for(const g of groups)picker.add(new Option(titles[g[0].type]))
+  let index=0,mesh,aim,size,turn,rise,zoom,drag
+  function reset(){turn=-.42;rise=.23;zoom=1}
+  function refresh(){
+    const g=groups[picker.selectedIndex],lot=g[index%g.length]
+    $('another').disabled=g.length===1
+    $('serial').textContent='Plot '+(1+index%g.length)+' of '+g.length+' · X '+Math.round(lot.x)+' / Z '+Math.round(lot.z)
+    G.begin()
+    building({...lot,x:0,z:0,yaw:0},Number($('detail').value))
+    mesh=G.end()
+    let low=[Infinity,Infinity,Infinity],high=low.map(n=>-n),parts=0
+    for(const data of Object.values(mesh)){
+      for(let i=0;i<data.length;i+=16){
+        parts++
+        for(let k=0;k<3;k++){
+          const r=.5*(Math.abs(data[i+k])+Math.abs(data[i+k+4])+Math.abs(data[i+k+8]))
+          low[k]=Math.min(low[k],data[i+k+12]-r)
+          high[k]=Math.max(high[k],data[i+k+12]+r)
+        }
+      }
+    }
+    aim=low.map((v,k)=>(v+high[k])/2)
+    size=low.map((v,k)=>high[k]-v)
+    $('units').textContent=lot.w.toFixed(1)+' × '+lot.d.toFixed(1)+' m   /   '+parts+' parts'
+    draw()
+  }
+  function draw(){
+    const w=Math.max(280,Math.round(stage.clientWidth)),h=Math.max(230,Math.round(stage.clientHeight))
+    const radius=zoom*Math.max(Math.hypot(size[0],size[2])*h/w,Math.max(size[1],size[2]*.42)) * 1.52 + size[2]*.32
+    const flat=radius*Math.cos(rise)
+    G.begin();G.box(0,-.1,0,410,.2,410,0xb6afa3,'paving')
+    renderer.frame({x:aim[0]+flat*Math.sin(turn),y:aim[1]+radius*Math.sin(rise),z:aim[2]-flat*Math.cos(turn),
+      yaw:Math.PI+turn,pitch:-rise,fov:.89,hour:Number($('sun').value),rain:Number($('rain').value),detail:1,far:525,time:0,w,h},[mesh],G.end())
+  }
+  function change(d){picker.selectedIndex=(picker.selectedIndex+d+groups.length)%groups.length;index=0;reset();refresh()}
+  $('next').onclick=()=>change(1)
+  $('prev').onclick=()=>change(-1)
+  picker.onchange=()=>change(0)
+  $('another').onclick=()=>{index++;refresh()}
+  $('reset').onclick=()=>{reset();draw()}
+  $('detail').onchange=refresh
+  $('sun').oninput=$('rain').oninput=draw
+  stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,turn,rise]}
+  stage.onpointermove=e=>{if(!drag)return;turn=drag[2]+(drag[0]-e.clientX)*.01;rise=Math.max(.015,Math.min(1.36,drag[3]+(e.clientY-drag[1])*.007));draw()}
+  stage.onpointerup=stage.onpointercancel=()=>{drag=null}
+  stage.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(2,Math.max(.25,zoom*Math.exp(.001*e.deltaY)));draw()},{passive:false})
+  stage.onkeydown=e=>{if(e.key==='ArrowLeft')turn-=.15;else if(e.key==='ArrowRight')turn+=.15;else return;draw()}
+  window.addEventListener('resize',draw)
+  reset();refresh()
+} catch(e) {
+  document.getElementById('failure').hidden=false
+  document.getElementById('failure').textContent='This model bench needs WebGL 2. '+e.message
+}
+</script>
+</html>

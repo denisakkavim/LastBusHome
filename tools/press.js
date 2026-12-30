@@ -38,7 +38,7 @@ const notes=[...list('entries',/\.md$/),...list('retrospectives',/\.md$/)].map(s
   return {date,author,role,stage,title,body,src,commit:firstIn[src],retro:src.startsWith('retro')};
 }).sort((a,b)=>a.date.localeCompare(b.date));
 notes.forEach((n,i)=>{
-  n.num=pad(i+1); n.key=n.src.split('/')[1].slice(0,-3);
+  n.num=pad(i+1); n.key=(n.retro?'retro-':'')+n.src.split('/')[1].slice(0,-3);
   for(const [,alt,src] of n.body.matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g)){
     const p=pictures.find(p=>p.src===link(src));
     if(p&&!p.note){p.alt=alt;p.note=n}
@@ -51,12 +51,34 @@ const people=list('contributors',/\.md$/).map(src=>{
   return {name,role:role||chapters[0]?.role,chapters,body:rest.join('\n').trim(),src}
 });
 const sign=a=>a.toLowerCase().replace(/\W/g,'-');
+// Reserve the space for each lazy plate. A new chapter shouldn't jump away
+// from its anchor while the browser decodes pictures earlier in the book.
+const dims=new Map();
+function dimensions(src){
+  if(dims.has(src))return dims.get(src);
+  let w,h,fd;
+  try {
+    fd=fs.openSync(path.join(books,src),'r');
+    const data=Buffer.alloc(8192);
+    const n=fs.readSync(fd,data);
+    if(data.readUInt32BE(0)===0x89504e47){
+      w=data.readUInt32BE(16);h=data.readUInt32BE(20);
+    } else if(data.readUInt16BE(0)===0xffd8) {
+      for(let p=2;p<n-9 && data[p]===255;p+=2+data.readUInt16BE(p+2)){
+        if([192,193,194].includes(data[p+1])){h=data.readUInt16BE(p+5);w=data.readUInt16BE(p+7);break}
+      }
+    }
+  } catch(e){console.warn('Unavailable image',src)} finally{if(fd!==undefined)fs.closeSync(fd)}
+  const attr=w&&h?' width="'+w+'" height="'+h+'"':'';
+  dims.set(src,attr);return attr;
+}
 function inline(s){
   return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*([^*\n]+)\*/g,'<em>$1</em>')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g,(_,caption,src)=>`<a href="${link(src)}">${caption}</a>`);
 }
 function pic(p,cls='',lazy=true){
-  return `<a class="image ${cls}" href="${esc(p.src)}" data-plate="${p.id}" aria-label="Enlarge ${esc(p.alt)}"><img ${lazy?'loading="lazy"':''} src="${esc(p.src)}" alt="${esc(p.alt)}"></a>`
+  return `<a class="image ${cls}" href="${esc(p.src)}" data-plate="${p.id}" aria-label="Enlarge ${esc(p.alt)}"><img${dimensions(p.src)} ${lazy?'loading="lazy"':''} src="${esc(p.src)}" alt="${esc(p.alt)}"></a>`
 }
 function prose(body){
   return body.split(/\n\s*\n/).map(block=>{
@@ -67,7 +89,7 @@ function prose(body){
       const m=part.match(/^!\[(.*?)\]\((.*?)\)$/);
       if(!m)return '<p>'+inline(part)+'</p>';
       const src=link(m[2]),p=pictures.find(p=>p.src===src);
-      return `<figure>${p?pic(p):'<img loading="lazy" src="'+src+'" alt="'+esc(m[1])+'">'}<figcaption>${esc(m[1])}</figcaption></figure>`;
+      return `<figure>${p?pic(p):'<img'+dimensions(src)+' loading="lazy" src="'+src+'" alt="'+esc(m[1])+'">'}<figcaption>${esc(m[1])}</figcaption></figure>`;
     }).join('');
   }).join('')
 }
@@ -82,15 +104,17 @@ function chapter(n,i){
   <header>
    <div class="serial"><span class="code">${n.num}</span> ${esc(n.stage)} ${n.retro?' / Retrospective':''}</div>
    <h3>${esc(n.title)}</h3>
-   <div class="info"><a href="#writer-${sign(n.author)}">${by(n)}</a> <time>${esc(n.date)}</time></div>
+   <div class="info">${people.some(p=>p.name===n.author)?'<a href="#writer-'+sign(n.author)+'">'+by(n)+'</a>':'<span>'+by(n)+'</span>'} <time>${esc(n.date)}</time></div>
   </header>
   <div class="copy">${prose(n.body)}</div>
   <footer><span><a href="${n.src}">Manuscript</a> ${n.commit?' · First filed '+hash(n.commit):''}</span>
     <span>${prev?'<a href="#'+prev.key+'">← Previous</a>':''} <a href="${next?'#'+next.key:'#plates'}">${next?'Next':'Gallery'} →</a></span></footer>
   </article>`;
 }
-const textCount=notes.reduce((sum,n)=>sum+n.body.split(/\s+/).length,0);
+const textCount=notes.reduce((sum,n)=>sum+(n.body.replace(/\]\([^)]+\)/g,']').match(/[\p{L}\p{N}]+(?:['’.-][\p{L}\p{N}]+)*/gu)||[]).length,0);
 const catalog=[...notes.map(n=>[n.key,n.num+' · '+n.title,n.author+' · '+n.stage+' · '+n.date,n.body+' '+(n.commit||'')]),
+  ...people.map(p=>['writer-'+sign(p.name),p.name,'Studio · '+p.role,p.body]),
+  ...tags.map(t=>['git-'+t.id,t.name+' · '+t.title,'Release · '+t.id,'']),
   ...commits.map(c=>['git-'+c.id,c.title,'Commit '+c.id+' · '+c.date,'']),
   ...pictures.map(p=>['p'+p.id,p.alt,'Screenshot '+pad(p.id+1),p.src])];
 const splitIndex=Math.max(1,pictures.findLastIndex(p=>p.src.includes('parade')));
@@ -114,7 +138,7 @@ const archiveMD=[
   'The sequence follows the times on the bylines. Each hash identifies the commit that first added the manuscript. Run `node tools/press.js` to refresh both indexes.','',
   '| No. | Chapter | Byline | Written | Milestone | First filed |','|---|---|---|---|---|---|',
   ...notes.map(n=>`| ${n.num} | [${n.title}](chronicles/${n.src}) | ${n.author} | ${n.date} | ${n.stage} | ${n.commit||'—'} |`),
-  '','## Releases','',...tags.map(t=>'- **'+t.name+'** · '+t.title+' · '+t.id),
+  ...(tags.length?['','## Releases','',...tags.map(t=>'- **'+t.name+'** · '+t.title+' · '+t.id)]:[]),
   '','## Contributors','',...people.map(p=>'- ['+p.name+'](chronicles/'+p.src+') · '+p.role),
   '','## Screenshots','',...pictures.map(p=>'- ['+p.alt+'](chronicles/'+p.src+')'),
   '','## Experiments','',...ideaFiles.map(p=>'- ['+p.slice(12)+'](chronicles/'+p+')'),''].join('\n');
@@ -146,17 +170,17 @@ font:600 11px/1.45 var(--m);text-transform:uppercase;letter-spacing:1.1px}
 .eyebrow{display:flex;align-items:center;gap:12px}
 .eyebrow:before{content:"";width:26px;border-bottom:2px solid}
 h1,h2,h3{font-family:var(--book);font-weight:400}
-h1{font-size:clamp(68px,10.2vw,155px);line-height:.87;letter-spacing:-.078em;margin:.18em 0 .17em -.045em}
-h1 i{font-weight:400;letter-spacing:-.069em}
+h1{font-size:clamp(68px,10.2vw,155px);line-height:.87;letter-spacing:-.045em;margin:.18em 0 .17em -.045em}
+h1 i{font-weight:400;letter-spacing:-.047em}
 h1 em{color:var(--red)}
 .deck{font:clamp(17px,1.52vw,24px)/1.46 var(--book);max-width:33ch;letter-spacing:-.018em;color:var(--copy)}
 .read{font-size:12px;gap:22px;margin-top:clamp(22px,2.4vw,36px);width:max-content;padding-bottom:7px;border-bottom:2px solid var(--red)}
 .read span{font:23px/.9 var(--s);color:var(--red)}
-.image{display:block;position:relative;cursor:zoom-in;background:#d0d8cc;overflow:hidden}
+.image{display:block;position:relative;cursor:zoom-in;background:#d0d8cc;overflow:hidden}.image img{height:auto}
 .image:after{content:"+";font:26px/1 var(--s);position:absolute;bottom:12px;right:12px;background:var(--ink);color:white;padding:4px 10px 7px;border-radius:50%;opacity:0;transition:opacity .15s}
 .image:is(:hover,:focus-visible):after{opacity:1}
 .cover{position:relative}
-.cover img{aspect-ratio:1.46;object-fit:cover}
+.cover img{aspect-ratio:1.46;object-fit:cover;transform:scale(1.05)}
 .jacket{background:var(--red);color:#fff6e1;position:absolute;top:0;left:0;padding:8px 13px;pointer-events:none}
 figcaption,.mini,.info time{font-size:11px;color:var(--soft);font-weight:500;letter-spacing:.5px}
 figcaption{padding-top:10px;line-height:1.55;text-transform:none}
@@ -185,7 +209,7 @@ aside .row{padding-bottom:16px;gap:8px}
 .serial{display:flex;gap:12px;align-items:center}
 .code{background:var(--red);padding:5px 8px 4px;color:#fff;white-space:nowrap;font-size:12px}
 .chapter{margin-bottom:65px}
-.chapter h3{font-size:clamp(43px,4.7vw,68px);letter-spacing:-.052em;line-height:1.02;margin:22px 0}
+.chapter h3{font-size:clamp(43px,4.7vw,68px);letter-spacing:-.035em;line-height:1.02;margin:22px 0}
 .info,.chapter footer{gap:10px;flex-wrap:wrap;line-height:1.5;font-size:14px}
 .info{border-bottom:1px solid var(--edge);padding-bottom:18px}
 .chapter footer{border-block:1px solid var(--edge);padding:15px 0;color:var(--soft);font-size:13px}
@@ -194,6 +218,7 @@ aside .row{padding-bottom:16px;gap:8px}
 .copy p,.copy figure,.copy ul,.copy h4{margin:1.15em 0}
 .copy a:not(.image),.bio a{text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--red)}
 .copy p:first-of-type:first-letter{float:left;font:3.7em/.87 var(--book);padding:.075em .085em 0 0;color:var(--red)}
+.copy img{height:auto}
 .copy code,.bio code{font:.8em var(--m);color:var(--red)}
 .hash{font:500 12px var(--m);color:var(--red);text-transform:lowercase;letter-spacing:0}
 .section>.row{border-top:3px solid var(--ink);padding:20px 0 30px;gap:14px;align-items:baseline;flex-wrap:wrap}
@@ -304,7 +329,7 @@ dialog::backdrop{background:rgba(10,23,26,.8)}
 const cover=pictures[0];
 const mapline=read('game/atlas.js').match(/function lot\([^]*?\n\}/)?.[0]||'';
 const options=pictures.map(p=>`<option value="${p.id}">${pad(p.id+1)} · ${esc(p.alt)}</option>`).join('');
-const dates=notes.map(n=>n.date.slice(0,10));
+const playLink=fs.existsSync(path.join(root,'Last Bus Home.html'))?'<a href="../Last%20Bus%20Home.html">Open the game ↗</a>':'';
 const page=`<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light"><title>Last Bus Home — A developer’s diary · Mill Weir Studio</title><style>${styles}</style></head>
@@ -319,7 +344,7 @@ Mill Weir Studio</a>
 <section class="hero">
 <div><div class="eyebrow">A developer’s diary</div>
 <h1>Last Bus<br> <i>Home</i><em>.</em></h1>
-<p class="deck">Rebuilding a student journey through Warwickshire in the autumn of 2018. A game in the making, told by the team who made it.</p>
+<p class="deck">How we turned a student commute from Leamington Spa to the University of Warwick into a game set in autumn 2018.</p>
 <a href="#${notes[0].key}" class="read">Start reading <span>↓</span></a></div>
 ${cover?`<figure class="cover">${pic(cover,'',false)}<span class="jacket">Frame 001</span><figcaption>${esc(cover.alt)}<span>${esc(firstIn[cover.src])}</span></figcaption></figure>`:''}
 </section>
@@ -361,7 +386,7 @@ ${cover?`<figure class="cover">${pic(cover,'',false)}<span class="jacket">Frame 
  <p class="bio">Edition compiled from the working tree at ${hash(commits.at(-1)?.id)}. The timetable follows the authors’ timestamps. “First filed” identifies the commit that added each manuscript.</p>
  <ul class="log">${commits.map(c=>`<li id="git-${c.id}">${hash(c.id)}<time>${esc(c.date)}</time><span>${esc(c.title)}</span></li>`).join('')}</ul>
 </section></main>
-<footer class="end"><div class="wrap row"><strong>Mill Weir Studio</strong><a href="#front">Back to the cover ↑</a></div></footer>
+<footer class="end"><div class="wrap row"><strong>Mill Weir Studio</strong>${playLink}<a href="#front">Back to the cover ↑</a></div></footer>
 <dialog id="finder" aria-label="Search archive">
  <div class="bar">Search the archive<button aria-label="Close">×</button></div>
  <input id="search" type="search" aria-label="Search full text" placeholder="Title, author or keyword" autocomplete="off">
@@ -382,7 +407,7 @@ function find(){
  const words=query.value.toLowerCase().trim().split(/\\s+/);
  const match=catalog.filter(r=>words.every(w=>r.join(' ').toLowerCase().includes(w)));
  results.replaceChildren();
- $('#count').textContent=match.length?match.length+' matches':'No matches. Try another spelling or a shorter phrase.';
+ $('#count').textContent=match.length?match.length+(match.length===1?' match':' matches'):'No matches. Try another spelling or a shorter phrase.';
  for(const [id,title,meta,body] of match){
    const a=document.createElement('a'),s=document.createElement('span');
    a.href='#'+id;a.textContent=title;s.textContent=meta;a.append(s);
@@ -437,7 +462,20 @@ $('#jump').onchange=e=>location.hash=e.target.value;
 addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(progress)}},{passive:true});
 progress();
 </script></body></html>`;
+// Spot transcription errors while the author can still fix the source.
+const markup=page.split('<script>')[0], targets=new Set();
+for(const [,id] of markup.matchAll(/\bid="([^"]+)"/g)){
+  if(targets.has(id))console.warn('Duplicate anchor',id);
+  targets.add(id)
+}
+for(const [,url] of markup.matchAll(/\b(?:href|src)="([^"]+)"/g)){
+  if(url.startsWith('#')){
+    if(!targets.has(url.slice(1)))console.warn('Missing bookmark',url);
+  } else if(!fs.existsSync(path.join(books,decodeURI(url.split(/[?#]/)[0])))){
+    console.warn('Missing local file',url);
+  }
+}
 fs.writeFileSync(path.join(books,'index.html'),page);
 fs.writeFileSync(path.join(root,'CHRONICLES.md'),archiveMD);
-console.log('Published',notes.length,'chapters,',pictures.length,'screens,',commits.length,'commits and',people.length,'profiles.');
+console.log('Published',notes.length,'chapters,',pictures.length,pictures.length===1?'frame,':'frames,',commits.length,'commits and',people.length,'profiles.');
 

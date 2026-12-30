@@ -2,7 +2,7 @@
    The timetable and route variants are fictional interpretations for the game. */
 (() => {
 'use strict';
-const {abs,min,max,sin,cos,hypot,atan2,PI}=Math;
+const {abs,min,max,sin,cos,atan2,PI,floor}=Math;
 const cars=[],platforms=[],runs=[];
 const sq=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2;
 const clamp=(v,lo=0,hi=1)=>min(hi,max(lo,v));
@@ -47,6 +47,11 @@ function compile(line,names,graph,route){
   function arrive(e,s,name){
     const kerb=e.road.width/2;
     const platform={...e.point(s+4.2,kerb+1.32),yaw:e.yaw+PI/2,name,lines:[line.name]};
+    // Keep the glazed roof clear of streetlamp columns. A bus can pull a
+    // little beyond the shelter so its front doors open onto free pavement.
+    if(window.world?.lights.some(([x,,z])=>(x-platform.x)**2+(z-platform.z)**2<8)){
+      platform.x-=3.2*e.dx;platform.z-=3.2*e.dz;
+    }
     calls.push({name,s:length,platform});
   }
   for(let i=0;i<edges.length;i++){
@@ -88,9 +93,16 @@ function compile(line,names,graph,route){
   // On a narrow street a person standing in the aisle will feel the driver
   // pull right before passing a parked car. Plan the entire manoeuvre here,
   // shoulders and rear overhang included, rather than swerve at the bumper.
+  const bins=new Map();
+  for(let i=1;i<points.length-1;i++){
+    const k=floor(points[i].x/49)*10000+floor(points[i].z/49);
+    if(!bins.has(k))bins.set(k,[]);
+    bins.get(k).push(i);
+  }
   for(const car of window.world?.parked||[]){
     const X=cos(car.yaw),Z=sin(car.yaw),reach=cast.size(car.type)[0]/2+1.52;
-    for(let i=1;i<points.length-1;i++){
+    const bin=floor(car.x/49)*10000+floor(car.z/49);
+    for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)for(const i of bins.get(bin+u*10000+v)||[]){
       const p=points[i],x=p.x-car.x,z=p.z-car.z;
       if(abs(x)>25||abs(z)>25)continue;
       const side=x*X+z*Z,ahead=abs(x*Z-z*X);
@@ -131,7 +143,7 @@ function place(c,s){
 function departure(c,run,i,s=run.calls[i].s){
   const stop=run.calls[i],start=s===stop.s;
   Object.assign(c,{type:'bus',run,route:run.line,steer:0,spin:0,roll:0,brake:true,speed:0,
-    boarded:false,arrived:false,waiting:false,hold:start?5:0,next:i+1,
+    boarded:false,arrived:false,waiting:false,interior:false,hold:start?5:0,next:i+1,
     destination:run.calls.at(-1).name,stopName:start?stop.name:'',nextStop:run.calls[i+1]?.name,
     target:null,exit:null,color:run.line==='11'?0xbfdad6:0xede7d8});
   place(c,s);
@@ -263,10 +275,51 @@ function update(dt,ctx){
   const steps=Math.ceil(dt*20);
   for(let i=0;i<steps;i++)for(const c of cars)step(c,dt/steps,ctx);
 }
+// Front left upstairs. The screen is open geometry so the actual street
+// remains visible. Eye relative to the body is (-.56, 3.48, -3.93).
+function upperDeck(c){
+  const {box:B,cyl:C,sign:S,push:T,pop:P}=G;
+  const rail=0xe9ac26,rubber=0x1b2428,blue=0x233c58,ceiling=0xaca89a;
+  T(c.x,0,c.z,c.yaw);
+  B(0,2.47,0,2.52,.15,10.7,0x303337,'cloth');
+  B(0,4.15,0,2.52,.16,10.7,ceiling);
+  B(0,4.03,-5.24,2.5,.19,.18,rubber);
+  B(0,2.67,-5.25,2.5,.43,.21,blue);
+  B(0,2.906,-5.14,2.48,.053,.37,rubber);
+  B(0,2.96,-5.28,2.5,.058,.042,rubber);
+  B(0,3.088,-5.08,2.47,.018,.018,0x925621,'metal');
+  C(0,3.095,-5.08,0.036,2.49,.036,rail,'metal',0,0,PI/2);
+  B(0,3.471,-5.30,.035,1.04,.036,rubber);
+  B(0,3.31,5.26,2.5,1.6,.13,blue);
+  S(-.54,2.798,-5.139,.696,.115,'NO STANDING UPSTAIRS',0xf0e8d5,0x85251a,PI);
+  S(.63,2.798,-5.139,.8,.115,(c.nextStop?'Next stop  •  '+c.nextStop:'Terminus'),rubber,0xffb545,PI);
+  for(const k of [-1,1]){
+    B(k*1.221,2.72,0,.072,.44,10.56,blue);
+    B(k*1.208,3.997,0,.107,.136,10.58,rubber);
+    B(k*1.213,2.96,0,.113,.075,10.58,rubber);
+    B(k*1.159,3.437,-5.19,.167,1.16,.203,rubber,'plain',-k*.31);
+    B(k*1.078,3.437,-5.187,.027,1.16,.071,blue);
+    C(k*1.153,3.094,.035,.035,10.25,.036,rail,'metal',0,PI/2);
+    B(k*.724,4.055,.1,.097,.035,9.5,0xfff4d8,'lamp');
+    for(let j=0;j<6;j++){
+      const z=-3.39+j*1.51;
+      B(k*1.219,3.443,z,.07,1.074,.095,rubber);
+      C(k*.273,3.695,z,.039,.79,.039,rail,'metal');
+      for(const pair of [0,1]){
+        const x=k*(.48+pair*.46);
+        B(x,2.86,z,.441,.137,.48,blue,'cloth');
+        B(x,3.083,z+.229,.437,.616,.128,0x38566b,'cloth',0,.11);
+        B(x,3.365,z+.263,.443,.067,.13,rail);
+      }
+    }
+  }
+  P();
+}
 function draw(ctx){
   for(const c of cars){
     const d=sq(c,ctx);
-    if(d<230**2)cast.car(c,d<46**2?0:d<114**2?1:2);
+    if(c.interior&&c.boarded)upperDeck(c);
+    else if(d<230**2)cast.car(c,d<46**2?0:d<114**2?1:2);
   }
 }
 window.bus={init,update,draw,cars,platforms,call,nearest,finish};

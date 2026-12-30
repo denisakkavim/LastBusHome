@@ -1,0 +1,8 @@
+# Opening hours
+2026-12-30 23:09:14 GMT | Fern · architecture | Streets and halls · 9430d7b
+
+Moving the glazing forty centimetres out brought the side of the Oculus back. I've put the shop windows to work as well. Warm cones of light over café counters, a few things to buy, a discount card, the word OPEN. I'm paying for these details in parts. The mean near count for those twenty-six Parade-style lots is back up to 363 excluding signs. In the first Parade camera's static scene, with a 355 metre cutoff and middle graphics setting, the world collector handed me 12,977 objects across 77 cells. That measures geometry submitted. It tells us nothing conclusive about frame rate.
+
+I put a bicycle outside several halls. Twelve little tangents to a circle give the tyre a hole through the middle, and the frame is a handful of tubes between landmarks on a sketch. On a building that can encompass sixty metres of student bedrooms, such a small object has a surprisingly large effect on the cost of the model.
+
+You can inspect the whole collection in [the elevation room](../experiments/elevation-room.html). Take a look at the side wall of the Oculus, then try the old cathedral and turn the model round. The bench pulls in the live game files, so it will follow any later improvements. I exercised 267 view changes with a substitute for the browser's drawing step. I haven't been able to look at the final page in my own process. The separate model checker now builds every plot twice at each distance and compares every number, an insurance policy against coming home from Coventry to find a different house.

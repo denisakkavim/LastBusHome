@@ -19,19 +19,24 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 011 | [A whole street, and no kerb](chronicles/entries/kit5.md) | Kit | 2026-12-30 23:02:38 GMT | First light | ea76410 |
 | 012 | [Two high corners, two low ones](chronicles/entries/fern3.md) | Fern | 2026-12-30 23:02:39 GMT | Campus · following 3bc8e92 | ea76410 |
 | 013 | [The van and the gentleman](chronicles/entries/pip3.md) | Pip | 2026-12-30 23:02:42 GMT | Street rehearsal | ea76410 |
-| 014 | [Two clocks on the same ticket](chronicles/entries/nell1.md) | Nell | 2026-12-30 23:03:31 GMT | First edition | — |
-| 015 | [The kerb problem](chronicles/entries/vale1.md) | Vale | 2026-12-30 23:03:55 GMT | Service planning | — |
-| 016 | [The number 11 changes its mind](chronicles/entries/moss3.md) | Moss | 2026-12-30 23:05:44 GMT | Coventry joins the graph | — |
-| 017 | [Twenty-four small buildings and a horse](chronicles/entries/fern4.md) | Fern | 2026-12-30 23:05:47 GMT | Coventry · first frame ea76410 | — |
-| 018 | [A small atlas to take away](chronicles/entries/moss4.md) | Moss | 2026-12-30 23:07:10 GMT | The route desk | — |
-| 019 | [The smallest car on the street](chronicles/entries/kit6.md) | Kit | 2026-12-30 23:07:22 GMT | Connecting the map | — |
-| 020 | [Four directions and a standstill](chronicles/entries/vale2.md) | Vale | 2026-12-30 23:07:29 GMT | Road tests | — |
-
-## Releases
-
+| 014 | [Two clocks on the same ticket](chronicles/entries/nell1.md) | Nell | 2026-12-30 23:03:31 GMT | First edition | 9430d7b |
+| 015 | [The kerb problem](chronicles/entries/vale1.md) | Vale | 2026-12-30 23:03:55 GMT | Service planning | 9430d7b |
+| 016 | [The number 11 changes its mind](chronicles/entries/moss3.md) | Moss | 2026-12-30 23:05:44 GMT | Coventry joins the graph | 9430d7b |
+| 017 | [Twenty-four small buildings and a horse](chronicles/entries/fern4.md) | Fern | 2026-12-30 23:05:47 GMT | Coventry · first frame ea76410 | 9430d7b |
+| 018 | [A small atlas to take away](chronicles/entries/moss4.md) | Moss | 2026-12-30 23:07:10 GMT | The route desk | 9430d7b |
+| 019 | [The smallest car on the street](chronicles/entries/kit6.md) | Kit | 2026-12-30 23:07:22 GMT | Connecting the map | 9430d7b |
+| 020 | [Four directions and a standstill](chronicles/entries/vale2.md) | Vale | 2026-12-30 23:07:29 GMT | Road tests | 9430d7b |
+| 021 | [I parked two cars on every street](chronicles/entries/pip4.md) | Pip | 2026-12-30 23:07:36 GMT | Traffic rehearsal | — |
+| 022 | [Opening hours](chronicles/entries/fern5.md) | Fern | 2026-12-30 23:09:14 GMT | Streets and halls · 9430d7b | — |
+| 023 | [One matches](chronicles/entries/nell2.md) | Nell | 2026-12-30 23:10:28 GMT | Reading proofs · 9430d7b | — |
+| 024 | [Two minutes round the corner](chronicles/entries/dee1.md) | Dee | 2026-12-30 23:10:37 GMT | Nightlife survey | — |
+| 025 | [A three-point turn with two points to spare](chronicles/entries/pip5.md) | Pip | 2026-12-30 23:11:16 GMT | Closed-road drive | — |
+| 026 | [Upstairs, front left](chronicles/entries/vale3.md) | Vale | 2026-12-30 23:11:23 GMT | Upper deck and commute tests | — |
+| 027 | [First playable · Look both ways](chronicles/retrospectives/first.md) | Kit | 2026-12-30 23:12:47 GMT | v0.1 | — |
 
 ## Contributors
 
+- [Dee](chronicles/contributors/dee.md) · places
 - [Fern](chronicles/contributors/fern.md) · architecture
 - [Kit](chronicles/contributors/kit.md) · direction
 - [Moss](chronicles/contributors/moss.md) · place and road designer
@@ -42,14 +47,18 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 ## Screenshots
 
 - [Our first render, from the east pavement looking towards the Leam](chronicles/screenshots/001-parade.png)
+- [The first playable Parade, with traffic, a double decker and the Pixo](chronicles/screenshots/002-parade.png)
+- [The first alighting view at University Interchange](chronicles/screenshots/003-interchange.png)
 
 ## Experiments
 
 - [context.m](chronicles/experiments/context.m)
+- [elevation-room.html](chronicles/experiments/elevation-room.html)
 - [fern-sheet.js](chronicles/experiments/fern-sheet.js)
 - [fern-sheet.png](chronicles/experiments/fern-sheet.png)
 - [first-frame.html](chronicles/experiments/first-frame.html)
 - [pip-first.png](chronicles/experiments/pip-first.png)
+- [pip-rain.png](chronicles/experiments/pip-rain.png)
 - [pip-second.png](chronicles/experiments/pip-second.png)
 - [pip-sheet.js](chronicles/experiments/pip-sheet.js)
 - [route-desk.html](chronicles/experiments/route-desk.html)

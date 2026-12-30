@@ -42,9 +42,10 @@ function render(slot,height,scale,fn){
   }
  }
 }
+const rain=process.argv.includes('--rain');
 for(let j=0;j<3;j++){
- render(j,338,170,()=>cast.person({x:0,z:0,y:0,yaw:[3.54,-.25,1.64][j],phase:[2,3.8,.72][j],speed:[1.4,3,6][j],seed:9123,player:true}));
- render(j,638,[96,92,80][j],()=>cast.car({type:['hatch','taxi','van'][j],x:0,z:0,yaw:[4.19,-.68,2.41][j],lights:true,seed:617}));
+ render(j,338,rain?145:170,()=>cast.person({x:0,z:0,y:0,yaw:[3.54,-.25,1.64][j],phase:[2,3.8,.72][j],speed:[1.4,3,6][j],seed:9123,player:true,umbrella:rain}));
+ render(j,638,[96,92,80][j],()=>cast.car({type:(rain?['pixo','pixo','van']:['hatch','taxi','van'])[j],color:rain&&j<2?0xdf2726:undefined,service:rain?'medical':'',x:0,z:0,yaw:[4.19,-.68,2.41][j],lights:true,seed:617}));
  render(j,1098,[68,159,177][j],()=>j===0?cast.car({type:'bus',x:0,z:0,yaw:3.527,lights:true}):cast.person({x:0,z:0,y:0,yaw:2.641,phase:2,speed:1.4,seed:76152+j,umbrella:j===1}));
 }
 function int(x){const b=Buffer.alloc(4);b.writeUInt32BE(x);return b}

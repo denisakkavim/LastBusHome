@@ -168,7 +168,8 @@ for(const s of segments){
     }
   }
 }
-for(let i=parked.length-1;i>=0;i--)if(A.stops.some(p=>dist(p,parked[i])<35))parked.splice(i,1);
+for(let i=parked.length-1;i>=0;i--)if(A.stops.some(p=>dist(p,parked[i])<35)||narrow(parked[i]))parked.splice(i,1);
+function narrow(p){const s=nearestRoad(p.x,p.z,false).road;return s&&s.w<=8.1&&cos(s.yaw-p.yaw)>0}
 parked.unshift({x:4.42,z:-127,yaw:PI,seed:3,speed:0,type:'pixo',color:0xdf2726,parked:true},
   {x:-4.42,z:-122,yaw:0,seed:6,speed:0,type:'estate',parked:true});
 for(let [polys,kind] of [[A.water,'water'],[A.parks,'park'],[A.fields,'field']]){
