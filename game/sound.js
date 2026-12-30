@@ -70,7 +70,7 @@ function update(dt){
   let a=S.focus(),c=S.car||S.passenger,v=abs(a.speed||0),r=S.rain;
   change(out.gain,S.volume*(S.panel?.24:.74),.09);
   let wet=atlas.pois.filter(p=>p.kind==='river'||p.kind==='garden').reduce((n,p)=>min(n,world.dist(a,p)),300);
-  const zone=S.zone?.sound||S.room?.sound,inside=!!S.room;
+  const zone=S.zone?.sound||S.room?.sound,inside=!!S.room&&!S.room.openAir;
   const packed=['cafe','club','pub'].includes(zone), club=zone==='club';
   change(murmur.gain,packed?(club?.31:.213):0);change(roomTone.gain,inside?(packed?.25:.07):0);
   if(inside&&(chatter-=dt)<0){

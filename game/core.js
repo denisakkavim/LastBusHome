@@ -175,7 +175,7 @@ function update(dt){
     p.phase+=2*PI*dt*p.speed/(1.55+.25*max(0,p.speed-2));
     const floor=rooms.walk(S,gas);
     p.y+=((floor??world.surface(p.x,p.z))-p.y)*min(1,dt*19);
-    p.umbrella=!S.room&&S.rain>.62&&p.speed<4
+    p.umbrella=(!S.room||S.room.openAir)&&S.rain>.62&&p.speed<4
   }
   bus.update(dt,ctx);
   cast.update(dt,{...ctx,nearby:S.local.concat(bus.cars.filter(o=>dist(o,a)<250))});

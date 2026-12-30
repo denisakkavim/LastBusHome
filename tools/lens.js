@@ -133,7 +133,7 @@ if(game.query.has('room')||game.query.has('interiors')){
         S.detail=2;step(3);S.render();capture();return
       }
       S.render();
-      if(!S.stats.parts||S.view.rain||S.renderer.gl.getError())throw Error('Failed scene '+a.name);
+      if(!S.stats.parts||!a.openAir&&S.view.rain||S.renderer.gl.getError())throw Error('Failed scene '+a.name);
       S.yaw=a.yaw;S.keys.add('KeyW');step(65);S.keys.clear();
       if(S.room)throw Error('No exit '+a.name);
       done.push(g.name)

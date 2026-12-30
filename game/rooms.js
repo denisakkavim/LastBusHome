@@ -151,7 +151,7 @@ function plan(S,ctx){
 function view(S,v){
   const a=S.room||all.find(a=>a.seamless&&world.dist(a,v)<27);
   if(!a)return;
-  if(S.room){v.rain=0;v.indoor=a.seamless?.76:1}
+  if(S.room&&!S.room.openAir){v.rain=0;v.indoor=a.seamless?.76:1}
   v.lights=[...a.lamps,...(v.lights||[])].slice(0,12)
 }
 window.rooms={add,all,gates,setup,local,worldPoint,wall,groups,actors,reset,walk,street,inspect,use,plan,view};

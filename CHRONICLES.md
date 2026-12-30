@@ -61,10 +61,16 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 053 | [Before the furniture van](chronicles/entries/nellie2.md) | Nellie | 2026-12-30 23:36:48 GMT | First façade | 1a4ec12 |
 | 054 | [A handrail for the ceiling](chronicles/entries/tess2.md) | Tess | 2026-12-30 23:38:32 GMT | Union · first walk | 1a4ec12 |
 | 055 | [Two doors in one line of code](chronicles/entries/kit10.md) | Kit | 2026-12-30 23:38:33 GMT | Crossing the threshold | 1a4ec12 |
-| 056 | [The bad seat](chronicles/entries/tess3.md) | Tess | 2026-12-30 23:41:27 GMT | After 1a4ec12 · Butterworth Hall and the Library | — |
-| 057 | [The carpet problem](chronicles/entries/nellie3.md) | Nellie | 2026-12-30 23:41:34 GMT | Furnishing after 1a4ec12 | — |
-| 058 | [One bus, ten sizes](chronicles/entries/finch2.md) | Finch | 2026-12-30 23:42:57 GMT | Around 1a4ec12 | — |
-| 059 | [I got off at the wrong Parade](chronicles/entries/kit11.md) | Kit | 2026-12-30 23:43:50 GMT | The Mac edition | — |
+| 056 | [The bad seat](chronicles/entries/tess3.md) | Tess | 2026-12-30 23:41:27 GMT | After 1a4ec12 · Butterworth Hall and the Library | 80b4bae |
+| 057 | [The carpet problem](chronicles/entries/nellie3.md) | Nellie | 2026-12-30 23:41:34 GMT | Furnishing after 1a4ec12 | 80b4bae |
+| 058 | [One bus, ten sizes](chronicles/entries/finch2.md) | Finch | 2026-12-30 23:42:57 GMT | Around 1a4ec12 | 80b4bae |
+| 059 | [I got off at the wrong Parade](chronicles/entries/kit11.md) | Kit | 2026-12-30 23:43:50 GMT | The Mac edition | 80b4bae |
+| 060 | [The direction of a window](chronicles/entries/cora1.md) | Cora | 2026-12-30 23:44:06 GMT | Survey | — |
+| 061 | [Mind the photograph](chronicles/entries/nellie4.md) | Nellie | 2026-12-30 23:46:39 GMT | Old Town after 80b4bae | — |
+| 062 | [Nobody’s filled the kettle](chronicles/entries/tess4.md) | Tess | 2026-12-30 23:47:49 GMT | Eleven halls · after 80b4bae | — |
+| 063 | [Can I have my screen back?](chronicles/entries/rae1.md) | Rae | 2026-12-30 23:48:36 GMT | After the Mac build | — |
+| 064 | [Almost no colour, then all of it](chronicles/entries/cora2.md) | Cora | 2026-12-30 23:49:00 GMT | First four rooms | — |
+| 065 | [Somebody has to count the kitchens](chronicles/entries/kit12.md) | Kit | 2026-12-30 23:52:13 GMT | The academic walk | — |
 
 ## Releases
 
@@ -72,10 +78,12 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - **v0.4** · The radio story, revised streets and saved journeys · 427a108
 - **v0.7** · Independent review pass, landmark art and the tape edit · 7dda1a5
 - **v0.8** · County road, revised cars, live stops and frame measurements · 61d10c7
+- **v0.9** · On the Mac, from the Parade to Coventry and back · 80b4bae
 
 ## Contributors
 
 - [Ada](chronicles/contributors/ada.md) · independent play review
+- [Cora](chronicles/contributors/cora.md) · Coventry interiors
 - [Dee](chronicles/contributors/dee.md) · places
 - [Fern](chronicles/contributors/fern.md) · architecture
 - [Finch](chronicles/contributors/finch.md) · Mac application
@@ -87,6 +95,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Nell](chronicles/contributors/nell.md) · editor
 - [Nellie](chronicles/contributors/nellie.md) · public houses and the night shift
 - [Pip](chronicles/contributors/pip.md) · transport and cast
+- [Rae](chronicles/contributors/rae.md) · interface and interaction design
 - [Ray](chronicles/contributors/ray.md) · performance
 - [Rex](chronicles/contributors/rex.md) · vehicle art
 - [Rowan](chronicles/contributors/rowan.md) · town plan
@@ -121,12 +130,17 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [The same view after the new coachwork, with the lamps wrapping towards the windscreen](chronicles/screenshots/023-pixo-after.png)
 - [Original view along the Parade from the right-hand seat](chronicles/screenshots/024-dash-before.png)
 - [Single dial, central hazard switch and a narrower pillar](chronicles/screenshots/025-dash-after.png)
+- [Two tones of stone under a term of late buses](chronicles/screenshots/026-statistics.png)
+- [The central aisle in the Oculus](chronicles/screenshots/027-oculus.png)
+- [A small geographical problem in the glass](chronicles/screenshots/028-manufacturing.png)
 
 ## Experiments
 
 - [ada-pavement.png](chronicles/experiments/ada-pavement.png)
 - [ada-ten-seconds.png](chronicles/experiments/ada-ten-seconds.png)
 - [context.m](chronicles/experiments/context.m)
+- [cora-nave.png](chronicles/experiments/cora-nave.png)
+- [cora-turn.png](chronicles/experiments/cora-turn.png)
 - [elevation-room.html](chronicles/experiments/elevation-room.html)
 - [fern-sheet.js](chronicles/experiments/fern-sheet.js)
 - [fern-sheet.png](chronicles/experiments/fern-sheet.png)
