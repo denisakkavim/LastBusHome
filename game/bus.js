@@ -1,0 +1,273 @@
+/* Local services. A stop belongs to a graph vertex, the doors open at a kerb.
+   The timetable and route variants are fictional interpretations for the game. */
+(() => {
+'use strict';
+const {abs,min,max,sin,cos,hypot,atan2,PI}=Math;
+const cars=[],platforms=[],runs=[];
+const sq=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2;
+const clamp=(v,lo=0,hi=1)=>min(hi,max(lo,v));
+const smooth=t=>t*t*(3-2*t);
+const driverLength=5.35;
+const key=p=>p.x+','+p.z;
+let serial=0;
+
+// Compile both directions independently. Reversing a list of coordinates
+// would put a return service anti-clockwise on each of Moss's roundabouts.
+function compile(line,names,graph,route){
+  const stops=names.map(name=>atlas.stops.find(s=>s.name===name));
+  const calls=[],gates=[],points=[],path=[],edges=[],at=new Map();
+  const east=graph.find(n=>n.x===1596&&n.z===-5694);
+  const lights=new Set(atlas.signals.map(p=>p.join(',')));
+  let length=0;
+  for(let i=1;i<stops.length;i++){
+    const a=stops[i-1],b=stops[i];
+    // The shortest legs backtrack west of Coventry Station. The bus carries
+    // on under the Ring Road to St Johns, serving the station from both ends.
+    const via=east&&[a.name,b.name].includes('Coventry Station')&&[a.name,b.name].includes('High Street');
+    const leg=via?route(a,east,true).slice(0,-1).concat(route(east,b,true)):route(a,b,true);
+    if(leg.length<2)throw Error('Missing bus route '+a.name+' to '+b.name);
+    path.push(...leg.slice(i===1?0:1));at.set(path.length-1,b.name);
+  }
+  for(let i=1;i<path.length;i++){
+    const a=path[i-1],b=path[i];
+    const {road,len}=a.edges.find(e=>e.to===b&&e.road.kind!=='path');
+    const dx=(b.x-a.x)/len,dz=(b.z-a.z)/len;
+    const ring=road.kind==='roundabout',motor=road.kind==='motorway';
+    const lane=ring?0:motor?road.width*.36:min(2.15,road.width*.215);
+    const speed=ring?6.1:motor?19:road.kind==='rural'?17.1:road.width>=9?11.8:10;
+    const point=(s,l=lane)=>({x:a.x+dx*s+dz*l,z:a.z+dz*s-dx*l});
+    edges.push({a,b,len,lane,speed,road,point,dx,dz,yaw:atan2(dx,-dz),ring});
+  }
+  function put(p,v){
+    const prev=points[points.length-1],d=prev?Math.sqrt(sq(p,prev)):0;
+    if(prev&&d<.001)return;
+    length+=d;points.push({...p,s:length,v});
+  }
+  function junction(n){return n.edges.filter(e=>e.road.kind!=='path').length>2}
+  function arrive(e,s,name){
+    const kerb=e.road.width/2;
+    const platform={...e.point(s+4.2,kerb+1.32),yaw:e.yaw+PI/2,name,lines:[line.name]};
+    calls.push({name,s:length,platform});
+  }
+  for(let i=0;i<edges.length;i++){
+    const e=edges[i],prev=edges[i-1],next=edges[i+1],endName=at.get(i+1);
+    const {len,point,speed,road}=e;
+    const cut=(a,b)=>min(a.len*.37,b.len*.37,a.ring&&b.ring?3.45:10.5);
+    const first=i===0;
+    const start=first?(junction(e.a)?10.8:1.2):cut(prev,e);
+    const end=next?len-cut(e,next):len;
+    const stop=endName?min(end,len-(junction(e.b)?18:next?10.5:6)):Infinity;
+    const berth=road.width/2-1.47;
+    const finish=next?end:stop;
+    const breakpoints=[start];
+    if(stop<finish)breakpoints.push(stop);
+    breakpoints.push(finish);
+    if(first){put(point(start,berth),speed);arrive(e,start,names[0])}
+    for(let j=1;j<breakpoints.length;j++){
+      const from=breakpoints[j-1],to=breakpoints[j],steps=Math.ceil((to-from)/2);
+      for(let k=1;k<=steps;k++){
+        const s=from+(to-from)*k/steps;
+        const pull=smooth(clamp(1-min(first?s-start:Infinity,abs(stop-s))/21));
+        put(point(s,e.lane+(berth-e.lane)*pull),speed);
+      }
+      if(to===stop)arrive(e,stop,endName);
+    }
+    if(!next)break;
+    const d=cut(e,next),u=points[points.length-1],v=next.point(d);
+    const chord=Math.sqrt(sq(u,v)),arm=chord*.38;
+    const dot=e.dx*next.dx+e.dz*next.dz;
+    const bend=min(e.speed,next.speed,dot<.58?4.25:dot<.91?7.4:18);
+    if(lights.has(key(e.b)))gates.push({node:e.b,s:length+d-8-driverLength,yaw:e.yaw});
+    for(let k=1;k<=10;k++){
+      const t=k*.1,r=1-t,p=3*r*r*t,q=3*r*t*t;
+      const cubic=(a,b,da,db)=>a*r*r*r+(a+da*arm)*p+(b-db*arm)*q+b*t*t*t;
+      put({x:cubic(u.x,v.x,e.dx,next.dx),z:cubic(u.z,v.z,e.dz,next.dz)},bend);
+    }
+  }
+  if(calls.length!==stops.length)throw Error('Unexpected stop order on '+line.name);
+  // On a narrow street a person standing in the aisle will feel the driver
+  // pull right before passing a parked car. Plan the entire manoeuvre here,
+  // shoulders and rear overhang included, rather than swerve at the bumper.
+  for(const car of window.world?.parked||[]){
+    const X=cos(car.yaw),Z=sin(car.yaw),reach=cast.size(car.type)[0]/2+1.52;
+    for(let i=1;i<points.length-1;i++){
+      const p=points[i],x=p.x-car.x,z=p.z-car.z;
+      if(abs(x)>25||abs(z)>25)continue;
+      const side=x*X+z*Z,ahead=abs(x*Z-z*X);
+      if(side<0||side>=reach||ahead>=22)continue;
+      const a=points[i-1],b=points[i+1];
+      if((b.x-a.x)*Z-(b.z-a.z)*X<.76*(b.s-a.s))continue;
+      const offset=(reach-side)*smooth(clamp((22-ahead)/14));
+      if(offset<=(p.offset||0))continue;
+      p.offset=offset;p.ox=offset*X;p.oz=offset*Z;
+    }
+  }
+  for(const p of points)if(p.offset){
+    p.x+=p.ox;p.z+=p.oz;
+    p.v=min(p.v,11.7-p.offset*3.5);
+  }
+  // Brake before reaching a tighter limit, never halfway through the bend.
+  for(let i=points.length-2;i>=0;i--){
+    const a=points[i],b=points[i+1];
+    a.v=min(a.v,Math.sqrt(b.v*b.v+4*(b.s-a.s)));
+  }
+  return {line:line.name,calls,gates,points,length};
+}
+function locate(run,s){
+  const p=run.points;
+  let lo=0,hi=p.length-1;
+  while(hi>lo+1){
+    const mid=(lo+hi)>>1;
+    if(p[mid].s<=s)lo=mid;else hi=mid;
+  }
+  const a=p[lo],b=p[hi],t=clamp((s-a.s)/(b.s-a.s));
+  return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,v:a.v};
+}
+function place(c,s){
+  const p=locate(c.run,s),a=locate(c.run,s-2.4),b=locate(c.run,s+2.4);
+  c.s=s;c.x=p.x;c.z=p.z;c.yaw=atan2(b.x-a.x,a.z-b.z);c.limit=p.v;
+  c.remaining=max(0,(c.target||c.run.calls.at(-1)).s-s);
+}
+function departure(c,run,i,s=run.calls[i].s){
+  const stop=run.calls[i],start=s===stop.s;
+  Object.assign(c,{type:'bus',run,route:run.line,steer:0,spin:0,roll:0,brake:true,speed:0,
+    boarded:false,arrived:false,waiting:false,hold:start?5:0,next:i+1,
+    destination:run.calls.at(-1).name,stopName:start?stop.name:'',nextStop:run.calls[i+1]?.name,
+    target:null,exit:null,color:run.line==='11'?0xbfdad6:0xede7d8});
+  place(c,s);
+  return c;
+}
+function spawn(run,i,s){
+  const c=departure({seed:5900+serial++},run,i,s);cars.push(c);return c
+}
+function init(graph,route){
+  cars.length=platforms.length=runs.length=serial=0;
+  for(const line of atlas.lines){
+    const out=compile(line,line.stops,graph,route);
+    const back=compile(line,line.stops.slice().reverse(),graph,route);
+    out.reverse=back;back.reverse=out;runs.push(out,back);
+    for(const call of out.calls){
+      const p=platforms.find(s=>s.name===call.name);
+      if(p)p.lines.push(line.name);
+      else platforms.push({...call.platform,lines:[line.name]});
+    }
+    for(const run of [out,back]){
+      const count=run.length>4500?4:3;
+      for(let i=0;i<count;i++){
+        const s=(i+(run===out?0:.34))*run.length/count;
+        const j=run.calls.findLastIndex(p=>p.s<=s);
+        spawn(run,j,s);
+      }
+    }
+    // A northbound service is coming down to the Parade stop on first load.
+    const p=out.calls.find(p=>p.name==='Parade');
+    if(p)spawn(out,out.calls.indexOf(p)-1,p.s-91);
+  }
+}
+function nearest(x,z){
+  let answer=null,d=Infinity;
+  for(const p of platforms){
+    const q=(p.x-x)**2+(p.z-z)**2;
+    if(q<d){answer=p;d=q}
+  }
+  return answer;
+}
+function call(platform,destination){
+  if(!platform)return null;
+  const name=typeof platform==='string'?platform:platform.name;
+  const dest=typeof destination==='string'?destination:destination?.name;
+  for(const run of runs){
+    const i=run.calls.findIndex(s=>s.name===name),j=run.calls.findIndex(s=>s.name===dest);
+    if(i<0||j<=i)continue;
+    const start=run.calls[i],loc=locate(run,start.s);
+    let c,best=Infinity;
+    // Reuse the nearest duty, including a bus already standing in the bay.
+    for(const o of cars){
+      if(o.run!==run||o.boarded)continue;
+      const d=sq(loc,o);
+      if(d<best){c=o;best=d}
+    }
+    c=c?departure(c,run,i):spawn(run,i);
+    c.target=run.calls[j];c.waiting=true;c.hold=1;
+    c.exit=c.target.platform;c.remaining=c.target.s-c.s;
+    return c
+  }
+  return null
+}
+function finish(c){
+  if(!c?.target)return false;
+  place(c,c.target.s);c.speed=0;c.brake=true;c.arrived=true;c.waiting=false;c.hold=6;
+  c.stopName=c.target.name;c.next=c.run.calls.indexOf(c.target)+1;
+  c.nextStop=c.run.calls[c.next]?.name;
+  return true
+}
+function step(c,dt,ctx){
+  c.lights=ctx.hour>16.55||ctx.hour<7.1||ctx.rain>.39;
+  if(c.waiting&&!c.boarded||c.arrived&&c.boarded)return;
+  if(c.arrived){c.arrived=false;c.target=null}
+  c.waiting=false;
+  if(c.hold>0){c.hold-=dt;return}
+  const run=c.run,stop=run.calls[c.next];
+  if(!stop){departure(c,run.reverse,0);return}
+  c.stopName='';
+  let clearance=max(0,stop.s-c.s),goal=c.limit*(1-.11*ctx.rain);
+  for(const gate of run.gates){
+    const d=gate.s-c.s;
+    if(d<-.02||d>65)continue;
+    const light=window.signal?.(gate.node,gate.yaw,ctx.hour);
+    if(light==='red'||light==='prepare'||(light==='amber'&&d>c.speed*c.speed*.13))clearance=min(clearance,max(0,d));
+  }
+  // Follow traffic when the player is close enough for it to be simulated.
+  if(sq(c,ctx)<285*285){
+    const dx=sin(c.yaw),dz=-cos(c.yaw);
+    function avoid(o,human=false){
+      if(!o||o===c||sq(c,o)>50*50)return;
+      const x=o.x-c.x,z=o.z-c.z,ahead=dx*x+dz*z;
+      if(ahead<=0)return;
+      const same=human?0:cos(o.yaw-c.yaw);
+      const side=Math.abs(x*dz-z*dx);
+      const [w,l]=human?[.6,.65]:cast.size(o.type);
+      if(side>1.18+.5*w)return;
+      if(same<-.5&&side>.75)return;
+      const gap=max(0,ahead-driverLength-l*.5-.65);
+      if(o.parked)return;
+      if(!human&&same<-.4)return;
+      const following=max(0,(o.speed||0)*same);
+      const room=max(0,gap-c.speed*.68);
+      goal=min(goal,Math.sqrt(following**2+6.6*room));clearance=min(clearance,gap);
+    }
+    for(const o of cast.traffic)avoid(o);
+    for(const o of ctx.nearby)avoid(o);
+    for(const o of cars)avoid(o);
+    if(!c.boarded)avoid(ctx.player,true);
+    for(const p of cast.people)if(!p.wait&&p.crossing)avoid(p,true);
+  }
+  goal=min(goal,Math.sqrt(clearance*5.3));
+  const old=c.speed,yaw=c.yaw;
+  c.speed=clamp(goal,max(0,old-dt*3.45),old+dt*1.96);
+  const step=min(c.speed*dt,clearance);
+  if(step<.0001)c.speed=0;
+  c.brake=c.speed<.29||c.speed<old-.015;
+  c.spin-=step/.507;
+  place(c,c.s+step);
+  const angular=atan2(sin(c.yaw-yaw),cos(c.yaw-yaw))/dt;
+  c.steer=clamp(angular*.6,-.48,.48);c.roll=clamp(angular*c.speed*.008,-.053,.053);
+  if(stop.s-c.s<.015){
+    if(stop===c.target){finish(c);return}
+    c.speed=0;c.hold=c.next===run.calls.length-1?12:c.boarded?2.5:5;
+    c.brake=true;c.stopName=stop.name;c.nextStop=run.calls[++c.next]?.name;
+  }
+}
+function update(dt,ctx){
+  if(!(dt>0))return;
+  const steps=Math.ceil(dt*20);
+  for(let i=0;i<steps;i++)for(const c of cars)step(c,dt/steps,ctx);
+}
+function draw(ctx){
+  for(const c of cars){
+    const d=sq(c,ctx);
+    if(d<230**2)cast.car(c,d<46**2?0:d<114**2?1:2);
+  }
+}
+window.bus={init,update,draw,cars,platforms,call,nearest,finish};
+})();

@@ -1,4 +1,55 @@
-# Mill Weir Studio • Last Bus Home
-[Offline edition](chronicles/index.html)
+# Last Bus Home · development journal
 
-- [001 · The empty lock](chronicles/entries/001.md)
+[Open the illustrated edition](chronicles/index.html) · [Frames](chronicles/index.html#plates) · [Studio](chronicles/index.html#studio) · [Workshop](chronicles/index.html#workshop)
+
+The sequence follows the times on the bylines. Each hash identifies the commit that first added the manuscript. Run `node tools/press.js` to refresh both indexes.
+
+| No. | Chapter | Byline | Written | Milestone | First filed |
+|---|---|---|---|---|---|
+| 001 | [The empty lock](chronicles/entries/001.md) | Kit | 2026-12-30 22:52:57 GMT | Survey | 5c9abf5 |
+| 002 | [The things just behind the kerb](chronicles/entries/fern1.md) | Fern | 2026-12-30 22:53:31 GMT | Survey | 657a959 |
+| 003 | [What a driver can see](chronicles/entries/pip1.md) | Pip | 2026-12-30 22:53:35 GMT | Survey | 657a959 |
+| 004 | [A window without a window](chronicles/entries/kit2.md) | Kit | 2026-12-30 22:54:44 GMT | Survey | 657a959 |
+| 005 | [A footpath through the church](chronicles/entries/moss1.md) | Moss | 2026-12-30 22:55:55 GMT | Drawing Leamington | 3bc8e92 |
+| 006 | [The price of iron](chronicles/entries/fern2.md) | Fern | 2026-12-30 22:57:06 GMT | Parade prototype · atlas 463cefe | 3bc8e92 |
+| 007 | [One working tree](chronicles/entries/kit3.md) | Kit | 2026-12-30 22:57:19 GMT | Survey | 3bc8e92 |
+| 008 | [A door mirror is where budgets go to die](chronicles/entries/pip2.md) | Pip | 2026-12-30 22:57:34 GMT | Model bench | 3bc8e92 |
+| 009 | [One stop, three different places](chronicles/entries/moss2.md) | Moss | 2026-12-30 22:59:09 GMT | First route to Warwick | 3bc8e92 |
+| 010 | [Back on main](chronicles/entries/kit4.md) | Kit | 2026-12-30 23:00:51 GMT | Survey | 3bc8e92 |
+| 011 | [A whole street, and no kerb](chronicles/entries/kit5.md) | Kit | 2026-12-30 23:02:38 GMT | First light | ea76410 |
+| 012 | [Two high corners, two low ones](chronicles/entries/fern3.md) | Fern | 2026-12-30 23:02:39 GMT | Campus · following 3bc8e92 | ea76410 |
+| 013 | [The van and the gentleman](chronicles/entries/pip3.md) | Pip | 2026-12-30 23:02:42 GMT | Street rehearsal | ea76410 |
+| 014 | [Two clocks on the same ticket](chronicles/entries/nell1.md) | Nell | 2026-12-30 23:03:31 GMT | First edition | — |
+| 015 | [The kerb problem](chronicles/entries/vale1.md) | Vale | 2026-12-30 23:03:55 GMT | Service planning | — |
+| 016 | [The number 11 changes its mind](chronicles/entries/moss3.md) | Moss | 2026-12-30 23:05:44 GMT | Coventry joins the graph | — |
+| 017 | [Twenty-four small buildings and a horse](chronicles/entries/fern4.md) | Fern | 2026-12-30 23:05:47 GMT | Coventry · first frame ea76410 | — |
+| 018 | [A small atlas to take away](chronicles/entries/moss4.md) | Moss | 2026-12-30 23:07:10 GMT | The route desk | — |
+| 019 | [The smallest car on the street](chronicles/entries/kit6.md) | Kit | 2026-12-30 23:07:22 GMT | Connecting the map | — |
+| 020 | [Four directions and a standstill](chronicles/entries/vale2.md) | Vale | 2026-12-30 23:07:29 GMT | Road tests | — |
+
+## Releases
+
+
+## Contributors
+
+- [Fern](chronicles/contributors/fern.md) · architecture
+- [Kit](chronicles/contributors/kit.md) · direction
+- [Moss](chronicles/contributors/moss.md) · place and road designer
+- [Nell](chronicles/contributors/nell.md) · editor
+- [Pip](chronicles/contributors/pip.md) · transport and cast
+- [Vale](chronicles/contributors/vale.md) · public transport
+
+## Screenshots
+
+- [Our first render, from the east pavement looking towards the Leam](chronicles/screenshots/001-parade.png)
+
+## Experiments
+
+- [context.m](chronicles/experiments/context.m)
+- [fern-sheet.js](chronicles/experiments/fern-sheet.js)
+- [fern-sheet.png](chronicles/experiments/fern-sheet.png)
+- [first-frame.html](chronicles/experiments/first-frame.html)
+- [pip-first.png](chronicles/experiments/pip-first.png)
+- [pip-second.png](chronicles/experiments/pip-second.png)
+- [pip-sheet.js](chronicles/experiments/pip-sheet.js)
+- [route-desk.html](chronicles/experiments/route-desk.html)

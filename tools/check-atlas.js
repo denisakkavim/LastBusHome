@@ -74,3 +74,18 @@ for(const {name,x,z} of pois){
 }
 console.log({roads:roads.length,plots:buildings.length,drivingNodes:graph.size,walkingNodes:all.size,stops:stops.length,lines:lines.length,pois:pois.length,issues});
 if(issues>0)process.exitCode=1;
+
+// A crossing without a shared vertex would leave walkers or drivers unable to turn.
+function cross(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]);}
+const segments=[];
+for(const {name,points,kind} of roads){
+  if(kind==='rail')continue;
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i];
+    for(const {c,d,other} of segments){
+      assert(!(cross(a,b,c)*cross(a,b,d)<-.01&&cross(c,d,a)*cross(c,d,b)<-.01),'Missing turn at '+name+' / '+other);
+    }
+    segments.push({c:a,d:b,other:name});
+  }
+}
+for(const {name} of stops)assert(lines.some(l=>l.stops.includes(name)),'Unserved stop '+name);

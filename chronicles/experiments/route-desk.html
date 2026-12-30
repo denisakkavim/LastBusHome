@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The route desk • Mill Weir Studio</title>
+<style>
+:root{background:#e9e2ce;color:#133d3f;--ink:#133d3f;--red:#bb4629;--paper:#faf4df}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,Helvetica,sans-serif}
+main{display:grid;min-height:100vh;grid-template-columns:minmax(310px,30vw) 1fr}
+aside{background:var(--paper);padding:32px clamp(18px,3.4vw,60px);display:flex;flex-direction:column;gap:1em;z-index:1;box-shadow:0 0 20px #153c3515}
+h1{margin:0;font:600 clamp(32px,3.3vw,68px)/1 Georgia,serif;letter-spacing:-.04em}
+small,.mono{font:11px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+small{color:var(--red);display:block}
+p{margin:0}
+select,button{display:block;cursor:pointer;color:inherit;border:1px solid var(--ink);background:none;border-radius:3px;padding:.6em;font:inherit}
+select{font-size:16px;width:100%;margin-top:.15em;background:#fff9e8}
+fieldset{border:none;padding:0;margin:0;display:flex;gap:.4em;flex-wrap:wrap}
+button:hover,button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+legend{margin-bottom:.5em}
+strong{display:block;color:var(--red);font:600 42px/1.1 Georgia,serif}
+.result{padding:.85em 0;border-top:2px solid;border-bottom:1px solid;display:grid;gap:.3em}
+#turns{font-size:13px;padding-left:1.5em;max-height:20vh;overflow:auto;margin:.4em 0 0}
+#turns li::marker{color:var(--red);font-variant-numeric:tabular-nums}
+.note{font-size:13px;opacity:.85}a{color:inherit}
+figure{margin:0;position:relative;overflow:hidden;min-height:60vh}
+svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+svg:active{cursor:grabbing}
+canvas{display:none}
+nav{position:absolute;top:16px;right:16px;display:flex;gap:6px}
+nav button{background:var(--paper);border:0;border-radius:3px;box-shadow:0 2px 4px #0001;min-width:2.5em}
+figcaption{display:flex;position:absolute;bottom:14px;left:14px;gap:10px;background:var(--paper);padding:.7em;pointer-events:none;line-height:1.5;font-size:12px}
+#scale{border-bottom:2px solid var(--ink);text-align:center}
+#north{position:absolute;left:16px;top:16px;text-align:center;color:var(--ink);font-weight:bold}
+@media(max-width:740px){main{display:flex;flex-direction:column}figure{order:-1;height:56vh}aside{gap:.8em;padding:22px}#turns{max-height:none}}
+</style>
+<main>
+<aside>
+<small>MW / route study &nbsp; 01</small>
+<h1>The route desk</h1>
+<p>Explore the street graph behind <em>Last Bus Home</em>. Try the same journey in both directions.</p>
+<label><span class="mono">From</span><select id="from"></select></label>
+<label><span class="mono">To</span><select id="to"></select></label>
+<fieldset>
+<legend class="mono">Travel</legend>
+<button id="drive" aria-pressed="true">Drive</button>
+<button id="walk" aria-pressed="false">Walk</button>
+<button id="swap">⇅ Swap</button>
+</fieldset>
+<div class="result" aria-live="polite">
+<small>Distance on the graph</small>
+<strong id="distance"></strong>
+<div id="details" class="note"></div>
+<ol id="turns"></ol>
+</div>
+<p class="note">These are the current game's roads. No real-world directions. Endpoints snap to the nearest suitable node. Distance excludes the walk from each pin to that node.</p>
+<a href="../index.html">← Back to the studio diary</a>
+</aside>
+<figure>
+<svg id="map" xmlns="http://www.w3.org/2000/svg" aria-label="Roads and route in the game"></svg>
+<nav><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="fit">Fit route</button></nav>
+<div id="north">↑<br>N</div>
+<figcaption><span id="scale"></span><span>Game metres &nbsp;·&nbsp; Drag to move</span></figcaption>
+</figure>
+</main>
+<script src="../../game/atlas.js"></script>
+<script src="../../game/geometry.js"></script>
+<script src="../../game/world.js"></script>
+<script>
+(()=>{
+'use strict'
+const get=id=>document.getElementById(id), map=get('map'),from=get('from'),to=get('to');
+const all=atlas.pois;
+for(const s of [from,to])for(let i=0;i<all.length;i++){
+  const p=all[i];
+  const option=document.createElement('option');option.textContent=p.area+' · '+p.name;option.value=i;s.append(option)
+}
+from.value=all.findIndex(p=>p.name==='Royal Leamington Spa station');
+to.value=all.findIndex(p=>p.name==='The Piazza');
+let centre=[0,0],metres=2,driving=true,nodes=[];
+function shape(tag,props,root=map){
+  const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const k in props)n.setAttribute(k,props[k]);
+  root.append(n);return n;
+}
+for(const [polys,fill] of [[atlas.fields,'#d1cf96'],[atlas.parks,'#b7c696'],[atlas.water,'#6ea2ad']]){
+  for(const p of polys)shape('polygon',{points:p.points.join(' '),fill})
+}
+for(const road of atlas.roads){
+  const {points,kind,width}=road;
+  shape('polyline',{points:points.join(' '),fill:'none',stroke:kind==='rail'?'#886f59':kind==='path'?'#fff3cd':'#fffdf4','stroke-width':width,'stroke-linejoin':'round'})
+}
+for(const {x,z,w,d,yaw,name} of atlas.buildings)shape('rect',{x:x-w/2,y:z-d/2,width:w,height:d,fill:name?'#356061':'#769289',transform:'rotate('+yaw*180/Math.PI+' '+x+' '+z+')'})
+const line=shape('polyline',{fill:'none',stroke:'#b73e22','stroke-linecap':'round','stroke-linejoin':'round'});
+const marks=shape('g',{});
+function view(){
+  const w=map.clientWidth*metres,h=map.clientHeight*metres;
+  map.setAttribute('viewBox',[centre[0]-w/2,centre[1]-h/2,w,h].join(' '));
+  const scale=[1,2,5,10,20,50,100,200,500,1000,2000,5000].find(n=>n/metres>40)||5000;
+  get('scale').style.width=(scale/metres)+'px';get('scale').textContent=scale+' m';
+  line.setAttribute('stroke-width',Math.max(2,3.5*metres));
+  marks.replaceChildren();
+  for(const [i,p] of [all[from.value],all[to.value]].entries()){
+    const end=nodes.at(i?-1:0),g=shape('g',{transform:'translate('+p.x+' '+p.z+') scale('+metres+')'},marks);
+    if(end)shape('line',{x2:(end.x-p.x)/metres,y2:(end.z-p.z)/metres,stroke:'#133d3f','stroke-width':1.5,'stroke-dasharray':'4 3'},g);
+    shape('circle',{r:13,fill:'#133d3f',stroke:'#fff9ec','stroke-width':2},g);
+    shape('text',{y:4,fill:'white','font-size':12,'text-anchor':'middle','font-weight':700},g).textContent=i?'B':'A'
+  }
+}
+function fit(){
+  const pts=[all[from.value],all[to.value],...nodes],xs=pts.map(p=>p.x),zs=pts.map(p=>p.z);
+  centre=[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...zs)+Math.max(...zs))/2];
+  metres=Math.max(.3,(Math.max(...xs)-Math.min(...xs))/(map.clientWidth*.82),(Math.max(...zs)-Math.min(...zs))/(map.clientHeight*.82));view()
+}
+function request(){
+  nodes=world.route(all[from.value],all[to.value],driving);
+  const turns=[];let length=0;
+  for(let i=1;i<nodes.length;i++){
+    const a=nodes[i-1],b=nodes[i],edge=a.edges.find(e=>e.to===b);
+    length+=edge.len;
+    if(turns.at(-1)!==edge.road.name)turns.push(edge.road.name)
+  }
+  get('distance').textContent=nodes.length?Math.round(length).toLocaleString('en-GB')+' m':'No route';
+  get('details').textContent=nodes.length+' linked nodes across '+turns.length+' named stretches';
+  get('turns').replaceChildren();
+  for(const t of turns){const li=document.createElement('li');li.textContent=t;get('turns').append(li)}
+  line.setAttribute('points',nodes.map(n=>n.x+','+n.z).join(' '));
+  get('drive').setAttribute('aria-pressed',driving);get('walk').setAttribute('aria-pressed',!driving);fit()
+}
+from.onchange=to.onchange=request;
+get('drive').onclick=()=>{driving=true;request()};get('walk').onclick=()=>{driving=false;request()};
+get('swap').onclick=()=>{[from.value,to.value]=[to.value,from.value];request()};
+get('fit').onclick=fit;get('zoomIn').onclick=()=>zoom(.65);get('zoomOut').onclick=()=>zoom(1.55);
+function zoom(k,x=0,y=0){
+  const m=Math.min(40,Math.max(.08,metres*k));centre[0]+=x*(metres-m);centre[1]+=y*(metres-m);metres=m;view()
+}
+map.onwheel=e=>{e.preventDefault();const r=map.getBoundingClientRect();zoom(Math.exp(e.deltaY*.002),e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)};
+let pan=null;
+map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);pan=[e.clientX,e.clientY,...centre]};
+map.onlostpointercapture=()=>{pan=null};
+map.onpointermove=e=>{if(pan){centre=[pan[2]-(e.clientX-pan[0])*metres,pan[3]-(e.clientY-pan[1])*metres];view()}};
+window.addEventListener('resize',fit);request();
+})();
+</script>
+</html>

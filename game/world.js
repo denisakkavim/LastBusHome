@@ -1,0 +1,224 @@
+/* Mill Weir Studio • compile the memory map into local cells */
+(() => {
+'use strict'
+const {abs,sin,cos,hypot,PI,min,max,floor}=Math;
+const sides=[-1,1],A=atlas;
+const nodes=[],segments=[],cells=new Map(),junctions=new Map(),obstacles=new Map(),grid=new Map();
+const water=[],trees=[],lights=[],parked=[],fixtures=[];
+const dist=(a,b)=>hypot(a.x-b.x,a.z-b.z);
+function node([x,z]){
+  let k=x+','+z;
+  if(!junctions.has(k)){
+    let n={id:nodes.length,x,z,edges:[],name:'',signal:A.signals.some(p=>p[0]===x&&p[1]===z)};
+    nodes.push(n);junctions.set(k,n)
+  }
+  return junctions.get(k)
+}
+function index(map,r,x,z,w,d,obj){
+  for(let i=floor((x-w)/r);i<=floor((x+w)/r);i++)for(let j=floor((z-d)/r);j<=floor((z+d)/r);j++){
+    let k=i*10000+j;if(!map.has(k))map.set(k,[]);map.get(k).push(obj)
+  }
+}
+const at=(map,r,x,z)=>map.get(floor(x/r)*10000+floor(z/r))||[];
+function feature(x,z,r,draw){
+  let i=floor(x/58),j=floor(z/58),k=i*10000+j;
+  if(!cells.has(k))cells.set(k,{x:i*58+29,z:j*58+29,r:42,models:[],lods:[]});
+  let cell=cells.get(k);cell.r=max(cell.r,dist(cell,{x,z})+r);
+  cell.models.push(draw)
+}
+function addBlock(x,z,w,d,yaw){
+  let r=hypot(w,d)/2+.1;
+  index(obstacles,24,x,z,r+3,r+3,{x,z,w:w/2,d:d/2,c:cos(yaw),s:sin(yaw)})
+}
+function inside(points,x,z){
+  let yes=false;
+  for(let i=0,j=points.length-1;i<points.length;j=i++){
+    let [u,v]=points[i],[a,b]=points[j];
+    if((v>z)!==(b>z)&&x<(a-u)*(z-v)/(b-v)+u)yes=!yes;
+  }
+  return yes
+}
+function roadGap(s,x,z){
+  const dx=x-s.x,dz=z-s.z;
+  return hypot(max(0,abs(dx*s.sin-dz*s.cos)-s.l/2),dx*s.cos+dz*s.sin)-s.w/2
+}
+function nearestRoad(x,z,all=true){
+  let best=Infinity,road=null;
+  for(let r of at(grid,50,x,z)){
+    if(!all&&r.path)continue;
+    let d=roadGap(r,x,z);if(d<best){best=d;road=r}
+  }
+  return {road,gap:best}
+}
+function surface(x,z){
+  let {road,gap}=nearestRoad(x,z);
+  if(!road)return -.04;
+  if(gap<=0)return road.path?.035:0;
+  if(road.paved&&gap<2.4)return .12;
+  return -.04
+}
+function blocked(x,z,r=.3){
+  for(let o of at(obstacles,24,x,z)){
+    let dx=x-o.x,dz=z-o.z;
+    if(abs(dx*o.c+dz*o.s)<o.w+r&&abs(dz*o.c-dx*o.s)<o.d+r)return true
+  }
+  for(let o of water)if(abs(o.x-x)<o.w&&abs(o.z-z)<o.d&&inside(o.points,x,z)){
+    if(!at(grid,50,x,z).some(s=>roadGap(s,x,z)<(s.paved?2:0)))return true
+  }
+  return x< -1950||x>2600||z< -6740||z>730
+}
+function nearest(p,drive){
+  if(p.edges)return p;
+  let n=null,d=Infinity;
+  for(const v of nodes){
+    const t=(v.x-p.x)**2+(v.z-p.z)**2;
+    if(t<d&&(!drive||v.edges.some(e=>e.road.kind!=='path'))){n=v;d=t}
+  }
+  return n
+}
+function route(a,b,drive=true){
+  const start=nearest(a,drive),end=nearest(b,drive);
+  if(!start||!end)return [];
+  const queue=new Set([start]),from=new Map(),cost=new Map([[start,0]]);
+  while(queue.size){
+    let next,least=Infinity;
+    for(let q of queue){
+      let h=cost.get(q)+dist(q,end)*.65;
+      if(h<least){least=h;next=q}
+    }
+    if(next===end){
+      let out=[end];while(from.has(next)){next=from.get(next);out.push(next)}
+      return out.reverse()
+    }
+    queue.delete(next);
+    for(let {to,len,road} of next.edges){
+      if(drive&&road.kind==='path')continue;
+      let c=cost.get(next)+len*(road.kind==='motorway'?(drive?.73:6):drive&&road.kind==='rural'?.87:1);
+      if(c<(cost.get(to)??Infinity)){from.set(to,next);cost.set(to,c);queue.add(to)}
+    }
+  }
+  return []
+}
+window.signal=(node,yaw,hour)=>{
+  const cycle=(hour*360+node.id*3+(abs(cos(yaw))<.7?13:0))%26;
+  return cycle<9?'green':cycle<11?'amber':cycle<24.8?'red':'prepare'
+};
+const point=(s,u,v)=>({x:s.x+u*s.cos-v*s.sin,z:s.z+u*s.sin+v*s.cos});
+for(let road of A.roads){
+  let rail=road.kind==='rail';
+  for(let i=1;i<road.points.length;i++){
+    const a=rail?{x:road.points[i-1][0],z:road.points[i-1][1]}:node(road.points[i-1]);
+    const b=rail?{x:road.points[i][0],z:road.points[i][1]}:node(road.points[i]);
+    const l=dist(a,b);if(l<.01)continue;
+    const yaw=Math.atan2(b.x-a.x,a.z-b.z);
+    let s={a,b,x:(a.x+b.x)/2,z:(a.z+b.z)/2,l,w:road.width,yaw,sin:sin(yaw),cos:cos(yaw),road,
+      paved:['street','bridge'].includes(road.kind),path:road.kind==='path',rail};
+    if(!rail){
+      a.edges.push({to:b,len:l,road});if(road.kind!=='roundabout')b.edges.push({to:a,len:l,road});
+      index(grid,50,s.x,s.z,abs(a.x-b.x)/2+38,abs(a.z-b.z)/2+38,s)
+    }
+    segments.push(s)
+  }
+}
+for(const n of nodes){
+  const exits=n.edges.filter(e=>e.road.kind!=='path');
+  n.junction=exits.length>2||exits.length===2&&abs(sin(Math.atan2(exits[0].to.z-n.z,exits[0].to.x-n.x)-Math.atan2(exits[1].to.z-n.z,exits[1].to.x-n.x)))>.35;
+  n.trim=n.junction?max(3,...exits.map(e=>e.road.width/2+.2)):.14
+}
+for(const b of A.buildings){
+  if(b.solid!==false)addBlock(b.x,b.z,b.w,b.d,b.yaw);
+  feature(b.x,b.z,hypot(b.w,b.d)/2,lod=>building(b,lod))
+}
+const rng=G.rand(2018);
+function plant(x,z,h){
+  let seed=floor(rng()*1e9);
+  if(blocked(x,z,.17))return;
+  feature(x,z,h,lod=>worldArt.tree(x,z,h,seed,lod));trees.push({x,z,h});
+  addBlock(x,z,.32,.32,0)
+}
+for(const [x,z,h] of A.trees)plant(x,z,h||8);
+for(const s of segments){
+  const {x,z,l,w,paved,path,yaw,road,a,b}=s,r=w/2;
+  feature(x,z,l/2+w,lod=>worldArt.street(s,lod));
+  if(s.rail)continue;
+  if(paved&&road.kind!=='bridge'){
+    for(const side of sides){
+      for(let v=13-l/2;v<l/2-9;v+=30){
+        const p=point(s,side*(r+.51),v);
+        lights.push([p.x,5.5,p.z,1.8]);
+        feature(p.x,p.z,6,lod=>worldArt.lamp(p.x,p.z,yaw+side*PI/2,lod));
+        if(rng()<.17)feature(p.x,p.z,2,lod=>worldArt.postbox(p.x+1,p.z+1,lod))
+      }
+      if(w>=7.8)for(let v=15-l/2;v<l/2-12;v+=9+rng()*11){
+        if(rng()>.58||road.name==='The Parade'&&abs(z+139)<30)continue;
+        let p=point(s,side*(r-.79),v);
+        let type=['hatch','hatch','estate','van','taxi'][floor(rng()*5)];
+        parked.push({...p,parked:true,type,seed:floor(rng()*1e8),speed:0,yaw:yaw+(side>0?PI:0)})
+      }
+    }
+    for(let [n,sign] of [[a,-1],[b,1]])if(n.signal){
+      let p=point(s,-sign*(r+.46),sign*(6.6-l/2));
+      fixtures.push({...p,node:n,yaw:yaw+(sign<0?PI:0)})
+    }
+  }
+  if(road.kind==='rural'||road.kind==='motorway'){
+    for(let v=11-l/2;v<l/2-10;v+=11+rng()*10){
+      let p=point(s,(r+6+rng()*9)*(rng()<.5?-1:1),v);
+      if(nearestRoad(p.x,p.z).gap>3)plant(p.x,p.z,6+rng()*10)
+    }
+  }
+}
+for(let i=parked.length-1;i>=0;i--)if(A.stops.some(p=>dist(p,parked[i])<35))parked.splice(i,1);
+parked.unshift({x:4.42,z:-127,yaw:PI,seed:3,speed:0,type:'pixo',color:0xdf2726,parked:true},
+  {x:-4.42,z:-122,yaw:0,seed:6,speed:0,type:'estate',parked:true});
+for(let [polys,kind] of [[A.water,'water'],[A.parks,'park'],[A.fields,'field']]){
+  for(let o of polys){
+    let xs=o.points.map(p=>p[0]),zs=o.points.map(p=>p[1]);
+    let x=(min(...xs)+max(...xs))/2,z=(min(...zs)+max(...zs))/2,w=max(...xs)-x,d=max(...zs)-z;
+    if(kind==='water')water.push({...o,x,z,w,d});
+    const tris=triangulate(o.points);
+    feature(x,z,hypot(w,d),lod=>worldArt.land(o,kind,tris,lod));
+    for(let j=0;j<min(550,w*d*(o.trees||0)/37);j++){
+      let a=x+w*(rng()*2-1),b=z+d*(rng()*2-1);
+      if(inside(o.points,a,b)&&nearestRoad(a,b).gap>1.5)plant(a,b,5+rng()*9)
+    }
+  }
+}
+function triangulate(points){
+  const p=points.slice(),res=[];
+  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  if(p.reduce((s,a,i)=>s+cross([0,0],a,p[(i+1)%p.length]),0)<0)p.reverse();
+  while(p.length>=3){
+    let ok=false;
+    for(let i=0;i<p.length;i++){
+      let a=p[(i+p.length-1)%p.length],b=p[i],c=p[(i+1)%p.length];
+      if(cross(a,b,c)<=0)continue;
+      if(p.some(t=>t!==a&&t!==b&&t!==c&&cross(a,b,t)>0&&cross(b,c,t)>0&&cross(c,a,t)>0))continue;
+      res.push([a,c,b]);p.splice(i,1);ok=true;break
+    }
+    if(!ok)break
+  }
+  return res
+}
+let tick=0;
+function visible(view){
+  let result=[];tick++;
+  const {x,z,yaw,far,detail}=view,dx=sin(yaw),dz=-cos(yaw);
+  for(let cell of cells.values()){
+    let vx=cell.x-x,vz=cell.z-z,d=hypot(vx,vz),q=max(0,d-cell.r);
+    if(q>far||q>83&&vx*dx+vz*dz+cell.r*1.6<.45*d){
+      if(tick%60===1&&tick-cell.last>180)cell.lods=[];
+      continue
+    }
+    let lod=d<55+detail*23?0:d<130+detail*35?1:2;
+    cell.last=tick;
+    if(!cell.lods[lod]){
+      G.begin();for(let f of cell.models)f(lod);
+      cell.lods[lod]=G.end()
+    }
+    result.push(cell.lods[lod])
+  }
+  return result
+}
+window.world={feature,nodes,route,nearest,nearestRoad,segments,surface,blocked,lights,trees,parked,fixtures,visible,cells,point,dist};
+})();

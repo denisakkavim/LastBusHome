@@ -14,9 +14,11 @@ The A452 corridor towards Kenilworth passes a compact Blackdown loop and crosses
 
 The Warwick route enters from Gibbet Hill, passes a central interchange next to the Piazza and heads towards University House and Westwood. Walks thread out to the library, the lakes and student halls. Cannon Park is east. The campus layout, building order, lake outlines and distances are interpretive. The U1 borrows its broad purpose from student services of the era. Its stops, two-way operation and precise routing are game design.
 
+From the university, Canley and Earlsdon lead towards Coventry. The station is south of the Ring Road. Within the circuit, the shopping precinct leads east to Broadgate and Godiva, with the medieval ruins and modern cathedral beyond. Pool Meadow is northeast, with FarGo east of the ring. The shape of the Ring Road, its exits and the approach to the station have changed substantially for routing. There are no stacked slip roads. Canley, Earlsdon and FarGo represent slices of those districts. The 11 links the university and Coventry through the student neighbourhoods. Like the U1, its route, terminus and stopping pattern are illustrative.
+
 ## Procedural infill
 
-Street frontages are split into plots by the row and block helpers in game/atlas.js. Shop names, windows, walls, trees, student houses and much street furniture are generated. The approach is intended to give the right sort of place without identifying anyone's real home.
+Street frontages are split into plots by the row and block helpers in game/atlas.js. Shop names, windows, walls, trees, student houses and much street furniture are generated. The farmland helper fits fields alongside selected roads and rejects spaces occupied by roads, buildings, water, parks or earlier fields. The approach is intended to give the right sort of place without identifying anyone's real home.
 
 ## Artistic interpretation
 
@@ -25,3 +27,9 @@ This is a compressed, navigable memory map. Streets are straightened, merged, sh
 ## Editing
 
 The origin is on Victoria Bridge. X increases east and Z increases south. Numbers are in game metres. A road is a named polyline. Share a vertex with another road to create a turn. A crossing in plan without a shared vertex is disconnected. Keep stop and signal coordinates equal to road vertices. The same coordinates drive the map and the street scene. Facades face north at yaw zero, turning clockwise. Keep points of interest outside building footprints, then run the checker.
+
+## Route checks
+
+Run `node tools/check-atlas-world.js` to measure the current stop-to-stop graph in both directions, sample the lane and path centres against static collision shapes, and check the last stretch on foot from navigation nodes. The script exercises the game compiler. It excludes moving actors, parked vehicles and the part of any bus journey away from the road centreline. Distances are neither real mileage nor timetables.
+
+[Open the route desk](chronicles/experiments/route-desk.html) in a local browser to inspect any two points against the current graph. Compare the result on foot and by car, then swap the endpoints. The dashed stretches show how far a place lies from its nearest usable node.

@@ -22,8 +22,9 @@ function person(p,lod=0) {
   const amt=clamp(abs(p.speed||0)*1.2), run=clamp((abs(p.speed||0)-1.8)/3);
   const t=p.phase||0, s=sin(t), c=cos(t), walk=amt*s, nod=.003*sin(t*.5+n);
   const y=p.y??.12, h=hero?1:(.91+(n%18)*.009);
-  G.shadow(p.x,y+.014,p.z,.72,.71,p.yaw||0);
-  push(p.x,y,p.z,p.yaw||0);
+  const x=p.x+(p.avoid||0)*(p.uz||0), z=p.z-(p.avoid||0)*(p.ux||0);
+  G.shadow(x,y+.014,z,.72,.71,p.yaw||0);
+  push(x,y,z,p.yaw||0);
   if (lod>1) {
     for(const k of side) B(k*.1,.45*h,walk*k*.12,.149,.83*h,.18,pants,fleece,0,-k*walk*.38);
     C(0,1.13*h,0,.52,.65*h,.36,coat,fleece);
@@ -32,7 +33,7 @@ function person(p,lod=0) {
     pop(); return;
   }
   // Two equally long bones. Solve a knee in the sagittal plane, pole towards -Z.
-  const hip=.898 + (.022+.024*run)*amt*(c*c-s*s), sway=.028*amt*c;
+  const hip=.898+.03*(1-amt) + (.022+.024*run)*amt*(c*c-s*s), sway=.028*amt*c;
   function limb(x,y,z,Y,Z,w,col,extra=0) {
     const H=Y-y,D=Z-z;
     C(x,h*(Y+y)/2,h*(Z+z)/2,w,h*sqrt(H*H+D*D)+.041,w+extra,col,fleece,0,Math.atan2(D,H));
@@ -44,6 +45,10 @@ function person(p,lod=0) {
     const bend=sqrt(Math.max(.001,.422*.422-.25*span*span))/span;
     const knee=(hip+ankle)/2-back*bend, kneeZ=back*.5-reach*bend;
     limb(x,hip,0,knee,kneeZ,.181,pants,.011);
+    if(!lod) {
+      E(x,knee*h,kneeZ*h,.172,.157,.167,pants,fleece);
+      limb(x,ankle,back,ankle+(knee-ankle)*.074,back+(kneeZ-back)*.074,.148,0x333947);
+    }
     limb(x,knee,kneeZ,ankle,back,.141,pants,.008);
     const footPitch=-lift*(.4+.65*run)-.13*k*walk;
     push(x,(ankle-.03)*h,back*h,0,footPitch);
@@ -68,7 +73,7 @@ function person(p,lod=0) {
   }
   const umbrella=p.umbrella && !hero;
   for(const k of side) {
-    const x=.241*k, held=umbrella&&k===1;
+    const x=(.247+.023*amt)*k, held=umbrella&&k===1;
     const swing=(.132+.119*run)*walk*k;
     const elbowY=.247+run*.057, elbowZ=held?-.02:.064-swing;
     const wristY=held?.343:.019+.068*abs(walk)+run*.17;
@@ -81,7 +86,18 @@ function person(p,lod=0) {
   if (hero || n%3) {
     const bag=hero?0xc58a32:coats[(n>>10)%coats.length];
     push(0,.299*h+amt*.014*cos(2*t),.202,.058*walk,.029*walk,-.056*walk);
-    B(0,0,0,.325,.432*h,.18,bag,fleece);
+    B(0,0,0,.316,.402*h,.172,bag,fleece);
+    if(hero){
+      B(0,.058,.081,.301,.023,.03,0x734628,fleece);
+      E(0,-.191,0,.321,.094,.183,0x553e30,fleece);
+      for(const k of side) {
+        C(k*.15,-.062,.011,.073,.251,.129,0xb27b31,fleece);
+        B(k*.148,.025,.05,.049,.023,.072,0x734628,fleece);
+        B(k*.169,-.094,.055,.039,.019,.049,0x805131,fleece);
+      }
+      C(.17,.056,.016,.059,.086,.059,0x93a9a0,chrome);
+      C(.17,.108,.016,.034,.027,.034,ink);
+    }
     E(0,.188*h,0,.321,.127,.193,bag,fleece);
     if(!lod) {
       B(0,-.185*h,.014,.329,.094,.184,0x553e30,fleece);
@@ -113,9 +129,12 @@ function person(p,lod=0) {
     if(!hood&&!cap&&n%5===2) E(0,.044,.153,.175,.178,.181,locks,fleece);
   }
   if(cap) {
-    E(0,.098,.009,.297,.224,.282,accent,fleece);
-    C(0,.076,.007,.299,.067,.288,accent,fleece);
-    if(hero&&!lod) B(-.017,.079,-.14,.049,.038,.006,cream,fleece);
+    E(0,.108,.016,.302,.22,.301,accent,fleece);
+    C(0,.083,.015,.315,.069,.307,accent,fleece);
+    if(hero&&!lod){
+      B(-.017,.079,-.14,.049,.038,.006,cream,fleece);
+      C(0,.057,.015,.317,.011,.309,0x933526,fleece);
+    }
   }
   pop(); pop();
   if(umbrella) {
@@ -125,7 +144,7 @@ function person(p,lod=0) {
   }
   pop();
 }
-const sizes={hatch:[1.76,4.04,1.46],estate:[1.83,4.66,1.54],van:[2,5.36,2.33],taxi:[1.88,4.58,1.57],bus:[2.52,10.7,4.22]};
+const sizes={pixo:[1.60,3.565,1.47],hatch:[1.76,4.04,1.46],estate:[1.83,4.66,1.54],van:[2,5.36,2.33],taxi:[1.88,4.58,1.57],bus:[2.52,10.7,4.22]};
 const size=type=>sizes[type]||sizes.hatch;
 const bodies=[0x333a43,0xa72c2b,0xf0eae0,0x385878,0x949b9c,0x324544,0x29262f,0x457090,0xb9b6aa,0x872e42,0x56576b,0x2b3643,0xc5b694,0x969da5];
 const plates=['BJ17 NRV','CV06 TPE','LM15 OJJ','BF59 SKP','GY11 DSN','WG64 BRW','KS08 BUK','LM18 VDA','LA61 MGL','BG67 EPC','WB53 RUE','YS62 PWL'];
@@ -133,15 +152,15 @@ const tyre=0x17191b,hub=0xa5a7a5,rim=0x53575c,glass=0x293944;
 function car(car,lod=0) {
   const {box:B,cyl:C,push,pop,sign:S,ball:E}=G;
   const {type,x,z,yaw,brake,lights,interior}=car;
-  const bus=type==='bus', van=type==='van', taxi=type==='taxi', estate=type==='estate';
+  const pixo=type==='pixo', bus=type==='bus', van=type==='van', taxi=type==='taxi', estate=type==='estate';
   const n=(car.seed||0)>>>0;
   const [w,l,h]=size(type), W=w/2,L=l/2;
   const paint=car.color??(bus?0xece7da:van?0xe7e8dd:taxi?0x222329:bodies[n%bodies.length]);
   const head=lights?0xffebc0:0xbecacf, tail=brake?0xff4526:(lights?0xd82d1c:0x931b14);
   const hm=lights?'lit':chrome,tm=brake||lights?'lit':chrome;
-  const r=bus?.507:van?.379:.324, axle=bus?2.94:van?1.61:.303*l;
-  G.shadow(x,.018,z,w*1.2,l*1.06,yaw||0);
-  push(x,car.y||0,z,yaw||0);
+  const r=bus?.507:van?.379:pixo?.279:.324, axle=bus?2.94:van?1.61:pixo?1.18:.303*l;
+  G.shadow(x,.029,z,w*1.2,l*1.06,yaw||0);
+  push(x,car.y||0,z,(yaw||0)+(car.swerve||0));
   if(lod>1){
     B(0,.53,0,w,.68,l,paint,chrome);
     B(0,h/2+.37,.23,w*.91,h-.8,l*(bus?.963:van?.86:.665),glass,dark);
@@ -157,6 +176,10 @@ function car(car,lod=0) {
   // Keep the wheels on the ground while the sprung mass leans over them.
   for(const k of side) for(const j of side) {
     const wz=axle*j+(bus?.49:0);
+    if(!lod){
+      C((W-.046)*k,r+.021,wz,r*2.222,.107,r*2.258,0x0c0f12,'plain',0,0,pi/2);
+      C((W-.043)*k,r+.004,wz,r*1.982,.122,r*1.996,tyre,'plain',0,0,pi/2);
+    }
     push((W-.083)*k,r,wz,j<0?car.steer||0:0,car.spin||0);
     C(0,0,0,2*r,.224,2*r,tyre,'plain',0,0,pi/2);
     C(k*.114,0,0,r*1.244,.026,r*1.244,hub,chrome,0,0,pi/2);
@@ -172,19 +195,45 @@ function car(car,lod=0) {
   if(bus) doubleDecker(car,lod,w,l,h,paint);
   else {
     const sill=van?1.092:.878, top=h-.078;
-    const start=-L+(van?.47:1.019), end=L-(taxi?.76:van?.043:.19);
-    const F=start+(van?.53:.643), R=end-(taxi?.501:van?0:.269);
+    const start=-L+(van?.47:pixo?.782:1.019), end=L-(taxi?.76:van?.043:.19);
+    const F=start+(van?.53:pixo?.721:.643), R=end-(taxi?.501:van?0:.269);
     const gw=w-.134, y=(sill+top)/2, gy=top-sill;
+    const X=gw*.5, taper=van?.022:taxi?.105:.088, T=X-taper;
+    function pillar(x1,z1,x2,z2,width,depth,col) {
+      const dz=z2-z1,dx=x2-x1;
+      B((x1+x2)*.5,y,(z2+z1)*.5,width,Math.hypot(dx,gy,dz)+.048,depth,col,chrome,0,Math.atan2(dz,gy),-Math.atan2(dx,Math.hypot(gy,dz)));
+    }
+    function pane(a,b,c,d){G.tri(a,b,c,glass,dark);G.tri(a,c,d,glass,dark)}
+
     B(0,.54,0,w,.61,l-.24,paint,chrome);
     B(0,.542,0,w-.173,.483,l,paint,chrome);
     B(0,.783,(start-L)/2,w-.087,.082,L+start-.1,paint,chrome,0,-.08);
     B(0,(.76+sill)/2,(L+start)/2-.076,w-.034,sill-.73,L-start,paint,chrome);
-    if(!interior){
+    if(!interior&&!lod) {
+      pane([-X,sill,start],[X,sill,start],[T,top,F],[-T,top,F]);
+      if(!van) pane([X,sill,end],[-X,sill,end],[-T,top,R],[T,top,R]);
+      for(const k of side) pane([k*X,sill,start],[k*X,sill,end],[k*T,top,R],[k*T,top,F]);
+    } else if(!interior){
       B(0,y,(F+R)/2,gw,gy,R-F+.019,glass,dark);
       B(0,y,(F+start)/2,gw,Math.hypot(gy,F-start),.051,glass,dark,0,Math.atan2(F-start,gy));
       if(!van) B(0,y,(R+end)/2,gw,Math.hypot(gy,end-R),.047,glass,dark,0,Math.atan2(R-end,gy));
     }
-    B(0,h-.047,(F+R)/2,gw+.038,.094,R-F+.114,paint,chrome);
+    B(0,h-.047,(F+R)/2,(lod?gw:2*T)+.048,.094,R-F+.114,paint,chrome);
+    if(!lod&&!van) {
+      B(0,h-.046,R+.086,T*2+.052,.079,.16,paint,chrome,0,.071);
+      B(0,sill-.032,end-.012,w-.159,.059,.154,paint,chrome,0,.065);
+      // Rear wiper and the inset handle above the registration.
+      push(0,sill,end,0,Math.atan2(R-end,gy));
+      B(-.148,.105,.021,.489,.019,.02,tyre,'plain',0,0,-.137);
+      B(.081,.073,.024,.058,.034,.036,rim,chrome);
+      pop();
+      B(0,.468,L+.012,.599,.16,.034,tyre);
+      E(0,.689,L+.023,.095,.084,.028,hub,chrome);
+      E(0,.689,L+.034,.073,.063,.014,rim,chrome);
+      B(0,.341,L-.017,w-.111,.117,.124,paint,chrome);
+      B(0,.214,L-.03,w-.184,.146,.103,tyre);
+      B(0,.212,-L+.035,w-.203,.099,.112,tyre);
+    }
     if(van){
       B(0,y,(R+start+1.24)/2,w-.02,gy+.103,R-start-1.204,paint,chrome);
       if(!lod) {
@@ -214,19 +263,24 @@ function car(car,lod=0) {
       B(0,sill-.022,end-.037,w-.093,.057,.216,paint,chrome);
     }
     for(const k of side) {
-      const X=gw*.5*k;
-      B(X,y,(F+start)/2,.079,Math.hypot(gy,F-start)+.052,.082,paint,chrome,0,Math.atan2(F-start,gy));
-      B(X,y,(end+R)/2,.094,Math.hypot(gy,end-R)+.071,.147,paint,chrome,0,Math.atan2(R-end,gy));
-      B(X,y,start+1.236,.061,gy,.095,tyre);
+      const cut=k*(lod?X:T);
+      pillar(X*k,start,cut,F,.079,.082,paint);
+      pillar(X*k,end,cut,R,van?.094:.129,.147,paint);
+      pillar(X*k,start+1.236,cut,start+1.236,.061,.095,tyre);
       B((W+.05)*k,sill+.07,start+.151,.235,.114,.162,paint,chrome);
       B((W-.268)*k,.641,-L+.025,.358,.158,.09,head,hm,0,-.062,k*-.103);
       B((W-.217)*k,.704,L-.023,.267,van?.484:.174,.117,tail,tm);
       if(!lod){
-        if(!interior) {
-          G.tri([X,sill,start],[X,sill,F],[X,top,F],glass,dark);
-          if(!van) G.tri([X,sill,end],[X,sill,R],[X,top,R],glass,dark);
+        if(!van){
+          B((W-.084)*k,.664,L-.104,.135,.176,.168,tail,tm);
+          B((W-.307)*k,.733,L+.045,.211,.057,.016,tail,tm,0,0,-.08*k);
+          B((W-.173)*k,.682,L+.046,.184,.039,.015,car.brake?0xffc8a2:0xc9a28e,car.brake?'lit':chrome);
+          B((W-.253)*k,.288,L+.049,.175,.039,.015,0x85252a,chrome);
+          B((W-.292)*k,.513,L+.021,.009,.162,.013,rim,chrome,0,0,-.236*k);
+          B((W-.159)*k,.631,-L+.037,.22,.13,.153,head,hm,-.449*k);
+          B((W-.271)*k,.312,-L-.009,.186,.041,.013,head,hm);
         }
-        B(X,sill-.002,(start+end)/2,.117,.028,end-start,rim,chrome);
+        B(k*X,sill-.002,(start+end)/2,.117,.028,end-start,rim,chrome);
         B(W*k,.339,.007,.027,.068,l*.44,rim);
         B(W*k,.706,start+1.018,.029,.039,.174,hub,chrome);
         B(W*k,.56,start+1.213,.009,.591,.016,rim,chrome);
@@ -236,6 +290,24 @@ function car(car,lod=0) {
         B(k*(W-.135),.7,-L-.025,.078,.062,.018,0xe29132,chrome);
         B(k*(W-.211),.603,L+.032,.161,.038,.017,car.speed<-.28?0xfff1ce:0xa9755b,car.speed<-.28?'lit':chrome);
       }
+    }
+    if(pixo&&!lod) {
+      // The little five-door. Tall teardrop lamps, black grille, stub aerial,
+      // a missing wheel trim and a parking sticker glimpsed through the glass.
+      for(const k of side){
+        E(k*.658,.801,L-.032,.192,.471,.193,tail,tm,0,-.28,-k*.13);
+        E(k*.655,.824,L+.057,.131,.121,.041,0xcdb79f,chrome);
+        E(k*.565,.748,-L+.069,.338,.218,.364,head,hm,k*.16,.47);
+        B(k*.748,.966,1.125,.07,.33,.046,tyre,chrome,0,.22);
+      }
+      B(0,.353,-L-.046,.724,.158,.025,tyre);
+      B(0,.574,-L-.031,.703,.04,.052,hub,chrome);
+      C(.062,h+.116,-.124,.023,.31,.023,tyre,'plain',0,.53);
+      B(-.41,1.112,end-.085,.196,.084,.037,0xfde098,'plain',0,-.4);
+      S(-.36,.651,L+.054,.253,.082,'P I X O',paint,cream,pi);
+      S(.37,.649,L+.054,.247,.069,'NISSAN',paint,cream,pi);
+      C(.883,.279,1.18,.35,.022,.35,0x343538,chrome,0,0,pi/2);
+      C(.902,.279,1.18,.106,.027,.106,0x655747,chrome,0,0,pi/2);
     }
     if(interior) cockpit(w,h,start,van,car);
   }
@@ -303,7 +375,7 @@ function doubleDecker(car,lod,w,l,h,paint) {
   }
 }
 // wheelbase, standing acceleration, drag-limited speed, service brake, front lock, spring rate
-const tune={hatch:[2.48,4.31,41,9.7,.598,11],estate:[2.82,4.66,48,9.4,.567,9],
+const tune={pixo:[2.36,3.11,34,8.5,.658,10],hatch:[2.48,4.31,41,9.7,.598,11],estate:[2.82,4.66,48,9.4,.567,9],
   taxi:[2.73,3.82,43,8.9,.64,9],van:[3.24,3.26,35,8.1,.52,8],bus:[5.88,1.86,25,6,.5,6]};
 const approach=(x,y,step)=>x+clamp(y-x,-step,step);
 const sqDist=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2;
@@ -388,6 +460,7 @@ function init(atlas,graph) {
   traffic.length=people.length=0;
   rng=G.rand(20181018);clock=spawnAt=0;last=null;
   nodes=new Map();links=[];goals=[];
+  const gates=new Map();
   const signals=new Set(atlas.signals.map(p=>p.join(',')));
   for(const n of graph){
     nodes.set(n,{n,x:n.x,z:n.z,cars:[],walk:[],signal:signals.has(n.x+','+n.z),ring:false,until:0});
@@ -402,10 +475,24 @@ function init(atlas,graph) {
     const lane=ring?0:kind==='motorway'?road.width*.363:clamp(road.width*.217,1.46,2.05);
     const speed=ring?6.9:kind==='motorway'?26:kind==='rural'?18:kind==='bridge'?10:road.width>8?11.7:8.8;
     const q={a:v,b:u,len:e.len,road,dx,dz,lane,yaw:Math.atan2(dx,-dz),path,walk,ring,speed};
+    const key=v.n.id<u.n.id?v.n.id+','+u.n.id:u.n.id+','+v.n.id;
+    if(!gates.has(key))gates.set(key,{until:0});
+    q.pass=gates.get(key);
     if(!path)v.cars.push(q);
+    if(road.width>=12)v.wide=u.wide=true;
     if(walk)v.walk.push(q);
     if(ring)v.ring=u.ring=true;
     links.push(q);
+  }
+  for(const v of nodes.values()){
+    v.setback=v.ring?5.3:v.wide?11.3:v.signal?10.65:9.3;
+    // Acute forks need extra clearance for an outward turn across the
+    // approaching lane, especially Queens Road by Coventry station.
+    if(v.cars.length>2)for(const a of v.cars)for(const b of v.cars){
+      if(a===b)continue;
+      const angle=abs(delta(a.yaw,b.yaw));
+      if(angle<1.06)v.setback=Math.max(v.setback,Math.min(18,(a.lane+b.lane+2.24)/sin(angle)+4.38));
+    }
   }
   for(const goal of atlas.pois.concat(atlas.stops)){
     let at=null,dist=Infinity;
@@ -443,7 +530,7 @@ function route(c,e,s) {
   const start=Math.min(e.len*.446,d),end=Math.min(j.len*.446,d);
   const [x,z]=along(e,e.len-start), [X,Z]=along(j,end);
   const chord=Math.hypot(X-x,Z-z), arm=turnBack?3.41:chord*(.334+.035*bend);
-  c.e=e;c.next=j;c.s=s;c.cut=e.len-start;c.out=end;
+  c.e=e;c.next=j;c.s=s;c.cut=e.len-start;c.out=end;c.arrival=0;
   c.curve=[x,z,x+arm*e.dx,z+arm*e.dz,X-arm*j.dx,Z-arm*j.dz,X,Z];
   c.span=Math.max(.2,turnBack?7.29:chord*(1+.052*bend*bend));
   c.cornerSpeed=turnBack?2.7:bend>.68?4.6:bend>.36?8.35:Math.min(e.speed,j.speed);
@@ -466,10 +553,11 @@ function pose(c,dt) {
   const rate=dt?delta(old,c.yaw)/dt:0;
   c.steer=clamp(rate*.31,-.5,.5);c.roll=clamp(rate*c.speed*.009,-.06,.06);
 }
-function blockDistance(v){return v.ring?5.3:9.3}
+function blockDistance(v){return v.setback}
 function allowed(c,remaining) {
   const {e,next}=c,v=e.b;
   if(e.ring||(!v.signal&&!v.ring&&v.cars.length<=2))return true;
+  if(remaining<v.setback+1.75&&!c.arrival)c.arrival=clock;
   if(v.signal && window.signal(v.n,e.yaw,hourNow)!=='green')return false;
   // At the give-way line, circulating traffic has priority.
   if(v.ring){
@@ -481,7 +569,12 @@ function allowed(c,remaining) {
   const opposite=v.owner&&cos(v.ownerYaw-e.yaw)<-.94&&cos(next.yaw-e.yaw)>.91&&v.through;
   if(v.until>clock&&v.owner!==c&&!opposite)return false;
   if(remaining<=blockDistance(v)+2 && !opposite){
-    v.owner=c;v.ownerYaw=e.yaw;v.through=cos(next.yaw-e.yaw)>.91;v.until=clock+2;
+    if(v.owner!==c||v.until<=clock)for(const o of traffic) {
+      if(o===c||o.e.b!==v||!o.arrival||o.s>=o.cut||o.e.len-o.s<v.setback-.1)continue;
+      if(v.signal&&window.signal(v.n,o.e.yaw,hourNow)!=='green')continue;
+      if(!c.arrival||o.arrival<c.arrival)return false;
+    }
+    v.owner=c;v.ownerYaw=e.yaw;v.through=cos(next.yaw-e.yaw)>.91;v.until=clock+.42;
   }
   return true;
 }
@@ -491,14 +584,45 @@ function motor(c,dt,ctx) {
   const S=sin(c.yaw),U=cos(c.yaw);
   let target=e.speed*c.temper*(1-.148*ctx.rain);
   target=Math.min(target,sqrt(c.cornerSpeed**2+5.85*Math.max(0,c.cut-c.s)));
-  if(c.s<c.cut&&line>=-.09&&line<51&&!allowed(c,remaining)){
-    target=Math.min(target,sqrt(7.6*Math.max(0,line)));
-    if(line<.19)target=0;
-  }
   const near=size(c.type), front=near[1]/2;
   let offset=0, clearance=1e3;
-  function obstacle(o,human,parked) {
+  // Keep the junction reserved until the tail has actually cleared, including
+  // time spent waiting for a crossing. A fixed timer can expire mid-turn.
+  if(e.a.owner===c&&c.s<blockDistance(e.a))e.a.until=clock+.42;
+  if(e.b.owner===c&&line<0)e.b.until=clock+.42;
+  if(c.s<c.cut&&line>=-.09&&line<122&&!allowed(c,remaining)){
+    target=Math.min(target,sqrt(7.6*Math.max(0,line)));
+    clearance=Math.max(0,line);
+    if(line<.19)target=0;
+  }
+  // Two parked cars opposite one another can leave just one clear lane.
+  // Let the first approaching vehicle reserve the pinch point. Its followers
+  // can proceed too, while the other side waits on the original centreline.
+  function pass(o) {
+    const dx=o.x-c.x,dz=o.z-c.z;
+    const ahead=dx*S-dz*U;
+    if(ahead< -5.6||ahead>19||c.s>c.cut||abs(cos(o.yaw-c.yaw))<.83)return;
+    const side=dx*U+dz*S+c.offset;
+    if(side>-.22||side< -2.6)return;
+    const space=near[0]*.5+size(o.type)[0]*.5+side+.19;
+    if(space<.005)return;
+    if(space>e.lane-1.08){
+      const g=e.pass;
+      if(g.until>clock&&g.from!==e.a&&ahead>4.8){
+        const gap=Math.max(0,ahead-9.5);
+        target=Math.min(target,sqrt(6*gap));
+        clearance=Math.min(clearance,gap);
+        return;
+      }
+      if(ahead<17.7){g.from=e.a;g.until=clock+.36}
+    }
+    offset=Math.max(offset,Math.min(e.lane-.03,space)*clamp((19-ahead)/10));
+    target=Math.min(target,6.9);
+  }
+  function obstacle(o,human) {
     if(c===o)return;
+    if(e.b.owner===c&&e.b.until>clock&&o.e?.b===e.b&&e.a!==o.e.a&&o.s<o.cut)return;
+    if(e.a.owner===c&&e.a.until>clock&&o.e?.b===e.a&&o.s<o.cut)return;
     const dx=o.x-c.x,dz=o.z-c.z;
     if(abs(dx)>55||abs(dz)>55)return;
     const ahead=dx*S-dz*U;
@@ -507,10 +631,6 @@ function motor(c,dt,ctx) {
     const dims=human?null:size(o.type);
     const sideReach=near[0]*.5+(human?.415:dims[0]*.5)+.125;
     if(abs(side)>sideReach+.31)return;
-    if(parked&&side<-.27&&ahead<18&&abs(side-c.offset)>1.03&&c.s<c.cut-4) {
-      offset=Math.max(offset,Math.min(1.34,sideReach+side-(c.offset||0)+.23)*clamp((18-ahead)/8));
-      if(ahead>4 || abs(side)>sideReach-.34)return;
-    }
     if(abs(side)>=sideReach)return;
     const gap=ahead-front-(human?.37:dims[1]*.5);
     const closing=human?0:Math.max(0,(o.speed||0)*cos(c.yaw-o.yaw));
@@ -519,11 +639,14 @@ function motor(c,dt,ctx) {
     if(gap<1.1)target=0;
     clearance=Math.min(clearance,Math.max(0,gap-.26));
   }
-  for(const o of traffic)obstacle(o,false,false);
-  for(const o of ctx.nearby)obstacle(o,false,!!o.parked);
-  if(ctx.player)obstacle(ctx.player,true,false);
-  for(const p of people)if(p.crossing||p.e.path)obstacle(p,true,false);
+  for(const o of traffic)obstacle(o,false);
+  for(const o of ctx.nearby)if(o.parked)pass(o);else obstacle(o,false);
+  if(ctx.player)obstacle(ctx.player,true);
+  for(const p of people)if(p.crossing||p.e.path)obstacle(p,true);
+  const prev=c.offset;
   c.offset=approach(c.offset,offset,dt*1.62);
+  const angle=Math.atan2(c.offset-prev,dt*Math.max(6,c.speed));
+  c.swerve=approach(c.swerve||0,angle,.55*dt);
   if(c.hold>0){c.hold-=dt;target=0}
   c.lights=ctx.hour>16.97||ctx.hour<7.26||ctx.rain>.31;
   const v=approach(c.speed,target,dt*(target<c.speed?5.88:2.54));
@@ -575,7 +698,7 @@ function walkTo(p,x,z) {
   p.ux=len?dx/len:0;p.uz=len?dz/len:0;p.dist=len;
 }
 function walkSegment(p,e) {
-  p.e=e;p.crossing=false;p.join=false;
+  p.e=e;p.cross=p.crossing=false;p.join=false;
   walkTo(p,...along(e,e.len-endDistance(e,e.b),curb(p,e)));
 }
 function walkTurn(p) {
@@ -599,7 +722,7 @@ function walkTurn(p) {
   }
   if(!choice){p.gone=true;return}
   const {j,k,x,z,gap}=choice;
-  p.next=j;p.k=k;p.join=true;p.crossing=gap>6.4&&!j.path&&!p.e.path;
+  p.next=j;p.k=k;p.join=true;p.cross=p.crossing=gap>6.4&&!j.path&&!p.e.path;
   p.wait=p.crossing;
   walkTo(p,x,z);
 }
@@ -620,6 +743,23 @@ function stroll(p,dt,ctx){
   if(p.dist<.03){
     if(p.join)walkSegment(p,p.next);else walkTurn(p);
   }
+  // Give pedestrians on the same pavement a little room. Keep this shift
+  // lateral to the current route so it cannot accumulate into route drift.
+  let avoid=0;
+  if(!p.join&&!p.wait&&p.dist>2) {
+    for(const q of people){
+      if(q===p)continue;
+      const dx=q.x-p.x,dz=q.z-p.z;
+      if(abs(dx)>3.8||abs(dz)>3.8)continue;
+      const front=dx*p.ux+dz*p.uz;
+      if(front<-.58||front>3.43)continue;
+      const lateral=dx*p.uz-dz*p.ux;
+      if(abs(lateral)>.72)continue;
+      if(front>0&&front<1.55&&q.ux*p.ux+q.uz*p.uz>.86&&abs(lateral)<.46)rate=Math.min(rate,(q.speed??q.pace)*.8+.088);
+      if(front>-.25)avoid=(lateral>.13?-.33:.33)*clamp((3.5-front)/1.95);
+    }
+  }
+  p.avoid=approach(p.avoid||0,avoid,dt*.57);
   const step=Math.min(p.dist,rate*dt);
   p.speed=rate;
   p.phase=(p.phase+step*4.25+dt*(rate?.06:.46))%tau;
@@ -668,6 +808,16 @@ function populate(ctx,reset) {
   const demand=day?1:(hour>=19.5&&hour<22.6?.68:.27);
   const vehicles=carMetres?clamp(Math.round(carMetres/232*flow),3,Math.round(28*flow)):0;
   const pedestrians=footMetres?Math.min(Math.ceil(footMetres/151*demand),Math.round(52*demand)):0;
+  // Retire only distant actors when the evening rush recedes.
+  for(const [list,goal] of [[people,pedestrians],[traffic,vehicles]]){
+    if(list.length<=goal)continue;
+    let far=128**2,drop=-1;
+    for(let i=0;i<list.length;i++){
+      const d=sqDist(list[i],ctx);
+      if(d>far){far=d;drop=i}
+    }
+    if(drop>=0)list.splice(drop,1);
+  }
   for(let i=0;i<vehicles*4&&traffic.length<vehicles;i++){
     const {e,a,b}=sample(cars,carMetres);
     const s=a+(b-a)*rng();
@@ -676,7 +826,7 @@ function populate(ctx,reset) {
     const c={type,seed:Math.floor(rng()*2147483647),temper:.8+rng()*.26,speed:e.speed*.576,spin:0,offset:0};
     route(c,e,s);if(c.gone)continue;
     pose(c,0);
-    if(sqDist(ctx,c)<(reset?10:106)**2||traffic.some(o=>sqDist(o,c)<121)||ctx.nearby.some(o=>sqDist(o,c)<74)) continue;
+    if(sqDist(ctx,c)<(reset?10:106)**2||traffic.some(o=>sqDist(o,c)<121)||ctx.nearby.some(o=>sqDist(o,c)<(o.parked?225:74))) continue;
     traffic.push(c);
   }
   for(let i=0;i<pedestrians*4&&people.length<pedestrians;i++){

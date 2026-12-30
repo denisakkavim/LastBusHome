@@ -152,7 +152,7 @@ park('Victoria Park',[[-476,-145],[-294,-155],[-294,-54],[-369,-13],[-450,-10],[
 park('Mill Gardens',[[10,16],[79,20],[160,39],[245,52],[245,77],[74,76],[74,46],[10,41]],.58);
 path('Pump Room Walk',[[-91,-74],[-53,-55],[-111,-47],[-136,-53],[-185,-74]]);
 path('Jephson Walk',[[0,-74],[21,-53],[65,-27],[102,-13],[159,-19],[203,-10],[233,-20],[257,-74]],3.5);
-path('Lakeside Walk',[[65,-27],[76,-47],[105,-54],[131,-18],[159,-19]]);
+path('Lakeside Walk',[[65,-27],[76,-47],[105,-54],[132,-48],[131,-18],[159,-19]]);
 path('The Promenade',[[-282,-74],[-319,-92],[-393,-66],[-439,-74],[-405,-128],[-319,-92]],4);
 path('Mill Bridge',[[203,-10],[205,12],[205,42],[173,59],[91,56],[74,42],[14,44],[0,56]]);
 for(const z of [-378,-328,-297,-250,-217,-171,-140,-89]) for(const x of [-8,8]) A.trees.push([x,z,7.1+rand()*2]);
@@ -195,7 +195,7 @@ lot('pub','The Green Man',-104,-901,16,13,7,E);
 lot('farm','',-214,-1206,16,12,6,E-.47);
 lot('farm','',-278,-1214,20,14,6,E-.47);
 lot('cottage','',-342,-1501,12,10,7,W);lot('pub','The Waterline',-402,-1603,17,14,7,E);
-lot('industrial','',-693,-1857,54,36,9,N);
+lot('industrial','',-744,-1857,54,36,9,N);
 for(const [x,z] of [[347,-2900],[-449,-647],[-421,-734],[197,-775],[206,-884]]){
   for (let i=0;i<5;i++){
     lot('cottage','',x>300?x-34:x,z+i*17-29,12,11,5+rand()*2,x>300?E:W);
@@ -251,18 +251,18 @@ road('Kenilworth Road',[[-706,-3240],[-652,-3366],[-605,-3544],[-594,-3765],hill
 road('Stoneleigh Road',[[-706,-3240],[-577,-3210],[-424,-3230],[-195,-3103]],7,'rural');
 road('Gibbet Hill Road',[hill.w,[-687,-3962],[-772,-4011],[-808,-4064],mainGate.s],8);
 road('Gibbet Hill Road',[mainGate.n,[-822,-4231],[-809,-4350],[-811,-4478],[-830,-4624],northGate.s],8);
-road('University Road',[mainGate.w,[-921,-4147],[-964,-4179],[-1006,-4231],[-1006,-4292],[-1006,-4350],[-1006,-4422],[-1006,-4482],[-1006,-4540],[-1006,-4611],[-1006,-4715]],10);
+road('University Road',[mainGate.w,[-888,-4144],[-921,-4147],[-964,-4179],[-1006,-4231],[-1006,-4292],[-1006,-4350],[-1006,-4422],[-1006,-4482],[-1006,-4540],[-1006,-4611],[-1006,-4715]],10);
 ew('Kirby Corner Road',-4715,[-1396,-1254,-1154,-1006],8);
 road('Kirby Corner Road',[[-1006,-4715],northGate.w],8);
 ew('Library Road',-4422,[-1254,-1154,-1103,-1006],7);
 ns('Library Road',-1154,[-4611,-4540,-4422],7);
 ns('Lakeside Road',-1254,[-4715,-4611,-4550,-4422,-4350,-4273],7);
-ew('Scarman Road',-4611,[-1478,-1396,-1254,-1154,-1006],7);
+ew('Scarman Road',-4611,[-1478,-1396,-1254,-1154,-1081,-1006],7);
 ew('University Road',-4540,[-1154,-1006,-947],7);
 road('Lynchgate Road',[[-947,-4540],[-811,-4478],[-723,-4468],[-618,-4513],[-541,-4575],[-541,-4663],northGate.e],8);
 ew('Cryfield Road',-4273,[-1254,-1116,-1072],7);
 road('Health Centre Road',[[-1072,-4273],[-1006,-4292]],7);
-road('Heronbank',[[-1254,-4550],[-1344,-4548],[-1445,-4495],[-1478,-4558],[-1478,-4611]],7);
+road('Heronbank',[[-1254,-4550],[-1344,-4548],[-1380,-4529],[-1445,-4495],[-1478,-4558],[-1478,-4611]],7);
 ns('Westwood Way',-1396,[-4971,-4883,-4814,-4715,-4611],8);
 ns('Millburn Hill Road',-1154,[-4971,-4883,-4814,-4715],7);
 ew('Avon Road',-4883,[-1396,-1268,-1154],7);
@@ -283,12 +283,13 @@ path('University Walk',[[-1006,-4350],[-969,-4350],[-906,-4350],[-809,-4350]],5)
 path('Senate House Walk',[[-906,-4350],[-905,-4414],[-928,-4482],[-947,-4540]],4);
 path('Science Walk',[[-1006,-4482],[-969,-4482],[-928,-4482],[-876,-4497]],4);
 path('Bluebell Way',[[-1006,-4292],[-963,-4267],[-939,-4222],[-913,-4191],[-921,-4147]],3.4);
+path('Bluebell Steps',[[-1116,-4273],[-1116,-4216]],3);
 path('Whitefields',[[-963,-4267],[-899,-4276],[-878,-4313],[-906,-4350]],3);
-path('Tocil Wood',[[-899,-4276],[-885,-4219],[-838,-4125],[-901,-4035],[-883,-3932],[-865,-3882],[-815,-3878]],3);
-path('Lakeside Walk',[[-1254,-4422],[-1315,-4425],[-1358,-4432],[-1442,-4438],[-1445,-4495]],3.6);
+path('Tocil Wood',[[-899,-4276],[-885,-4219],[-888,-4144],[-901,-4035],[-883,-3932],[-881,-3894]],3);
+path('Lakeside Walk',[[-1254,-4422],[-1296,-4424],[-1315,-4425],[-1358,-4432],[-1442,-4438],[-1445,-4495]],3.6);
 path('Heron Walk',[[-1254,-4350],[-1342,-4345],[-1455,-4372],[-1442,-4438]],3);
-path('Westwood Path',[[-1396,-4814],[-1268,-4814],[-1154,-4814]],3);
-path('The Meadows',[[-1254,-4273],[-1220,-4179],[-1148,-4095],[-1040,-4081],[-964,-4179]],3);
+path('Westwood Path',[[-1396,-4814],[-1315,-4814],[-1268,-4814],[-1154,-4814]],3);
+path('The Meadows',[[-1254,-4273],[-1220,-4179],[-1164,-4076],[-1081,-4063],[-1009,-4071],[-994,-4117],[-964,-4179]],3);
 path('Arthur Vick Walk',[[-809,-4350],[-749,-4350],[-704,-4337],[-723,-4468]],3);
 park('Cryfield',[[-1500,-4330],[-1267,-4341],[-1177,-4119],[-1270,-3967],[-1453,-4021]],.25);
 park('Tocil Wood',[[-1030,-4187],[-908,-4120],[-846,-4041],[-862,-3949],[-1090,-3916],[-1180,-4009]],.94);
@@ -331,7 +332,7 @@ row('campus',E,-837,-4459,-4371);row('campus',N,-4597,-899,-852);
 row('campus',W,-981,-4694,-4620);row('campus',N,-4692,-960,-872);
 row('campus',S,-4630,-1355,-1269);row('campus',S,-4630,-1239,-1177);row('campus',S,-4744,-1105,-1041);
 row('halls',W,-1241,-4333,-4296);
-row('halls',N,-4252,-1159,-1061);row('halls',E,-1194,-4253,-4185);
+row('halls',N,-4252,-1159,-1120);row('halls',N,-4252,-1109,-1061);row('halls',E,-1194,-4253,-4185);
 row('halls',W,-793,-4328,-4251);row('halls',N,-4427,-771,-719);
 row('halls',S,-4367,-691,-652);row('halls',E,-859,-4282,-4219);
 row('halls',S,-4295,-945,-903);row('halls',W,-931,-4253,-4228);
@@ -342,7 +343,232 @@ row('halls',N,-4799,-1375,-1178);row('halls',E,-1175,-4954,-4902);
 row('campus',S,-4898,-1378,-1206);row('campus',N,-4940,-1378,-1206);
 row('campus',E,-837,-3948,-3892);row('campus',N,-3861,-849,-730);
 for(const x of [-1093,-1022])for(const z of [-4335,-4365])A.trees.push([x,z,7.7]);
-for(const z of [-4712,-4667,-4634,-4583,-4557,-4501,-4461,-4435,-4404,-4370,-4322,-4306])
+for(const z of [-4699,-4667,-4634,-4583,-4557,-4501,-4461,-4435,-4404,-4370,-4322,-4306])
   A.trees.push([-1015,z,9+rand()*3]);
+
+// Canley, Earlsdon and the southern approach into Coventry.
+area='Coventry';
+const kings=circle('Kings Hill',402,-4528,28,10);
+const green=circle('Green Lane',189,-4894,21,9);
+const fletch=circle('Fletchamstead',32,-5353,20,9);
+const ears=circle('Earlsdon',644,-5462,15);
+road('A45 • Green Lane',[kings.n,[320,-4721],green.s],13,'motorway');
+road('A45 • Fletchamstead Highway',[green.n,[145,-5037],[83,-5157],fletch.s],13,'motorway');
+road('A45 • Dunchurch Highway',[fletch.n,[-4,-5586],[-146,-5804],[-316,-5966]],13,'motorway');
+road('A45 • Stonebridge Highway',[kings.e,[673,-4506],[978,-4494],[1273,-4430],[1568,-4350]],13,'motorway');
+road('A429 • Kenilworth Road',[hill.n,[-512,-4052],[-423,-4160],[-346,-4272],[-274,-4415],[-137,-4614],[-39,-4750],[62,-4810],green.w],10,'rural');
+road('Kenilworth Road',[green.e,[339,-4964],[481,-5054],[624,-5130],[779,-5173],[884,-5238],[1027,-5335],[1141,-5425],[1211,-5486]],10);
+road('Cannon Hill Road',[[-541,-4575],[-431,-4590],[-360,-4670],[-282,-4716],[-140,-4740],[-39,-4750]],8);
+road('Sir Henry Parkes Road',[[-541,-4663],[-508,-4775],[-388,-4890],[-324,-4984],[-212,-5118],[-115,-5235],fletch.w],8);
+road('Charter Avenue',[northGate.n,[-808,-4871],[-725,-4984],[-534,-5098],[-421,-5140],[-310,-5154],[-212,-5118]],8);
+road('Gibbet Hill Road',[[-1007,-4971],[-917,-4905],[-808,-4871]],7);
+road('Canley Road',[[-725,-4984],[-590,-4984],[-460,-4984],[-324,-4984]],7);
+road('Prior Deram Walk',[[-590,-4984],[-542,-4890],[-388,-4890]],7);
+road('Mitchell Avenue',[[-534,-5098],[-460,-4984]],7);
+road('Milburn Hill Road',[[-324,-4984],[-186,-4948],[-97,-4858],[-39,-4750]],7);
+road('Fletchamstead Road',[fletch.e,[190,-5370],[274,-5408],[397,-5456],[516,-5462],ears.w],8);
+road('Canley station approach',[[190,-5370],[168,-5430],[143,-5473]],7);
+road('Earlsdon Avenue South',[ears.s,[638,-5337],[624,-5130]],8);
+road('Earlsdon Avenue North',[ears.n,[654,-5557],[704,-5668],[777,-5737],[877,-5800],[986,-5800]],8);
+road('Earlsdon Street',[ears.e,[760,-5470],[859,-5498],[946,-5533],[1043,-5604],[1135,-5667]],8);
+road('Albany Road',[[704,-5668],[847,-5711],[986,-5800]],8);
+road('Spencer Avenue',[[760,-5470],[799,-5382],[884,-5238]],7);
+road('Beechwood Avenue',[[397,-5456],[422,-5310],[481,-5054]],7);
+road('Styvechale Avenue',[[422,-5310],[531,-5342],[638,-5337],[799,-5382]],7);
+road('Station Road',[[1211,-5486],[1310,-5486],[1362,-5486],[1478,-5486],[1593,-5537],[1644,-5627]],9);
+road('Eaton Road',[[1362,-5486],[1374,-5583],[1400,-5694]],8);
+road('Warwick Road',[[1211,-5486],[1252.2,-5525.1],[1310,-5580],[1310,-5694],[1310,-5758]],10);
+road('Park Road',[[1211,-5486],[1174,-5578],[1135,-5667]],7);
+road('Queens Road',[[1043,-5604],[1174,-5578],[1252.2,-5525.1],[1310,-5486]],8);
+road('London Road',[[1644,-5627],[1729,-5533],[1868,-5446],[2074,-5348],[2284,-5206]],9);
+road('Coventry line',[[-1595,-5590],[-1104,-5578],[-565,-5540],[-320,-5548],[0,-5528],[245,-5504],[427,-5511],[628,-5582],[791,-5605],[895,-5579],[970,-5476],[1128,-5411],[1356,-5402],[1568,-5418],[1883,-5371],[2344,-5333]],5,'rail');
+road('Leamington branch',[[-360,280],[-511,158],[-607,-162],[-694,-595],[-663,-911],[-691,-1291],[-759,-1684],[-646,-1959],[-599,-2131],[-663,-2340],[-638,-2580],[-498,-2975],[-423,-3332],[-322,-3536],[4,-3907],[178,-4178],[545,-4729],[797,-5018],[1086,-5340],[1128,-5411]],4,'rail');
+stop('Canley',-324,-4984);stop('Earlsdon',760,-5470);stop('Coventry Station',1362,-5486);
+poi('Canley',-330,-4992,'district');poi('Earlsdon',768,-5465,'district');
+poi('War Memorial Park',879,-5048,'garden');poi('Coventry railway station',1362,-5470,'rail');
+lot('covstation','Coventry',1362,-5449,86,32,10,N);
+lot('pub','The Silver Birch',662,-5491,18,12,9,S);
+lot('pub','The Wire Works',-331,-5106,16,11,8,S);
+park('War Memorial Park',[[642,-5082],[774,-5142],[967,-5257],[1076,-5097],[1063,-4876],[947,-4798],[784,-4888]],.37);
+park('Hearsall Common',[[185,-5463],[257,-5603],[469,-5698],[642,-5614],[551,-5548],[289,-5500]],.21);
+park('Canley Ford',[[-36,-4827],[-107,-4943],[-4,-5149],[72,-5021],[55,-4904]],.77);
+park('Cannon Hill Woods',[[-562,-4209],[-574,-4387],[-384,-4414],[-427,-4302]],.69);
+path('Memorial Walk',[[779,-5173],[879,-5048],[984,-4954],[948,-4873],[814,-4961],[879,-5048]],3.5);
+function along(type,a,b,dir=1,offset=11,gap=14){
+  const [x,z]=a, dx=b[0]-x,dz=b[1]-z, length=Math.hypot(dx,dz);
+  const [span,d,h,delta]=shape[type], dist=dir*(offset+d*.5);
+  const count=Math.max(1,Math.round((length-2*gap)/span)), w=(length-2*gap)/count;
+  if(w<7)return;
+  for(let i=0;i<count;i++){
+    const q=gap+(i+.5)*w;
+    lot(type,'',x+(dx*q-dz*dist)/length,z+(dz*q+dx*dist)/length,
+      w-.45,d,h+delta*rand(),Math.atan2(dz,dx)+(dir>0?0:Math.PI));
+  }
+}
+for(const [a,b] of [[[-693,-4984],[-590,-4984]],[[-590,-4984],[-460,-4984]],[[-460,-4984],[-324,-4984]],
+  [[-421,-5140],[-310,-5154]],
+  [[-324,-4984],[-186,-4948]],[[-508,-4775],[-388,-4890]],[[-431,-4590],[-360,-4670]],
+  [[-282,-4716],[-140,-4740]],[[-421,-5140],[-534,-5098]],[[397,-5456],[516,-5462]],[[516,-5462],ears.w],
+  [[422,-5310],[531,-5342]],[[531,-5342],[638,-5337]],[[638,-5337],[799,-5382]],[[638,-5337],[624,-5130]],
+  [[422,-5310],[481,-5054]],[[799,-5382],[884,-5238]],
+  [[859,-5498],[946,-5533]],]){
+  along('terrace',a,b,1,10,36); along('terrace',a,b,-1,10,36);
+}
+for(const [a,b] of [[ears.e,[760,-5470]],[[760,-5470],[859,-5498]],[ears.s,[638,-5337]]]){
+  along('highstreet',a,b,1,9,17);along('highstreet',a,b,-1,9,17);
+}
+lot('office','',1283,-5529,22,14,21,S);
+along('office',[1362,-5486],[1478,-5486],-1,12,15);
+along('office',[1478,-5486],[1593,-5537],-1,12,15);
+along('industrial',[274,-5408],[397,-5456],1);
+along('industrial',[190,-5370],[274,-5408],1);
+along('industrial',[-212,-5118],[-115,-5235],1,16,25);
+along('industrial',[-212,-5118],[-115,-5235],-1,16,22);
+
+// The Ring Road is reduced to a connected two-way circuit with at-grade turnings.
+road('A4053 • Ring Road',[[1400,-6320],[1580,-6289],[1717,-6217],[1813,-6107],[1854,-5997],[1845,-5875],[1769,-5731],[1644,-5627],[1496,-5586],[1374,-5583],[1310,-5580],[1135,-5667],[986,-5800],[956,-5940],[980,-6065],[1055,-6176],[1171,-6264],[1278,-6304],[1400,-6320]],14,'motorway');
+ew('Corporation Street',-6065,[980,1094,1205,1310,1400,1497],9);
+road('Fairfax Street',[[1497,-6065],[1545,-6065],[1596,-6065],[1686,-6065],[1813,-6107]],9);
+road('Bishop Street',[[1400,-6320],[1400,-6209],[1400,-6143],[1400,-6065],[1400,-6012]],8);
+ew('Hales Street',-6143,[1094,1205,1310,1400,1497,1596,1686],8);
+ns('Tower Street',1205,[-6143,-6065],7);
+ns('Trinity Street',1497,[-6143,-6065,-6012],8);
+ns('White Street',1596,[-6143,-6065,-5997,-5866],8);
+ns('Ford Street',1686,[-6143,-6065,-5997,-5866,-5789],8);
+ew('Cox Street',-5997,[1596,1686,1854],8);
+road('Pool Meadow',[[1596,-6143],[1580,-6289]],8);
+road('Upper Well Street',[[1094,-6065],[1094,-6143],[1055,-6176]],7);
+road('Croft Road',[[986,-5800],[1094,-5789],[1094,-5866],[1094,-5940],[1094,-6065]],8);
+ew('New Union Street',-5789,[1094,1205,1310,1400,1497,1596,1686],8);
+ew('High Street',-5866,[1310,1400,1497,1596,1686],8);
+ns('Greyfriars Road',1310,[-5866,-5789,-5758],8);
+ns('Little Park Street',1400,[-5866,-5789,-5694],8);
+ns('Earl Street',1497,[-5866,-5789,-5694],8);
+ew('Salt Lane',-5694,[1310,1400,1497,1596],7);
+ns('Much Park Street',1596,[-5866,-5789,-5694],7);
+road('St Johns Street',[[1596,-5694],[1644,-5627]],7);
+road('Queen Victoria Road',[[1135,-5667],[1205,-5789],[1205,-5866]],8);
+road('Gosford Street',[[1686,-5866],[1762,-5855],[1845,-5875],[1940,-5834],[2059,-5818],[2174,-5818],[2290,-5788]],9);
+road('Far Gosford Street',[[1845,-5875],[1932,-5970],[2079,-5982],[2174,-5918],[2174,-5818]],8);
+road('Sky Blue Way',[[1813,-6107],[2014,-6107],[2218,-6072],[2406,-5983]],10);
+ns('Vecqueray Street',2059,[-5818,-5717],7);
+road('Gulson Road',[[1769,-5731],[1938,-5705],[2059,-5717],[2174,-5725],[2290,-5788]],8);
+ns('Paynes Lane',2174,[-5818,-5725],7);
+road('Holyhead Road',[[1055,-6176],[905,-6279],[738,-6391]],9);
+road('Foleshill Road',[[1400,-6320],[1422,-6443],[1513,-6602]],9);
+road('The Butts',[[986,-5800],[842,-5871],[703,-5913],[498,-5874]],9);
+path('Lower Precinct',[[1094,-5940],[1205,-5940],[1257,-5940],[1310,-5940]],19);
+path('Upper Precinct',[[1310,-5940],[1400,-5940],[1451,-5940]],21);
+path('Broadgate',[[1400,-6012],[1400,-5980],[1388,-5955],[1400,-5940],[1400,-5903],[1400,-5866]],11);
+path('Broadgate',[[1400,-5980],[1412,-5955],[1400,-5940]],11);
+path('Market Way',[[1205,-5866],[1205,-5940],[1205,-6065]],9);
+path('Shelton Square',[[1310,-5866],[1310,-5940],[1310,-6065]],10);
+path('Cathedral Lanes',[[1451,-5940],[1451,-5903],[1497,-5866]],6);
+path('Coventry Cross',[[1451,-5940],[1451,-5965],[1500,-5965],[1557,-5965],[1596,-5997]],6);
+path('Priory Row',[[1400,-6012],[1451,-6007],[1497,-6012]],5);
+path('Hill Top',[[1451,-6007],[1451,-5965]],4);
+path('Jordan Well',[[1596,-5997],[1638,-5940],[1686,-5866]],5);
+A.signals.push([1205,-6065],[1400,-6065],[1596,-6065],[1686,-5866],[1310,-5789],[1310,-5486],[624,-5130],[-324,-4984]);
+stop('High Street',1400,-5866);stop('Pool Meadow',1596,-6065);
+lot('cathedral','Coventry Cathedral',1537,-6009,44,71,22,S);
+lot('ruins','St Michael’s',1497,-5927,37,58,13,W);
+lot('godiva','Lady Godiva',1400,-5955,4,4,5,S);
+lot('precinct','The Precinct',1257,-5979,83,33,13,S);
+lot('pool','Pool Meadow',1545,-6107,68,34,10,S);
+lot('fargo','FarGo Village',2094,-5873,67,42,9,S);
+poi('Broadgate',1400,-5940,'square');poi('Lady Godiva',1396,-5950,'culture');
+poi('Coventry Cathedral',1537,-5969,'culture');poi('Cathedral ruins',1461,-5927,'culture');
+poi('The Precinct',1257,-5957,'shopping');poi('Pool Meadow',1545,-6083,'bus');
+poi('FarGo Village',2093,-5846,'culture');poi('Ring Road',1324,-5594,'street');
+for(const [x,y] of [[1094,1205],[1205,1310],[1310,1400],[1400,1497],[1596,1686]]){
+  block(x<1310?'slab':'office',x,-6143,y,-6065,true,10);
+  if(y<1400)block('highstreet',x,-5940,y,-5866,false,14);
+  if(y<1400&&x!==1205)block('slab',x,-6065,y,-5940,false,17);
+}
+for(const [x,y] of [[1205,1310],[1310,1400],[1400,1497],[1497,1596],[1596,1686]]){
+  block(x===1400?'highstreet':'office',x,-5866,y,-5789);
+  if(x>1205&&x<1596)block('slab',x,-5789,y,-5694);
+}
+block('industrial',2059,-5818,2174,-5725,false,13);
+row('slab',N,-6046,1220,1297);
+row('highstreet',W,1424,-5985,-5957);row('highstreet',W,1424,-5922,-5882);
+row('highstreet',S,-5882,1529,1582);row('highstreet',S,-6022,1409,1487);
+row('slab',S,-6162,1104,1376); row('office',S,-6166,1415,1577);
+row('slab',E,1378,-6283,-6208);row('highstreet',N,-6001,1320,1376);
+row('office',N,-5952,1529,1582);
+row('office',N,-5984,1650,1677);
+row('slab',W,1701,-5979,-5885);row('office',S,-6017,1701,1805);
+row('campus',N,-5834,1707,1797);row('highstreet',N,-5855,1108,1181);
+row('slab',W,1111,-5776,-5709);row('slab',N,-5652,1327,1368);
+row('industrial',N,-5962,1952,2056);row('highstreet',S,-5852,1932,2031);
+row('industrial',S,-5733,1913,2040);
+row('industrial',S,-6123,1895,2019);
+along('highstreet',[905,-6279],[738,-6391],-1);
+along('terrace',[1400,-6320],[1422,-6443],1,14,23);
+along('terrace',[1422,-6443],[1513,-6602],-1,14,21);
+along('terrace',[842,-5871],[703,-5913],1);
+along('highstreet',[703,-5913],[498,-5874],1);
+
+// Strip fields in local road coordinates. Reject collisions before adding
+// hedges, including on the far side of sharp bends, where the next field
+// could otherwise grow across the lane. This never changes road geometry.
+function farmland(){
+  const palette=['#8e995c','#87984e','#a9a15c','#ad9556','#857952','#7d904c','#919751'];
+  const reserved=[];
+  function rect(x,z,w,d,tx=1,tz=0){
+    return {x,z,u:w*.5,v:d*.5,tx,tz,r:(w+d)*.5};
+  }
+  function apart(a,b,dx,dz){
+    const c=Math.abs(a.tx*b.tx+a.tz*b.tz), s=Math.abs(a.tx*b.tz-a.tz*b.tx);
+    return Math.abs(dx*a.tx+dz*a.tz)>a.u+c*b.u+s*b.v ||
+           Math.abs(dz*a.tx-dx*a.tz)>a.v+s*b.u+c*b.v;
+  }
+  function available(a){
+    for(const b of reserved){
+      const dx=b.x-a.x,dz=b.z-a.z;
+      if(Math.abs(dx)>a.r+b.r||Math.abs(dz)>a.r+b.r)continue;
+      if(!apart(a,b,dx,dz)&&!apart(b,a,dx,dz))return false;
+    }
+    return true;
+  }
+  const edges=[];
+  for(const road of A.roads){
+    const {width,points,kind}=road;
+    for(let i=1;i<points.length;i++){
+      const [x,z]=points[i-1], [x2,z2]=points[i], l=Math.hypot(x2-x,z2-z), tx=(x2-x)/l,tz=(z2-z)/l;
+      if(Math.min(z,z2)>-370||Math.max(z,z2)<-4800)continue;
+      reserved.push(rect((x+x2)*.5,(z+z2)*.5,l+10,width+9,tx,tz));
+      if((kind==='rural'||kind==='motorway')&&l>70)edges.push({x,z,tx,tz,l,width});
+    }
+  }
+  for(const b of A.buildings)if(b.z<-370&&b.z>-4800)
+    reserved.push(rect(b.x,b.z,b.w+8,b.d+8,Math.cos(b.yaw),Math.sin(b.yaw)));
+  for(const {points} of [...A.water,...A.parks]){
+    const xs=points.map(p=>p[0]),zs=points.map(p=>p[1]),x=Math.min(...xs),z=Math.min(...zs);
+    const w=Math.max(...xs)-x,d=Math.max(...zs)-z;
+    reserved.push(rect(x+w*.5,z+d*.5,w,d));
+  }
+  for(const {x,z,tx,tz,l,width} of edges)for(const side of [-1,1]){
+    const n=Math.ceil(l/197), length=l/n;
+    for(let i=0;i<n;i++){
+      const mid=(i+.5)*length, gap=width*.5+7+rand()*5;
+      for(let attempt=0;attempt<4;attempt++){
+        const w=length*(.91-.13*attempt),d=(160-33*attempt)*(.77+.23*rand());
+        const centre=side*(gap+d*.5), mx=x+tx*mid-tz*centre,mz=z+tz*mid+tx*centre;
+        const field=rect(mx,mz,w,d,tx,tz);
+        if(!available(field))continue;
+        reserved.push(field);
+        const points=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[
+          mx+tx*u*w*.5-tz*v*d*.5,mz+tz*u*w*.5+tx*v*d*.5
+        ]);
+        A.fields.push({name:'Farmland',points,color:palette[Math.floor(rand()*palette.length)],trees:.015});
+        if(rand()<.81)A.trees.push([points[0][0],points[0][1],7+rand()*7]);
+        break;
+      }
+    }
+  }
+}
+farmland();
 A.lines.push({name:'U1',stops:['Railway Station','Bath Street','Parade','Upper Parade','Kenilworth','Gibbet Hill','University Interchange','University House','Westwood']});
+A.lines.push({name:'11',stops:['University Interchange','Cannon Park','Canley','Earlsdon','Coventry Station','High Street','Pool Meadow']});
 })();
