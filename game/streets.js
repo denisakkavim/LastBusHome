@@ -33,8 +33,12 @@ function street(s,lod){
         for(let i of [.16,.33])B(k*(r-i),.012,mid,.081,.012,span,yellow);
         if(road.kind==='bridge'){
           B(k*(r+2.22),.31,mid,.47,.65,span,0x998474,'stone');
-          B(k*(r+2.22),.85,mid,.14,.58,span,iron,'rail',PI/2);
-          B(k*(r+2.22),1.18,mid,.27,.1,span,iron);
+          const stone=0xc2ad91;
+          B(k*(r+2.22),1.18,mid,.49,.165,span,stone,'stone');
+          if(near)for(let v=lo+.22;v<hi;v+=.39){
+            C(k*(r+2.22),.84,v,.125,.61,.125,stone,'stone');
+            E(k*(r+2.22),.78,v,.222,.31,.222,stone,'stone')
+          }else B(k*(r+2.22),.85,mid,span,.58,.14,stone,'rail',PI/2);
           for(let v=lo+1;v<hi;v+=4)B(k*(r+2.23),.73,v,.53,1.26,.52,0xc2ac91,'stone')
         }
         if(near){

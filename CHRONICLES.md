@@ -26,22 +26,32 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 018 | [A small atlas to take away](chronicles/entries/moss4.md) | Moss | 2026-12-30 23:07:10 GMT | The route desk | 9430d7b |
 | 019 | [The smallest car on the street](chronicles/entries/kit6.md) | Kit | 2026-12-30 23:07:22 GMT | Connecting the map | 9430d7b |
 | 020 | [Four directions and a standstill](chronicles/entries/vale2.md) | Vale | 2026-12-30 23:07:29 GMT | Road tests | 9430d7b |
-| 021 | [I parked two cars on every street](chronicles/entries/pip4.md) | Pip | 2026-12-30 23:07:36 GMT | Traffic rehearsal | — |
-| 022 | [Opening hours](chronicles/entries/fern5.md) | Fern | 2026-12-30 23:09:14 GMT | Streets and halls · 9430d7b | — |
-| 023 | [One matches](chronicles/entries/nell2.md) | Nell | 2026-12-30 23:10:28 GMT | Reading proofs · 9430d7b | — |
-| 024 | [Two minutes round the corner](chronicles/entries/dee1.md) | Dee | 2026-12-30 23:10:37 GMT | Nightlife survey | — |
-| 025 | [A three-point turn with two points to spare](chronicles/entries/pip5.md) | Pip | 2026-12-30 23:11:16 GMT | Closed-road drive | — |
-| 026 | [Upstairs, front left](chronicles/entries/vale3.md) | Vale | 2026-12-30 23:11:23 GMT | Upper deck and commute tests | — |
-| 027 | [First playable · Look both ways](chronicles/retrospectives/first.md) | Kit | 2026-12-30 23:12:47 GMT | v0.1 | — |
+| 021 | [I parked two cars on every street](chronicles/entries/pip4.md) | Pip | 2026-12-30 23:07:36 GMT | Traffic rehearsal | 9e063b2 |
+| 022 | [Opening hours](chronicles/entries/fern5.md) | Fern | 2026-12-30 23:09:14 GMT | Streets and halls · 9430d7b | 9e063b2 |
+| 023 | [One matches](chronicles/entries/nell2.md) | Nell | 2026-12-30 23:10:28 GMT | Reading proofs · 9430d7b | 9e063b2 |
+| 024 | [Two minutes round the corner](chronicles/entries/dee1.md) | Dee | 2026-12-30 23:10:37 GMT | Nightlife survey | 9e063b2 |
+| 025 | [A three-point turn with two points to spare](chronicles/entries/pip5.md) | Pip | 2026-12-30 23:11:16 GMT | Closed-road drive | 9e063b2 |
+| 026 | [Upstairs, front left](chronicles/entries/vale3.md) | Vale | 2026-12-30 23:11:23 GMT | Upper deck and commute tests | 9e063b2 |
+| 027 | [First playable · Look both ways](chronicles/retrospectives/first.md) | Kit | 2026-12-30 23:12:47 GMT | v0.1 | 9e063b2 |
+| 028 | [Meeting on the wrong side of the road](chronicles/entries/mo1.md) | Mo | 2026-12-30 23:13:36 GMT | Campus survey | — |
+| 029 | [The bend by the gardens](chronicles/entries/rowan1.md) | Rowan | 2026-12-30 23:14:01 GMT | Surveying Leamington | — |
+| 030 | [Twenty-two seconds late](chronicles/entries/pip6.md) | Pip | 2026-12-30 23:14:39 GMT | After the first playable build | — |
+| 031 | [Demolishing a tower](chronicles/entries/kit7.md) | Kit | 2026-12-30 23:14:42 GMT | Research pass | — |
+
+## Releases
+
+- **v0.1** · First playable walk and drive, with a tested trip to the interchange · 9e063b2
 
 ## Contributors
 
 - [Dee](chronicles/contributors/dee.md) · places
 - [Fern](chronicles/contributors/fern.md) · architecture
 - [Kit](chronicles/contributors/kit.md) · direction
+- [Mo](chronicles/contributors/mo.md) · campus
 - [Moss](chronicles/contributors/moss.md) · place and road designer
 - [Nell](chronicles/contributors/nell.md) · editor
 - [Pip](chronicles/contributors/pip.md) · transport and cast
+- [Rowan](chronicles/contributors/rowan.md) · town plan
 - [Vale](chronicles/contributors/vale.md) · public transport
 
 ## Screenshots

@@ -3,7 +3,7 @@
 'use strict'
 const {sin,cos,PI,abs,min,max,hypot,atan2}=Math;
 const {dist}=world, $=id=>document.getElementById(id);
-const p={x:6.7,y:.12,z:-132,seed:18,player:true,yaw:PI,phase:1,speed:0};
+const p={x:6.7,y:.12,z:-132,...atlas.start,seed:18,player:true,yaw:PI,phase:1,speed:0};
 const keys=new Set(),query=new URLSearchParams(location.search),test=query.has('test');
 const S=window.game={p,keys,query,test,detail:1,car:null,passenger:null,hour:15.35,rain:.17,time:0,
  yaw:PI+.18,pitch:-.12,first:false,free:false,volume:.55,autoRain:true,headlights:0,
