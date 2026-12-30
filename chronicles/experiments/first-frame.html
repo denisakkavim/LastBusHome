@@ -1,0 +1,12 @@
+<!doctype html><style>*{margin:0}</style><canvas></canvas><pre></pre>
+<script>onerror=(s,u,l,c,e)=>document.body.innerText=s+' '+u+' '+l+' '+e?.stack;window.onerror=onerror</script>
+<script src="../../game/geometry.js"></script><script src="../../game/shaders.js"></script><script src="../../game/render.js"></script>
+<script src="../../game/atlas.js"></script><script src="../../game/buildings.js"></script><script src="../../game/cast.js"></script>
+<script>
+let renderer=createRenderer(document.querySelector('canvas'));G.begin();
+G.box(0,-.2,-140,100,.4,280,0x87837c,'paving')
+G.box(0,0,-140,10.6,.04,280,0x4f5254,'road')
+for(let b of atlas.buildings)if(Math.abs(b.x)<90&&b.z<20&&b.z>-300)building(b,Math.abs(b.z+132)<75?0:1);
+cast.person({x:6.7,z:-132,yaw:Math.PI,phase:1,speed:1,player:true});cast.car({x:4.4,z:-127,yaw:Math.PI,seed:3,speed:0,type:'hatch'});
+let stats=renderer.frame({x:6.3,y:2.4,z:-136.8,yaw:Math.PI+.18,pitch:-.14,hour:15.3,rain:.3,time:0,detail:1,far:325,w:1280,h:800},[],G.end());document.querySelector('pre').textContent=JSON.stringify(stats)+' '+renderer.gl.getError();
+</script>
