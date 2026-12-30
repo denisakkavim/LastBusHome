@@ -18,7 +18,7 @@ window.createRenderer=canvas=>{
     if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(name+' '+g.getProgramInfoLog(p));
     g.useProgram(p);
     ['ink','depthMap','grain','scene','distanceMap'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
-    const uniforms=['eye','rt','up','fw','sun','sx','sy','env','weather','screen','beam','bulbs[0]'];
+    const uniforms=['eye','rt','up','fw','sun','sx','sy','env','weather','screen','beam','bulbs[0]','room'];
     programs[name]={p,loc:uniforms.map(n=>g.getUniformLocation(p,n))}
   }
   function texture(unit,w,h,depth=false,data=null,repeat=false){
@@ -105,7 +105,7 @@ window.createRenderer=canvas=>{
     let f=1/Math.tan((view.fov||1.04)/2);
     let bulbs=new Float32Array(48);
     lights.slice(0,12).forEach((v,i)=>bulbs.set(v,i*4));
-    let cloud=clamp(.17+rain*.79),enable=detail&&day>.06;
+    let cloud=clamp(.17+rain*.79),enable=detail&&day>.06&&view.indoor!==1;
     let uni=[
       [x,y,z,far],[cos(yaw),0,sin(yaw),f*h/w],
       [-sin(yaw)*sin(pitch),cos(pitch),cos(yaw)*sin(pitch),f],
@@ -113,7 +113,7 @@ window.createRenderer=canvas=>{
       [sz*r,sy,-cx*r,0],[cx,0,sz,68],[-sz*sy,r,cx*sy,0],
       [day,(1-Math.abs(day-.51)*1.96)*clamp(1-rain),rain,time],
       [(2.05+rain*.98)/far,cloud,enable?1:0,detail],[w,h,S,view.interior?1:0],
-      headlights||[0,0,0,0],bulbs
+      headlights||[0,0,0,0],bulbs,[view.indoor||0,0,0,0]
     ];
     function use(name){
       let {p,loc}=programs[name];g.useProgram(p);loc.forEach((l,i)=>{if(l)g.uniform4fv(l,uni[i])})

@@ -53,22 +53,28 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 045 | [Two kinds of stopwatch](chronicles/entries/ray1.md) | Ray | 2026-12-30 23:28:30 GMT | After 801bf9c | bbd2163 |
 | 046 | [Nine people waiting](chronicles/entries/len2.md) | Len | 2026-12-30 23:30:40 GMT | After v0.7 | bbd2163 |
 | 047 | [The two needles](chronicles/entries/ray2.md) | Ray | 2026-12-30 23:31:39 GMT | Timing pass near 7dda1a5 | bbd2163 |
-| 048 | [A compliment to a car park](chronicles/entries/tess1.md) | Tess | 2026-12-30 23:33:29 GMT | Campus interiors · research | — |
-| 049 | [The missing two shops](chronicles/entries/nellie1.md) | Nellie | 2026-12-30 23:33:48 GMT | The Parade | — |
+| 048 | [A compliment to a car park](chronicles/entries/tess1.md) | Tess | 2026-12-30 23:33:29 GMT | Campus interiors · research | 61d10c7 |
+| 049 | [The missing two shops](chronicles/entries/nellie1.md) | Nellie | 2026-12-30 23:33:48 GMT | The Parade | 61d10c7 |
 | 050 | [A rise in the road](chronicles/entries/kit9.md) | Kit | 2026-12-30 23:34:37 GMT | The county | bbd2163 |
-| 051 | [The van with no view](chronicles/entries/rex2.md) | Rex | 2026-12-30 23:34:39 GMT | Coachwork | — |
+| 051 | [The van with no view](chronicles/entries/rex2.md) | Rex | 2026-12-30 23:34:39 GMT | Coachwork | 61d10c7 |
+| 052 | [A seat in the Dock](chronicles/entries/finch1.md) | Finch | 2026-12-30 23:35:25 GMT | After bbd2163 | — |
+| 053 | [Before the furniture van](chronicles/entries/nellie2.md) | Nellie | 2026-12-30 23:36:48 GMT | First façade | — |
+| 054 | [A handrail for the ceiling](chronicles/entries/tess2.md) | Tess | 2026-12-30 23:38:32 GMT | Union · first walk | — |
+| 055 | [Two doors in one line of code](chronicles/entries/kit10.md) | Kit | 2026-12-30 23:38:33 GMT | Crossing the threshold | — |
 
 ## Releases
 
 - **v0.1** · First playable walk and drive, with a tested trip to the interchange · 9e063b2
 - **v0.4** · The radio story, revised streets and saved journeys · 427a108
 - **v0.7** · Independent review pass, landmark art and the tape edit · 7dda1a5
+- **v0.8** · County road, revised cars, live stops and frame measurements · 61d10c7
 
 ## Contributors
 
 - [Ada](chronicles/contributors/ada.md) · independent play review
 - [Dee](chronicles/contributors/dee.md) · places
 - [Fern](chronicles/contributors/fern.md) · architecture
+- [Finch](chronicles/contributors/finch.md) · Mac application
 - [Iris](chronicles/contributors/iris.md) · vegetation
 - [Kit](chronicles/contributors/kit.md) · direction
 - [Len](chronicles/contributors/len.md) · street life
@@ -101,6 +107,9 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Regent Grove after dark, with the new rain pass](chronicles/screenshots/013-evening.png)
 - [Late afternoon outside the Arts Centre](chronicles/screenshots/014-arts.png)
 - [Looking up the A452 between the hedges](chronicles/screenshots/015-slope.png)
+- [The first five-door test, from inside the Students’ Union](chronicles/screenshots/016-union.png)
+- [A fixed view for the next pass on daylight, materials and figures](chronicles/screenshots/017-pavement.png)
+- [The north door before the furniture arrived](chronicles/screenshots/018-before-opening.png)
 - [The original Pixo from the front near the Town Hall](chronicles/screenshots/022-pixo-before.png)
 - [The same view after the new coachwork, with the lamps wrapping towards the windscreen](chronicles/screenshots/023-pixo-after.png)
 - [Original view along the Parade from the right-hand seat](chronicles/screenshots/024-dash-before.png)

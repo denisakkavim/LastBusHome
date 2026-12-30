@@ -5,7 +5,7 @@
 const head=`#version 300 es
 precision highp float;
 precision highp int;
-uniform vec4 eye,rt,up,fw,sun,sx,sy,env,weather,screen,beam,bulbs[12];
+uniform vec4 eye,rt,up,fw,sun,sx,sy,env,weather,screen,beam,bulbs[12],room;
 `;
 const inst=head+`
 layout(location=0) in vec3 pt;
@@ -206,26 +206,30 @@ void main(){
       }
    }
  }
- if(mat==8)glow=smoothstep(.2,.76,night);
+ if(mat==8)glow=max(room.x,smoothstep(.2,.76,night));
  if(mat==7)glow=1.;
  float light=exposure(n)*max(0.,dot(n,sun.xyz))*(1.-weather.y*.76);
  vec3 ambient=mix(vec3(.245,.28,.393),vec3(.63,.71,.805),daylight);
  ambient*=.87+.17*n.y+.08*weather.y;
  vec3 direct=mix(vec3(.63,.54,.40),vec3(.81,.38,.145),dusk)*daylight;
+ float inside=room.x;
+ ambient=mix(ambient,vec3(.47,.436,.396)*(.92+.14*n.y),inside);
+ light*=1.-inside;
  vec3 rgb=c*(ambient+direct*light);
  if(mat==6||mat==14||mat==16)rgb+=vec3(.4,.32,.23)*light*pow(max(0.,dot(reflect(d,n),sun.xyz)),24.);
- if(night>.02){
+ if(night>.02||inside>0.){
     vec3 pools=vec3(0.);
     for(int i=0;i<12;i++){
       vec3 b=bulbs[i].xyz-pos;
-      pools+=vec3(1.,.606,.257)*bulbs[i].w*max(0.,dot(normalize(b),n))/(1.+dot(b,b)*.052);
+      vec3 tint=mix(vec3(1.,.606,.257),vec3(.98,.75,.51),inside);
+      pools+=tint*bulbs[i].w*max(0.,dot(normalize(b),n))/(1.+dot(b,b)*mix(.052,.165,inside));
     }
-    rgb+=c*pools*night;
+    rgb+=c*pools*mix(night,.71,inside);
  }
  if(beam.w>0.){
    vec2 delta=pos.xz-beam.xy;float range=length(delta);
    float spread=dot(delta/max(.001,range),vec2(sin(beam.z),-cos(beam.z)));
-   rgb+=c*vec3(1.,.93,.71)*smoothstep(1.65,2.7,range)*smoothstep(.84,.975,spread)*3./(1.+.009*range*range)*(1.-smoothstep(1.2,3.4,pos.y));
+   rgb+=c*vec3(1.,.93,.71)*smoothstep(beam.w,beam.w+.94,range)*smoothstep(.84,.975,spread)*3./(1.+.009*range*range)*(1.-smoothstep(1.2,3.4,pos.y));
  }
  rgb=mix(rgb,c*1.36,glow);
  rgb*=mix(.77,1.,smoothstep(0.,1.8,pos.y)+.0)*.99+.01;

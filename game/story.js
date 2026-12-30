@@ -166,19 +166,20 @@ function update(dt){
   const a=S.focus();
   let nearest=null,d=10;
   for(let q of atlas.pois){let r=world.dist(q,a);if(r<d){nearest=q;d=r}}
+  if(S.room)nearest=null;
   S.near=nearest;
   if(nearest&&!S.discovered.includes(nearest.name)){
     S.discovered.push(nearest.name);if(S.time>1)S.say(nearest.name+' &nbsp;·&nbsp; '+S.discovered.length+' / '+atlas.pois.length,2)
   }
   if(S.jobs.run){
     S.jobs.left-=dt;
-    if(world.dist(a,place(S.jobs.run))<14||S.jobs.left<=0){
+    if(!S.room&&world.dist(a,place(S.jobs.run))<14||S.jobs.left<=0){
       const won=S.jobs.left>0;if(won)S.jobs.pay=(S.jobs.pay||0)+9;
       S.say(won?'Still hot. You earned £9.':'Missed the delivery. Try another shift.',4);
       S.jobs.run=null;S.navigate(dest());S.save?.()
     }
   }
-  S.canRecord=here()&&current().clip&&!S.recorded;
+  S.canRecord=!S.room&&here()&&current().clip&&!S.recorded;
   if(S.canRecord&&S.keys.has('Space')){
     if(!S.take)S.audio?.snippet(current().clip);
     S.take=(S.take||0)+dt;
@@ -214,6 +215,7 @@ function paint(){
       meter.innerHTML='<small>● &nbsp; REC &nbsp; / &nbsp; '+s.tape+'</small><div>'+Array.from({length:33},(_,i)=>'<i style="height:'+Math.round(4+scale*(20+16*sin(i*1.5+S.time*14))*abs(sin(S.time*3+i*.4)))+'px;background:'+(i/33<S.take/1.9?'#ffc65a':'#638984')+'"></i>').join('')+'</div>'
     }
   }
+  if(S.room){t.innerHTML='';mark.hidden=true;return}
   if(here()){
     press.innerHTML=S.canRecord?'<b>Hold Space</b> &nbsp; Record here'+(S.take?' &nbsp; '+Math.round(S.take/1.9*100)+'%':''):'<b>F</b> &nbsp; '+(s.who?'Talk to '+s.who:'Listen')
   }else if(S.near&&!S.car&&!S.passenger&&!press.innerHTML)press.innerHTML='<b>F</b> &nbsp; '+S.near.name;

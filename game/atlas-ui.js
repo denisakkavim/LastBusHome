@@ -51,7 +51,7 @@ function map(){
     selected=o;if(centre){view={x:o.x,z:o.z};px=max(px,1.51)}
     const el=$('pin'),walk=world.route(a,o,!!S.car);
     const tr=trip(o);
-    el.innerHTML='<div><small>'+district(o)+' · '+U.fmt(distance([a,...walk,o]))+' by '+(S.car?'road':'path')+'</small><h2>'+key(o)+'</h2>'+
+    el.innerHTML='<div><small>'+district(o)+' · '+U.fmt(distance([a,...walk,o]))+' by '+(S.car?'road':'path')+'</small><h2>'+key(o)+(o.entry?' · Walk in':'')+'</h2>'+
       (tr&&dist(a,o)>400?'<p>From '+tr.start.name+' · '+tr.title+' · walk '+U.fmt(dist(tr.end,o))+'</p>':'')+'</div><div class="directions"></div>';
     let controls=el.lastChild;
     button(controls,'Set route',()=>route(o),'hot');
@@ -70,6 +70,7 @@ function map(){
   if(top)button($('shortcuts'),'Story',()=>choose(top),'hot');
   button($('shortcuts'),'Pixo',()=>choose(pixo));
   button($('shortcuts'),'Bus',()=>choose(bus.nearest(a.x,a.z)));
+  button($('shortcuts'),'Inside',()=>{region='All';search.value='inside';refresh()});
   const norm=x=>x.toLowerCase().replace(/['’]/g,'');
   const streets=atlas.roads.filter(r=>!['rail','path'].includes(r.kind)).map(r=>{
     let [x,z]=r.points[Math.floor(r.points.length/2)];return {x,z,name:r.name,kind:'street'}
@@ -79,11 +80,11 @@ function map(){
     const query=norm(search.value.trim()),seen=new Set();
     for(const p of query?[...items,...streets]:items){
       let label=key(p),id=label+(p.lines?'stop':'');
-      if(seen.has(id)||!norm(label+' '+district(p)).includes(query))continue;
+      if(seen.has(id)||!norm(label+' '+district(p)+(p.entry?' inside '+p.aliases:'')).includes(query))continue;
       if(region!=='All'&&!(district(p)+' '+S.area(p)).includes(region))continue;
       seen.add(id);
       let b=button($('results'),'',()=>choose(p));
-      b.innerHTML='<span>'+label+'<small>'+district(p)+'</small></span><span>'+U.fmt(dist(a,p))+'</span>'
+      b.innerHTML='<span>'+label+'<small>'+district(p)+(p.entry?' · Walk in':'')+'</small></span><span>'+U.fmt(dist(a,p))+'</span>'
     }
     if(!seen.size)$('results').textContent='No places found. Try All or another street.'
   }

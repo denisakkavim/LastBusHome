@@ -30,6 +30,7 @@ function area(o){
   return o.z< -3750&&o.x< -494?'University of Warwick':'Warwickshire'
 }
 function blocked(x,z,r,walking=false){
+  if(S.room&&walking)return rooms.wall(S.room,x,z,r);
   if(world.blocked(x,z,r))return true;
   for(let list of [S.local||[],bus.cars,walking?cast.traffic:[]])for(let o of list){
     if(o===S.car&&!walking)continue;
@@ -75,6 +76,7 @@ function arrive(){
   S.yaw=p.yaw;S.first=false;S.pitch=-.13;lastRoute=-1;say(c.stopName)
 }
 function warp(o,yaw=PI){
+  rooms.reset(S);
   if(S.passenger){S.passenger.boarded=false;S.passenger=null}
   if(S.car){S.car.speed=0;S.car.parked=true;S.car.interior=false;S.car=null}
   Object.assign(p,{x:o.x,z:o.z,yaw,speed:0,y:world.surface(o.x,o.z)});
@@ -83,6 +85,7 @@ function warp(o,yaw=PI){
 function use(){
   if(S.car)return exit();
   if(S.passenger){bus.finish(S.passenger);return arrive()}
+  if(S.room||S.nearDoor)return rooms.use(S);
   if(S.nearCar)return enter(S.nearCar);
   if(S.nearStop)return S.ui.buses(S.nearStop);
   S.story?.interact()
@@ -101,7 +104,7 @@ function key(e){
   if(S.ui.handle(e))return;
   let k=e.code;keys.add(k);
   if(k==='KeyE')use();
-  if(k==='KeyF'&&!S.car&&!S.passenger)S.story?.interact();
+  if(k==='KeyF'&&!S.car&&!S.passenger)S.room?rooms.inspect(S):S.story?.interact();
   if(k==='KeyI')startEngine();
   if(k==='KeyV'){S.first=!S.first;S.pitch=S.first?-.045:-.15}
   if(k==='KeyL'&&S.car){S.headlights=(S.headlights+1)%3;say(['Lights · Auto','Lights · On','Lights · Off'][S.headlights])}
@@ -149,8 +152,9 @@ function update(dt){
       if(!blocked(p.x,z,.25,true))p.z=z
     }
     p.phase+=2*PI*dt*p.speed/(1.55+.25*max(0,p.speed-2));
-    p.y+=(world.surface(p.x,p.z)-p.y)*min(1,dt*19);
-    p.umbrella=S.rain>.62&&p.speed<4
+    const floor=rooms.walk(S,gas);
+    p.y+=((floor??world.surface(p.x,p.z))-p.y)*min(1,dt*19);
+    p.umbrella=!S.room&&S.rain>.62&&p.speed<4
   }
   bus.update(dt,ctx);
   cast.update(dt,{...ctx,nearby:S.local.concat(bus.cars.filter(o=>dist(o,a)<250))});
@@ -161,7 +165,7 @@ function update(dt){
     if(S.first)S.yaw=a.yaw
   }
   S.nearCar=null;S.nearStop=null;
-  if(a===p){
+  if(a===p&&!S.room){
     let d=3.9;
     for(let o of S.local)if(dist(o,p)<d){S.nearCar=o;d=dist(o,p)}
     let stop=bus.nearest(p.x,p.z);
@@ -173,7 +177,7 @@ function update(dt){
 function camera(){
   let a=focus(),c=S.car,Y=S.yaw,F=S.first;
   let x=a.x,z=a.z,y=c?1.23:S.passenger?3.05:p.y+1.43;
-  let distance=F?0:c?7.85:S.passenger?13:4.48;
+  let distance=F?0:c?7.85:S.passenger?13:S.room?2.72:4.48;
   if(F){
     if(c){
       let [w,l,h]=cast.size(c.type);
@@ -182,7 +186,7 @@ function camera(){
       x+=-.56*cos(a.yaw)+3.93*sin(a.yaw);z+=-.56*sin(a.yaw)-3.93*cos(a.yaw);y=3.48
     }else y=p.y+1.58+.026*sin(2*p.phase)*min(1,p.speed)
   }else{
-    for(let i=.32;i<distance;i+=.24)if(world.blocked(x-sin(Y)*i,z+cos(Y)*i,.22)){
+    for(let i=.32;i<distance;i+=.24)if(S.room?rooms.wall(S.room,x-sin(Y)*i,z+cos(Y)*i,.19,true):world.blocked(x-sin(Y)*i,z+cos(Y)*i,.22)){
       distance=max(.1,i-.33);break
     }
     let back=distance*cos(S.pitch);
@@ -192,7 +196,7 @@ function camera(){
   let v={x,y,z,yaw:Y,interior:F&&a!==p,pitch:S.pitch,hour:S.hour,rain:S.rain,time:S.time,detail:S.detail,
     w:Math.round(innerWidth*scale),h:Math.round(innerHeight*scale),far:[238,332,465][S.detail],
     fov:F?1.18:1.015+min(.14,abs(a.speed||0)*.005)};
-  if(c?.lights)v.headlights=[c.x,c.z,c.yaw,1];
+  if(c?.lights)v.headlights=[c.x,c.z,c.yaw,cast.size(c.type)[1]/2];
   if(S.hour>15.9||S.hour<8){
     let d=o=>(o[0]-x)**2+(o[2]-z)**2;
     let lights=world.lights.filter(o=>d(o)<10000);
@@ -202,12 +206,15 @@ function camera(){
     }
     v.lights=lights.sort((a,b)=>d(a)-d(b)).slice(0,12)
   }
+  rooms.view(S,v);
   return S.portrait?Object.assign(v,S.portrait):v
 }
 function render(){
   const v=S.view=camera(),a=focus();
-  const groups=world.visible(v);
+  const inside=S.room&&!S.room.seamless;
+  const groups=inside?rooms.groups(S.room):world.visible(v);
   G.begin();
+  if(!inside){
   if(v.z< -160&&v.z> -4350){
     for(let j=-58;j<=58;j++)G.box(v.x,-.224,Math.floor(v.z/9)*9+j*9,1200,.20,9.009,0x808941,'grass');
   }else G.box(v.x,-.208,v.z,1200,.20,1200,0x808941,'grass');
@@ -220,12 +227,15 @@ function render(){
   }
   for(let c of bus.cars)c.interior=S.passenger===c&&S.first;
   bus.draw(S.ctx);cast.draw(S.ctx);life.draw(S);
+  S.story?.draw();county.trains(S);window.details?.tick(S.hour)
+  }
   if(a===p&&!S.portrait&&!S.first&&dist(p,v)>.52)cast.person(p,0);
-  S.story?.draw();county.trains(S);window.details?.tick(S.hour);
+  rooms.actors(S);
   S.stats=renderer.frame(v,groups,G.end());
   S.ui.paint();S.frames++
 }
 function loop(now){
+  if(S.limit&&now-last<31)return void requestAnimationFrame(loop);
   const dt=min(.085,max(0,(now-last)/1000));last=now;
   if(!S.panel){
     update(dt);render()
@@ -236,7 +246,7 @@ function start(){
   renderer=createRenderer($('screen'));S.renderer=renderer;
   cast.init(atlas,world.nodes);bus.init(world.nodes,world.route);life.init();
   for(let pl of bus.platforms)world.feature(pl.x,pl.z,4,lod=>worldArt.shelter(pl,lod));
-  S.ui.init();S.story?.init();S.load?.();
+  rooms.setup();S.ui.init();S.story?.init();S.load?.();
   document.addEventListener('keydown',key);
   document.addEventListener('keyup',e=>keys.delete(e.code));
   window.addEventListener('blur',()=>{keys.clear();drag=false;S.save?.()});

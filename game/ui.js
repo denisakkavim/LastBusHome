@@ -26,9 +26,9 @@ function card(name,kicker,title,text,actions){
 function help(){
   card('help','Mill Weir Studio · autumn 2018','Last Bus Home',
   '<p>Walk with <strong>W A S D</strong>, hold <strong>Z</strong> to stroll or <strong>Shift</strong> to sprint. Drag to look or use the arrows. <strong>V</strong> changes view, <strong>Q</strong> centres it.</p>'+
-  '<p><strong>E</strong> gets in or out and opens bus timetables. On board, press <strong>E</strong> to skip ahead. Drive with <strong>W A S D</strong>. Hold S to brake then reverse. Space pulls the handbrake. <strong>I</strong> retries the ignition. <strong>L</strong> switches the headlights. <strong>G</strong> sounds the horn.</p>'+
-  '<p><strong>M</strong> opens the map. <strong>J</strong> opens the field book or free roam. <strong>F</strong> talks or explores a landmark. Hold Space to record at a story marker. <strong>T</strong> advances one hour. <strong>R</strong> changes the rain. <strong>P</strong> hides the instruments. <strong>Esc</strong> pauses or closes a page.</p>',
-  [['Resume'],['Field book · J',()=>S.story.journal()],['Map',map],['Volume · '+Math.round(S.volume*100)+'%',()=>{S.volume=S.volume>.75?0:S.volume===0?.25:S.volume===.25?.55:1;help()}],['Graphics · '+['Economy','Balanced','Fine'][S.detail],()=>{S.detail=(S.detail+1)%3;help()}],['Automatic weather',()=>S.autoRain=true],['Save',()=>{if(S.save())S.say('Journey saved')}],['Return to the Parade',()=>S.warp(atlas.start)],['Start again',S.restart]])
+  '<p><strong>E</strong> opens doors, vehicles and bus timetables. Walk through an entrance or press E. Inside, follow gold dots and press F. Green marks the exit. On board, press <strong>E</strong> to skip ahead. Drive with <strong>W A S D</strong>. Hold S to brake then reverse. Space pulls the handbrake. <strong>I</strong> retries the ignition. <strong>L</strong> switches the headlights. <strong>G</strong> sounds the horn.</p>'+
+  '<p><strong>M</strong> opens the map. Search for “inside” to find open doors. <strong>J</strong> opens the field book or free roam. <strong>F</strong> talks or explores a landmark. Hold Space to record at a story marker. <strong>T</strong> advances one hour. <strong>R</strong> changes the rain. <strong>P</strong> hides the instruments. <strong>Esc</strong> pauses or closes a page.</p>',
+  [['Resume'],['Field book · J',()=>S.story.journal()],['Map',map],['Volume · '+Math.round(S.volume*100)+'%',()=>{S.volume=S.volume>.75?0:S.volume===0?.25:S.volume===.25?.55:1;help()}],['Graphics · '+['Economy','Balanced','Fine'][S.detail],()=>{S.detail=(S.detail+1)%3;help()}],['Frame cap · '+(S.limit?'30':'Display'),()=>{S.limit=!S.limit;help()}],['Automatic weather',()=>S.autoRain=true],['Save',()=>{if(S.save())S.say('Journey saved')}],['Return to the Parade',()=>S.warp(atlas.start)],['Start again',S.restart]])
 }
 function buses(p){
   let actions=[];
@@ -83,17 +83,19 @@ function handle(e){
 }
 function paint(){
   let a=S.focus(),street=world.nearestRoad(a.x,a.z).road;
-  html('street',street?.road.name||S.area(a));html('district',S.area(a));
+  html('street',S.zone?.name||S.room?.name||street?.road.name||S.area(a));html('district',S.zone?S.room.name:S.area(a));
   html('clock','<small>OCT 18</small> &nbsp; '+time());
   let car=S.car,bus=S.passenger,pr='';
   let pace=car||bus;
   if(pace)pr=bus?'<b>E</b> &nbsp; Skip to '+bus.target.name:car.crank>0?'Turning over…':!car.running?'<b>I</b> &nbsp; Try ignition':abs(car.speed)<1?'<b>E</b> &nbsp; Get out':'';
+  else if(S.room)pr=(S.nearDoor?'<b>E</b> &nbsp; Leave &nbsp; ':'')+(S.spot?'<b>F</b> &nbsp; '+S.spot.title:'');
+  else if(S.nearDoor)pr='<b>E</b> &nbsp; Enter '+S.nearDoor.name;
   else if(S.nearCar)pr='<b>E</b> &nbsp; Drive '+labels[S.nearCar.type];
   else if(S.nearStop)pr='<b>E</b> &nbsp; '+S.nearStop.name+' bus stop';
   html('prompt',pr);html('notice',S.time<S.until?S.message:'');
   html('speed',pace?'<small>'+(bus?bus.route+' · '+bus.nextStop:owner())+'</small><br><b style="font-size:28px">'+round(abs(pace.speed)*2.237)+'</b> mph':'');
-  html('next',S.guide.directions());
-  if(S.frames%3===0||S.redraw)plot($('mini').getContext('2d'),a,pace?1.45:2.6,S.yaw,true);
+  html('next',S.room?'Gold · Look closer &nbsp; / &nbsp; Green · Exit':S.guide.directions());
+  if(S.frames%3===0||S.redraw)S.room?rooms.plan(S,$('mini').getContext('2d')):plot($('mini').getContext('2d'),a,pace?1.45:2.6,S.yaw,true);
   if(S.time>20)html('tips','');S.redraw=false;S.story?.paint()
 }
 S.ui={init(){},paint,map,card,close,panel,handle,buses,plot,help,fmt,time};

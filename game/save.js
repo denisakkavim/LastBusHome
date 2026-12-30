@@ -2,13 +2,13 @@
 (() => {
 'use strict'
 const S=game,id='millweir:lastbus:3'+(S.test?':checks':'');
-const keys=['hour','time','rain','autoRain','rainTarget','free','volume','detail','stage','choices','discovered','jobs','miles','recorded','mix'];
+const keys=['hour','time','rain','autoRain','rainTarget','free','volume','detail','stage','choices','discovered','jobs','miles','recorded','mix','limit','visits','finds'];
 let last=0,disabled=false;
 const coords=o=>({x:o.x,z:o.z,yaw:o.yaw});
 const valid=o=>o&&Number.isFinite(o.x)&&Number.isFinite(o.z)&&Number.isFinite(o.yaw)&&!world.blocked(o.x,o.z,.21);
 function save(){
   if(disabled||S.test&&!S.query.has('save'))return false;
-  const car=S.car,p=S.passenger?bus.nearest(S.passenger.x,S.passenger.z):S.focus();
+  const car=S.car,p=S.room?rooms.street(S):S.passenger?bus.nearest(S.passenger.x,S.passenger.z):S.focus();
   const data={...Object.fromEntries(keys.map(k=>[k,S[k]])),p:coords(p),car:world.parked.indexOf(car),
     moves:world.parked.flatMap((o,i)=>o.attempt?[[i,o.type,...Object.values(coords(o)),o.attempt]]:[]),
     goal:S.goal===world.parked[0]?'Pixo':S.goal?.name};

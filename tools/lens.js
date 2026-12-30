@@ -114,3 +114,31 @@ if(game.query.has('bench')){
     document.body.dataset.result=JSON.stringify({gpu,frames:n,width:gl.drawingBufferWidth,height:gl.drawingBufferHeight,median:t[Math.floor(n*.5)],p95:t[Math.floor(n*.95)],avg:t.reduce((a,b)=>a+b)/n,heap:performance.memory?.usedJSHeapSize});
   }
 }
+if(game.query.has('room')||game.query.has('interiors')){
+  const capture=runTests;
+  window.runTests=()=>{
+    const S=game,q=S.query;
+    const step=n=>{for(let i=0;i<n;i++)S.update(1/60)};
+    let done=[];
+    for(let g of rooms.gates){
+      if(q.has('room')&&!g.name.toLowerCase().includes(q.get('room').toLowerCase()))continue;
+      S.warp(rooms.worldPoint(g,0,-1.9),g.yaw+Math.PI);S.autoRain=false;S.rainTarget=S.rain=.94;step(1);
+      if(!S.nearDoor)throw Error('Unmarked entrance '+g.name);
+      if(q.has('room'))S.use();else{S.keys.add('KeyW');step(51);S.keys.clear()}
+      if(S.room!==g.room)throw Error('Outside '+g.name+' '+JSON.stringify(S.p));
+      let a=g.room;
+      if(q.has('room')){
+        const [u,v,yaw,pitch]=(q.get('at')||'').split(',').map(Number);
+        if(q.has('at')){Object.assign(S.p,rooms.worldPoint(a,u,v),{y:a.floor(u,v)});S.yaw=a.yaw+(yaw??Math.PI);S.pitch=pitch??-.08}
+        S.detail=2;step(3);S.render();capture();return
+      }
+      S.render();
+      if(!S.stats.parts||S.view.rain||S.renderer.gl.getError())throw Error('Failed scene '+a.name);
+      S.yaw=a.yaw;S.keys.add('KeyW');step(65);S.keys.clear();
+      if(S.room)throw Error('No exit '+a.name);
+      done.push(g.name)
+    }
+    if(!done.length)throw Error('No matching room');
+    S.render();capture();document.body.dataset.result=done.length+' passages · '+done.join(' | ')
+  }
+}
