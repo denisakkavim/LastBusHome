@@ -1,13 +1,13 @@
 /* A save follows this file's localStorage origin. Never serialise live graphs. */
 (() => {
 'use strict'
-const S=game,id='millweir:lastbus:3'+(S.test?':checks':'');
-const keys=['hour','time','rain','autoRain','rainTarget','free','volume','detail','stage','choices','discovered','jobs','miles','recorded','mix','limit','visits','finds'];
+const S=game,id='millweir:lastbus:3'+(S.test?':checks:'+location.search:'');
+const keys=['hour','time','rain','autoRain','rainTarget','free','volume','detail','stage','choices','discovered','jobs','miles','recorded','mix','limit','visits','finds','sensitivity'];
 let last=0,disabled=false;
 const coords=o=>({x:o.x,z:o.z,yaw:o.yaw});
 const valid=o=>o&&Number.isFinite(o.x)&&Number.isFinite(o.z)&&Number.isFinite(o.yaw)&&!world.blocked(o.x,o.z,.21);
 function save(){
-  if(disabled||S.test&&!S.query.has('save'))return false;
+  if(disabled||S.test&&!S.query.has('save')&&!S.query.has('journey'))return false;
   const car=S.car,p=S.room?rooms.street(S):S.passenger?bus.nearest(S.passenger.x,S.passenger.z):S.focus();
   const data={...Object.fromEntries(keys.map(k=>[k,S[k]])),p:coords(p),car:world.parked.indexOf(car),
     moves:world.parked.flatMap((o,i)=>o.attempt?[[i,o.type,...Object.values(coords(o)),o.attempt]]:[]),
@@ -16,7 +16,8 @@ function save(){
   catch{disabled=true;S.say('Local storage unavailable. This session won’t be saved.',6);return false}
 }
 function load(){
-  if(S.test&&!S.query.has('save'))return;
+  if(S.test&&!S.query.has('save')&&!S.query.has('journey'))return;
+  if(S.query.has('journey')&&!S.frames)return;
   let data;
   try{data=JSON.parse(localStorage.getItem(id))}catch{return}
   if(!data||!valid(data.p)||!Number.isInteger(data.stage)||data.stage<0||data.stage>9||!Array.isArray(data.moves))return;

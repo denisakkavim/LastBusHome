@@ -1,0 +1,30 @@
+#!/bin/sh
+# Run from any working directory. No package manager, web server or remote.
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p .work/qa
+for check in atlas atlas-world rooms buildings cast bus tour; do
+  echo "Testing $check"
+  if ! node "tools/check-$check.js" --commute >".work/qa/$check.txt" 2>&1; then
+    tail -50 ".work/qa/$check.txt"; exit 1
+  fi
+  tail -2 ".work/qa/$check.txt"
+done
+case "${1:-mac}" in
+data) ;;
+mac)
+  app='Last Bus Home.app/Contents/MacOS/LastBusHome'
+  codesign --verify --strict --deep 'Last Bus Home.app'
+  for file in 'Last Bus Home.html' game/*.js game/*.css tools/lens.js; do
+    cmp "$file" "Last Bus Home.app/Contents/Resources/$file" || { echo 'App differs from source. Build it again.'; exit 1; }
+  done
+  for test in live look journey interiors smoke story save audio; do
+    "$app" --self-test "$test" >".work/qa/mac-$test.json"
+    cat ".work/qa/mac-$test.json"
+  done ;;
+browser)
+  for test in journey interiors smoke story save; do
+    tools/shoot "qa-$test" "$test"
+  done ;;
+*) echo 'Usage: tools/verify [mac|browser|data]' >&2; exit 2;;
+esac

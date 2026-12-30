@@ -12,7 +12,7 @@
   <div id="clock"></div><div id="task"></div>
   <div id="radar"><canvas id="mini" width="396" height="396"></canvas><div id="next"></div></div>
   <div id="speed"></div><div id="prompt"></div><div id="notice"></div>
-  <div id="tips"><b>W A S D</b> move &nbsp; <b>Shift</b> run &nbsp; <b>E</b> use &nbsp; <b>M</b> map &nbsp; <b>?</b> controls</div>
+  <div id="tips"><b>W A S D</b> move &nbsp; <b>Shift</b> run &nbsp; <b>E</b> use &nbsp; <b>M</b> map &amp; fast travel &nbsp; <b>?</b> controls</div>
   <div id="target"></div><div id="meter" hidden></div>
 </div>
 <div id="sheet" hidden></div><div id="fault" hidden></div>
@@ -23,6 +23,6 @@ window.onerror=(msg,file,line,col,err)=>{let box=document.querySelector('#fault'
 <script src="game/atlas.js"></script><script src="game/buildings.js"></script><script src="game/town.js"></script><script src="game/campus.js"></script><script src="game/venues.js"></script><script src="game/cast.js"></script>
 <script src="game/rooms.js"></script><script src="game/satchwell.js"></script><script src="game/campusrooms.js"></script>
 <script src="game/streets.js"></script><script src="game/foliage.js"></script><script src="game/world.js"></script><script src="game/county.js"></script><script src="game/details.js"></script><script src="game/bus.js"></script>
-<script src="game/life.js"></script><script src="game/core.js"></script><script src="game/ui.js"></script>
-<script src="game/sound.js"></script><script src="game/story.js"></script><script src="game/atlas-ui.js"></script><script src="game/save.js"></script><script src="tools/lens.js"></script><script>game.start()</script>
+<script src="game/life.js"></script><script src="game/core.js"></script><script src="game/look.js"></script><script src="game/ui.js"></script>
+<script src="game/sound.js"></script><script src="game/story.js"></script><script src="game/atlas-ui.js"></script><script src="game/save.js"></script><script src="tools/lens.js"></script><script>try{game.start()}catch(e){window.onerror(e.message,'Startup',0,0,e)}</script>
 </body></html>

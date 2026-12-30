@@ -142,3 +142,52 @@ if(game.query.has('room')||game.query.has('interiors')){
     S.render();capture();document.body.dataset.result=done.length+' passages · '+done.join(' | ')
   }
 }
+// One continuous session. All travel uses the same controls as a player.
+// No warp, direct story advancement, fixture car, mocked bus, or stub storage.
+if(game.query.has('journey')){
+ const capture=runTests;
+ window.runTests=()=>{
+  const S=game,passes=[],gl=S.renderer.gl;
+  const check=(ok,msg)=>{if(!ok)throw Error('Journey: '+msg+' after '+passes.join(', '));passes.push(msg)};
+  const press=(code,held=1)=>{
+    document.dispatchEvent(new KeyboardEvent('keydown',{code,key:code.slice(-1),bubbles:true}));
+    tick(held);document.dispatchEvent(new KeyboardEvent('keyup',{code,bubbles:true}))
+  };
+  function tick(n=1){for(let i=0;i<n&&!S.panel;i++)S.update(1/60);if(!S.panel){S.render();if(gl.getError())throw Error('Journey GL fault')}}
+  function button(label,scope='#sheet'){
+    const all=[...document.querySelectorAll(scope+' button')];
+    const b=all.find(b=>b.textContent===label)||all.find(b=>b.textContent.includes(label));
+    if(!b)throw Error('No button '+label+' in '+scope+' / '+all.map(b=>b.textContent).join(', ').slice(0,270));
+    b.click();tick()
+  }
+  function travel(term,label){
+    press('KeyM');
+    let field=S.$('search');field.value=term;field.dispatchEvent(new Event('input'));
+    button(label,'#results');button('Fast travel','.directions');
+    check(!S.panel&&!S.car&&!S.passenger&&!S.room,'travel '+term)
+  }
+  check(S.frames===1&&S.stats.parts>1000,'launch');
+  let yaw=S.yaw;
+  S.$('screen').dispatchEvent(new PointerEvent('pointermove',{movementX:22,movementY:1}));
+  check(S.yaw>yaw,'free look');press('KeyQ');
+  press('KeyW',57);press('KeyE',74);check(S.car&&!S.car.running,'Pixo click');
+  press('KeyI',70);press('KeyW',82);check(S.car.speed>2,'drive');
+  press('Space',75);press('KeyE');check(!S.car,'brake and exit');
+  travel('Pump Rooms','Royal Pump Rooms');press('Space',125);
+  check(S.panel==='chapter','field recording');press('Digit2');
+  check(S.stage===1&&S.choices.mop===1,'story choice');
+  travel('Wetherspoons','Benjamin Satchwell');press('KeyW',55);
+  check(S.room?.seamless,'pub on foot');press('KeyE');check(!S.room,'return to street');
+  travel('Parade','ParadeBus stop');if(!S.nearStop)throw Error('Not on platform');
+  press('KeyE');button('University Interchange');check(S.passenger?.boarded,'U1');
+  press('KeyV',65);press('KeyE');check(!S.passenger&&S.p.z< -4100,'alight');
+  travel('Students','Union');press('KeyE');check(S.room?.name.includes('Union'),'SU');
+  press('KeyR');press('KeyT');tick(120);check(S.rain>.45&&S.view.rain===0,'inside during rain');
+  const hour=S.hour;check(S.save(),'save indoors');
+  travel('Broadgate','Broadgate');check(S.p.x>900&&S.p.z< -5000&&S.view.rain>.45,'wet Coventry');
+  press('KeyT');S.load();tick();
+  check(Math.abs(S.hour-hour)<.01&&S.p.x< -900&&S.nearDoor&&S.journal.length===1&&S.choices.mop===1,'restore at entrance');
+  travel('Pixo','red Pixo');check(S.nearCar===world.parked[0],'return to moved car');
+  capture();document.body.dataset.result=passes.join(' → ')
+ }
+}

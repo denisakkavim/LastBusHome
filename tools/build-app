@@ -1,0 +1,37 @@
+#!/bin/sh
+# Local Apple silicon build, no downloads or external dependencies.
+set -eu
+cd "$(dirname "$0")/.."
+version=${1:-1.0}
+case "$version" in *[!0-9.]*|.*|*..*|*.) echo 'Expected a numeric release like 1.1' >&2; exit 2;; esac
+mkdir -p .work/mac
+work="$(mktemp -d "$PWD/.work/mac/build.XXXXXXXX")"
+export TMPDIR="$work"
+export CLANG_MODULE_CACHE_PATH="$PWD/.work/mac/module-cache"
+app='Last Bus Home.app'
+contents="$work/$app/Contents"
+assets="$contents/Resources"
+mkdir -p "$contents/MacOS" "$assets/game" "$assets/tools"
+cp 'Last Bus Home.html' "$assets/"
+cp game/*.js game/*.css "$assets/game/"
+cp tools/lens.js "$assets/tools/"
+cp native/Info.plist "$contents/"
+for key in CFBundleVersion CFBundleShortVersionString; do
+    plutil -replace "$key" -string "$version" "$contents/Info.plist"
+done
+plutil -lint "$contents/Info.plist"
+clang -O2 -fobjc-arc -arch arm64 -mmacosx-version-min=13 -framework Cocoa -framework WebKit native/main.m -o "$contents/MacOS/LastBusHome"
+clang -O2 -fobjc-arc -arch arm64 -mmacosx-version-min=13 -framework Foundation -framework CoreGraphics -framework ImageIO native/icon.m -o "$work/draw"
+mkdir "$work/Bus.iconset"
+"$work/draw" "$work/Bus.iconset"
+iconutil -c icns "$work/Bus.iconset" -o "$assets/Bus.icns"
+codesign --force --sign - --timestamp=none "$work/$app"
+codesign --verify --strict --deep --verbose=2 "$work/$app"
+if [ -e "$app" ]; then
+    if [ -L "$app" ] || [ "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" != studio.millweir.LastBusHome ]; then
+        echo "Leaving unfamiliar $app in place." >&2; exit 1
+    fi
+    mv "$app" "$work/previous.app"
+fi
+mv "$work/$app" "$app"
+echo "Built $app ($version, arm64)"

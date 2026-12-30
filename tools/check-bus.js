@@ -2,7 +2,7 @@
 'use strict';
 global.window=global;
 const assert=require('node:assert/strict');
-for(const file of ['geometry','atlas','buildings','town','campus','venues','cast','world','details','bus'])require('../game/'+file+'.js');
+require('./test-world.js');
 const init=()=>{bus.init(world.nodes,world.route);cast.init(atlas,world.nodes)};
 const commute=process.argv.includes('--commute'),traffic=process.argv.includes('--traffic')||commute;
 init();

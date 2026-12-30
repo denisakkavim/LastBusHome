@@ -56,10 +56,10 @@ function map(){
     let controls=el.lastChild;
     button(controls,'Set route',()=>route(o),'hot');
     if(tr&&dist(a,o)>400)button(controls,'Find bus',()=>{S.busGoal=o;route(tr.start)});
-    if(S.free&&!S.jobs.run)button(controls,'Visit',()=>{
-      U.close();let q=o===pixo?{x:o.x+Math.cos(o.yaw)*1.64,z:o.z+Math.sin(o.yaw)*1.64}:o;
-      S.warp(q,o.yaw??(o.area==='Warwick'?-.2:PI));S.navigate(null);S.say(key(o))
+    if(!S.jobs.run)button(controls,'Fast travel',()=>{
+      U.close();S.fastTravel(o)
     });
+    else button(controls,'Finish shift first',()=>{U.close();S.say('Finish the delivery to fast travel')});
     draw()
   }
   const controls=$('tools');

@@ -2,7 +2,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 global.window = global;
-for(const f of ['geometry','atlas','buildings','town','campus','venues'])require('../game/'+f+'.js');
+require('./test-world.js');
 const {buildings,roads,stops,signals,pois,lines} = window.atlas;
 const pkey=p=>p.join(','), same=(p,q)=>p[0]===q[0]&&p[1]===q[1];
 const modes=['street','path','bridge','roundabout','motorway','rural','rail'];

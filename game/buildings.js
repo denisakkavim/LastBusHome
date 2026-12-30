@@ -121,12 +121,12 @@ window.building = function (b,lod) {
     // A threshold set back from the two projecting shop windows.
     B(x,.19,-.36,door,.2,.52,cement,'stone')
     B(x,1.52,-.251,door,2.52,.08,dark)
-    pane(x,1.62,-.3,door-.18,1.97,tint,'glass')
+    pane(x,1.62,-.3,door-.18,1.97,tint,'display')
     B(x-door*.31,1.24,-.37,.052,.49,.065,brass,'metal')
     for(const s of sides) {
       const xx=x+s*(door+pw+.1)*.5
       B(xx,1.46,-.303,pw+.13,2.71,.21,paint,'wood')
-      pane(xx,1.66,-.419,pw,2.02,pub?0x563929:glass,'glass')
+      pane(xx,1.66,-.419,pw,2.02,pub?0x563929:glass,'display')
       bar(2.32,.074,-.483,.1,paint,pw,xx)
       bar(.6,.09,-.48,.19,paint,pw+.12,xx)
       B(xx,1.66,-.498,.059,2,.09,paint)

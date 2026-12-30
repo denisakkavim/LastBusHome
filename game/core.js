@@ -8,7 +8,7 @@ const keys=new Set(),query=new URLSearchParams(location.search),test=query.has('
 const S=window.game={p,keys,query,test,detail:1,car:null,passenger:null,hour:15.35,rain:.17,time:0,
  yaw:PI,pitch:-.12,first:false,free:false,volume:.55,autoRain:true,headlights:0,
  goal:null,path:[],panel:null,frames:0,look:0,message:'',discovered:[],journal:[],stage:0,choices:{},jobs:{},miles:0};
-let last=0,lastRoute=-1,renderer,drag=false,tap=0,runKey=false;
+let last=0,lastRoute=-1,renderer;
 const down=(...codes)=>codes.some(c=>keys.has(c)),angle=t=>atan2(sin(t),cos(t));
 const focus=()=>S.car||S.passenger||p;
 function say(text,duration=3){S.message=text;S.until=S.time+duration}
@@ -78,9 +78,30 @@ function arrive(){
 function warp(o,yaw=PI){
   rooms.reset(S);
   if(S.passenger){S.passenger.boarded=false;S.passenger=null}
-  if(S.car){S.car.speed=0;S.car.parked=true;S.car.interior=false;S.car=null}
+  if(S.car){S.car.speed=0;S.car.parked=true;S.car.interior=false;S.car.running=false;S.car.crank=0;S.car.lights=false;S.car=null}
   Object.assign(p,{x:o.x,z:o.z,yaw,speed:0,y:world.surface(o.x,o.z)});
   Object.assign(S,{yaw,redraw:true,pitch:-.12,first:false,look:0});lastRoute=-1
+}
+function fastTravel(o){
+  if(S.jobs.run)return say('Finish the delivery to fast travel');
+  const car=o===world.parked[0],yaw=o.yaw??(o.area==='Warwick'?-.2:PI);
+  const base=car?{x:o.x+cos(yaw)*1.66,z:o.z+sin(yaw)*1.66}:o;
+  function clear(x,z){
+    if(world.blocked(x,z,.3))return false;
+    for(let v of [...world.parked,...cast.traffic,...bus.cars]){
+      let d=rooms.local(v,{x,z}),[w,l]=cast.size(v.type);
+      if(abs(d.x)<w/2+.29&&abs(d.z)<l/2+.29)return false
+    }
+    return true
+  }
+  for(let r of [0,.9,1.65,2.35,3.65,5.4,7.25])for(let j=0;j<(r?12:1);j++){
+    let x=base.x+r*sin(j*PI/6),z=base.z-r*cos(j*PI/6);
+    if(!clear(x,z))continue;
+    warp({x,z},yaw);S.busGoal=null;S.nearCar=S.nearStop=S.near=null;
+    S.navigate(S.story.dest()||null);
+    S.say(car?'Back at the Pixo':o.name,2);return true
+  }
+  say('No clear space here. Pick a nearby pavement.',4);return false
 }
 function use(){
   if(S.car)return exit();
@@ -92,7 +113,7 @@ function use(){
 }
 function key(e){
   if(e.metaKey||e.altKey||e.ctrlKey)return;
-  if(e.target.tagName==='INPUT'&&e.code!=='Escape')return;
+  if(e.target?.tagName==='INPUT'&&e.code!=='Escape')return;
   if(S.panel&&e.code!=='Escape'){
     if(!e.repeat&&/^Digit[1-9]$/.test(e.code))document.querySelectorAll('#sheet button')[+e.key-1]?.click();
     if(e.code==='KeyM'&&S.panel==='map')S.ui.close();
@@ -160,7 +181,7 @@ function update(dt){
   cast.update(dt,{...ctx,nearby:S.local.concat(bus.cars.filter(o=>dist(o,a)<250))});
   S.ctx=ctx;
   if(S.passenger?.arrived)arrive();
-  if(a!==p&&!S.look&&!drag){
+  if(a!==p&&!S.look){
     S.yaw+=angle(a.yaw-S.yaw)*min(1,dt*(S.first?18:5.8));
     if(S.first)S.yaw=a.yaw
   }
@@ -249,17 +270,12 @@ function start(){
   rooms.setup();S.ui.init();S.story?.init();S.load?.();
   document.addEventListener('keydown',key);
   document.addEventListener('keyup',e=>keys.delete(e.code));
-  window.addEventListener('blur',()=>{keys.clear();drag=false;S.save?.()});
+  window.addEventListener('blur',()=>{keys.clear();S.save?.()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();S.save?.()}});
-  const canvas=$('screen');
-  canvas.addEventListener('pointerdown',e=>{drag=true;canvas.setPointerCapture(e.pointerId);S.audio?.unlock()});
-  canvas.addEventListener('pointermove',e=>{if(drag&&!S.panel){S.yaw+=e.movementX*.005;S.pitch-=e.movementY*.004;S.look=2.2}});
-  canvas.addEventListener('pointerup',()=>drag=false);
-  canvas.addEventListener('pointercancel',()=>drag=false);
   update(.001);render();
   last=performance.now();
   if(!test)requestAnimationFrame(loop);
   else if(window.runTests)window.runTests()
 }
-Object.assign(S,{start,focus,area,blocked,update,render,navigate,reroute,say,enter,exit,board,arrive,warp,use,key,startEngine,$});
+Object.assign(S,{start,focus,area,blocked,update,render,navigate,reroute,say,enter,exit,board,arrive,warp,fastTravel,use,key,startEngine,$});
 })();

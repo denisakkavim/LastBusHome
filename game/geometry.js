@@ -2,7 +2,7 @@
 (() => {
 'use strict'
 const sin=Math.sin,cos=Math.cos,pi=Math.PI;
-const materials='plain brick stone slate wood glass metal lit lamp darkglass cloth leaf bark grass road paving water sash sign shade rail'.split(' ');
+const materials='plain brick stone slate wood glass metal lit lamp darkglass cloth leaf bark grass road paving water sash sign shade rail display lacquer vehicle'.split(' ');
 const ids=Object.fromEntries(materials.map((m,i)=>[m,i]));
 const meshes={};
 let mesh;
@@ -41,6 +41,15 @@ for(let shape of ['cyl','cone','ball']){
       if(shape==='cone')face(p,[0,.5,0],q);
       else {face([0,.5,0],v,u);face(p,u,v,q)}
     }
+  }
+}
+// Interpolate radial normals on round forms. Keep the top and bottom
+// of each cylinder flat so its silhouette still has a distinct rim.
+for(let name of ['ball','cyl']){
+  const m=meshes[name];
+  for(let i=0;i<m.length;i+=6){
+    if(name==='cyl'&&Math.abs(m[i+4])>.7)continue;
+    for(let j=0;j<3;j++)m[i+3+j]=j===1&&name==='cyl'?0:2*m[i+j]
   }
 }
 for(const k in meshes)meshes[k]=new Float32Array(meshes[k]);

@@ -2,7 +2,7 @@
 // nearest-node snapping, generated trees and motorway cost preference.
 'use strict';
 global.window=global;
-for(const f of ['geometry','atlas','buildings','town','campus','venues'])require('../game/'+f+'.js');
+require('./test-world.js');
 require('../game/geometry.js');
 require('../game/world.js');
 require('../game/details.js');

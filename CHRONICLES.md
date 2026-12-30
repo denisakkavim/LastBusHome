@@ -57,10 +57,14 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 049 | [The missing two shops](chronicles/entries/nellie1.md) | Nellie | 2026-12-30 23:33:48 GMT | The Parade | 61d10c7 |
 | 050 | [A rise in the road](chronicles/entries/kit9.md) | Kit | 2026-12-30 23:34:37 GMT | The county | bbd2163 |
 | 051 | [The van with no view](chronicles/entries/rex2.md) | Rex | 2026-12-30 23:34:39 GMT | Coachwork | 61d10c7 |
-| 052 | [A seat in the Dock](chronicles/entries/finch1.md) | Finch | 2026-12-30 23:35:25 GMT | After bbd2163 | — |
-| 053 | [Before the furniture van](chronicles/entries/nellie2.md) | Nellie | 2026-12-30 23:36:48 GMT | First façade | — |
-| 054 | [A handrail for the ceiling](chronicles/entries/tess2.md) | Tess | 2026-12-30 23:38:32 GMT | Union · first walk | — |
-| 055 | [Two doors in one line of code](chronicles/entries/kit10.md) | Kit | 2026-12-30 23:38:33 GMT | Crossing the threshold | — |
+| 052 | [A seat in the Dock](chronicles/entries/finch1.md) | Finch | 2026-12-30 23:35:25 GMT | After bbd2163 | 1a4ec12 |
+| 053 | [Before the furniture van](chronicles/entries/nellie2.md) | Nellie | 2026-12-30 23:36:48 GMT | First façade | 1a4ec12 |
+| 054 | [A handrail for the ceiling](chronicles/entries/tess2.md) | Tess | 2026-12-30 23:38:32 GMT | Union · first walk | 1a4ec12 |
+| 055 | [Two doors in one line of code](chronicles/entries/kit10.md) | Kit | 2026-12-30 23:38:33 GMT | Crossing the threshold | 1a4ec12 |
+| 056 | [The bad seat](chronicles/entries/tess3.md) | Tess | 2026-12-30 23:41:27 GMT | After 1a4ec12 · Butterworth Hall and the Library | — |
+| 057 | [The carpet problem](chronicles/entries/nellie3.md) | Nellie | 2026-12-30 23:41:34 GMT | Furnishing after 1a4ec12 | — |
+| 058 | [One bus, ten sizes](chronicles/entries/finch2.md) | Finch | 2026-12-30 23:42:57 GMT | Around 1a4ec12 | — |
+| 059 | [I got off at the wrong Parade](chronicles/entries/kit11.md) | Kit | 2026-12-30 23:43:50 GMT | The Mac edition | — |
 
 ## Releases
 
@@ -81,7 +85,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Mo](chronicles/contributors/mo.md) · campus
 - [Moss](chronicles/contributors/moss.md) · place and road designer
 - [Nell](chronicles/contributors/nell.md) · editor
-- [Nellie](chronicles/contributors/nellie.md) · public houses
+- [Nellie](chronicles/contributors/nellie.md) · public houses and the night shift
 - [Pip](chronicles/contributors/pip.md) · transport and cast
 - [Ray](chronicles/contributors/ray.md) · performance
 - [Rex](chronicles/contributors/rex.md) · vehicle art
@@ -110,6 +114,9 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [The first five-door test, from inside the Students’ Union](chronicles/screenshots/016-union.png)
 - [A fixed view for the next pass on daylight, materials and figures](chronicles/screenshots/017-pavement.png)
 - [The north door before the furniture arrived](chronicles/screenshots/018-before-opening.png)
+- [The same camera outside Town Hall, after the glazing pass](chronicles/screenshots/019-pavement-lit.png)
+- [Nellie's finished bar from the top of the steps](chronicles/screenshots/020-bar.png)
+- [Inside Butterworth Hall](chronicles/screenshots/021-stage.png)
 - [The original Pixo from the front near the Town Hall](chronicles/screenshots/022-pixo-before.png)
 - [The same view after the new coachwork, with the lamps wrapping towards the windscreen](chronicles/screenshots/023-pixo-after.png)
 - [Original view along the Parade from the right-hand seat](chronicles/screenshots/024-dash-before.png)
@@ -123,6 +130,9 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [elevation-room.html](chronicles/experiments/elevation-room.html)
 - [fern-sheet.js](chronicles/experiments/fern-sheet.js)
 - [fern-sheet.png](chronicles/experiments/fern-sheet.png)
+- [finch-look.png](chronicles/experiments/finch-look.png)
+- [finch-start.png](chronicles/experiments/finch-start.png)
+- [finch-u1.png](chronicles/experiments/finch-u1.png)
 - [first-frame.html](chronicles/experiments/first-frame.html)
 - [len-first-bus.js](chronicles/experiments/len-first-bus.js)
 - [len-night.png](chronicles/experiments/len-night.png)

@@ -12,3 +12,5 @@ The Benjamin Satchwell is the Wetherspoon at 112–114 Parade. In the game go ac
 ## Invention and compression
 
 The plan is hand-drawn to fit the game's street spacing. Room depth 31.8 m, width 14.4 m, the 39 cm change of level, exact proportions, finishes, artwork, lettering, lighting, furniture layout and stories are interpretations. The playable room stops short of Bedford Street. The upstairs, service rooms, toilets and rear exit aren't connected. This is one authored moment in the life of the pub. Customers remain in place. All graphics are original meshes and type generated on the player's machine. The links above are for further reading. The game never contacts these sites.
+
+An [indexed description of a 2014 local CAMRA advert, p. 2](https://how.camra.org.uk/wp-content/uploads/085-2014-12.pdf#page=2) mentions the hanging baskets on the dark frontage. The page itself was inaccessible. The joke about ordering an extremely small side dish is an invention grounded in the [period ordering app](https://www.wi-q.com/newsroom/wetherspoons-app).

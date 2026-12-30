@@ -330,8 +330,8 @@ function saloon(car,lod,paint,head,tail,hm,tm){
   const pixo=type==='pixo',estate=type==='estate',taxi=type==='taxi';
   const {F,R,start,end,pillar,roofX,roofY,width,belt}=shells[type];
   const panel=(name,c,m)=>G[type+'_'+name](0,0,0,1,1,1,c,m);
-  panel('paint',paint,chrome);panel('trim',tyre,chrome);
-  if(!interior)panel('windows',0x374555,dark);
+  panel('paint',paint,'lacquer');panel('trim',tyre,chrome);
+  if(!interior)panel('windows',0x374555,'vehicle');
   panel('front',head,hm);panel('back',tail,tm);
   B(0,.431,-L+.019,w-.348,.157,.095,tyre);
   B(0,.432,L-.013,w-.338,.147,.096,tyre);
@@ -477,7 +477,12 @@ function car(car,lod=0) {
   const head=lights?0xffebc0:0xbecacf, tail=brake?0xff4526:(lights?0xd82d1c:0x931b14);
   const hm=lights?'lit':chrome,tm=brake||lights?'lit':chrome;
   const r=bus?.507:van?.379:pixo?.279:.324, axle=bus?2.94:van?1.61:pixo?1.18:.303*l;
-  G.shadow(x,.029,z,w*1.2,l*1.06,yaw||0);
+  G.shadow(x,.029,z,w*1.49,l*1.36,yaw||0);
+  if(!lod)for(const axle of [-.325,.325]){
+    let u=Math.sin(yaw||0),v=Math.cos(yaw||0);
+    G.shadow(x-l*axle*u,.032,z+l*axle*v,w*1.57,l*.42,yaw||0);
+    for(let side of [-.43,.43])G.shadow(x-l*axle*u+v*w*side,.033,z+l*axle*v+u*w*side,w*.32,.59,yaw||0)
+  }
   push(x,car.y||0,z,(yaw||0)+(car.swerve||0));
   if(lod>1){
     B(0,.53,0,w,.68,l,paint,chrome);
