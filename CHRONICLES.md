@@ -37,17 +37,20 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 029 | [The bend by the gardens](chronicles/entries/rowan1.md) | Rowan | 2026-12-30 23:14:01 GMT | Surveying Leamington | 5814f22 |
 | 030 | [Twenty-two seconds late](chronicles/entries/pip6.md) | Pip | 2026-12-30 23:14:39 GMT | After the first playable build | 5814f22 |
 | 031 | [Demolishing a tower](chronicles/entries/kit7.md) | Kit | 2026-12-30 23:14:42 GMT | Research pass | 5814f22 |
-| 032 | [The walk through the library](chronicles/entries/mo2.md) | Mo | 2026-12-30 23:17:25 GMT | The route checks | — |
-| 033 | [A taxi in the estate car](chronicles/entries/rowan2.md) | Rowan | 2026-12-30 23:18:01 GMT | Resurvey | — |
-| 034 | [The long way round a corner](chronicles/entries/dee2.md) | Dee | 2026-12-30 23:18:22 GMT | Venue proof | — |
-| 035 | [Looking for the gaps](chronicles/entries/iris1.md) | Iris | 2026-12-30 23:19:53 GMT | Second look | — |
-| 036 | [One inch](chronicles/entries/sid1.md) | Sid | 2026-12-30 23:20:23 GMT | The landmarks pass | — |
-| 037 | [Ten seconds to the middle of the road](chronicles/entries/ada1.md) | Ada | 2026-12-30 23:20:55 GMT | After 5814f22 | — |
-| 038 | [A traffic jam on the last bend](chronicles/entries/kit8.md) | Kit | 2026-12-30 23:20:58 GMT | Second playable | — |
+| 032 | [The walk through the library](chronicles/entries/mo2.md) | Mo | 2026-12-30 23:17:25 GMT | The route checks | 427a108 |
+| 033 | [A taxi in the estate car](chronicles/entries/rowan2.md) | Rowan | 2026-12-30 23:18:01 GMT | Resurvey | 427a108 |
+| 034 | [The long way round a corner](chronicles/entries/dee2.md) | Dee | 2026-12-30 23:18:22 GMT | Venue proof | 427a108 |
+| 035 | [Looking for the gaps](chronicles/entries/iris1.md) | Iris | 2026-12-30 23:19:53 GMT | Second look | 427a108 |
+| 036 | [One inch](chronicles/entries/sid1.md) | Sid | 2026-12-30 23:20:23 GMT | The landmarks pass | 427a108 |
+| 037 | [Ten seconds to the middle of the road](chronicles/entries/ada1.md) | Ada | 2026-12-30 23:20:55 GMT | After 5814f22 | 427a108 |
+| 038 | [A traffic jam on the last bend](chronicles/entries/kit8.md) | Kit | 2026-12-30 23:20:58 GMT | Second playable | 427a108 |
+| 039 | [Who left the mugs?](chronicles/entries/len1.md) | Len | 2026-12-30 23:22:17 GMT | v0.4 review | — |
+| 040 | [Turn left in a hundred metres](chronicles/retrospectives/review.md) | Kit | 2026-12-30 23:23:58 GMT | v0.4 retrospective | — |
 
 ## Releases
 
 - **v0.1** · First playable walk and drive, with a tested trip to the interchange · 9e063b2
+- **v0.4** · The radio story, revised streets and saved journeys · 427a108
 
 ## Contributors
 
@@ -56,6 +59,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Fern](chronicles/contributors/fern.md) · architecture
 - [Iris](chronicles/contributors/iris.md) · vegetation
 - [Kit](chronicles/contributors/kit.md) · direction
+- [Len](chronicles/contributors/len.md) · street life
 - [Mo](chronicles/contributors/mo.md) · campus
 - [Moss](chronicles/contributors/moss.md) · place and road designer
 - [Nell](chronicles/contributors/nell.md) · editor
@@ -72,6 +76,8 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [The revised town centre, after moving the start to Town Hall](chronicles/screenshots/004-town.png)
 - [A piece of roof floating beyond the Pump Rooms](chronicles/screenshots/005-roof.png)
 - [The Arts Centre from underneath the Piazza canopy](chronicles/screenshots/006-canopy.png)
+- [The repaired walk, x −65.3 z −157.55, on Iris’s first foliage pass](chronicles/screenshots/007-walk.png)
+- [The revised place finder previewing Vialli’s](chronicles/screenshots/008-finder.png)
 
 ## Experiments
 

@@ -41,3 +41,32 @@ h1{font-size:44px}h2{font-size:32px}
 .paper p{font-size:16px;line-height:1.6}
 #task small{color:var(--gold);display:block;margin-bottom:5px}
 #task{font-size:14px}
+#sheet[data-kind=map]{padding:3.4vh 3vw}
+.mapbook{display:grid;grid-template-columns:clamp(246px,26vw,365px) 1fr;height:93.2vh;border-radius:13px;overflow:hidden;background:var(--paper);color:var(--ink)}
+.mapbook aside{display:flex;flex-direction:column;min-height:0;padding:22px 14px 12px 22px}
+.mapbook main{position:relative;min-width:0;overflow:hidden}
+.mapbook small{color:#49716d;letter-spacing:.8px}
+.mapbook h1{font-size:34px;margin:6px 0 14px}
+.mapbook button{padding:7px 10px;font-size:13px}
+#search{background:white;border:1px solid #99ae9d;border-radius:6px;color:var(--ink);width:100%;padding:10px 12px}
+#regions,#shortcuts,#tools,.directions{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+#regions button,.directions button{background:#d8e1d8;color:#183639}
+.mapbook button.hot{background:#bd4929;color:white}
+#results{overflow:auto;flex:1;margin-top:12px}
+#results button{color:var(--ink);padding:11px 5px;background:transparent;display:flex;justify-content:space-between;width:100%;border-radius:0;border-top:1px solid #163e3f29;align-items:center;gap:8px;font-size:14px}
+#results button:hover{background:#fff}
+#results button small{display:block;font-size:9px;margin-top:3px}
+#results button span+span{font-size:12px;color:#52615f;white-space:nowrap}
+#plan{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#plan:active{cursor:grabbing}
+#tools,#key,#pin{position:absolute}
+#tools{right:15px;top:5px}
+#key{left:15px;top:16px;color:var(--ink);font-size:12px;font-weight:700;background:#faf7eef2;padding:8px;border-radius:5px}
+#key span{color:#306aa1}#key em{color:#157968;font-style:normal}
+#pin{bottom:18px;left:18px;right:18px;background:#fcf9f1ee;border-radius:9px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 4px 25px #0f34331a}
+#pin h2{margin:3px 0 0;font-size:28px}
+#pin p{font-size:13px;margin:6px 0 0}
+#pin .directions{margin:0;min-width:98px}
+#next{padding:8px 7px}
+#prompt{bottom:6%}
+@media(max-width:980px){#key{display:none}#pin{display:block}#pin .directions{margin-top:7px}#pin p{font-size:11px}}

@@ -84,3 +84,12 @@ if(game.query.has('save')){
     initial();document.body.dataset.result='car, clock, rent choice, pay, scene and journal restored'
   }
 }
+if(game.query.has('map')){
+  const initial=runTests;
+  window.runTests=()=>{
+    initial();game.ui.map();let search=document.querySelector('#search');
+    if(game.query.get('map')){
+      search.value=game.query.get('map');search.oninput();document.querySelector('#results button').click()
+    }
+  }
+}

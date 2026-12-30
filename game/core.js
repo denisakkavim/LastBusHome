@@ -13,7 +13,7 @@ const down=(...codes)=>codes.some(c=>keys.has(c)),angle=t=>atan2(sin(t),cos(t));
 const focus=()=>S.car||S.passenger||p;
 function say(text,duration=3){S.message=text;S.until=S.time+duration}
 function navigate(q){
-  S.goal=q;S.path=[];lastRoute=-1;
+  S.redraw=true;S.goal=q;S.path=[];lastRoute=-1;
   if(q)reroute()
 }
 function reroute(){
@@ -71,13 +71,14 @@ function arrive(){
   let c=S.passenger;
   c.boarded=false;S.passenger=null;
   p.x=c.exit.x;p.z=c.exit.z;p.yaw=c.stopName==='University Interchange'?PI/2:c.exit.yaw;p.y=world.surface(p.x,p.z);p.speed=0;
+  S.redraw=true;if(S.busGoal){S.navigate(S.busGoal);S.busGoal=null}
   S.yaw=p.yaw;S.first=false;S.pitch=-.13;lastRoute=-1;say(c.stopName)
 }
 function warp(o,yaw=PI){
   if(S.passenger){S.passenger.boarded=false;S.passenger=null}
   if(S.car){S.car.speed=0;S.car.parked=true;S.car.interior=false;S.car=null}
   Object.assign(p,{x:o.x,z:o.z,yaw,speed:0,y:world.surface(o.x,o.z)});
-  Object.assign(S,{yaw,pitch:-.12,first:false,look:0});lastRoute=-1
+  Object.assign(S,{yaw,redraw:true,pitch:-.12,first:false,look:0});lastRoute=-1
 }
 function use(){
   if(S.car)return exit();

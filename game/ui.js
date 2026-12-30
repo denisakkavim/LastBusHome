@@ -68,14 +68,7 @@ function plot(ctx,o,k,rot,mini){
   line([[0,-14],[-10,10],[0,6],[10,10]],mini?'white':'#0f3234');
   ctx.restore()
 }
-function map(){
-  let box=panel('map','<article class="paper"><small>Last Bus Home / route book</small><h1>Places</h1><canvas id="atlas" width=850 height=430 style="width:100%"></canvas><div id="places" class="actions"></div></article>');
-  plot($('atlas').getContext('2d'),S.focus(),.84,0,false);
-  for(let q of [null,world.parked[0],...atlas.pois]){
-    let b=document.createElement('button');b.textContent=q?.name||(!q?'Clear route':'My Pixo');b.onclick=()=>{S.navigate(q);close()};
-    $('places').append(b)
-  }
-}
+function map(){S.guide.map()}
 function handle(e){
   if(S.panel){
     if(e.code==='Escape'||e.code==='KeyM'&&S.panel==='map')close();
@@ -97,9 +90,9 @@ function paint(){
   else if(S.nearStop)pr='<b>E</b> &nbsp; '+S.nearStop.name+' bus stop';
   html('prompt',pr);html('notice',S.time<S.until?S.message:'');
   html('speed',pace?'<small>'+(bus?bus.route+' · '+bus.nextStop:owner())+'</small><br><b style="font-size:28px">'+round(abs(pace.speed)*2.237)+'</b> mph':'');
-  html('next',S.goal?(S.goal.name||'My Pixo')+' · '+fmt(world.dist(a,S.goal)):'');
-  if(S.frames%3===0)plot($('mini').getContext('2d'),a,pace?1.45:2.6,S.yaw,true);
-  if(S.time>20)html('tips','');S.story?.paint()
+  html('next',S.guide.directions());
+  if(S.frames%3===0||S.redraw)plot($('mini').getContext('2d'),a,pace?1.45:2.6,S.yaw,true);
+  if(S.time>20)html('tips','');S.redraw=false;S.story?.paint()
 }
 S.ui={init(){},paint,map,card,close,panel,handle,buses,plot,help,fmt,time};
 })();

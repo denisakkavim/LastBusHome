@@ -45,6 +45,7 @@ void main(){
  local=pt.xy;span=vec2(length(A.xyz),length(B.xyz));
  seed=fract(dot(floor(D.xyz*3.),vec3(.13173,.0131,.7347)));
  mat=int(mod(D.w,32.));label=floor(D.w/32.);
+ if(mat==11&&dot(C.xyz,C.xyz)==0.)label=1.;
  if(mat==19)local=pt.xz;
 }
 `;
@@ -69,7 +70,20 @@ vec3 sky(vec3 dir){
  return c;
 }
 `;
-const main=common+v.replaceAll('out ','in ')+`
+// A leaf cluster occupies the inscribed ellipse of a single triangle.
+// The same world-sized holes are punched out in the sun and camera passes.
+const sprig=`
+vec3 foliage(vec2 bary,vec2 scale,vec3 worldPos){
+ vec2 p=vec2(3.4641*bary.x+1.73205*(bary.y-1.),3.*bary.y-1.);
+ vec2 st=p*scale*.29+worldPos.xz*.19;
+ vec2 fine=texture(grain,st*vec2(19.,28.)/256.).rg;
+ vec2 mass=texture(grain,st*vec2(3.6,5.1)/256.).gb;
+ float a=dot(p,p)*.72+.32;
+ if(.90*mass.x+.45*mass.y+.66*fine.x<a+.36)discard;
+ return vec3(mass.y,fine.y,p.y);
+}
+`;
+const main=common+sprig+v.replaceAll('out ','in ')+`
 float grid(vec2 p,vec2 line){
  vec2 d=min(fract(p),1.-fract(p));
  vec2 fw=max(vec2(.0001),fwidth(p));
@@ -109,7 +123,20 @@ void main(){
  if(mat==15)c*=1.-.32*grid(uv*vec2(1.55,1.18),vec2(.01));
  if(mat==4||mat==12)c*=.87+.26*noise(uv*vec2(24.,1.7));
  if(mat==13)c*=.75+.37*noise(uv*.25)+.21*dirt;
- if(mat==11)c*=.83+.32*noise(uv*6.)+.11*dirt;
+ if(mat==11){
+    if(dist<5.&&pos.y>1.6&&
+      (dist<2.8||hash(floor(gl_FragCoord.xy))>smoothstep(2.8,5.,dist)))discard;
+    if(label>.5){
+      vec3 leaf=foliage(local,span,pos);
+      c*=.49+.38*leaf.x+.55*leaf.y+.22*leaf.z;
+      c+=vec3(.08,.038,.01)*leaf.y;
+      n=normalize(.39*n+vec3(leaf.y-.5,.67+leaf.z*.35,leaf.x-.5));
+    }else{
+      float edge=noise(uv*9.);
+      if(dirt*.6+edge<.18) discard;
+      c*=.69+.64*edge+.26*dirt;
+    }
+ }
  if(mat==14||mat==15){
     float pool=smoothstep(.38,.75,noise(uv*vec2(.4,.85))*.7+.3*noise(uv*3.));
     reflectivity=(mat==14?.19:.05)+wet*(.24+.57*pool);
@@ -191,7 +218,17 @@ void main(){
 }
 `;
 window.shaders={
-  shadow:[inst+`void main(){gl_Position=vec4(shadowSpace(world()),1.);}`,head+'void main(){}'],
+  shadow:[inst+`
+   out vec4 patchUV;
+   out vec3 location3;
+   void main(){
+     location3=world();gl_Position=vec4(shadowSpace(location3),1.);
+     patchUV=(D.w==11.&&dot(C.xyz,C.xyz)==0.)?vec4(pt.xy,length(A.xyz),length(B.xyz)):vec4(0.);
+   }`,head+'uniform highp sampler2D grain;'+sprig+`
+   in vec4 patchUV;
+   in vec3 location3;
+   void main(){if(patchUV.z>0.)foliage(patchUV.xy,patchUV.zw,location3);}
+  `],
   sky:[quad,common+`in vec2 uv;void main(){vec2 p=uv*2.-1.;frag=vec4(sky(normalize(fw.xyz+p.x*rt.xyz/rt.w+p.y*up.xyz/up.w)),0.);}`],
   main:[geom,main],post:[quad,post]
 };
