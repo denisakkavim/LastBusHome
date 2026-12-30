@@ -120,7 +120,8 @@ const catalog=[...notes.map(n=>[n.key,n.num+' · '+n.title,n.author+' · '+n.sta
 const splitIndex=Math.max(1,pictures.findLastIndex(p=>p.src.includes('parade')));
 const experiments=ideaFiles.map(src=>`<a class="test" href="${esc(src)}">${/\.(png|jpe?g|webp)$/i.test(src)?'<img src="'+esc(src)+'" loading="lazy" alt="">':''}<span>${esc(src.split('/')[1])}<b>↗</b></span></a>`).join('');
 const scope={window:{}};
-require('node:vm').runInNewContext(read('game/atlas.js'),scope,{timeout:2000});
+scope.window=scope;
+for(const file of ['geometry','atlas','buildings','town','campus','venues'])require('node:vm').runInNewContext(read('game/'+file+'.js'),scope,{timeout:2000});
 const atlas=scope.window.atlas;
 function plan(name,x,z){
   const d=390;

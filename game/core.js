@@ -6,7 +6,7 @@ const {dist}=world, $=id=>document.getElementById(id);
 const p={x:6.7,y:.12,z:-132,...atlas.start,seed:18,player:true,yaw:PI,phase:1,speed:0};
 const keys=new Set(),query=new URLSearchParams(location.search),test=query.has('test');
 const S=window.game={p,keys,query,test,detail:1,car:null,passenger:null,hour:15.35,rain:.17,time:0,
- yaw:PI+.18,pitch:-.12,first:false,free:false,volume:.55,autoRain:true,headlights:0,
+ yaw:PI,pitch:-.12,first:false,free:false,volume:.55,autoRain:true,headlights:0,
  goal:null,path:[],panel:null,frames:0,look:0,message:'',discovered:[],journal:[],stage:0,choices:{},jobs:{},miles:0};
 let last=0,lastRoute=-1,renderer,drag=false,tap=0,runKey=false;
 const down=(...codes)=>codes.some(c=>keys.has(c)),angle=t=>atan2(sin(t),cos(t));
@@ -70,7 +70,7 @@ function board(stop,dest){
 function arrive(){
   let c=S.passenger;
   c.boarded=false;S.passenger=null;
-  p.x=c.exit.x;p.z=c.exit.z;p.yaw=c.exit.yaw;p.y=world.surface(p.x,p.z);p.speed=0;
+  p.x=c.exit.x;p.z=c.exit.z;p.yaw=c.stopName==='University Interchange'?PI/2:c.exit.yaw;p.y=world.surface(p.x,p.z);p.speed=0;
   S.yaw=p.yaw;S.first=false;S.pitch=-.13;lastRoute=-1;say(c.stopName)
 }
 function warp(o,yaw=PI){
@@ -89,6 +89,11 @@ function use(){
 function key(e){
   if(e.metaKey||e.altKey||e.ctrlKey)return;
   if(e.target.tagName==='INPUT'&&e.code!=='Escape')return;
+  if(S.panel&&e.code!=='Escape'){
+    if(!e.repeat&&/^Digit[1-9]$/.test(e.code))document.querySelectorAll('#sheet button')[+e.key-1]?.click();
+    if(e.code==='KeyM'&&S.panel==='map')S.ui.close();
+    return
+  }
   if(['Space','Tab','ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
   if(e.repeat)return;
   S.audio?.unlock();
@@ -162,7 +167,7 @@ function update(dt){
     if(stop&&dist(stop,p)<9)S.nearStop=stop
   }
   if(S.goal&&S.time-lastRoute>.6||lastRoute===-1)reroute();
-  S.story?.update(dt);S.audio?.update(dt);
+  S.story?.update(dt);S.audio?.update(dt);S.autosave?.();
 }
 function camera(){
   let a=focus(),c=S.car,Y=S.yaw,F=S.first;
@@ -208,7 +213,7 @@ function render(){
   for(let c of bus.cars)c.interior=S.passenger===c&&S.first;
   bus.draw(S.ctx);cast.draw(S.ctx);
   if(a===p&&!S.first&&dist(p,v)>.52)cast.person(p,0);
-  S.story?.draw();
+  S.story?.draw();window.details?.tick(S.hour);
   S.stats=renderer.frame(v,groups,G.end());
   S.ui.paint();S.frames++
 }
@@ -223,7 +228,7 @@ function start(){
   renderer=createRenderer($('screen'));S.renderer=renderer;
   cast.init(atlas,world.nodes);bus.init(world.nodes,world.route);
   for(let pl of bus.platforms)world.feature(pl.x,pl.z,4,lod=>worldArt.shelter(pl,lod));
-  S.ui.init();S.story?.init();
+  S.ui.init();S.story?.init();S.load?.();
   document.addEventListener('keydown',key);
   document.addEventListener('keyup',e=>keys.delete(e.code));
   window.addEventListener('blur',()=>{keys.clear();drag=false;S.save?.()});

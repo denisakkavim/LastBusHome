@@ -34,3 +34,10 @@ h1,h2{font-family:Georgia,serif;line-height:1.08;font-weight:500;letter-spacing:
 h1{font-size:44px}h2{font-size:32px}
 .actions{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}
 @media(max-width:800px){#radar{width:132px}#tips{display:none}#task{max-width:199px;font-size:13px}#prompt{bottom:8%;max-width:49%}#speed{bottom:22px}#clock{font-size:12px}#corner{left:14px}}
+#target{transform:translate(-50%,-110%);text-align:center;text-shadow:0 1px 2px #000}
+#target span{display:block;padding:4px 10px;border-radius:4px;font-weight:600;font-size:12px;background:#112d32e6}
+#target i{display:block;margin:6px auto;width:13px;height:13px;background:var(--gold);transform:rotate(45deg);border:2px solid white;box-shadow:0 2px 10px #18231e88}
+.journalRows{display:grid;gap:5px;margin:18px auto}
+.paper p{font-size:16px;line-height:1.6}
+#task small{color:var(--gold);display:block;margin-bottom:5px}
+#task{font-size:14px}

@@ -16,11 +16,11 @@ if(game.query.has('smoke')){
     let S=game,pass=[],step=(n,key)=>{if(key)S.keys.add(key);for(let i=0;i<n;i++)S.update(1/60);S.keys.clear()};
     function assert(ok,label){if(!ok)throw Error('Check failed: '+label);pass.push(label)}
     assert(S.frames===1&&S.stats.parts>1000,'startup');
-    step(58,'KeyW');assert(S.p.z>-130&&S.nearCar===world.parked[0],'walk to Pixo');
+    step(58,'KeyW');assert(S.p.z>atlas.start.z+2&&S.nearCar===world.parked[0],'walk to Pixo');
     S.use();assert(S.car?.type==='pixo','enter');
     step(70);assert(!S.car.running,'cold click');
     S.startEngine();step(70);assert(S.car.running,'retry');
-    step(88,'KeyW');assert(S.car.speed>2&&S.car.z>-125,'drive');
+    step(88,'KeyW');assert(S.car.speed>2&&S.car.z>atlas.pixo.z+2,'drive');
     step(60,'Space');assert(Math.abs(S.car.speed)<.1,'brake');
     S.exit();assert(!S.car,'exit');
     let to=atlas.pois.find(p=>p.name==='The Piazza');
@@ -31,5 +31,56 @@ if(game.query.has('smoke')){
     assert(S.passenger?.boarded,'boarding');step(120);S.use();assert(!S.passenger&&world.dist(S.p,to)<200,'alight');
     S.ui.map();assert(S.panel==='map','map');S.ui.close();S.render();capture();
     document.body.dataset.result=pass.join(' | ')
+  }
+}
+if(game.query.has('audio')){
+  const initial=runTests;
+  window.runTests=async()=>{
+    initial();
+    const offline=new OfflineAudioContext(1,48000*3,48000);
+    game.audio.unlock(offline);game.audio.update(.02);game.audio.start(true);game.audio.snippet('water');
+    const samples=(await offline.startRendering()).getChannelData(0);
+    const rms=Math.sqrt(samples.reduce((t,s)=>t+s*s,0)/samples.length);
+    const peak=samples.reduce((t,s)=>Math.max(t,Math.abs(s)),0);
+    document.body.dataset.result='audio '+samples.length+' samples, rms '+rms+' peak '+peak;
+    if(!(rms>0&&peak<1))throw Error('audio range')
+  }
+}
+if(game.query.has('story')){
+  const initial=runTests;
+  window.runTests=()=>{
+    let S=game,results=[];
+    for(let branch of [0,1]){
+      S.stage=0;S.journal=[];S.choices={};S.story.resume();
+      for(let i=0;i<9;i++){
+        const q=S.story.dest();
+        if(!q)throw Error('Missing story place at '+i);
+        S.warp(q);
+        S.update(.02);
+        if(S.story.current().clip){
+          S.keys.add('Space');for(let j=0;j<119&&!S.panel;j++)S.update(1/60);S.keys.clear()
+        }else S.story.interact();
+        if(S.panel!=='chapter')throw Error('No chapter at '+q.name);
+        if(i===+S.query.get('stop')&&S.query.has('stop')){initial();return}
+        let buttons=document.querySelectorAll('#sheet button');(buttons[branch]||buttons[0]).click();
+        if(S.stage!==i+1)throw Error('Scene did not advance')
+      }
+      if(S.panel!=='final'||S.journal.length!==9)throw Error('No ending');
+      results.push(S.journal.length+' scenes: '+JSON.stringify(S.choices));S.ui.close()
+    }
+    initial();document.body.dataset.result='Story '+results.join(' / ')
+  }
+}
+if(game.query.has('save')){
+  const initial=runTests;
+  window.runTests=()=>{
+    const S=game;
+    S.stage=4;S.journal=[];S.choices={rent:1};S.hour=18.45;S.jobs.pay=27;S.enter(world.parked[0]);
+    S.car.z+=1;const value=S.car.z;
+    if(!S.save())throw Error('Local save failed');
+    S.stage=0;S.jobs={};S.choices={};S.hour=8;S.car=null;
+    S.load();
+    if(S.stage!==4||S.journal.length!==4||S.hour!==18.45||S.jobs.pay!==27||S.car?.z!==value||S.journal[3].name!=="Kelsey's")throw Error('Save read failed');
+    initial();document.body.dataset.result='car, clock, rent choice, pay, scene and journal restored'
   }
 }

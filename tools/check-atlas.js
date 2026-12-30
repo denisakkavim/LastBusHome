@@ -1,8 +1,8 @@
 // node tools/check-atlas.js · pure data checks, no GL context
 'use strict';
 const assert = require('node:assert/strict');
-global.window = {};
-require('../game/atlas.js');
+global.window = global;
+for(const f of ['geometry','atlas','buildings','town','campus','venues'])require('../game/'+f+'.js');
 const {buildings,roads,stops,signals,pois,lines} = window.atlas;
 const pkey=p=>p.join(','), same=(p,q)=>p[0]===q[0]&&p[1]===q[1];
 const modes=['street','path','bridge','roundabout','motorway','rural','rail'];
@@ -61,7 +61,7 @@ for(const {name,width,kind,points} of roads){
   }
 }
 for(const [name,dict] of [['driving',graph],['walking',all]]){
-  const visited=new Set(['0,-74']);
+  const visited=new Set(['-72,-129']);
   for(const at of visited) for(const next of dict.get(at)||[])visited.add(next);
   if(visited.size!==dict.size)report('Disconnected '+name+' nodes', [...dict.keys()].filter(x=>!visited.has(x)).slice(0,15));
 }

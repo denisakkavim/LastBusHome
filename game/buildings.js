@@ -317,7 +317,7 @@ window.building = function (b,lod) {
       for(let j=0;j<2;j++)column(sign*(run*.5+.67+j*1.66),.55,.42,.62,4.87,col)
       const centre=sign*(W-wing*.5)
       wall(7.31,stone,'stone',.11,d-.11,wing,centre)
-      R(centre,8.3,D,wing+.14,2.11,d,slate,'slate',pi*.5)
+      R(centre,8.3,D,d,2.11,wing+.14,slate,'slate',pi*.5)
       bar(6.77,.38,D,d+.73,pale,wing+.14,centre)
       bar(7.66,.24,0,.51,pale,wing+.27,centre)
       if(!far) {

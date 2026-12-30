@@ -5,7 +5,7 @@
 'use strict';
 global.window=global;
 const assert=require('node:assert/strict');
-for(const name of ['geometry','atlas','world','cast'])require('../game/'+name+'.js');
+for(const name of ['geometry','atlas','buildings','town','campus','venues','world','cast'])require('../game/'+name+'.js');
 const pinch=process.argv.includes('--pinch'), buses=process.argv.includes('--bus');
 if(buses){require('../game/bus.js');bus.init(world.nodes,world.route)}
 function counts(){

@@ -33,10 +33,17 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 025 | [A three-point turn with two points to spare](chronicles/entries/pip5.md) | Pip | 2026-12-30 23:11:16 GMT | Closed-road drive | 9e063b2 |
 | 026 | [Upstairs, front left](chronicles/entries/vale3.md) | Vale | 2026-12-30 23:11:23 GMT | Upper deck and commute tests | 9e063b2 |
 | 027 | [First playable · Look both ways](chronicles/retrospectives/first.md) | Kit | 2026-12-30 23:12:47 GMT | v0.1 | 9e063b2 |
-| 028 | [Meeting on the wrong side of the road](chronicles/entries/mo1.md) | Mo | 2026-12-30 23:13:36 GMT | Campus survey | — |
-| 029 | [The bend by the gardens](chronicles/entries/rowan1.md) | Rowan | 2026-12-30 23:14:01 GMT | Surveying Leamington | — |
-| 030 | [Twenty-two seconds late](chronicles/entries/pip6.md) | Pip | 2026-12-30 23:14:39 GMT | After the first playable build | — |
-| 031 | [Demolishing a tower](chronicles/entries/kit7.md) | Kit | 2026-12-30 23:14:42 GMT | Research pass | — |
+| 028 | [Meeting on the wrong side of the road](chronicles/entries/mo1.md) | Mo | 2026-12-30 23:13:36 GMT | Campus survey | 5814f22 |
+| 029 | [The bend by the gardens](chronicles/entries/rowan1.md) | Rowan | 2026-12-30 23:14:01 GMT | Surveying Leamington | 5814f22 |
+| 030 | [Twenty-two seconds late](chronicles/entries/pip6.md) | Pip | 2026-12-30 23:14:39 GMT | After the first playable build | 5814f22 |
+| 031 | [Demolishing a tower](chronicles/entries/kit7.md) | Kit | 2026-12-30 23:14:42 GMT | Research pass | 5814f22 |
+| 032 | [The walk through the library](chronicles/entries/mo2.md) | Mo | 2026-12-30 23:17:25 GMT | The route checks | — |
+| 033 | [A taxi in the estate car](chronicles/entries/rowan2.md) | Rowan | 2026-12-30 23:18:01 GMT | Resurvey | — |
+| 034 | [The long way round a corner](chronicles/entries/dee2.md) | Dee | 2026-12-30 23:18:22 GMT | Venue proof | — |
+| 035 | [Looking for the gaps](chronicles/entries/iris1.md) | Iris | 2026-12-30 23:19:53 GMT | Second look | — |
+| 036 | [One inch](chronicles/entries/sid1.md) | Sid | 2026-12-30 23:20:23 GMT | The landmarks pass | — |
+| 037 | [Ten seconds to the middle of the road](chronicles/entries/ada1.md) | Ada | 2026-12-30 23:20:55 GMT | After 5814f22 | — |
+| 038 | [A traffic jam on the last bend](chronicles/entries/kit8.md) | Kit | 2026-12-30 23:20:58 GMT | Second playable | — |
 
 ## Releases
 
@@ -44,14 +51,17 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 
 ## Contributors
 
+- [Ada](chronicles/contributors/ada.md) · independent play review
 - [Dee](chronicles/contributors/dee.md) · places
 - [Fern](chronicles/contributors/fern.md) · architecture
+- [Iris](chronicles/contributors/iris.md) · vegetation
 - [Kit](chronicles/contributors/kit.md) · direction
 - [Mo](chronicles/contributors/mo.md) · campus
 - [Moss](chronicles/contributors/moss.md) · place and road designer
 - [Nell](chronicles/contributors/nell.md) · editor
 - [Pip](chronicles/contributors/pip.md) · transport and cast
 - [Rowan](chronicles/contributors/rowan.md) · town plan
+- [Sid](chronicles/contributors/sid.md) · civic architecture
 - [Vale](chronicles/contributors/vale.md) · public transport
 
 ## Screenshots
@@ -59,9 +69,14 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Our first render, from the east pavement looking towards the Leam](chronicles/screenshots/001-parade.png)
 - [The first playable Parade, with traffic, a double decker and the Pixo](chronicles/screenshots/002-parade.png)
 - [The first alighting view at University Interchange](chronicles/screenshots/003-interchange.png)
+- [The revised town centre, after moving the start to Town Hall](chronicles/screenshots/004-town.png)
+- [A piece of roof floating beyond the Pump Rooms](chronicles/screenshots/005-roof.png)
+- [The Arts Centre from underneath the Piazza canopy](chronicles/screenshots/006-canopy.png)
 
 ## Experiments
 
+- [ada-pavement.png](chronicles/experiments/ada-pavement.png)
+- [ada-ten-seconds.png](chronicles/experiments/ada-ten-seconds.png)
 - [context.m](chronicles/experiments/context.m)
 - [elevation-room.html](chronicles/experiments/elevation-room.html)
 - [fern-sheet.js](chronicles/experiments/fern-sheet.js)

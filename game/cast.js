@@ -20,7 +20,10 @@ function person(p,lod=0) {
   const accent=hero?0xb84a28:coats[(n>>7)%coats.length], cap=hero||n%4===1, hood=!hero&&n%4===3;
   const skin=hero?0xb87855:tones[(n>>5)&7], locks=hero?0x30201c:hair[(n>>2)&7];
   const amt=clamp(abs(p.speed||0)*1.2), run=clamp((abs(p.speed||0)-1.8)/3);
-  const t=p.phase||0, s=sin(t), c=cos(t), walk=amt*s, nod=.003*sin(t*.5+n);
+  const t=p.phase||0, s=sin(t), c=cos(t), walk=amt*s;
+  const idle=1-amt, now=(clock||0)+(n%113);
+  const breath=idle*sin(2.21*now), nod=.003*sin(t*.5+n)+.009*breath;
+  const glance=idle*(.052*sin(now*.91)+.27*sin(now*.44)*Math.max(0,sin(now*.71)));
   const y=p.y??.12, h=hero?1:(.91+(n%18)*.009);
   const x=p.x+(p.avoid||0)*(p.uz||0), z=p.z-(p.avoid||0)*(p.ux||0);
   G.shadow(x,y+.014,z,.72,.71,p.yaw||0);
@@ -33,7 +36,8 @@ function person(p,lod=0) {
     pop(); return;
   }
   // Two equally long bones. Solve a knee in the sagittal plane, pole towards -Z.
-  const hip=.898+.03*(1-amt) + (.022+.024*run)*amt*(c*c-s*s), sway=.028*amt*c;
+  const hip=.898+.03*idle+.0035*breath+(.022+.024*run)*amt*(c*c-s*s);
+  const sway=.028*amt*c+.016*idle*sin(now*.97);
   function limb(x,y,z,Y,Z,w,col,extra=0) {
     const H=Y-y,D=Z-z;
     C(x,h*(Y+y)/2,h*(Z+z)/2,w,h*sqrt(H*H+D*D)+.041,w+extra,col,fleece,0,Math.atan2(D,H));
@@ -72,16 +76,24 @@ function person(p,lod=0) {
     C(0,.57*h,0,.319,.109,.265,hero?0x26394a:accent,fleece);
   }
   const umbrella=p.umbrella;
+  const coffee=!hero&&n%7===0&&!umbrella;
+  const talk=p.social&&p.rest>0;
   for(const k of side) {
-    const x=(.247+.023*amt)*k, held=umbrella&&k===1;
-    const swing=(.132+.119*run)*walk*k;
-    const elbowY=.247+run*.057, elbowZ=held?-.02:.064-swing;
-    const wristY=held?.343:.019+.068*abs(walk)+run*.17;
-    const wristZ=held?-.234:elbowZ-.125-.098*run-swing*.4;
+    const x=(.247+.023*amt)*k, held=(umbrella||coffee)&&k===1;
+    const gesture=talk&&k<0?.5+.5*sin(3.72*now)*cos(1.11*now):0;
+    const swing=(.132+.119*run)*walk*k+.011*breath;
+    const elbowY=.247+run*.057, elbowZ=held?-.02:.064-swing-.05*gesture;
+    const wristY=held?.343:.019+.068*abs(walk)+run*.17+.28*gesture;
+    const wristZ=held?-.234:elbowZ-.125-.098*run-swing*.4-.117*gesture;
     limb(x,.49,0,elbowY,elbowZ,.147,coat);
     limb(x,elbowY,elbowZ,wristY,wristZ,.124,coat);
     if(!lod) E(x,(wristY-.035)*h,wristZ*h,.104,.132,.097,hero?boots:skin,fleece);
     if(!lod) E(x,elbowY*h,elbowZ*h,.14,.148,.14,coat,fleece);
+    if(!lod&&coffee&&k>0){
+      C(x,.349*h,-.272*h,.084,.127,.084,cream);
+      C(x,.345*h,-.272*h,.089,.068,.089,0x9c6546);
+      C(x,.421*h,-.272*h,.095,.02,.095,ink);
+    }
   }
   if (hero || n%3) {
     const bag=hero?0xc58a32:coats[(n>>10)%coats.length];
@@ -113,7 +125,8 @@ function person(p,lod=0) {
     }
     pop();
   }
-  push(0,.691*h,-.017,.13*walk+.061*sin(.5*t+n),.066+.133*run+nod,-.022*walk);
+  push(0,.691*h,-.017,.13*walk+.061*sin(.5*t+n)+glance,
+       .066+.133*run+nod+(talk?.049*sin(now*3.41):0),-.022*walk);
   E(0,0,0,.247,.294,.248,skin);
   E(0,.054,.028,.264,.232,.249,hood?coat:locks,fleece);
   if (!lod) {
@@ -223,10 +236,10 @@ function car(car,lod=0) {
     }
     function pane(a,b,c,d){G.tri(a,b,c,glass,dark);G.tri(a,c,d,glass,dark)}
 
-    B(0,.54,0,w,.61,l-.24,paint,chrome);
-    B(0,.542,0,w-.173,.483,l,paint,chrome);
+    B(0,.54,0,w,.61,l-.24,interior?tyre:paint,chrome);
+    B(0,.542,0,w-.173,.483,l,interior?tyre:paint,chrome);
     B(0,.783,(start-L)/2,w-.087,.082,L+start-.1,paint,chrome,0,-.08);
-    B(0,(.76+sill)/2,(L+start)/2-.076,w-.034,sill-.73,L-start,paint,chrome);
+    if(!interior)B(0,(.76+sill)/2,(L+start)/2-.076,w-.034,sill-.73,L-start,paint,chrome);
     if(!interior&&!lod) {
       pane([-X,sill,start],[X,sill,start],[T,top,F],[-T,top,F]);
       if(!van) pane([X,sill,end],[-X,sill,end],[-T,top,R],[T,top,R]);
@@ -507,11 +520,11 @@ function drive(c,input,dt,blocked) {
 // Local simulation. A road has two directed lanes, a roundabout just the
 // clockwise one supplied by the atlas. A timetable influences demand, while
 // individual agents keep continuous positions until well outside draw range.
-let nodes,links,goals,rng,clock,spawnAt,last;
+let nodes,links,goals,plazas,rng,clock,spawnAt,last;
 function init(atlas,graph) {
   traffic.length=people.length=0;
   rng=G.rand(20181018);clock=spawnAt=0;last=null;
-  nodes=new Map();links=[];goals=[];
+  nodes=new Map();links=[];goals=[];plazas=[];
   const gates=new Map();
   const signals=new Set(atlas.signals.map(p=>p.join(',')));
   for(const n of graph){
@@ -533,6 +546,7 @@ function init(atlas,graph) {
     if(!path)v.cars.push(q);
     if(road.width>=12)v.wide=u.wide=true;
     if(walk)v.walk.push(q);
+    if(path&&road.width>17&&v.n.id<u.n.id)plazas.push(q);
     if(ring)v.ring=u.ring=true;
     links.push(q);
   }
@@ -685,6 +699,11 @@ function motor(c,dt,ctx) {
     const co=turning?abs(cos(c.yaw-o.yaw)):1,si=turning?abs(sin(c.yaw-o.yaw)):0;
     const sideReach=near[0]*.5+(human?.415:(co*dims[0]+si*dims[1])*.5)+.125;
     if(abs(side)>=sideReach)return;
+    // A pair of stopped cars at a bend can see each other forever. If they
+    // are offset, allow each to creep past on its left once both have yielded.
+    if(!human&&o.e&&c.waited>1.25&&cos(c.yaw-o.yaw)<-.9&&side>.74){
+      offset=Math.min(offset,-.44);target=Math.min(target,1.9);return
+    }
     const gap=ahead-front-(human?.37:(si*dims[0]+co*dims[1])*.5);
     const closing=human?0:Math.max(0,(o.speed||0)*cos(c.yaw-o.yaw));
     const following=Math.min(13,1.9+c.speed*.71);
@@ -706,6 +725,7 @@ function motor(c,dt,ctx) {
   c.wet=ctx.rain;
   c.lights=ctx.hour>16.97||ctx.hour<7.26||ctx.rain>.31;
   const v=approach(c.speed,target,dt*(target<c.speed?5.88:2.54));
+  c.waited=v<.4?(c.waited||0)+dt:Math.max(0,(c.waited||0)-.14*dt);
   c.brake=v<c.speed-.01||v<.4;
   c.speed=Math.min(v,clearance/dt);
   const ds=c.speed*dt;c.s+=ds;c.spin=(c.spin-ds/.324)%tau;
@@ -744,7 +764,10 @@ function destination(p) {
   }
   p.goal=goal;p.destination=goal?.name||p.e.road.name;
 }
-function curb(p,e,k=p.k){return (e.path?Math.min(.8,e.road.width*.28):e.road.width*.5+p.margin)*k}
+function curb(p,e,k=p.k){
+  if(e.path)return k*(e.road.width>6?e.road.width*(.08+.032*(p.seed%9)):e.road.width*.163);
+  return k*(e.road.width*.5+p.margin);
+}
 function endDistance(e,node) {
   return Math.min(e.len*.28,e.path?.28:node.walk.length>2?7.2:2.46);
 }
@@ -815,7 +838,12 @@ function stroll(p,dt,ctx){
       if(front>-.25)avoid=(lateral>.13?-.33:.33)*clamp((3.5-front)/1.95);
     }
   }
-  p.avoid=approach(p.avoid||0,avoid,dt*.57);
+  if(ctx.player&&!p.wait&&sqDist(ctx.player,p)<11){
+    const x=ctx.player.x-p.x,z=ctx.player.z-p.z;
+    const front=x*p.ux+z*p.uz,lateral=x*p.uz-z*p.ux;
+    if(front>-.66&&abs(lateral)<.66)avoid=lateral<0?.58:-.58;
+  }
+  p.avoid=approach(p.avoid||0,avoid,dt*.69);
   const step=Math.min(p.dist,rate*dt);
   p.speed=rate;
   p.phase=(p.phase+step*4.25+dt*(rate?.06:.46))%tau;
@@ -855,6 +883,25 @@ function sample(list,total){
   for(const item of list)if(item.sum>=t)return item;
   return list[list.length-1];
 }
+// Pairs pause on the wider pedestrian concourses before walking off
+// separately. They join the same pavement graph as passers-by.
+function gather(ctx,reset) {
+  if(ctx.hour<8||ctx.hour>20.7||ctx.rain>.81)return;
+  for(const e of plazas) {
+    if(!reset&&e.again>clock)continue;
+    const [x,z]=along(e,.46*e.len,e.road.width*.281*(e.a.n.id%2?1:-1));
+    const d=(ctx.x-x)**2+(ctx.z-z)**2;
+    if(d>111**2||d<(reset?4.5:29)**2)continue;
+    const rand=G.rand((e.a.n.id+44)*3141+Math.floor(clock));
+    for(const k of side){
+      const p={x:x+k*e.dx*.83,z:z+k*e.dz*.83,seed:Math.floor(rand()*2147483647),
+        social:true,k,margin:.72+rand()*.79,y:.034,phase:rand()*tau,threshold:.21+.37*rand(),
+        yaw:e.yaw+(k>0?pi:0),speed:0,pace:1.17+.36*rand(),rest:15+rand()*5,destination:e.road.name};
+      if(!ctx.blocked?.(p.x,p.z,.32)){walkSegment(p,e);people.push(p)}
+    }
+    e.again=clock+55;
+  }
+}
 function populate(ctx,reset) {
   const {cars,walk,carMetres,footMetres}=nearbyLinks(ctx,183);
   const hour=ctx.hour;
@@ -886,6 +933,7 @@ function populate(ctx,reset) {
     if(sqDist(ctx,c)<(reset?10:106)**2||traffic.some(o=>sqDist(o,c)<121)||ctx.nearby.some(o=>sqDist(o,c)<(o.parked?225:74))) continue;
     traffic.push(c);
   }
+  gather(ctx,reset);
   for(let i=0;i<pedestrians*4&&people.length<pedestrians;i++){
     const {e,a,b}=sample(walk,footMetres), d=a+rng()*(b-a);
     if(d<endDistance(e,e.a)||d>e.len-endDistance(e,e.b)) continue;

@@ -3,7 +3,7 @@
 'use strict'
 global.window = global
 require('../game/geometry.js')
-require('../game/atlas.js')
+for(const f of ['geometry','atlas','buildings','town','campus','venues'])require('../game/'+f+'.js');
 require('../game/buildings.js')
 const totals = {}
 const seen = new Set()

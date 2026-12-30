@@ -2,14 +2,14 @@
 // nearest-node snapping, generated trees and motorway cost preference.
 'use strict';
 global.window=global;
-require('../game/atlas.js');
+for(const f of ['geometry','atlas','buildings','town','campus','venues'])require('../game/'+f+'.js');
 require('../game/geometry.js');
 require('../game/world.js');
 const problems=[];
 function issue(...args){problems.push(args)}
 for(const p of atlas.pois) {
   const n=world.nearest(p,false), d=world.dist(p,n);
-  const route=world.route({x:0,z:-74},p,false);
+  const route=world.route(atlas.start,p,false);
   if(!route.length||world.blocked(p.x,p.z,.6))issue('Bad point',p.name,route.length?'blocked':'disconnected');
   for(let i=0;i<d;i++){
     if(world.blocked(p.x+(n.x-p.x)*i/d,p.z+(n.z-p.z)*i/d,.35)){

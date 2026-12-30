@@ -132,7 +132,7 @@ for(const b of A.buildings){
 const rng=G.rand(2018);
 function plant(x,z,h){
   let seed=floor(rng()*1e9);
-  if(blocked(x,z,.17))return;
+  if(blocked(x,z,.17)||A.pois.some(p=>dist(p,{x,z})<2.6))return;
   feature(x,z,h,lod=>worldArt.tree(x,z,h,seed,lod));trees.push({x,z,h});
   addBlock(x,z,.32,.32,0)
 }
@@ -221,5 +221,5 @@ function visible(view){
   }
   return result
 }
-window.world={feature,nodes,route,nearest,nearestRoad,segments,surface,blocked,lights,trees,parked,fixtures,visible,cells,point,dist};
+window.world={addBlock,feature,nodes,route,nearest,nearestRoad,segments,surface,blocked,lights,trees,parked,fixtures,visible,cells,point,dist};
 })();

@@ -11,7 +11,7 @@ function close(){
   S.panel=null;$('sheet').hidden=true;$('sheet').replaceChildren();S.keys.clear()
 }
 function panel(name,content){
-  S.keys.clear();S.panel=name;let sheet=$('sheet');sheet.hidden=false;sheet.innerHTML=content;sheet.scrollTop=0;
+  S.audio?.pause();S.keys.clear();S.panel=name;let sheet=$('sheet');sheet.dataset.kind=name;sheet.hidden=false;sheet.innerHTML=content;sheet.scrollTop=0;
   return sheet
 }
 function card(name,kicker,title,text,actions){
@@ -25,8 +25,8 @@ function help(){
   card('help','Mill Weir Studio · autumn 2018','Last Bus Home',
   '<p>Walk with <strong>W A S D</strong>, hold <strong>Z</strong> to stroll or <strong>Shift</strong> to sprint. Drag to look or use the arrows. <strong>V</strong> changes view, <strong>Q</strong> centres it.</p>'+
   '<p><strong>E</strong> gets in or out and opens bus timetables. On board, press <strong>E</strong> to skip ahead. Drive with <strong>W A S D</strong>. Hold S to brake then reverse. Space pulls the handbrake. <strong>I</strong> retries the ignition. <strong>L</strong> switches the headlights. <strong>G</strong> sounds the horn.</p>'+
-  '<p><strong>M</strong> opens the map. <strong>T</strong> advances one hour. <strong>R</strong> changes the rain. <strong>P</strong> hides the instruments. <strong>Esc</strong> pauses or closes a page.</p>',
-  [['Resume'],['Map',map],['Graphics · '+['Economy','Balanced','Fine'][S.detail],()=>{S.detail=(S.detail+1)%3;help()}],['Automatic weather',()=>S.autoRain=true]])
+  '<p><strong>M</strong> opens the map. <strong>J</strong> opens the field book or free roam. <strong>F</strong> talks or explores a landmark. Hold Space to record at a story marker. <strong>T</strong> advances one hour. <strong>R</strong> changes the rain. <strong>P</strong> hides the instruments. <strong>Esc</strong> pauses or closes a page.</p>',
+  [['Resume'],['Field book · J',()=>S.story.journal()],['Map',map],['Volume · '+Math.round(S.volume*100)+'%',()=>{S.volume=S.volume>.75?0:S.volume===0?.25:S.volume===.25?.55:1;help()}],['Graphics · '+['Economy','Balanced','Fine'][S.detail],()=>{S.detail=(S.detail+1)%3;help()}],['Automatic weather',()=>S.autoRain=true],['Save',()=>{if(S.save())S.say('Journey saved')}],['Return to the Parade',()=>S.warp(atlas.start)],['Start again',S.restart]])
 }
 function buses(p){
   let actions=[];
@@ -81,6 +81,7 @@ function handle(e){
     if(e.code==='Escape'||e.code==='KeyM'&&S.panel==='map')close();
     return true
   }
+  if(e.code==='KeyJ'){S.story.journal();return true}
   if(e.code==='KeyM'){map();return true}
   if(['Slash','Escape'].includes(e.code)){help();return true}
   return false
@@ -98,7 +99,7 @@ function paint(){
   html('speed',pace?'<small>'+(bus?bus.route+' · '+bus.nextStop:owner())+'</small><br><b style="font-size:28px">'+round(abs(pace.speed)*2.237)+'</b> mph':'');
   html('next',S.goal?(S.goal.name||'My Pixo')+' · '+fmt(world.dist(a,S.goal)):'');
   if(S.frames%3===0)plot($('mini').getContext('2d'),a,pace?1.45:2.6,S.yaw,true);
-  if(S.time>20)html('tips','')
+  if(S.time>20)html('tips','');S.story?.paint()
 }
 S.ui={init(){},paint,map,card,close,panel,handle,buses,plot,help,fmt,time};
 })();

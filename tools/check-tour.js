@@ -9,13 +9,14 @@
 'use strict';
 global.window=global;
 const assert=require('node:assert/strict');
-for(const fn of ['geometry','atlas','world','cast'])require('../game/'+fn+'.js');
+for(const fn of ['geometry','atlas','buildings','town','campus','venues','world','cast'])require('../game/'+fn+'.js');
 const parked=world.parked.find(c=>c.type==='pixo'),car={...parked,parked:false};
 const stops=['Parade','University Interchange','Coventry Station'].map(name=>atlas.stops.find(p=>p.name===name));
-const route=[...world.route(stops[0],stops[1],true).slice(0,-1),...world.route(stops[1],stops[2],true)];
+const north=world.nodes.filter(n=>n.x===-72&&n.z<parked.z).sort((a,b)=>b.z-a.z)[0];
+const route=[...world.route(north,stops[1],true).slice(0,-1),...world.route(stops[1],stops[2],true)];
 // The car starts between vertices, facing south. Join the graph northbound.
-const north=world.nearest(parked,true),road=north.edges.find(e=>e.to===route[0]).road;
-route.unshift({x:north.x,z:parked.z,edges:[{to:north,road,len:Math.abs(north.z-parked.z)}]},north);
+const road=north.edges.find(e=>e.to===route[1]).road;
+route.unshift({x:north.x,z:parked.z,edges:[{to:north,road,len:Math.abs(north.z-parked.z)}]});
 const points=[];
 let len=0;
 for(let i=1;i<route.length;i++){
