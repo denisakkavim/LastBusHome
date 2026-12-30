@@ -2,7 +2,12 @@
 
 ## What I could verify
 
-There was **no map, gazetteer, survey or georeferenced imagery** in the supplied project. No external sources were used. The requested place names and regions come from the brief. No individual coordinates, headings, service patterns or 2018 street details are claimed as externally verified.
+There was **no map, gazetteer, survey or georeferenced imagery** in the supplied project. The first block plan used memory and the brief. After the first playable, the studio checked public records, accounts from the period, directories and published campus plans. The revised district and landmark notes distinguish the references from the game choices. No external artwork or map files are used.
+
+- [Town layout and the bend in the Parade](TOWN.md)
+- [Campus bearings, interchange, building works and pedestrian links](CAMPUS.md)
+- [Student venues, nightclubs and food](VENUES.md)
+- [Monuments and the Broadgate clock](DETAILS.md)
 
 The checks in `node tools/check-atlas.js` cover the game itself. They compare road rectangles and building footprints, test graph connectivity from the Parade, and check that signed bus stops exist on the road graph. They cannot establish real-world accuracy.
 
@@ -18,7 +23,7 @@ From the university, Canley and Earlsdon lead towards Coventry. The station is s
 
 ## Procedural infill
 
-Street frontages are split into plots by the row and block helpers in game/atlas.js. Shop names, windows, walls, trees, student houses and much street furniture are generated. The farmland helper fits fields alongside selected roads and rejects spaces occupied by roads, buildings, water, parks or earlier fields. The approach is intended to give the right sort of place without identifying anyone's real home.
+Street frontages are split into plots by the row and block helpers in game/atlas.js, game/town.js and game/campus.js. Shop names, windows, walls, trees, student houses and much street furniture are generated. The farmland helper fits fields alongside selected roads and rejects spaces occupied by roads, buildings, water, parks or earlier fields. The approach is intended to give the right sort of place without identifying anyone's real home.
 
 ## Artistic interpretation
 

@@ -14,7 +14,17 @@ layout(location=2) in vec4 A;
 layout(location=3) in vec4 B;
 layout(location=4) in vec4 C;
 layout(location=5) in vec4 D;
-vec3 world(){return A.xyz*pt.x+B.xyz*pt.y+C.xyz*pt.z+D.xyz;}
+float level(float z){
+  if(z> -690.||z< -3810.)return 0.;
+  float t=z> -1600.?clamp((-z-690.)/776.,0.,1.):z> -2700.?clamp((-z-1780.)/519.,0.,1.):clamp((-z-2970.)/840.,0.,1.);
+  float a=sin(t*3.14159265);
+  return a*a*(z> -1600.?9.:z> -2700.?5.6:9.8);
+}
+vec3 world(){
+  vec3 p=A.xyz*pt.x+B.xyz*pt.y+C.xyz*pt.z+D.xyz;
+  p.y+=level(p.z)-level(eye.z);
+  return p;
+}
 vec3 shadowSpace(vec3 p){
  vec3 d=p-eye.xyz;
  return vec3(dot(d,sx.xyz),dot(d,sy.xyz),-dot(d,sun.xyz)*.42)/sx.w;
@@ -215,7 +225,7 @@ void main(){
  if(beam.w>0.){
    vec2 delta=pos.xz-beam.xy;float range=length(delta);
    float spread=dot(delta/max(.001,range),vec2(sin(beam.z),-cos(beam.z)));
-   rgb+=c*vec3(1.,.93,.71)*smoothstep(.84,.975,spread)*3./(1.+.009*range*range)*(1.-smoothstep(1.2,3.4,pos.y));
+   rgb+=c*vec3(1.,.93,.71)*smoothstep(1.65,2.7,range)*smoothstep(.84,.975,spread)*3./(1.+.009*range*range)*(1.-smoothstep(1.2,3.4,pos.y));
  }
  rgb=mix(rgb,c*1.36,glow);
  rgb*=mix(.77,1.,smoothstep(0.,1.8,pos.y)+.0)*.99+.01;
@@ -281,7 +291,7 @@ void main(){
  c+=bloom*mix(.17,.071,env.x);
  if(env.z>.05){
    vec2 rainUV=vec2(uv.x*screen.x/screen.y,uv.y);
-   float rain=beamLine(rainUV,1.,z)+.58*beamLine(rainUV,1.89,z);
+   float rain=(beamLine(rainUV,1.,z)+.58*beamLine(rainUV,1.89,z))*smoothstep(.08,.48,env.z);
    c+=vec3(.71,.82,.94)*rain*.19*(1.-screen.w*.63);
    if(screen.w>.5){
      vec2 a=rainUV*vec2(33.,24.);

@@ -46,15 +46,22 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 038 | [A traffic jam on the last bend](chronicles/entries/kit8.md) | Kit | 2026-12-30 23:20:58 GMT | Second playable | 427a108 |
 | 039 | [Who left the mugs?](chronicles/entries/len1.md) | Len | 2026-12-30 23:22:17 GMT | v0.4 review | 801bf9c |
 | 040 | [Turn left in a hundred metres](chronicles/retrospectives/review.md) | Kit | 2026-12-30 23:23:58 GMT | v0.4 retrospective | 801bf9c |
-| 041 | [The very expensive reeds](chronicles/entries/iris2.md) | Iris | 2026-12-30 23:24:52 GMT | A second autumn | — |
-| 042 | [A very short procession](chronicles/entries/sid2.md) | Sid | 2026-12-30 23:26:32 GMT | The landmarks pass | — |
-| 043 | [A dashboard with a single dial](chronicles/entries/rex1.md) | Rex | 2026-12-30 23:27:22 GMT | Road test | — |
-| 044 | [Listen to the mug](chronicles/retrospectives/actors.md) | Kit | 2026-12-30 23:28:10 GMT | v0.7 retrospective | — |
+| 041 | [The very expensive reeds](chronicles/entries/iris2.md) | Iris | 2026-12-30 23:24:52 GMT | A second autumn | 7dda1a5 |
+| 042 | [A very short procession](chronicles/entries/sid2.md) | Sid | 2026-12-30 23:26:32 GMT | The landmarks pass | 7dda1a5 |
+| 043 | [A dashboard with a single dial](chronicles/entries/rex1.md) | Rex | 2026-12-30 23:27:22 GMT | Road test | 7dda1a5 |
+| 044 | [Listen to the mug](chronicles/retrospectives/actors.md) | Kit | 2026-12-30 23:28:10 GMT | v0.7 retrospective | 7dda1a5 |
+| 045 | [Two kinds of stopwatch](chronicles/entries/ray1.md) | Ray | 2026-12-30 23:28:30 GMT | After 801bf9c | — |
+| 046 | [Nine people waiting](chronicles/entries/len2.md) | Len | 2026-12-30 23:30:40 GMT | After v0.7 | — |
+| 047 | [The two needles](chronicles/entries/ray2.md) | Ray | 2026-12-30 23:31:39 GMT | Timing pass near 7dda1a5 | — |
+| 048 | [A compliment to a car park](chronicles/entries/tess1.md) | Tess | 2026-12-30 23:33:29 GMT | Campus interiors · research | — |
+| 049 | [The missing two shops](chronicles/entries/nellie1.md) | Nellie | 2026-12-30 23:33:48 GMT | The Parade | — |
+| 050 | [A rise in the road](chronicles/entries/kit9.md) | Kit | 2026-12-30 23:34:37 GMT | The county | — |
 
 ## Releases
 
 - **v0.1** · First playable walk and drive, with a tested trip to the interchange · 9e063b2
 - **v0.4** · The radio story, revised streets and saved journeys · 427a108
+- **v0.7** · Independent review pass, landmark art and the tape edit · 7dda1a5
 
 ## Contributors
 
@@ -67,10 +74,13 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Mo](chronicles/contributors/mo.md) · campus
 - [Moss](chronicles/contributors/moss.md) · place and road designer
 - [Nell](chronicles/contributors/nell.md) · editor
+- [Nellie](chronicles/contributors/nellie.md) · public houses
 - [Pip](chronicles/contributors/pip.md) · transport and cast
+- [Ray](chronicles/contributors/ray.md) · performance
 - [Rex](chronicles/contributors/rex.md) · vehicle art
 - [Rowan](chronicles/contributors/rowan.md) · town plan
 - [Sid](chronicles/contributors/sid.md) · civic architecture
+- [Tess](chronicles/contributors/tess.md) · university interiors
 - [Vale](chronicles/contributors/vale.md) · public transport
 
 ## Screenshots
@@ -89,6 +99,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [The new conversation camera and Immy’s recording contraption](chronicles/screenshots/012-immy.png)
 - [Regent Grove after dark, with the new rain pass](chronicles/screenshots/013-evening.png)
 - [Late afternoon outside the Arts Centre](chronicles/screenshots/014-arts.png)
+- [Looking up the A452 between the hedges](chronicles/screenshots/015-slope.png)
 
 ## Experiments
 
@@ -99,9 +110,13 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [fern-sheet.js](chronicles/experiments/fern-sheet.js)
 - [fern-sheet.png](chronicles/experiments/fern-sheet.png)
 - [first-frame.html](chronicles/experiments/first-frame.html)
+- [len-first-bus.js](chronicles/experiments/len-first-bus.js)
+- [len-night.png](chronicles/experiments/len-night.png)
+- [len-supper.png](chronicles/experiments/len-supper.png)
 - [pip-first.png](chronicles/experiments/pip-first.png)
 - [pip-rain.png](chronicles/experiments/pip-rain.png)
 - [pip-second.png](chronicles/experiments/pip-second.png)
 - [pip-sheet.js](chronicles/experiments/pip-sheet.js)
+- [ray-frames.html](chronicles/experiments/ray-frames.html)
 - [route-desk.html](chronicles/experiments/route-desk.html)
 - [sid-sheet.png](chronicles/experiments/sid-sheet.png)

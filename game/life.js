@@ -2,7 +2,7 @@
    All coordinates belong to the hand-drawn town, campus and venue overlays. */
 (() => {
 'use strict'
-const {box:B,cyl:C,ball:E,cone:K,push:T,pop:P,sign:L}=G;
+const {box:B,cyl:C,ball:E,push:T,pop:P,sign:L}=G;
 const {sin,cos,PI,abs,max,min,hypot,atan2}=Math, sides=[-1,1], rng=G.rand(101818);
 const ink=0x24262a,iron=0x353a3c,steel=0x989b96,ivory=0xfff2d4,amber=0xf4ac42;
 const cherry=0x933c38,pine=0x184642,navy=0x2b4253,plum=0x613052,ginger=0xc46428;
@@ -28,6 +28,9 @@ function actor(pos,yaw,from,to,options={}){
   if(!clear(x,z))return;
   let seed=1+(rng()*65000|0);
   if(options.cup)seed+=7-seed%7;
+  // Pip gives most walkers a backpack. Station staff and guests in the
+  // queue tend to have left theirs at home. Keep the coffee-cup residue.
+  if(options.staff||options.light||options.queue&&seed%5!==1)seed+=7*((3-seed%3)%3);
   const y=options.y??streetHeight(x,z);
   folk.push({x,y,z,yaw,from,to,seed,phase:rng()*2*PI,speed:0,rest:1,social:true,
     bearing:yaw,...options})
@@ -120,15 +123,17 @@ function shelter(p){
   });
   const busy=['Parade','University Interchange','Coventry Station','Pool Meadow'].includes(p.name);
   for(let j=0;j<(busy?9:5);j++){
-    const waiting=local(p,j<4?-1.38+j*.852:2.54+(j-4)*.934,-.289+.324*rng());
-    actor(waiting,p.yaw+(rng()-.5)*1.57,5.53+j*.594,23.48-.784*j,
+    const u=(j<4?-1.38+j*.852:2.54+(j-4)*.934)+.093*sin(1.62*j);
+    const waiting=local(p,u,j<4?-.381+.389*rng():-.57+.79*rng()+.122*sin(j));
+    const look=j===4||j===6?1.35:j===5||j===7?-1.44:0;
+    actor(waiting,p.yaw+look+(rng()-.5)*1.07,5.53+j*.594,23.48-.784*j,
       {bus:p,covered:j<4,rank:j,cup:j===1,travel:j===4&&busy})
   }
 }
 function station(b){
   const at=(u,v)=>local(b,u,-b.d/2-v);
   for(let i of [-1,1]){
-    const board=at(i*14,1.29),wood=0x313330;
+    const board=at(i*14,b.type==='station'?2.26:1.29),wood=0x313330;
     fixture(board.x,-.013,board.z,b.yaw,4,lod=>{
       for(let s of sides)B(s*1.51,1.39,0,.093,2.77,.083,iron,'metal');
       B(0,2.15,0,3.31,1.11,.21,wood);
@@ -231,7 +236,7 @@ function city(){
   const y=.06;
   warm(2085,3,-5849,2.55);
   for(let x of [2064,2072,2103,2116])warm(x,3.73,-5848.6,1.29);
-  for(let i=0;i<4;i++)actor({x:2084.14+i*.89,z:-5850.41+rng()*.26},-.24+rng()*.44,9.18+i*.34,19.6-.12*i,{y,cup:i===2});
+  for(let i=0;i<4;i++)actor({x:2084.14+i*.89,z:-5850.41+rng()*.26},-.36+rng()*.77,9.18+i*.34,19.6-.12*i,{y,cup:i===2,light:i%2===0});
   chat(2089.71,-5847.54,3,9.7,21.15,{y});
   chat(2078,-5847.79,4,11.01,19.93,{y});
   chat(2068.42,-5849.01,3,9.2,20.33,{y});
@@ -281,8 +286,8 @@ function sit(x,z,seat,yaw,id,time,close){
     for(let k of sides)E(k*.048,0,-.118,.019,.019,.014,ink)
   }
   P();
-  if(close){
-    B(0,.481,.193,.318,.453,.16,hat,'cloth');
+  if(close)B(0,.431,.193,.318,.453,.16,hat,'cloth');
+  if(close&&x<0){
     B(0,.247,-.39,.485,.053,.201,id%2?ivory:0x8e8b77,'cloth',0,-.22);
     if(id%2)B(0,.279,-.409,.015,.032,.201,0xb2a799,'cloth',0,-.22);
     else B(0,.443,-.453,.476,.372,.022,0x7b7f7b,'metal',0,-.17)
@@ -355,6 +360,56 @@ function attire(p,lod){
   if(p.queue&&!lod)B(-.249,.949*h,-.115,.095,.136,.03,p.seed%3?ink:0xaec7c1,p.seed%3?'metal':'lamp',.43,.34);
   P()
 }
+// Front doors are at z = -4.42 on Pip's double-decker. Only respond to a
+// bus on this side of the road. A short dwell lets just the first few on.
+function platformPose(p,time){
+  if(time<p.leaveUntil)return null;
+  if(!p.boarding){
+    const c=bus.cars.find(c=>c.stopName===p.bus.name&&c.hold>.8&&
+      cos(c.yaw+PI/2-p.bus.yaw)>.93&&world.dist(c,p.bus)<10);
+    if(!c)return p;
+    const door=local(c,-1.38,-4.42),dx=door.x-p.x,dz=door.z-p.z;
+    const distance=hypot(dx,dz);
+    // Space out finishes so there is no heap of people in the doorway.
+    const finish=max(distance/1.52,.96+.547*p.rank);
+    if(finish+.1>c.hold||distance>6.7)return p;
+    const duration=max(.44,distance/1.52);
+    p.boarding={time:time+max(0,finish-duration),duration,dx,dz,yaw:atan2(dx,-dz),distance}
+  }
+  const b=p.boarding,u=(time-b.time)/b.duration;
+  if(u<0)return p;
+  if(u>=1){
+    p.boarding=null;p.leaveUntil=b.time+b.duration+22+7.21*p.rank;
+    return time<p.leaveUntil?null:p
+  }
+  return {...p,x:p.x+b.dx*u,z:p.z+b.dz*u,yaw:b.yaw,speed:b.distance/b.duration,
+    phase:p.phase+u*b.distance*4.27,rest:0,umbrella:false}
+}
+// Make room for a passer-by. Keep the original pose as the anchor so a
+// frame-rate change cannot shift a whole conversation into the street.
+function makeRoom(p,focus){
+  let dx=0,dz=0;
+  const giveWay=(q,margin)=>{
+    const u=p.x-q.x,v=p.z-q.z;
+    if(abs(u)>margin||abs(v)>margin)return;
+    const d=hypot(u,v);
+    if(d>margin)return;
+    const w=(margin-d)/max(.01,d);
+    dx+=u*w;dz+=v*w
+  };
+  giveWay(focus,.77);
+  for(const q of cast.people)giveWay(q,.61);
+  if(dx===0&&dz===0)return p;
+  const scale=min(1,.6/hypot(dx,dz)),x=p.x+dx*scale,z=p.z+dz*scale;
+  if(world.blocked(x,z,.21)||world.nearestRoad(x,z,false).gap<.26)return p;
+  return {...p,x,z}
+}
+function insideCar(p,c){
+  const dx=p.x-c.x,dz=p.z-c.z;
+  if(abs(dx)>6||abs(dz)>6)return false;
+  const [w,l]=cast.size(c.type),sa=sin(c.yaw),ca=cos(c.yaw);
+  return abs(dx*ca+dz*sa)<w*.5+.22&&abs(dz*ca-dx*sa)<l*.5+.22
+}
 function draw(S){
   const focus=S.focus(),h=S.hour;
   const view=S.view||focus;
@@ -364,19 +419,17 @@ function draw(S){
     const d=dx*dx+dz*dz;
     if(d>86*86||d>30*30&&dx*sin(view.yaw)-dz*cos(view.yaw)>6)continue;
     if(p.to<p.from?h<p.from&&h>=p.to:h<p.from||h>=p.to)continue;
-    if(p.bus&&p.rank>=3){
-      const pulledIn=bus.cars.some(c=>c.stopName===p.bus.name&&abs(c.speed)<.7&&world.dist(c,p.bus)<14);
-      if(pulledIn)p.leaveUntil=S.time+8+p.rank*4;
-      if(S.time<p.leaveUntil)continue
-    }
-    // The player takes precedence over extras. Do not generate somebody
-    // inside a passing walker, a door camera or a parked vehicle.
-    if(hypot(view.x-p.x,view.z-p.z)<.69||d<.31)continue;
-    if(cast.people.some(q=>abs(q.x-p.x)<.48&&abs(q.z-p.z)<.47))continue;
     const motion=sin(p.phase+S.time*.6)*.106+cos(p.phase+S.time*1.2)*.079;
     const glance=p.queue?max(0,sin(.41*S.time+.8*p.phase))*(p.seed%2?.88:-.69):0;
     p.yaw=p.bearing+motion+glance;
     p.umbrella=S.rain>.55&&!p.covered&&!p.staff&&!p.queue&&p.seed%3===1;
+    if(p.bus&&p.rank>0){
+      p=platformPose(p,S.time);
+      if(!p)continue
+    }
+    if(!p.speed&&d<31*31)p=makeRoom(p,focus);
+    if(hypot(view.x-p.x,view.z-p.z)<.53||world.dist(focus,p)<.34)continue;
+    if(S.local?.some(c=>insideCar(p,c)))continue;
     const lod=d<19*19?0:d<49*49?1:2;
     cast.person(p,lod);attire(p,lod)
   }

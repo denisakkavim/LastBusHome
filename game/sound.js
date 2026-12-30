@@ -82,7 +82,7 @@ function update(dt){
     let d=world.dist(a,vehicle);if(d<nearest){nearest=d;s=vehicle.speed}
   }
   change(other[0],50+abs(s)*2.7);change(other[1],.079*(1-nearest/40));
-  change(city.gain,.05+.23*(1-nearest/40));
+  change(city.gain,.05+.23*(1-nearest/40)+max(0,1-(S.trainDistance||500)/93)*.38);
   if(!c&&v>.5){
     foot+=dt*v;
     if(foot>.8+v*.086){

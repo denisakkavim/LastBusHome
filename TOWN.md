@@ -12,7 +12,7 @@ The district in `game/town.js` replaces the first draft in `game/atlas.js`. Load
 
 ## What remains approximate
 
-The result is a scaled sketch. The main grid is compressed, side roads are straightened and a few turns have been merged. The edges of town join the countryside much earlier than in life. Distances, street widths, operating restrictions, traffic movements, bus bays and the canal crossing geometries are game decisions. Most frontage heights, backlands, homes and park paths come from invented plots or procedural subdivision. Royal Priors and Regent Court have walkable links approximating their shopping routes. Survey references such as Queen Victoria and the war memorial need their own models. These checks concern relative position and connectivity, not the appearance of every building.
+The result is a scaled sketch. The main grid is compressed, side roads are straightened and a few turns have been merged. The edges of town join the countryside much earlier than in life. Distances, street widths, operating restrictions, traffic movements, bus bays and the canal crossing geometries are game decisions. Most frontage heights, backlands, homes and park paths come from invented plots or procedural subdivision. Royal Priors and Regent Court have walkable links approximating their shopping routes. See [details](DETAILS.md) for the later Queen Victoria and war memorial models. These checks concern relative position and connectivity, not the appearance of every building.
 
 ## How to refine the map
 

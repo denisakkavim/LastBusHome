@@ -3,3 +3,7 @@
 .DS_Store
 *.log
 __pycache__/
+
+.vscode/
+/dist/
+/Last Bus Home.app/

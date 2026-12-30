@@ -25,6 +25,7 @@ try {
     .map(line=>{const [name,title]=line.split('\t');return {name,title,id:git('rev-parse','--short',name+'^{}')}});
 } catch(err){console.warn('Incomplete Git metadata',err.message)}
 function link(src){
+  if(/^https:\/\//i.test(src))return src;
   if(/^https?:|^data:|^javascript:|^\//i.test(src))return '#';
   return esc(path.posix.normalize('entries/'+src));
 }
@@ -470,6 +471,7 @@ for(const [,id] of markup.matchAll(/\bid="([^"]+)"/g)){
   targets.add(id)
 }
 for(const [,url] of markup.matchAll(/\b(?:href|src)="([^"]+)"/g)){
+  if(url.startsWith('https://'))continue;
   if(url.startsWith('#')){
     if(!targets.has(url.slice(1)))console.warn('Missing bookmark',url);
   } else if(!fs.existsSync(path.join(books,decodeURI(url.split(/[?#]/)[0])))){

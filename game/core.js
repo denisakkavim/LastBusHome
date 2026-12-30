@@ -208,7 +208,9 @@ function render(){
   const v=S.view=camera(),a=focus();
   const groups=world.visible(v);
   G.begin();
-  G.box(v.x,-.208,v.z,1200,.20,1200,0x808941,'grass');
+  if(v.z< -160&&v.z> -4350){
+    for(let j=-58;j<=58;j++)G.box(v.x,-.224,Math.floor(v.z/9)*9+j*9,1200,.20,9.009,0x808941,'grass');
+  }else G.box(v.x,-.208,v.z,1200,.20,1200,0x808941,'grass');
   G.box(-1050,-.101,-4350,98,.132,53,0xb2a691,'paving');
   G.box(1400,-.101,-5940,123,.132,106,0xa19487,'paving');
   for(let o of world.fixtures)if(dist(o,a)<110)worldArt.signalPost(o,S.hour);
@@ -219,7 +221,7 @@ function render(){
   for(let c of bus.cars)c.interior=S.passenger===c&&S.first;
   bus.draw(S.ctx);cast.draw(S.ctx);life.draw(S);
   if(a===p&&!S.portrait&&!S.first&&dist(p,v)>.52)cast.person(p,0);
-  S.story?.draw();window.details?.tick(S.hour);
+  S.story?.draw();county.trains(S);window.details?.tick(S.hour);
   S.stats=renderer.frame(v,groups,G.end());
   S.ui.paint();S.frames++
 }

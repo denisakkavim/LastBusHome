@@ -2,17 +2,21 @@
 (() => {
 'use strict'
 const {box:B,cyl:C,cone:K,ball:E,push:T,pop:P,sign:S}=G;
-const {PI,abs,min,max,sin,cos,floor}=Math, sides=[-1,1];
+const {PI,abs,min,max,sin,cos,floor,ceil}=Math, sides=[-1,1];
 const iron=0x2e3739,cream=0xeae2cb,yellow=0xe4af31;
 const paint=(u,v,w,d,col=cream)=>B(u,.009,v,w,.009,d,col);
 function street(s,lod){
   const {x,z,yaw,l,w,road,a,b,paved,path}=s,r=w/2,near=lod===0;
   T(x,0,z,yaw);
+  function longBox(x,y,v,w,h,d,color,mat){
+    const count=z-l*.5< -670&&z+l*.5> -3830?ceil(d/8):1;
+    for(let j=0;j<count;j++)G.box(x,y,v+d*((j+.5)/count-.5),w,h,d/count+.001,color,mat)
+  }
   if(s.rail){
-    B(0,4.85,0,w+.7,.78,l+.55,0x77695e,'stone');
+    longBox(0,4.85,0,w+.7,.78,l+.55,0x77695e,'stone');
     for(const k of sides){
-      B(k*w/2,5.55,0,.24,1,l+.45,0x724735,'brick');
-      B(k*.76,5.41,0,.08,.18,l+.1,iron,'metal')
+      longBox(k*w/2,5.55,0,.24,1,l+.45,0x724735,'brick');
+      longBox(k*.76,5.41,0,.08,.18,l+.1,iron,'metal')
     }
     for(let j=7-l/2;j<l/2;j+=21){
       const p=world.point(s,0,j);
@@ -27,20 +31,20 @@ function street(s,lod){
     P();return
   }
   const motorway=road.kind==='motorway',ring=road.kind==='roundabout',rural=road.kind==='rural';
-  B(0,-.1,0,w,.20,l+(paved?.18:1.4),0x575959,'road');
+  longBox(0,-.1,0,w,.20,l+(paved?.18:1.4),0x575959,'road');
   if(ring){P();return}
   const lo=-l/2+b.trim,hi=l/2-a.trim,mid=(lo+hi)/2,span=hi-lo;
   if(paved&&span>.45){
     for(const k of sides){
-      B(k*(r+1.36),-.04,mid,2.72,.30,span,0xa7a099,'paving');
-      B(k*(r+.083),.06,mid,.165,.123,span,0xbfb9a9,'stone');
+      longBox(k*(r+1.36),-.04,mid,2.72,.30,span,0xa7a099,'paving');
+      longBox(k*(r+.083),.06,mid,.165,.123,span,0xbfb9a9,'stone');
       if(lod<2){
         const bays=s.bays?.[k]&&span>19;
         if(bays){
           for(let v=lo+5;v<hi-5;v+=1.74)paint(k*(r-1.9),v,.084,.67);
           for(let v of [lo+4,hi-4])paint(k*(r-.96),v,1.84,.089);
           for(let j of [lo+2,hi-2])for(let i of [.16,.33])paint(k*(r-i),j,.081,4,yellow)
-        }else for(let i of [.16,.33])B(k*(r-i),.012,mid,.081,.012,span,yellow);
+        }else for(let i of [.16,.33])longBox(k*(r-i),.012,mid,.081,.012,span,yellow);
         if(road.kind==='bridge'){
           B(k*(r+2.22),.31,mid,.47,.65,span,0x998474,'stone');
           const stone=0xc2ad91;
@@ -68,12 +72,12 @@ function street(s,lod){
     }
   }
   if(motorway||rural)for(let k of sides){
-    paint(k*(r-.26),0,.13,l);
+    longBox(k*(r-.26),.013,0,.13,.01,l,cream);
     if(motorway){
-      B(k*(r+.31),.62,0,.11,.47,l,0x939b9b,'metal');
-      B(k*.33,.36,0,.12,.71,l,0x9da6a3,'metal')
+      longBox(k*(r+.31),.62,0,.11,.47,l,0x939b9b,'metal');
+      longBox(k*.33,.36,0,.12,.71,l,0x9da6a3,'metal')
     } else if(span>20){
-      B(k*(r+2.65),.63,mid,1.8,1.58,span-9,0x515a2c,'leaf');
+      longBox(k*(r+2.65),.63,mid,1.8,1.58,span-9,0x515a2c,'leaf');
       if(lod<2)for(let v=lo+6;v<hi-6;v+=3.8)E(k*(r+2.65),1.04,v,2.35,1.61+sin(v)*.48,5.3,0x6a6b33,'leaf')
     }
   }
@@ -168,7 +172,19 @@ function tree(x,z,h,seed,lod){
 }
 function land(o,kind,tris,lod){
   let wet=kind==='water',field=kind==='field',y=wet?-.026:field?-.093:-.061;
-  for(const tri of tris)G.tri(...tri.map(([x,z])=>[x,y,z]),wet?0x4f7475:o.color||0x788541,wet?'water':'grass');
+  const draw=(a,b,c)=>G.tri(...[a,b,c].map(([x,z])=>[x,y,z]),wet?0x4f7475:o.color||0x788541,wet?'water':'grass');
+  for(const tri of tris){
+    const [a,b,c]=tri.slice().sort((u,v)=>u[1]-v[1]);
+    if(c[1]< -3850||a[1]> -665||c[1]-a[1]<10){draw(...tri);continue}
+    // Intersect triangle sides with parallel strips to follow the same
+    // shallow grades as the ground, without a dense grid in town.
+    const at=(u,v,t)=>[u[0]+(v[0]-u[0])*(t-u[1])/(v[1]-u[1]),t];
+    for(const [u,v] of [[a,b],[b,c]])for(let t=u[1];t<v[1]-.001;t+=8){
+      let end=min(t+8,v[1]),l=at(u,v,t),r=at(a,c,t),m=at(u,v,end),n=at(a,c,end);
+      if(abs(l[0]-r[0])>.001)draw(l,r,m);
+      if(abs(m[0]-n[0])>.001)draw(m,r,n)
+    }
+  }
   if(wet)for(let j=0;j<o.points.length;j++){
     const [x,z]=o.points[j],[a,b]=o.points[(j+1)%o.points.length];
     B((x+a)/2,-.12,(z+b)/2,.55,.23,Math.hypot(x-a,z-b),0x79684f,'stone',Math.atan2(a-x,z-b))
