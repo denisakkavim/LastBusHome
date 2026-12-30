@@ -1052,8 +1052,8 @@ window.building = function (b,lod) {
       for(const s of sides)B(x+s*(u*.5-.12),1.57,-.14,.14,3.09,.21,lead,'metal')
       if(near&&i%3===0)for(let k=0;k<22;k++)B(x+X(k,22,u),4.58,.54,.09,2.79,.16,iron,'metal')
     }
-    B(0,7.31,3.89,20.66,2.91,.22,black)
-    label(0,7.32,3.74,20.15,2.51,'F a r G o   V I L L A G E',black,pale)
+    B(0,8.86,3.89,20.66,2.91,.22,black)
+    label(0,8.87,3.74,20.15,2.51,'F a r G o   V I L L A G E',black,pale)
     if(near)for(let i=0;i<52;i++) {
       const x=X(i,52,w)
       G.tri([x-.53,5.8,-.72],[x+.53,5.8,-.72],[x+.19,4.79,-.61],colors[i%7],'cloth')

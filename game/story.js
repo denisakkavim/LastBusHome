@@ -35,7 +35,7 @@ const story=[
       '“You’re trying to replace Dev with somebody who isn’t going to disturb his room.”',
       'She writes “The kitchen gets the morning sun” and pins it up. Somebody tears a slip off before you get to the door.'),
    answers:()=>options('Take a photo of Ruth’s handiwork')},
-  {name:'The Piazza',title:'Outside broadcast',who:'Immy',clip:'bus',tape:'Brakes at the interchange',task:'Take the Pixo or the U1 to the Piazza.',
+  {name:'The Piazza',title:'Outside broadcast',who:'Immy',clip:'bus',tape:'Brakes at the interchange',task:'Meet Immy in the Piazza on campus.',
    scene:()=>body('A bus exhales. Two hundred people pour past you with soup. Immy stands perfectly still in the middle of it, holding up one finger.',
     '“There. That’s the sound of being late to a lecture you could have watched in bed.”',
     'You tell her about Dev. She takes the headphones off. “I thought if I could make the house sound good enough, he’d stay.”',
@@ -106,7 +106,7 @@ function interaction(){
     if(s.clip&&!S.recorded){
       S.say('Hold Space to record the sound here.',2);return
     }
-    const page=s.scene();
+    const page=s.scene();S.portrait=portrait();
     S.ui.card('chapter','SIDE '+(S.stage<5?'A':'B')+'  /  '+String(S.stage+1).padStart(2,'0')+'   •   '+name(s),s.title,page,
       s.answers().map((title,i)=>[title,()=>{
         S.journal.push({title:s.title,answer:title,page,clip:s.clip,tape:s.tape,name:name(s)});
@@ -118,12 +118,12 @@ function interaction(){
             [['Play the edit',play],['Keep exploring',free]])
         }else S.say('Side '+(S.stage<5?'A':'B')+'  /  '+current().title+'<br>'+current().task,4)
       }])
-    );return
+    );S.render();return
   }
   const p=S.near;
   if(!p)return;
   const actions=[['Keep walking']];
-  if(p.name===world.parked[0]?.name)return;
+
   if(afterDark.includes(p.name)){
     if(S.hour>=19||S.hour<3)actions.unshift(['Punch the night card',()=>{
       S.jobs.stamps=[...new Set([...(S.jobs.stamps||[]),p.name])];S.say('Night card  ·  '+S.jobs.stamps.length+' / '+afterDark.length);S.save?.()
@@ -138,13 +138,15 @@ function interaction(){
   S.ui.card('place',p.area+'   /   '+p.kind,p.name,body(notes[p.name]||'You mark the spot in your notebook. '+S.discovered.length+' places found so far.'),actions)
 }
 function play(){
-  let list=['water','bell','queue','bus','shutter',S.choices.ending?'car':alt()?'room':'room'];
+  const selections=(S.mix||[]).map(i=>S.journal[i]?.clip).filter(Boolean);
+  let list=[...(selections.length?selections:takes().slice(0,3).map(r=>r.clip)),'bus',S.choices.ending?'car':alt()?'bell':'mug'];
   list.forEach((v,i)=>setTimeout(()=>S.audio?.snippet(v),i*1450));
   S.say('On air   /   '+(S.choices.title?'Bills Extra':'Last Bus Home'),9)
 }
 function journal(){
   const scene=current(),loc=dest();
   let head=scene?body('<strong>'+scene.task+'</strong> '+(loc?.name||''),'On foot, hold Space near the gold marker to record. F opens the scene.'):S.stage>=story.length?body('The broadcast is complete.'):body('You’re off the clock.');
+  if(S.journal.length)head+=body('Open a recording and mark up to three favourites to put in the final edit.');
   let content=head+'<div class="journalRows"></div><p>'+S.discovered.length+' of '+atlas.pois.length+' places &nbsp; · &nbsp; '+(S.jobs.stamps?.length||0)+' of 6 night stamps &nbsp; · &nbsp; £'+(S.jobs.pay||0)+' earned</p>'+
     '<p>Take deliveries from Vialli’s, the Dirty Duck or Gourmet Food Kitchen. Collect stamps after 7 pm outside '+afterDark.join(', ')+'. Use F at a place.</p>';
   const actions=[['Close'],['Map',S.ui.map],['Find the Pixo',()=>S.navigate(world.parked[0])]];
@@ -153,8 +155,10 @@ function journal(){
   else actions.push(['Play the edit',play]);
   S.ui.card('journal','JO’S FIELD BOOK   /   OCTOBER 2018',scene?.title||'Tape library',content,actions);
   for(let [i,r] of S.journal.entries()){
-    let row=document.createElement('button');row.textContent=(i+1)+'   /   '+r.title+'    ·    '+r.name;
-    row.onclick=()=>S.ui.card('review',r.name,r.title,r.page+body('<em>'+r.answer+'</em>'),[...(r.clip?[[r.tape,()=>S.audio?.snippet(r.clip)]]:[]),['Back',journal]]);
+    let row=document.createElement('button');row.textContent=((S.mix||[]).includes(i)?'★ ':'')+(i+1)+'   /   '+r.title+'    ·    '+r.name;
+    row.onclick=()=>S.ui.card('review',r.name,r.title,r.page+body('<em>'+r.answer+'</em>'),[...(r.clip?[[r.tape,()=>S.audio?.snippet(r.clip)],[(S.mix||[]).includes(i)?'Remove from edit':'Use in edit',()=>{
+      S.mix=S.mix||[];S.mix=S.mix.includes(i)?S.mix.filter(q=>q!==i):[...S.mix.slice(-2),i];S.save();journal()
+    }]]:[]),['Back',journal]]);
     document.querySelector('.journalRows').append(row)
   }
 }
@@ -182,17 +186,34 @@ function update(dt){
   }else S.take=0;
   if(S.goal&&S.goal!==dest()&&!S.jobs.run&&world.dist(a,S.goal)<6)S.navigate(null);
 }
+function portrait(){
+  let q=dest(),best=atan2(S.p.x-q.x,q.z-S.p.z);
+  for(let turn of [0,.7,-.7,1.5,-1.5,2.2,-2.2,PI]){
+    let a=best+turn,x=q.x+sin(a)*2.14,z=q.z-cos(a)*2.14;
+    if(!world.blocked(x,z,.38)&&!world.blocked((x+q.x)*.5,(z+q.z)*.5,.25)){
+      return {x,z,y:world.surface(q.x,q.z)+1.51,yaw:a+PI+.282,pitch:-.135,fov:.83,facing:a}
+    }
+  }
+}
 function draw(){
   const q=dest(),who=current()?.who;
   if(q&&who&&world.dist(S.focus(),q)<115){
-    let yaw=atan2(S.p.x-q.x,q.z-S.p.z);
-    cast.person({x:q.x,z:q.z,y:world.surface(q.x,q.z),seed:castNames[who],phase:S.time*1.14,yaw,speed:0,umbrella:S.rain>.45},0)
+    let yaw=S.portrait?.facing??atan2(S.p.x-q.x,q.z-S.p.z);
+    cast.person({x:q.x,z:q.z,y:world.surface(q.x,q.z),seed:castNames[who],role:who,social:true,rest:2,phase:S.time*1.14,yaw,speed:0,umbrella:S.rain>.45&&!['Immy','Dev'].includes(who)},0)
   }
 }
 function paint(){
   const s=current(),q=dest(),press=$('prompt'),t=$('task'),mark=$('target');
   t.innerHTML=S.jobs.run?'<small>Paid shift  /  '+Math.ceil(S.jobs.left)+' s</small><br>'+S.jobs.run:s?
     '<small>0'+(S.stage+1)+' / 09 &nbsp; '+s.title+'</small><br>'+s.task+'<br><b>J</b> Field book &nbsp; <b>M</b> Map':'';
+  const meter=$('meter');
+  if(meter){
+    meter.hidden=!S.take;
+    if(S.take){
+      let scale=1-.057*world.dist(S.p,q);
+      meter.innerHTML='<small>● &nbsp; REC &nbsp; / &nbsp; '+s.tape+'</small><div>'+Array.from({length:33},(_,i)=>'<i style="height:'+Math.round(4+scale*(20+16*sin(i*1.5+S.time*14))*abs(sin(S.time*3+i*.4)))+'px;background:'+(i/33<S.take/1.9?'#ffc65a':'#638984')+'"></i>').join('')+'</div>'
+    }
+  }
   if(here()){
     press.innerHTML=S.canRecord?'<b>Hold Space</b> &nbsp; Record here'+(S.take?' &nbsp; '+Math.round(S.take/1.9*100)+'%':''):'<b>F</b> &nbsp; '+(s.who?'Talk to '+s.who:'Listen')
   }else if(S.near&&!S.car&&!S.passenger&&!press.innerHTML)press.innerHTML='<b>F</b> &nbsp; '+S.near.name;

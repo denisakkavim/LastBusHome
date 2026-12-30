@@ -52,7 +52,11 @@ function start(fail){
   if(!fail)pulse(48,103,.63,.118,'sawtooth',.54)
 }
 function snippet(kind){
-  if(kind==='car')start(true);
+  if(kind==='car'){start(true);setTimeout(()=>start(false),1010)}
+  if(kind==='mug'){
+    pulse(723,560,.103,.19,'noise');pulse(1291,1234,.292,.052,'sine');
+    pulse(2110,2099,.144,.041,'sine',.062);pulse(140,93,.123,.105,'sine')
+  }
   if(kind==='bell')for(let f of [815,1207,1820,2503])pulse(f,f-4,1.85,.06,'sine');
   if(kind==='queue')for(let j=0;j<7;j++)pulse(410+345*rng(),1,.23,.24,'noise',j*.143);
   if(kind==='water')for(let j=0;j<20;j++)pulse(450+rng()*1410,1,.48,.18,'noise',j*.08);

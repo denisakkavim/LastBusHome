@@ -66,6 +66,12 @@ function put(type,n,w,h,d,col,material,idx=0){
 const labels=[],keys=new Map();
 const G=window.G={
   meshes,labels,rand:seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),
+  // Register a reusable position / normal triangle list before createRenderer.
+  define(name,vertices){
+    if(name in G||!vertices.length||vertices.length%18||!vertices.every(Number.isFinite))throw Error('Invalid mesh: '+name);
+    meshes[name]=new Float32Array(vertices);
+    G[name]=(x,y,z,w,h,d,col,mat,yaw,pitch,roll)=>put(name,transform(x,y,z,yaw,pitch,roll),w,h,d,col,mat)
+  },
   push(...args){stack.push(m);m=transform(...args)},pop(){m=stack.pop()},
   begin(){batch={};m=ident;stack.length=0},
   end(){

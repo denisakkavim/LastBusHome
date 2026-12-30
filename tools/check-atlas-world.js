@@ -5,6 +5,7 @@ global.window=global;
 for(const f of ['geometry','atlas','buildings','town','campus','venues'])require('../game/'+f+'.js');
 require('../game/geometry.js');
 require('../game/world.js');
+require('../game/details.js');
 const problems=[];
 function issue(...args){problems.push(args)}
 for(const p of atlas.pois) {

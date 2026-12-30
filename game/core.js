@@ -189,15 +189,20 @@ function camera(){
     x-=sin(Y)*back;z+=cos(Y)*back;y=max(.46,y-sin(S.pitch)*distance+(c?.78:S.passenger?.91:.34))
   }
   const scale=min(devicePixelRatio||1,[.74,1,1.5][S.detail],Math.sqrt([920000,1950000,3500000][S.detail]/(innerWidth*innerHeight)));
-  let v={x,y,z,yaw:Y,pitch:S.pitch,hour:S.hour,rain:S.rain,time:S.time,detail:S.detail,
+  let v={x,y,z,yaw:Y,interior:F&&a!==p,pitch:S.pitch,hour:S.hour,rain:S.rain,time:S.time,detail:S.detail,
     w:Math.round(innerWidth*scale),h:Math.round(innerHeight*scale),far:[238,332,465][S.detail],
     fov:F?1.18:1.015+min(.14,abs(a.speed||0)*.005)};
   if(c?.lights)v.headlights=[c.x,c.z,c.yaw,1];
   if(S.hour>15.9||S.hour<8){
     let d=o=>(o[0]-x)**2+(o[2]-z)**2;
-    v.lights=world.lights.filter(o=>d(o)<10000).sort((a,b)=>d(a)-d(b)).slice(0,12)
+    let lights=world.lights.filter(o=>d(o)<10000);
+    for(const o of [...cast.traffic,...bus.cars])if(o.lights&&dist(o,a)<42){
+      let offset=cast.size(o.type)[1]/2+2.9;
+      lights.push([o.x+sin(o.yaw)*offset,1.42,o.z-cos(o.yaw)*offset,.88])
+    }
+    v.lights=lights.sort((a,b)=>d(a)-d(b)).slice(0,12)
   }
-  return v
+  return S.portrait?Object.assign(v,S.portrait):v
 }
 function render(){
   const v=S.view=camera(),a=focus();
@@ -212,8 +217,8 @@ function render(){
     if(d<167){c.interior=c===S.car&&S.first;cast.car(c,d<30?0:d<73?1:2)}
   }
   for(let c of bus.cars)c.interior=S.passenger===c&&S.first;
-  bus.draw(S.ctx);cast.draw(S.ctx);
-  if(a===p&&!S.first&&dist(p,v)>.52)cast.person(p,0);
+  bus.draw(S.ctx);cast.draw(S.ctx);life.draw(S);
+  if(a===p&&!S.portrait&&!S.first&&dist(p,v)>.52)cast.person(p,0);
   S.story?.draw();window.details?.tick(S.hour);
   S.stats=renderer.frame(v,groups,G.end());
   S.ui.paint();S.frames++
@@ -227,7 +232,7 @@ function loop(now){
 }
 function start(){
   renderer=createRenderer($('screen'));S.renderer=renderer;
-  cast.init(atlas,world.nodes);bus.init(world.nodes,world.route);
+  cast.init(atlas,world.nodes);bus.init(world.nodes,world.route);life.init();
   for(let pl of bus.platforms)world.feature(pl.x,pl.z,4,lod=>worldArt.shelter(pl,lod));
   S.ui.init();S.story?.init();S.load?.();
   document.addEventListener('keydown',key);

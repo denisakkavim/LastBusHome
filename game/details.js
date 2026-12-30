@@ -130,10 +130,18 @@ function gardens(lod){
       if(!lod)for(let j=.09;j<w;j+=.28)K(j-w*.5,2.308,0,.107,.252,.104,gold,'metal');
       P()
     }
-    S(x,4.937,-1.151,4.445,.418,s<0?'J E P H S O N':'G A R D E N S',iron,0xf2df9d)
+    S(x,4.937,-1.151,4.445,.418,s>0?'J E P H S O N':'G A R D E N S',iron,0xf2df9d)
   }
 }
 const gate=-H-.511;
+// The generic Parade lighting rhythm left one column in the entrance.
+const gateLight=world.lights.find(l=>hypot(l[0]+25.04,l[2]+57.32)<.2);
+if(gateLight&&window.worldArt){
+  const old=worldArt.lamp,[ox,,oz]=gateLight;
+  gateLight[0]=ox+2.6;gateLight[2]=oz+4.61;
+  worldArt.lamp=(x,z,yaw,lod)=>hypot(x-ox,z-oz)<.21?
+    old(gateLight[0],gateLight[2],yaw,lod):old(x,z,yaw,lod)
+}
 register(-21.65,-59.13,gate,20,gardens,sides.flatMap(s=>[[s*6.73,2.71,6.01,6.86],[s*14.3,0,9.1,.125]]));
 place('Parade Lodges',-23.17,-58.24);
 function hitchman(lod){
@@ -169,7 +177,14 @@ function rotunda(lod){
   C(0,.31,0,6.87,.234,6.87,cream);
   C(0,5.8,0,6.49,.658,6.49,pale);
   C(0,6.146,0,6.79,.171,6.79,cream);
-  E(0,6.12,0,6.17,3.935,6.17,0x586c69,'metal');
+  for(let k=0;k<10;k++){
+    let a=k*PI/5,b=(k+1)*PI/5;
+    for(let j=0;j<3;j++){
+      const cap=(angle,n)=>[3.113*cos(angle)*cos(n*PI/6),6.20+sin(n*PI/6)*1.85,3.113*sin(angle)*cos(n*PI/6)];
+      G.tri(cap(a,j),cap(a,j+1),cap(b,j),0x586c69,'metal');
+      if(j!==2)G.tri(cap(a,j+1),cap(b,j+1),cap(b,j),0x586c69,'metal')
+    }
+  }
   for(let j=0;j<10;j++){
     T(0,0,0,j*PI/5);
     C(0,2.94,-2.746,.433,5.197,.433,pale,'stone');
@@ -189,7 +204,7 @@ place('Jephson Temple',116.7,-50);
 // Two glazed walk-through arcades, one Regency shell and one postwar bridge.
 function priors(lod){
   B(0,.006,14,9.99,.049,28,0xb9aea0,'paving');
-  B(0,7.173,14,9.9,1.022,28,cream);
+  B(0,7.173,-.11,9.9,1.022,1.31,cream);
   if(lod===2)return;
   for(let j=0;j<14;j++){
     const t=(j+.5)*PI/14,dx=4.9*cos(t),dy=7.64+4.9*sin(t);
@@ -204,15 +219,23 @@ function priors(lod){
   // Leave the centre void clear for walking.
   for(let s of sides){
     B(4.365*s,3.307,-.24,.938,6.61,.83,pale);
-    B(4.741*s,3.431,14,.445,7.1,27.8,glass,'sash');
+    B(4.741*s,3.795,14,.445,7.75,27.8,glass,'glass');
+    for(let i=0;i<5;i++){
+      B(4.376*s,2.882,2.437+i*4.75,.36,.539,4.607,i%2?iron:0x8f523a);
+      for(let j=0;j<3;j++)B(4.44*s,1.249,1.142+j*1.075+i*4.75,.286,2.463,.075,cream);
+    }
+    B(4.68*s,7.5,14,.723,.47,28,pale);
     B(4.181*s,3.41,14,1.68,.257,28,milk);
     B(3.63*s,4.017,14,27.39,.915,.064,iron,'rail',H);
     B(3.61*s,4.488,14,.087,.086,27.57,cream);
-    for(let j=0;j<6;j++)C(3.346*s,3.386,j*4.75+.11,.333,6.78,.33,milk,'metal')
+    for(let j=0;j<6;j++)C(3.346*s,3.686,j*4.75+.11,.333,7.38,.33,milk,'metal')
   }
   B(0,6.844,-.746,9.782,1.441,.24,iron);
   S(0,6.875,-.873,9.55,1.031,'R O Y A L   P R I O R S',iron,pale);
-  for(let j=0;j<5;j++)B(0,6.124,j*5+.1,6.1,.063,.172,amber,'lamp')
+  for(let j=0;j<5;j++){
+    B(0,7.415,j*4.75+.11,8.981,.39,.359,cream,'metal');
+    B(0,7.171,j*4.75+.11,6.2,.163,.237,amber,'lamp')
+  }
 }
 register(-62.09,-352,-H,30,priors);
 const stock=window.building;
@@ -247,7 +270,7 @@ window.building=function(b,lod){
     }
     B(0,2.151,-.16,3.606,4.155,.416,iron);
     B(0,3.967,-.614,5.238,.622,2.224,pale);
-    for(let s of sides)C(s*2.178,1.825,-1.398,.437,3.803,.441,milk,'stone');
+    for(let s of sides)C(s*2.114,1.825,-.914,.437,3.803,.441,milk,'stone');
     S(0,3.942,-1.733,4.927,.522,'R E G E N T   H O T E L',pale,iron);
     S(0,3.242,-.381,2.606,.478,'Travelodge',0x143465,milk);
     for(let s of sides)B(s*.581,1.521,-.414,1.018,2.703,.032,glass,'glass');
@@ -258,6 +281,10 @@ place('Regent Hotel',-65,-239);
 const clx=1412,clz=-5896;
 function clock(lod){
   // Broadgate House bridge arcade and east clock stack.
+  // South-west return, with a small inset at the entrance to the Precinct.
+  B(-36.31,8.59,-4.332,7.12,17.26,29.46,clay,'brick');
+  B(-36.31,17.29,-4.332,7.466,.413,29.68,cream);
+  B(-32.52,4.128,-9.77,4.506,.461,18.59,pale);
   B(-18.82,12.88,5.02,28.162,9.116,11.02,cream,'stone');
   B(-18.82,6.01,6.528,28.14,4.68,7.98,glass,'darkglass');
   B(-18.82,3.98,5.02,28.52,.54,11.09,pale);
@@ -266,6 +293,19 @@ function clock(lod){
   C(0,1.624,-.666,7.02,3.262,4.57,glass,'darkglass');
   C(0,3.429,-.672,7.298,.497,4.79,patina,'metal');
   if(lod===2)return;
+  for(let i=0;i<5;i++){
+    let z=-16.85+i*3.5;
+    for(let y of [6.2,10.54,14.9]){
+      B(-32.73,y,z,.21,2.89,2.865,cream);
+      B(-32.59,y,z,.171,2.54,2.5,glass,'sash')
+    }
+    B(-32.723,1.937,z,.298,3.96,3.386,glass,'glass');
+    C(-30.68,2,z-1.56,.493,4.1,.493,tea,'stone')
+  }
+  for(let y of [6.25,10.609,14.957])for(let x of [-37.75,-34.71]){
+    B(x,y,-19.114,2.63,2.78,.126,cream);
+    B(x,y,-19.196,2.361,2.458,.089,glass,'sash')
+  }
   for(let i=0;i<8;i++){
     const x=-6.648-i*3.52;
     for(let y of [10.668,14.94]){
@@ -299,7 +339,7 @@ function clock(lod){
     E(5.341,10.435,.08,.278,.297,.271,iron)
   }
 }
-register(clx,clz,0,35,clock,[[0,5,9.77,11.42],[0,-.97,6.83,3.691]]);
+register(clx,clz,0,35,clock,[[0,5,9.77,11.42],[0,-.97,6.83,3.691],[-36.31,-4.332,7.12,29.46]]);
 place('Godiva Clock',1403,-5904,'Coventry');
 function tick(hour){
   const a=window.game?.focus?.();

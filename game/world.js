@@ -147,7 +147,7 @@ for(const s of segments){
         const p=point(s,side*(r+.51),v);
         lights.push([p.x,5.5,p.z,1.8]);
         feature(p.x,p.z,6,lod=>worldArt.lamp(p.x,p.z,yaw+side*PI/2,lod));
-        if(rng()<.17)feature(p.x,p.z,2,lod=>worldArt.postbox(p.x+1,p.z+1,lod))
+        if(rng()<.17){let q=point(s,side*(r+.89),v+1.54);feature(q.x,q.z,2,lod=>worldArt.postbox(q.x,q.z,lod))}
       }
       if(w>=7.8)for(let v=15-l/2;v<l/2-12;v+=9+rng()*11){
         if(rng()>.58||road.name==='The Parade'&&abs(z+139)<30)continue;
@@ -170,6 +170,10 @@ for(const s of segments){
 }
 for(let i=parked.length-1;i>=0;i--)if(A.stops.some(p=>dist(p,parked[i])<35)||narrow(parked[i])||A.start&&dist(parked[i],A.start)<14)parked.splice(i,1);
 function narrow(p){const s=nearestRoad(p.x,p.z,false).road;return s&&s.w<=8.1&&cos(s.yaw-p.yaw)>0}
+for(const p of parked){
+  const s=nearestRoad(p.x,p.z,false).road;
+  if(s)(s.bays??={})[cos(s.yaw-p.yaw)>0?-1:1]=true
+}
 parked.unshift({x:4.42,z:-127,...A.pixo,yaw:PI,seed:3,speed:0,type:'pixo',color:0xdf2726,parked:true},
   {x:-4.42,z:-122,...A.estate,yaw:0,seed:6,speed:0,type:'estate',parked:true});
 for(let [polys,kind] of [[A.water,'water'],[A.parks,'park'],[A.fields,'field']]){

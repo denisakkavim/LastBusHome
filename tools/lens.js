@@ -93,3 +93,24 @@ if(game.query.has('map')){
     }
   }
 }
+if(game.query.has('bench')){
+  const initial=runTests;
+  window.runTests=()=>{
+    const S=game,gl=S.renderer.gl,t=[],n=Number(S.query.get('bench'))||60;
+    const ext=gl.getExtension('WEBGL_debug_renderer_info');
+    let pixel=new Uint8Array(4),now;
+    const gpu=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
+    S.detail=Number(S.query.get('quality')??1);
+    S.keys.add('KeyW');
+    const start=performance.now();
+    for(let j=0;j<n+4;j++){
+      now=performance.now();
+      S.update(1/30);S.render();
+      gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+      if(j>=4)t.push(performance.now()-now)
+    }
+    t.sort((a,b)=>a-b);
+    initial();
+    document.body.dataset.result=JSON.stringify({gpu,frames:n,width:gl.drawingBufferWidth,height:gl.drawingBufferHeight,median:t[Math.floor(n*.5)],p95:t[Math.floor(n*.95)],avg:t.reduce((a,b)=>a+b)/n,heap:performance.memory?.usedJSHeapSize});
+  }
+}

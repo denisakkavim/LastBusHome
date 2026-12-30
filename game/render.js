@@ -17,7 +17,7 @@ window.createRenderer=canvas=>{
     g.linkProgram(p);
     if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(name+' '+g.getProgramInfoLog(p));
     g.useProgram(p);
-    ['ink','depthMap','grain','scene'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
+    ['ink','depthMap','grain','scene','distanceMap'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
     const uniforms=['eye','rt','up','fw','sun','sx','sy','env','weather','screen','beam','bulbs[0]'];
     programs[name]={p,loc:uniforms.map(n=>g.getUniformLocation(p,n))}
   }
@@ -50,12 +50,11 @@ window.createRenderer=canvas=>{
   function resize(w,h,s){
     if(W!==w||H!==h){
       canvas.width=W=w;canvas.height=H=h;
-      if(color){g.deleteTexture(color);g.deleteRenderbuffer(depth)}
+      if(color){g.deleteTexture(color);g.deleteTexture(depth)}
       g.bindFramebuffer(fb,scene);color=texture(3,w,h);
       g.framebufferTexture2D(fb,g.COLOR_ATTACHMENT0,tex,color,0);
-      depth=g.createRenderbuffer();g.bindRenderbuffer(g.RENDERBUFFER,depth);
-      g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT24,w,h);
-      g.framebufferRenderbuffer(fb,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,depth)
+      depth=texture(4,w,h,true);
+      g.framebufferTexture2D(fb,g.DEPTH_ATTACHMENT,tex,depth,0)
     }
     if(S!==s){
       S=s;g.bindFramebuffer(fb,light);if(shadow)g.deleteTexture(shadow);shadow=texture(1,s,s,true);
@@ -100,7 +99,7 @@ window.createRenderer=canvas=>{
     const dyn=batch(dynamic,true);all.push(...dyn.list);
     if(serial%40===1)for(const [key,r] of records)if(serial-r.last>100){release(r);records.delete(key)}
     uploadSigns();
-    let day=clamp(Math.min(hour-6.4,17.6-hour)/1.6);
+    let day=clamp(Math.min(hour-6.4,17.6-hour)/1.84);
     let sunAngle=PI*(hour-7)/10,sy=Math.max(.24,sin(sunAngle)*.81);
     let az=PI/2+PI*clamp((hour-7)/10),cx=cos(az),sz=sin(az),r=Math.sqrt(1-sy*sy);
     let f=1/Math.tan((view.fov||1.04)/2);
@@ -113,7 +112,7 @@ window.createRenderer=canvas=>{
       [sin(yaw)*cos(pitch),sin(pitch),-cos(yaw)*cos(pitch),0],
       [sz*r,sy,-cx*r,0],[cx,0,sz,68],[-sz*sy,r,cx*sy,0],
       [day,(1-Math.abs(day-.51)*1.96)*clamp(1-rain),rain,time],
-      [(2.05+rain*.98)/far,cloud,enable?1:0,0],[w,h,S,0],
+      [(2.05+rain*.98)/far,cloud,enable?1:0,detail],[w,h,S,view.interior?1:0],
       headlights||[0,0,0,0],bulbs
     ];
     function use(name){

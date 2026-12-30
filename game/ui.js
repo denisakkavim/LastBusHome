@@ -8,6 +8,7 @@ const time=()=>[Math.floor(S.hour),Math.floor(S.hour*60)%60].map(n=>String(n).pa
 const owner=()=>S.car?.type==='pixo'?'Nissan Pixo':S.car?.type||'';
 const labels={pixo:'Nissan Pixo',hatch:'hatchback',estate:'estate',taxi:'taxi',van:'van'};
 function close(){
+  S.portrait=null;document.body.classList.remove('talking');
   S.panel=null;$('sheet').hidden=true;$('sheet').replaceChildren();S.keys.clear()
 }
 function panel(name,content){
@@ -16,6 +17,7 @@ function panel(name,content){
 }
 function card(name,kicker,title,text,actions){
   let box=panel(name,'<article class="paper"><small>'+kicker+'</small><h1>'+title+'</h1>'+text+'<div class="actions"></div></article>');
+  if(name==='chapter')document.body.classList.add('talking');
   for(let [title,cb] of actions){
     const btn=document.createElement('button');btn.textContent=title;btn.onclick=()=>{close();cb?.()};
     box.querySelector('.actions').append(btn)

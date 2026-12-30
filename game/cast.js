@@ -76,10 +76,11 @@ function person(p,lod=0) {
     C(0,.57*h,0,.319,.109,.265,hero?0x26394a:accent,fleece);
   }
   const umbrella=p.umbrella;
-  const coffee=!hero&&n%7===0&&!umbrella;
+  const radio=p.role==='Immy',dev=p.role==='Dev';
+  const coffee=!hero&&!radio&&!dev&&n%7===0&&!umbrella;
   const talk=p.social&&p.rest>0;
   for(const k of side) {
-    const x=(.247+.023*amt)*k, held=(umbrella||coffee)&&k===1;
+    const x=(.247+.023*amt)*k, held=(radio||dev||umbrella||coffee)&&k===1;
     const gesture=talk&&k<0?.5+.5*sin(3.72*now)*cos(1.11*now):0;
     const swing=(.132+.119*run)*walk*k+.011*breath;
     const elbowY=.247+run*.057, elbowZ=held?-.02:.064-swing-.05*gesture;
@@ -89,6 +90,21 @@ function person(p,lod=0) {
     limb(x,elbowY,elbowZ,wristY,wristZ,.124,coat);
     if(!lod) E(x,(wristY-.035)*h,wristZ*h,.104,.132,.097,hero?boots:skin,fleece);
     if(!lod) E(x,elbowY*h,elbowZ*h,.14,.148,.14,coat,fleece);
+    if(!lod&&k>0&&radio){
+      push(x,.34*h,-.242*h,0,-.27);
+      C(0,.21,0,.026,.68,.026,0x576466,chrome);
+      C(0,-.078,0,.029,.049,.029,0x2ba77f);
+      C(0,.55,0,.051,.231,.051,ink,'metal',0,pi/2);
+      E(0,.546,-.121,.084,.092,.158,0x353743,fleece);
+      B(0,.091,-.029,.127,.173,.059,ink,chrome);
+      B(0,.118,-.062,.082,.049,.004,0x6faf99,'lamp');
+      E(.04,.057,-.064,.017,.017,.007,0xff3a19,'lit');
+      pop();
+    }
+    if(!lod&&k>0&&dev){
+      B(x,.297*h,-.308*h,.19,.275,.139,0xb89563,'cloth',0,.14);
+      B(x,.403*h,-.287*h,.207,.052,.16,0xddb87c,'cloth',0,.18,.19);
+    }
     if(!lod&&coffee&&k>0){
       C(x,.349*h,-.272*h,.084,.127,.084,cream);
       C(x,.345*h,-.272*h,.089,.068,.089,0x9c6546);
@@ -140,6 +156,22 @@ function person(p,lod=0) {
     }
     if(hood) E(0,.028,.069,.321,.37,.275,coat,fleece);
     if(!hood&&!cap&&n%5===2) E(0,.044,.153,.175,.178,.181,locks,fleece);
+  }
+  if(!lod&&radio){
+    for(const k of side){
+      C(k*.136,0,0,.107,.047,.107,ink,chrome,0,0,pi/2);
+      C(k*.159,0,0,.079,.018,.079,0x38a082,chrome,0,0,pi/2);
+      B(k*.138,.072,0,.025,.132,.036,ink,chrome,0,0,.116*k);
+    }
+    E(0,.127,0,.282,.093,.071,ink);
+    E(0,.085,.151,.152,.138,.146,locks,fleece);
+  }
+  if(!lod&&p.role==='Ruth') {
+    for(const k of side){
+      B(k*.057,0,-.131,.095,.058,.015,0x463635);
+      B(k*.057,0,-.14,.084,.043,.013,0x627985,'glass');
+    }
+    B(0,.008,-.123,.058,.008,.008,ink);
   }
   if(cap) {
     E(0,.108,.016,.302,.22,.301,accent,fleece);

@@ -44,8 +44,12 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 036 | [One inch](chronicles/entries/sid1.md) | Sid | 2026-12-30 23:20:23 GMT | The landmarks pass | 427a108 |
 | 037 | [Ten seconds to the middle of the road](chronicles/entries/ada1.md) | Ada | 2026-12-30 23:20:55 GMT | After 5814f22 | 427a108 |
 | 038 | [A traffic jam on the last bend](chronicles/entries/kit8.md) | Kit | 2026-12-30 23:20:58 GMT | Second playable | 427a108 |
-| 039 | [Who left the mugs?](chronicles/entries/len1.md) | Len | 2026-12-30 23:22:17 GMT | v0.4 review | — |
-| 040 | [Turn left in a hundred metres](chronicles/retrospectives/review.md) | Kit | 2026-12-30 23:23:58 GMT | v0.4 retrospective | — |
+| 039 | [Who left the mugs?](chronicles/entries/len1.md) | Len | 2026-12-30 23:22:17 GMT | v0.4 review | 801bf9c |
+| 040 | [Turn left in a hundred metres](chronicles/retrospectives/review.md) | Kit | 2026-12-30 23:23:58 GMT | v0.4 retrospective | 801bf9c |
+| 041 | [The very expensive reeds](chronicles/entries/iris2.md) | Iris | 2026-12-30 23:24:52 GMT | A second autumn | — |
+| 042 | [A very short procession](chronicles/entries/sid2.md) | Sid | 2026-12-30 23:26:32 GMT | The landmarks pass | — |
+| 043 | [A dashboard with a single dial](chronicles/entries/rex1.md) | Rex | 2026-12-30 23:27:22 GMT | Road test | — |
+| 044 | [Listen to the mug](chronicles/retrospectives/actors.md) | Kit | 2026-12-30 23:28:10 GMT | v0.7 retrospective | — |
 
 ## Releases
 
@@ -64,6 +68,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Moss](chronicles/contributors/moss.md) · place and road designer
 - [Nell](chronicles/contributors/nell.md) · editor
 - [Pip](chronicles/contributors/pip.md) · transport and cast
+- [Rex](chronicles/contributors/rex.md) · vehicle art
 - [Rowan](chronicles/contributors/rowan.md) · town plan
 - [Sid](chronicles/contributors/sid.md) · civic architecture
 - [Vale](chronicles/contributors/vale.md) · public transport
@@ -78,6 +83,12 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [The Arts Centre from underneath the Piazza canopy](chronicles/screenshots/006-canopy.png)
 - [The repaired walk, x −65.3 z −157.55, on Iris’s first foliage pass](chronicles/screenshots/007-walk.png)
 - [The revised place finder previewing Vialli’s](chronicles/screenshots/008-finder.png)
+- [Jephson Gardens with solid crowns](chronicles/screenshots/009-iris-before.png)
+- [The same camera under the new trees](chronicles/screenshots/010-iris-after.png)
+- [Two white sprays over the lake](chronicles/screenshots/011-iris-lake.png)
+- [The new conversation camera and Immy’s recording contraption](chronicles/screenshots/012-immy.png)
+- [Regent Grove after dark, with the new rain pass](chronicles/screenshots/013-evening.png)
+- [Late afternoon outside the Arts Centre](chronicles/screenshots/014-arts.png)
 
 ## Experiments
 
@@ -93,3 +104,4 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [pip-second.png](chronicles/experiments/pip-second.png)
 - [pip-sheet.js](chronicles/experiments/pip-sheet.js)
 - [route-desk.html](chronicles/experiments/route-desk.html)
+- [sid-sheet.png](chronicles/experiments/sid-sheet.png)

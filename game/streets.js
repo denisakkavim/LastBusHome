@@ -20,7 +20,12 @@ function street(s,lod){
     }
     P();return
   }
-  if(path){B(0,-.04,0,w,.145,l+.85,0xb7a78f,'paving');P();return}
+  if(path){
+    const trim=n=>Math.max(-.34,...n.edges.filter(e=>e.road.kind!=='path').map(e=>e.road.width*.5-.02));
+    const from=trim(a),to=trim(b);
+    if(l>from+to)B(0,-.04,(to-from)/2,w,.145,l-from-to,0xb7a78f,'paving');
+    P();return
+  }
   const motorway=road.kind==='motorway',ring=road.kind==='roundabout',rural=road.kind==='rural';
   B(0,-.1,0,w,.20,l+(paved?.18:1.4),0x575959,'road');
   if(ring){P();return}
@@ -30,7 +35,12 @@ function street(s,lod){
       B(k*(r+1.36),-.04,mid,2.72,.30,span,0xa7a099,'paving');
       B(k*(r+.083),.06,mid,.165,.123,span,0xbfb9a9,'stone');
       if(lod<2){
-        for(let i of [.16,.33])B(k*(r-i),.012,mid,.081,.012,span,yellow);
+        const bays=s.bays?.[k]&&span>19;
+        if(bays){
+          for(let v=lo+5;v<hi-5;v+=1.74)paint(k*(r-1.9),v,.084,.67);
+          for(let v of [lo+4,hi-4])paint(k*(r-.96),v,1.84,.089);
+          for(let j of [lo+2,hi-2])for(let i of [.16,.33])paint(k*(r-i),j,.081,4,yellow)
+        }else for(let i of [.16,.33])B(k*(r-i),.012,mid,.081,.012,span,yellow);
         if(road.kind==='bridge'){
           B(k*(r+2.22),.31,mid,.47,.65,span,0x998474,'stone');
           const stone=0xc2ad91;
@@ -46,7 +56,13 @@ function street(s,lod){
             B(k*(r-.28),.021,v,.4,.018,.58,iron);
             for(let c=0;c<6;c++)B(k*(r-.28),.035,v-.245+c*.09,.31,.011,.037,0x121416)
           }
-          if(a.junction&&span>12)S(k*(r+2.1),1.21,hi-2,2.1,.32,road.name.toUpperCase(),0xf1ecdd,0x28343a,-k*PI/2)
+          if(a.junction&&span>12){
+            T(k*(r+2.16),0,hi-2,-k*PI/2);
+            for(let j of sides)C(j*.63,.61,0,.049,1.1,.049,iron,'metal');
+            B(0,1.1,0,1.61,.288,.062,iron,'metal');
+            S(0,1.1,-.034,1.56,.241,road.name.toUpperCase(),0xf1ecdd,0x28343a);
+            P()
+          }
         }
       }
     }

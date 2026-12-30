@@ -43,7 +43,9 @@ void main(){
  N=length(C.xyz)<.00001?normalize(cross(A.xyz,B.xyz)):
    normalize(normalize(A.xyz)*norm.x+normalize(B.xyz)*norm.y+normalize(C.xyz)*norm.z);
  local=pt.xy;span=vec2(length(A.xyz),length(B.xyz));
- seed=fract(dot(floor(D.xyz*3.),vec3(.13173,.0131,.7347)));
+ vec3 jitter=fract(floor(D.xyz*3.)*vec3(.1031,.103,.0973));
+ jitter+=dot(jitter,jitter.yzx+33.33);
+ seed=fract((jitter.x+jitter.y)*jitter.z);
  mat=int(mod(D.w,32.));label=floor(D.w/32.);
  if(mat==11&&dot(C.xyz,C.xyz)==0.)label=1.;
  if(mat==19)local=pt.xz;
@@ -110,6 +112,7 @@ void main(){
  float dirt=noise(uv*1.65)-.5;
  if(mat==20 && abs(fract(local.x*span.x/.14)-.5)>.094) discard;
  if(mat==18){
+   if(dot(N,d)>.0 || dist<.21)discard;
    vec2 tex=(vec2(mod(label,16.),floor(label/16.))+vec2(.5-local.x,.5-local.y)*vec2(.992,.967)+vec2(.004,.0165))/vec2(16.,64.);
    c=texture(ink,tex).rgb;
  }
@@ -122,7 +125,18 @@ void main(){
  }
  if(mat==15)c*=1.-.32*grid(uv*vec2(1.55,1.18),vec2(.01));
  if(mat==4||mat==12)c*=.87+.26*noise(uv*vec2(24.,1.7));
- if(mat==13)c*=.75+.37*noise(uv*.25)+.21*dirt;
+ if(mat==13){
+    vec2 meadow=vec2(.82*uv.x+.57*uv.y,.82*uv.y-.57*uv.x);
+    float cut=noise(meadow*vec2(42.,18.));
+    float patchiness=noise(meadow*.33)*.60+noise(meadow*.079)*.40;
+    c*=.63+.5*patchiness+.18*dirt+.22*cut;
+    c=mix(c,vec3(.71,.48,.19),.38*smoothstep(.67,.91,patchiness));
+    // Wet grass catches a fine silver edge and occasional fallen leaves.
+    c+=vec3(.11,.13,.09)*smoothstep(.75,.96,cut)*(1.-smoothstep(7.,26.,dist));
+    float litter=noise(uv*vec2(11.,19.));
+    if(litter>.87&&dirt>.07&&dist<30.)
+      c=mix(c,vec3(.72,.395,.107),(.55+.32*cut)*(1.-smoothstep(12.,30.,dist)));
+ }
  if(mat==11){
     if(dist<5.&&pos.y>1.6&&
       (dist<2.8||hash(floor(gl_FragCoord.xy))>smoothstep(2.8,5.,dist)))discard;
@@ -141,10 +155,23 @@ void main(){
     float pool=smoothstep(.38,.75,noise(uv*vec2(.4,.85))*.7+.3*noise(uv*3.));
     reflectivity=(mat==14?.19:.05)+wet*(.24+.57*pool);
     c*=1.-reflectivity*.42;c+=.05*dirt;
+    if(wet>.23&&dist<28.){
+      vec2 cell=floor(uv*2.8);float t=fract(env.w*2.7+hash(cell));
+      float radius=length(fract(uv*2.8)-vec2(.5));
+      float ring=(1.-smoothstep(.004,.031,abs(radius-t*.48)))*(1.-t);
+      c+=ring*wet*.19;
+    }
  }
  if(mat==16){
     float wave=noise(uv*vec2(2.,14.)+env.w*.9);
-    c=mix(c,horizon(),.23*wave);reflectivity=.95;
+    if(pos.y>.06){
+      // The two sprays at Jephson. Falling droplets catch light from above.
+      float spray=noise(vec2(pos.x+pos.z,pos.y+env.w*3.5)*vec2(56.,31.));
+      if(spray<.49)discard;
+      c*=.86+.21*spray;n=vec3(0.,1.,0.);
+    }else{
+      c=mix(c,horizon(),.23*wave);reflectivity=.95;
+    }
  }
  if(mat==5||mat==9||mat==17){
    vec2 window=abs(local)*span;
@@ -154,16 +181,25 @@ void main(){
       vec3 reflected=reflect(d,n);
       c=mix(c*.65,sky(reflected),(.18+.38*pow(1.-abs(dot(n,d)),3.))*smoothstep(-.15,.46,reflected.y));
       if(mat!=9&&seed<.38){
-        c=mix(c,vec3(.98,.66+.18*seed,.38),.19+night*.8);
-        glow=night*.9;
+        float warmth=fract(seed*39.);
+        c=mix(c,mix(vec3(.98,.65,.39),vec3(.99,.9,.72),warmth),.12+night*.76);
+        glow=night*(.42+.48*fract(seed*61.));
       }
-      if(mat==17)c*=.86+.14*smoothstep(.22,.38,.5-abs(local.x));
+      if(mat==17){
+        float x=abs(local.x+.018*d.x);
+        float blind=step(.51-seed*.49,local.y);
+        float fabric=smoothstep(.31,.43,x+sin(local.y*4.)*.019);
+        float pleat=.5+.5*cos(x*151.);
+        c=mix(c,c*vec3(.86,.77,.72)+.063,blind*.67);
+        c*=1.-fabric*(.18+pleat*.28);
+        c*=.8+.23*smoothstep(-.48,.36,local.y);
+      }
    }
  }
  if(mat==8)glow=smoothstep(.2,.76,night);
  if(mat==7)glow=1.;
  float light=exposure(n)*max(0.,dot(n,sun.xyz))*(1.-weather.y*.76);
- vec3 ambient=mix(vec3(.2,.239,.34),vec3(.63,.71,.805),daylight);
+ vec3 ambient=mix(vec3(.245,.28,.393),vec3(.63,.71,.805),daylight);
  ambient*=.87+.17*n.y+.08*weather.y;
  vec3 direct=mix(vec3(.63,.54,.40),vec3(.81,.38,.145),dusk)*daylight;
  vec3 rgb=c*(ambient+direct*light);
@@ -190,9 +226,43 @@ void main(){
 }
 `;
 const post=common+`
+uniform highp sampler2D distanceMap;
 in vec2 uv;
+float zAt(vec2 p){return .100018/(1.00018-texture(distanceMap,p).r);}
+float beamLine(vec2 p,float layer,float z){
+ p*=vec2(103.,6.8)*layer;
+ p.x+=p.y*1.1;
+ p.y+=env.w*7.4*layer;
+ float salt=hash(floor(p));
+ vec2 offset=fract(p)-.5;
+ float x=abs(offset.x+(salt-.5)*.85),y=abs(offset.y);
+ return step(salt,env.z*.64)*(1.-smoothstep(.012,.064,x))*
+  (1.-smoothstep(.01,.11,y))*smoothstep(.4,2.8*layer,z);
+}
 void main(){
  vec4 src=texture(scene,uv);vec3 c=src.rgb;
+ vec2 texel=1./screen.xy;
+ float z=zAt(uv);
+ if(weather.w>.5){
+   vec3 l=texture(scene,uv-vec2(texel.x,0.)).rgb;
+   vec3 r=texture(scene,uv+vec2(texel.x,0.)).rgb;
+   vec3 t=texture(scene,uv+vec2(0.,texel.y)).rgb;
+   vec3 b=texture(scene,uv-vec2(0.,texel.y)).rgb;
+   float contrast=length(l-r)+length(t-b);
+   c=mix(c,(l+r+t+b)*.25,.34*smoothstep(.1,.66,contrast));
+   if(z<80.){
+     float ao=0.;
+     for(int i=0;i<4;i++){
+        float k=float(i)*2.4;
+        vec2 v=vec2(cos(k),sin(k))*texel*clamp((.067+.077*float(i))*screen.y/z,1.5,20.);
+        float a=z-zAt(uv+v),b=z-zAt(uv-v);
+        float slope=min(abs(a),abs(b));
+        float delta=max(a,b)-slope;
+        ao+=smoothstep(.016,.16,delta)*(1.-smoothstep(.27,1.23,max(a,b)));
+     }
+     c*=1.-ao*.082;
+   }
+ }
  float water=src.a;
  if(water>.01){
    vec2 ripple=texture(grain,uv*vec2(2.,8.)+env.w*.003*weather.y).rg-.5;
@@ -208,7 +278,19 @@ void main(){
   vec3 s=texture(scene,uv+px*dir*(1.+float(i)*1.53)).rgb;
   bloom+=max(vec3(0.),s-.77);
  }
- c+=bloom*.084;
+ c+=bloom*mix(.17,.071,env.x);
+ if(env.z>.05){
+   vec2 rainUV=vec2(uv.x*screen.x/screen.y,uv.y);
+   float rain=beamLine(rainUV,1.,z)+.58*beamLine(rainUV,1.89,z);
+   c+=vec3(.71,.82,.94)*rain*.19*(1.-screen.w*.63);
+   if(screen.w>.5){
+     vec2 a=rainUV*vec2(33.,24.);
+     float q=hash(floor(a));
+     float radial=length(fract(a)-.5);
+     float wet=step(q,.33*env.z)*smoothstep(.075,.123,radial)*(1.-smoothstep(.11,.17,radial));
+     c+=wet*vec3(.11,.14,.17)*fract(q*133.+env.w*.31);
+   }
+ }
  vec2 off=uv-.5;
  c=(c-.39)*1.075+.395;
  c*=vec3(1.034,1.007,.98)*(1.-.36*dot(off,off));

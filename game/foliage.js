@@ -249,5 +249,23 @@ function decorate(){
     }
   }
 }
-Object.assign(worldArt,{tree,street,decorate})
+const plainLamp=worldArt.lamp
+function lamp(x,z,yaw,lod){
+  plainLamp(x,z,yaw,lod)
+  if(lod||x< -87||x> -53||z< -476||z> -129)return
+  const r=G.rand(floor(x*63+z*22))
+  push(x,0,z,yaw)
+  for(let k of [-1,1]){
+    B(k*.323,3.78,0,.716,.041,.038,iron,'metal')
+    C(k*.579,3.46,0,.022,.64,.022,iron,'metal')
+    C(k*.579,3.145,0,.55,.158,.55,iron,'metal')
+    for(let j=0;j<8;j++){
+      const a=j*2.39994,u=k*.579+cos(a)*.205,v=sin(a)*.205
+      sprig(u,3.14,v,.21,.23+r()*.116,a,r()*.7,green[j%4])
+      B(u,3.17+.14*r(),v,.082,.105,.089,flowers[j%4],'cloth',a,.26,.38)
+    }
+  }
+  pop()
+}
+Object.assign(worldArt,{tree,street,decorate,lamp})
 })();

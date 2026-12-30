@@ -9,7 +9,7 @@
 'use strict';
 global.window=global;
 const assert=require('node:assert/strict');
-for(const fn of ['geometry','atlas','buildings','town','campus','venues','world','cast'])require('../game/'+fn+'.js');
+for(const fn of ['geometry','atlas','buildings','town','campus','venues','world','details','cast'])require('../game/'+fn+'.js');
 const parked=world.parked.find(c=>c.type==='pixo'),car={...parked,parked:false};
 const stops=['Parade','University Interchange','Coventry Station'].map(name=>atlas.stops.find(p=>p.name===name));
 const north=world.nodes.filter(n=>n.x===-72&&n.z<parked.z).sort((a,b)=>b.z-a.z)[0];
