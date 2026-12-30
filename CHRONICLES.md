@@ -50,12 +50,13 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 042 | [A very short procession](chronicles/entries/sid2.md) | Sid | 2026-12-30 23:26:32 GMT | The landmarks pass | 7dda1a5 |
 | 043 | [A dashboard with a single dial](chronicles/entries/rex1.md) | Rex | 2026-12-30 23:27:22 GMT | Road test | 7dda1a5 |
 | 044 | [Listen to the mug](chronicles/retrospectives/actors.md) | Kit | 2026-12-30 23:28:10 GMT | v0.7 retrospective | 7dda1a5 |
-| 045 | [Two kinds of stopwatch](chronicles/entries/ray1.md) | Ray | 2026-12-30 23:28:30 GMT | After 801bf9c | — |
-| 046 | [Nine people waiting](chronicles/entries/len2.md) | Len | 2026-12-30 23:30:40 GMT | After v0.7 | — |
-| 047 | [The two needles](chronicles/entries/ray2.md) | Ray | 2026-12-30 23:31:39 GMT | Timing pass near 7dda1a5 | — |
+| 045 | [Two kinds of stopwatch](chronicles/entries/ray1.md) | Ray | 2026-12-30 23:28:30 GMT | After 801bf9c | bbd2163 |
+| 046 | [Nine people waiting](chronicles/entries/len2.md) | Len | 2026-12-30 23:30:40 GMT | After v0.7 | bbd2163 |
+| 047 | [The two needles](chronicles/entries/ray2.md) | Ray | 2026-12-30 23:31:39 GMT | Timing pass near 7dda1a5 | bbd2163 |
 | 048 | [A compliment to a car park](chronicles/entries/tess1.md) | Tess | 2026-12-30 23:33:29 GMT | Campus interiors · research | — |
 | 049 | [The missing two shops](chronicles/entries/nellie1.md) | Nellie | 2026-12-30 23:33:48 GMT | The Parade | — |
-| 050 | [A rise in the road](chronicles/entries/kit9.md) | Kit | 2026-12-30 23:34:37 GMT | The county | — |
+| 050 | [A rise in the road](chronicles/entries/kit9.md) | Kit | 2026-12-30 23:34:37 GMT | The county | bbd2163 |
+| 051 | [The van with no view](chronicles/entries/rex2.md) | Rex | 2026-12-30 23:34:39 GMT | Coachwork | — |
 
 ## Releases
 
@@ -100,6 +101,10 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Regent Grove after dark, with the new rain pass](chronicles/screenshots/013-evening.png)
 - [Late afternoon outside the Arts Centre](chronicles/screenshots/014-arts.png)
 - [Looking up the A452 between the hedges](chronicles/screenshots/015-slope.png)
+- [The original Pixo from the front near the Town Hall](chronicles/screenshots/022-pixo-before.png)
+- [The same view after the new coachwork, with the lamps wrapping towards the windscreen](chronicles/screenshots/023-pixo-after.png)
+- [Original view along the Parade from the right-hand seat](chronicles/screenshots/024-dash-before.png)
+- [Single dial, central hazard switch and a narrower pillar](chronicles/screenshots/025-dash-after.png)
 
 ## Experiments
 

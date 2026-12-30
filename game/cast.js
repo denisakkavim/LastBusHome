@@ -206,6 +206,266 @@ const size=type=>sizes[type]||sizes.hatch;
 const bodies=[0x333a43,0xa72c2b,0xf0eae0,0x385878,0x949b9c,0x324544,0x29262f,0x457090,0xb9b6aa,0x872e42,0x56576b,0x2b3643,0xc5b694,0x969da5];
 const plates=['BJ17 NRV','CV06 TPE','LM15 OJJ','BF59 SKP','GY11 DSN','WG64 BRW','KS08 BUK','LM18 VDA','LA61 MGL','BG67 EPC','WB53 RUE','YS62 PWL'];
 const tyre=0x17191b,hub=0xa5a7a5,rim=0x53575c,glass=0x293944;
+// A five-door pressing, lofted once at load time. Stations run longitudinally
+// from the number plate to the boot. Sills, shoulders and roof gutters turn
+// the corners independently. Shape changes are measured in local metres.
+const shells={};
+function coachwork(type){
+  const [w,l,h]=size(type), W=w/2,L=l/2;
+  const pixo=type==='pixo',estate=type==='estate',taxi=type==='taxi';
+  const start=-L+(pixo?.81:1.07),end=L-(taxi?.644:.118);
+  const F=start+(pixo?.705:.72),R=end-(taxi?.54:estate?.184:.317);
+  const pillar=F+(R-F)*(taxi?.45:.39),width=W-.082;
+  const sill=pixo?.814:.839, rise=pixo?.151:.096;
+  const belt=z=>sill+clamp((z-start)/(end-start))*rise;
+  const roofY=z=>h-.051-.041*((z-(F+R)/2)/((R-F)/2))**2;
+  const roofX=z=>width-.105-.035*((z-(F+R)/2)/((R-F)/2))**2;
+  const paint=[],windows=[],trim=[],front=[],back=[];
+  const sub=(a,b)=>a.map((x,i)=>x-b[i]);
+  function strip(list,rows){
+    const normals=rows.map((row,i)=>row.map((_,j)=>{
+      const [a,b,c]=sub(row[Math.min(row.length-1,j+1)],row[Math.max(0,j-1)]);
+      const [x,y,z]=sub(rows[Math.min(rows.length-1,i+1)][j],rows[Math.max(0,i-1)][j]);
+      const n=[b*z-c*y,c*x-a*z,a*y-b*x],len=Math.hypot(...n);
+      return n.map(q=>q/(len||1))
+    }));
+    const vert=(i,j)=>list.push(...rows[i][j],...normals[i][j]);
+    for(let i=1;i<rows.length;i++)for(let j=1;j<rows[i].length;j++){
+      vert(i-1,j-1);vert(i-1,j);vert(i,j);
+      vert(i-1,j-1);vert(i,j);vert(i,j-1)
+    }
+  }
+  const intervals=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
+  const station=[
+    [-L,.59,.51],[-L+.018,.72,.556],[-L+.096,.864,.657],[-L+.212,.944,.702],
+    [-L+.342,.981,.735],[start-.17,1,.775],[start,1,sill],
+    [start+.38,.994],[pillar,.99],[pillar+.449,.991],[end-.42,1],[end,1]
+  ];
+  if(taxi)station.push([L-.264,.985]);
+  station.push([L-.09,.947,belt(end)-.046],[L-.024,.827,belt(end)-.086],[L,.68,belt(end)-.116]);
+  station.sort((a,b)=>a[0]-b[0]);
+  const sections=station.map(([z,u,y=belt(z)])=>{
+    const half=W*u;
+    const drop=(1-u)*.21;
+    return [[half*.92,.201+drop,z],[half*.97,.236+drop,z],[half*.984,.331,z],
+      [half*.994,.512,z],[half,y-.115,z],[half-.023,y-.048,z],[half-.079*u,y,z]]
+  });
+  for(const k of side)strip(paint,sections.map(row=>row.map(([x,y,z])=>[k*x,y,z])));
+  for(const row of [sections[0],sections.at(-1)])strip(paint,row.map(([x,y,z],j)=>
+    intervals(8,t=>[x*(t*2-1),y+(j===row.length-1?.035*4*t*(1-t):0),z])));
+  for(const rows of [sections.slice(0,7),sections.slice(11)]){
+    strip(paint,rows.map(row=>{
+      const [x,y,z]=row.at(-1);
+      return intervals(8,t=>[x*(t*2-1),y+.035*4*t*(1-t),z])
+    }))
+  }
+  // Swept glass, with matching boundaries for the roof and A/D pillars.
+  function corner(k,t,bottom,top){
+    let x=width+(roofX(top)-width)*t+.018*sin(pi*t);
+    return [k*x,belt(bottom)+(roofY(top)-belt(bottom))*t,bottom+(top-bottom)*t]
+  }
+  for(const [base,cap] of [[start,F],[end,R]]){
+    strip(windows,intervals(5,t=>{
+      const [x,y,z]=corner(1,t,base,cap);
+      return intervals(8,v=>[x*(2*v-1),y+(.035+.022*t)*4*v*(1-v),z])
+    }))
+  }
+  for(let k of side){
+    const band=(bottom,top,bottom2,top2,to)=>strip(to,intervals(5,t=>[corner(k,t,bottom,top),corner(k,t,bottom2,top2)]));
+    const q=end-(taxi?.146:estate?.187:.345),p=R-(taxi?.163:estate?.16:.206);
+    band(start,F,start+.091,F+.062,paint);
+    band(start+.091,F+.062,pillar-.037,pillar-.059,windows);
+    band(pillar-.037,pillar-.059,pillar+.061,pillar+.034,trim);
+    band(pillar+.061,pillar+.034,q,p,windows);
+    band(q,p,end,R,paint);
+  }
+  strip(paint,intervals(9,t=>{
+    const z=F+(R-F)*t,x=roofX(z),y=roofY(z);
+    return intervals(10,u=>[x*(u*2-1),y+.056*4*u*(1-u),z])
+  }));
+  // Two distinct lens profiles. The high outside corners just clear the
+  // bonnet. Lamp brightness changes in one instanced draw per pair.
+  for(let k of side){
+    const rows=pixo?[
+      [.344,.576,-L-.001,.529,.555,-L+.014],
+      [.354,.647,-L+.051,.61,.618,-L+.062],
+      [.393,.713,-L+.135,.682,.677,-L+.126],
+      [.49,.755,-L+.256,.726,.728,-L+.256],
+      [.61,.802,-L+.452,.718,.773,-L+.432],
+      [.67,.817,-L+.52,.695,.804,-L+.5]
+    ]:[
+      [.373,.553,-L-.004,W-.181,.557,-L+.031],
+      [.372,.634,-L+.03,W-.116,.641,-L+.095],
+      [.457,.693,-L+.104,W-.079,.697,-L+.183],
+      [W-.18,.75,-L+.225,W-.066,.745,-L+.33]
+    ];
+    const optics=rows.map(([x,y,z,u,v,a])=>intervals(6,t=>[k*(x+(u-x)*t),y+(v-y)*t+.025*sin(pi*t),z+(a-z)*t-.025*sin(pi*t)]));
+    strip(front,optics);
+    for(let j of [0,6])strip(paint,optics.map(row=>{
+      const [x,y,z]=row[j];
+      return [row[j],[x+k*(j?.014:-.014),y-.012,z+.007],[x*.953,y-.089,z+.068]]
+    }));
+    const lens=pixo?[
+      [.545,.551,L+.008,.621,.558,L-.011],
+      [.516,.659,L+.016,.752,.661,L-.084],
+      [.503,.79,L+.003,.768,.782,L-.118],
+      [.532,.877,L-.026,.768,.898,L-.148],
+      [.591,.93,L-.073,.742,.962,L-.181],
+      [.661,.992,L-.143,.701,1.005,L-.192]
+    ]:[
+      [W-.328,.57,L+.01,W-.139,.58,L-.012],
+      [W-.378,.692,L+.018,W-.036,.695,L-.117],
+      [W-.371,.796,L+.008,W-.032,.802,L-.176],
+      [W-.249,.804,L-.016,W-.047,.842,L-.219]
+    ];
+    strip(back,lens.map(([x,y,z,u,v,a])=>intervals(5,t=>[k*(x+(u-x)*t+.022*sin(pi*t)),y+(v-y)*t,z+(a-z)*t+.048*sin(pi*t)])))
+  }
+  for(const [name,verts] of Object.entries({paint,windows,trim,front,back}))G.define(type+'_'+name,verts);
+  return{start,end,F,R,pillar,roofY,roofX,width,belt}
+}
+for(const key of ['pixo','hatch','estate','taxi'])shells[key]=coachwork(key);
+function saloon(car,lod,paint,head,tail,hm,tm){
+  const {type,interior}=car,{box:B,cyl:C,ball:E,sign:S,push,pop}=G;
+  const [w,l,h]=size(type),W=w/2,L=l/2;
+  const pixo=type==='pixo',estate=type==='estate',taxi=type==='taxi';
+  const {F,R,start,end,pillar,roofX,roofY,width,belt}=shells[type];
+  const panel=(name,c,m)=>G[type+'_'+name](0,0,0,1,1,1,c,m);
+  panel('paint',paint,chrome);panel('trim',tyre,chrome);
+  if(!interior)panel('windows',0x374555,dark);
+  panel('front',head,hm);panel('back',tail,tm);
+  B(0,.431,-L+.019,w-.348,.157,.095,tyre);
+  B(0,.432,L-.013,w-.338,.147,.096,tyre);
+  B(0,.581,-L+.004,.719,.117,.051,0x141519);
+  B(0,.77,L-.015,.29,.018,.038,paint,chrome);
+  if(taxi)B(0,h+.065,.124,.57,.148,.186,0xeac745,'lamp');
+  if(estate)for(const k of side)B(k*.532,h+.022,(F+R)/2,.039,.048,R-F-.112,tyre,'metal');
+  for(const k of side){
+    E((W+.026)*k,belt(start)+.094,start+.191,.249,.137,.155,paint,chrome);
+    if(car.blink===k){
+      B(k*(W-.173),.675,-L+.063,.133,.062,.093,0xffa10a,'lit',.15*k);
+      B(k*(W-.157),.7,L+.041,.092,.069,.041,0xffa10a,'lit')
+    }
+  }
+  if(lod)return;
+  const bumper=pixo?tyre:paint;
+  B(0,.314,-L+.054,.829,.103,.158,0x1f252b);
+  B(0,.512,-L-.026,.568,.012,.048,0x637281,chrome);
+  E(0,.603,-L-.024,.132,.131,.04,hub,chrome);
+  E(0,.604,-L-.042,.104,.095,.017,rim,chrome);
+  B(0,.606,-L-.061,.144,.035,.012,hub,chrome);
+  for(const k of side){
+    // The black bump strips and shielded fog lamps run round the corners.
+    B((W-.184)*k,.424,L-.056,.288,.126,.082,bumper,chrome,.399*k);
+    B((W-.169)*k,.43,-L+.068,.259,.136,.074,bumper,chrome,-.383*k);
+    if(pixo)for(let j=0;j<3;j++) B((.119+j*.078)*k,.566,-L-.029,.014,.122,.018,paint,chrome);
+    if(pixo)B(.218*k,.575,-L-.031,.248,.012,.018,paint,chrome);
+    E(k*(W-.259),.318,-L+.021,.135,.109,.075,head,hm);
+    E(k*(W-.161),.702,L+.007,.146,.097,.057,0xd8c4a8,chrome,k*.29);
+    E(k*(W-.16),.795,L-.013,.154,.117,.061,tail,tm,k*.306);
+    B((W-.19)*k,.351,L+.013,.162,.029,.063,0x9d1910,chrome);
+    B((W-.248)*k,.699,-L+.114,.092,.039,.08,0xf0ab3a,chrome);
+    B((W-.215)*k,.37,L+.02,.14,.042,.036,car.speed<-.2?cream:0x822521,car.speed<-.2?'lit':'plain');
+    B(k*(W-.002),belt(start)+.073,start+.167,.194,.049,.07,rim);
+    E(k*(W+.031),belt(start)+.096,start+.248,.194,.112,.049,0x7b9098,dark,k*.24);
+    B(k*(W-.002),.366,0,.031,.045,l*.42,tyre);
+    B(k*(W-.011),.526,pillar,.013,.502,.006,0x412f30,chrome);
+    B(k*(W-.022),belt(pillar)-.098,pillar,.024,.122,.006,0x412f30,chrome);
+    for(let z of [pillar-.138,end-.55]){
+      E(k*(W-.006),belt(z)-.124,z,.042,.061,.184,rim);
+      B(k*(W+.014),belt(z)-.112,z,.027,.034,.148,paint,chrome)
+    }
+    const delta=belt(end)-belt(start);
+    B(k*(width+.004),belt(start)+delta*.5,(end+start)/2,.029,.028,end-start+.007,tyre,'plain',0,-Math.atan2(delta,end-start));
+    if(!interior){
+      E(k*(W-.249),.679,-L+.078,.165,.113,.069,0xd0dfe1,hm,k*.08,.73);
+      E(k*(W-.248),.683,-L+.073,.117,.091,.085,head,hm,k*.08,.73);
+      B(k*(W-.246),.696,-L+.043,.066,.011,.009,0xe9e4cf,hm,k*.08,.73);
+    }
+  }
+  if(taxi)S(0,h+.07,.024,.479,.139,'TAXI',0xeac745,tyre);
+  if(!taxi){
+    B(0,roofY(R)+.039,R,.958,.052,.134,paint,chrome);
+    B(0,roofY(R)+.033,R+.073,.414,.031,.033,tail,tm);
+    C(0,h+.078,F+.188,.018,.291,.018,tyre,'plain',0,.62);
+    push(0,belt(end)+.039,end,0,Math.atan2(R-end,roofY(R)-belt(end)));
+    const angle=-.159-(car.wet>.12?.482-.482*cos((clock||0)*2.31):0);
+    B(.046-.198*cos(angle),.063-.198*sin(angle),.046,.472,.015,.019,tyre,'plain',0,0,angle);
+    B(.071,.058,.053,.066,.039,.032,rim,chrome);
+    if(pixo)B(-.39,.156,.036,.172,.06,.012,0xf4d884);
+    pop()
+  }
+  E(0,.788,L+.015,.102,.103,.022,hub,chrome);
+  E(0,.788,L+.023,.077,.076,.019,rim,chrome);
+  B(0,.789,L+.043,.101,.023,.012,hub,chrome);
+  B(0,.684,L+.025,.175,.039,.042,tyre);
+  C(-.393,.165,L-.113,.087,.264,.087,rim,chrome,0,pi/2);
+  C(-.393,.165,L+.026,.069,.019,.069,tyre,'plain',0,pi/2);
+  if(pixo){
+    S(-.316,.692,L+.024,.191,.051,'P I X O',paint,cream,pi);
+    S(.315,.693,L+.024,.203,.049,'NISSAN',paint,cream,pi)
+  }
+  if(interior)cockpit(w,h,start,false,car)
+}
+function vanBody(car,lod,paint,head,tail,hm,tm,medical){
+  const {box:B,cyl:C,ball:E,sign:S}=G;
+  const [w,l,h]=size('van'),W=w/2,L=l/2;
+  const sill=1.092,top=h-.078,start=-L+.47,cap=start+.53,X=W-.067;
+  B(0,.24,0,w*.845,.194,l*.912,tyre);
+  B(0,.572,0,w,.66,l-.218,paint,chrome);
+  B(0,.639,0,w-.173,.631,l,paint,chrome);
+  B(0,.963,(start-L)/2,w-.093,.143,.463,paint,chrome,0,-.18);
+  B(0,1.074,(L+start)/2,w-.058,.126,L-start,paint,chrome);
+  B(0,h-.047,(cap+L)/2,w-.084,.094,L-cap+.114,paint,chrome);
+  // The driver's eye is at the model origin. Keep the opaque cargo
+  // compartment behind it when looking out from the cab.
+  const bulkhead=car.interior?.18:start+1.222;
+  B(0,(top+sill)/2,(L+bulkhead)/2,w-.02,top-sill+.103,L-bulkhead,paint,chrome);
+  if(!car.interior){
+    B(0,(sill+top)/2,(cap+start)/2,w-.132,Math.hypot(top-sill,cap-start),.051,glass,dark,0,Math.atan2(cap-start,top-sill));
+    B(0,(sill+top)/2,(cap+L)/2,w-.125,top-sill,L-cap+.018,glass,dark);
+    if(!lod)for(let k of side)G.tri([k*X,sill,start],[k*X,top,cap],[k*X,sill,cap],glass,dark)
+  }
+  for(const k of side){
+    B(k*X,(sill+top)/2,(cap+start)/2,.074,Math.hypot(top-sill,.53)+.058,.089,paint,chrome,0,.43);
+    B(k*X,(sill+top)/2,start+1.23,.101,top-sill,.113,tyre);
+    B((W+.056)*k,sill+.248,start+.46,.193,.31,.131,tyre);
+    B((W-.253)*k,.668,-L,.367,.181,.093,head,hm,0,-.102,k*-.147);
+    B((W-.159)*k,.726,L,.183,.542,.102,tail,tm);
+    if(car.blink===k){
+      B((W-.133)*k,.698,-L-.041,.104,.07,.035,0xff9b1b,'lit');
+      B((W-.149)*k,.727,L+.057,.122,.076,.034,0xff9b1b,'lit');
+    }
+    if(!lod){
+      B(k*(W+.06),sill+.248,start+.527,.149,.263,.029,0x7c929e,dark);
+      B(W*k,.83,start+1.061,.021,.041,.16,tyre);
+      B(W*k,.68,start+1.202,.031,.658,.016,rim,chrome);
+      B(W*k,.39,.1,.044,.086,l*.5,rim)
+    }
+  }
+  B(0,.708,-L,.948,.226,.045,ink);
+  B(0,.315,-L,w*.863,.132,.067,tyre);
+  B(0,.299,L,w*.891,.141,.077,tyre);
+  if(!lod){
+    B(0,.753,-L-.03,.902,.016,.023,hub,chrome);
+    E(0,.691,-L-.069,.13,.113,.026,hub,chrome);
+    B(0,h+.012,(cap+L)/2,w-.345,.035,L-cap-.63,paint,chrome);
+    B(0,(h+.324)/2,L,.022,h-.391,.041,rim);
+    B(.094,1.092,L+.01,.144,.045,.039,tyre)
+  }
+  if(medical){
+    B(0,h+.078,cap+.39,1.35,.12,.321,0x376ca1,chrome);
+    for(const k of side){
+      B(W*k,.92,.093,.044,.348,l-.53,0x267551);
+      if(!lod){
+        for(let i=0;i<7;i++)B(W*k,.91+(i%2?1:-1)*.085,-1.99+i*.69,.052,.177,.69,0xe4df49);
+        S(W*k,1.639,.997,2.744,.277,'PATIENT TRANSPORT',paint,0x185839,-k*pi/2);
+        if(k===1)S(0,1.67,L+.022,1.492,.21,'AMBULANCE',paint,0x185839,pi);
+        for(let i=0;i<4;i++)B(k*.431,.958+.174*i,L+.025,.951,.088,.021,0xde4a2e,chrome,0,0,k*.336);
+      }
+    }
+  }
+  if(car.interior)cockpit(w,h,start,true,car)
+}
 function car(car,lod=0) {
   const {box:B,cyl:C,push,pop,sign:S,ball:E}=G;
   const {type,x,z,yaw,brake,lights,interior}=car;
@@ -254,166 +514,100 @@ function car(car,lod=0) {
     pop();
   }
   push(0,car.bounce||0,0,0,car.pitch||0,car.roll||0);
-  B(0,.24,0,w*.845,.194,l*.912,tyre);
-  if(bus) doubleDecker(car,lod,w,l,h,paint);
-  else {
-    const sill=van?1.092:.878, top=h-.078;
-    const start=-L+(van?.47:pixo?.782:1.019), end=L-(taxi?.76:van?.043:.19);
-    const F=start+(van?.53:pixo?.721:.643), R=end-(taxi?.501:van?0:.269);
-    const gw=w-.134, y=(sill+top)/2, gy=top-sill;
-    const X=gw*.5, taper=van?.022:taxi?.105:.088, T=X-taper;
-    function pillar(x1,z1,x2,z2,width,depth,col) {
-      const dz=z2-z1,dx=x2-x1;
-      B((x1+x2)*.5,y,(z2+z1)*.5,width,Math.hypot(dx,gy,dz)+.048,depth,col,chrome,0,Math.atan2(dz,gy),-Math.atan2(dx,Math.hypot(gy,dz)));
-    }
-    function pane(a,b,c,d){G.tri(a,b,c,glass,dark);G.tri(a,c,d,glass,dark)}
-
-    B(0,.54,0,w,.61,l-.24,interior?tyre:paint,chrome);
-    B(0,.542,0,w-.173,.483,l,interior?tyre:paint,chrome);
-    B(0,.783,(start-L)/2,w-.087,.082,L+start-.1,paint,chrome,0,-.08);
-    if(!interior)B(0,(.76+sill)/2,(L+start)/2-.076,w-.034,sill-.73,L-start,paint,chrome);
-    if(!interior&&!lod) {
-      pane([-X,sill,start],[X,sill,start],[T,top,F],[-T,top,F]);
-      if(!van) pane([X,sill,end],[-X,sill,end],[-T,top,R],[T,top,R]);
-      for(const k of side) pane([k*X,sill,start],[k*X,sill,end],[k*T,top,R],[k*T,top,F]);
-    } else if(!interior){
-      B(0,y,(F+R)/2,gw,gy,R-F+.019,glass,dark);
-      B(0,y,(F+start)/2,gw,Math.hypot(gy,F-start),.051,glass,dark,0,Math.atan2(F-start,gy));
-      if(!van) B(0,y,(R+end)/2,gw,Math.hypot(gy,end-R),.047,glass,dark,0,Math.atan2(R-end,gy));
-    }
-    B(0,h-.047,(F+R)/2,(lod?gw:2*T)+.048,.094,R-F+.114,paint,chrome);
-    if(!lod&&!van) {
-      B(0,h-.046,R+.086,T*2+.052,.079,.16,paint,chrome,0,.071);
-      B(0,sill-.032,end-.012,w-.159,.059,.154,paint,chrome,0,.065);
-      // Rear wiper and the inset handle above the registration.
-      push(0,sill,end,0,Math.atan2(R-end,gy));
-      const sweep=car.wet>.12?.5-.5*cos((clock||0)*2.3):0;
-      const angle=-.137-sweep*.72;
-      B(.081-.229*cos(angle),.073-.229*sin(angle),.021,.489,.019,.02,tyre,'plain',0,0,angle);
-      B(.081,.073,.024,.058,.034,.036,rim,chrome);
-      pop();
-      B(0,.468,L+.012,.599,.16,.034,tyre);
-      E(0,.689,L+.023,.095,.084,.028,hub,chrome);
-      E(0,.689,L+.034,.073,.063,.014,rim,chrome);
-      B(0,.341,L-.017,w-.111,.117,.124,paint,chrome);
-      B(0,.214,L-.03,w-.184,.146,.103,tyre);
-      B(0,.212,-L+.035,w-.203,.099,.112,tyre);
-    }
-    if(van){
-      B(0,y,(R+start+1.24)/2,w-.02,gy+.103,R-start-1.204,paint,chrome);
-      if(!lod) {
-        B(0,h+.012,(F+R)/2,w-.345,.035,R-F-.63,paint,chrome);
-        B(0,(h+.324)/2,L,.022,h-.391,.013,rim);
-        B(.094,1.092,L+.01,.144,.045,.029,tyre);
-      }
-    }
-    if(medical){
-      // A non-emergency patient transport van, sharing normal traffic rules.
-      B(0,h+.078,F+.39,1.35,.12,.321,0x376ca1,chrome);
-      for(const k of side){
-        B(W*k,.92,.093,.044,.348,l-.53,0x267551);
-        if(!lod){
-          for(let i=0;i<7;i++)B(W*k,.91+(i%2?1:-1)*.085,-1.99+i*.69,.052,.177,.69,0xe4df49);
-          S(W*k,1.639,.997,2.744,.277,'PATIENT TRANSPORT',paint,0x185839,-k*pi/2);
-          if(k===1)S(0,1.67,L+.022,1.492,.21,'AMBULANCE',paint,0x185839,pi);
-          for(let i=0;i<4;i++)B(k*.431,.958+.174*i,L+.025,.951,.088,.021,0xde4a2e,chrome,0,0,k*.336);
-        }
-      }
-    }
-    if(taxi) {
-      B(0,h+.083,.034,.61,.164,.193,0xeac745,'lamp');
-      if(!lod) S(0,h+.083,-.066,.479,.143,'TAXI',0xeac745,tyre);
-    }
-    if(estate){
-      for(const k of side) B(.679*k,h+.044,.553,.057,.074,2.39,rim,chrome);
-    }
-    B(0,.571,-L,.819,.187,.045,ink);
-    B(0,.324,-L,w*.793,.106,.046,tyre);
-    B(0,.299,L,w*.763,.117,.04,rim);
-    if(!lod){
-      B(0,.608,-L-.03,.842,.019,.025,hub,chrome);
-      E(0,.59,-L-.056,.118,.09,.024,hub,chrome);
-      B(0,.599,L,.193,.045,.052,hub,chrome);
-      B(0,.249,L,.598,.067,.025,tyre);
-      C(-.497,.164,L-.11,.111,.266,.111,hub,chrome,0,pi/2);
-      C(-.497,.164,L+.028,.082,.009,.082,tyre,'plain',0,pi/2);
-      if(!van) B(0,h-.091,R+.067,.466,.041,.074,tail,tm);
-      B(0,sill-.022,end-.037,w-.093,.057,.216,paint,chrome);
-    }
-    for(const k of side) {
-      const cut=k*(lod?X:T);
-      pillar(X*k,start,cut,F,.079,.082,paint);
-      pillar(X*k,end,cut,R,van?.094:.129,.147,paint);
-      pillar(X*k,start+1.236,cut,start+1.236,.061,.095,tyre);
-      B((W+.05)*k,sill+.07,start+.151,.235,.114,.162,paint,chrome);
-      B((W-.268)*k,.641,-L+.025,.358,.158,.09,head,hm,0,-.062,k*-.103);
-      B((W-.217)*k,.704,L-.023,.267,van?.484:.174,.117,tail,tm);
-      if(car.blink===k){
-        B((W-.133)*k,.698,-L-.041,.104,.07,.035,0xff9b1b,'lit');
-        B((W-.149)*k,.727,L+.057,.122,.076,.034,0xff9b1b,'lit');
-      }
-      if(!lod){
-        if(!van){
-          B((W-.084)*k,.664,L-.104,.135,.176,.168,tail,tm);
-          B((W-.307)*k,.733,L+.045,.211,.057,.016,tail,tm,0,0,-.08*k);
-          B((W-.173)*k,.682,L+.046,.184,.039,.015,car.brake?0xffc8a2:0xc9a28e,car.brake?'lit':chrome);
-          B((W-.253)*k,.288,L+.049,.175,.039,.015,0x85252a,chrome);
-          B((W-.292)*k,.513,L+.021,.009,.162,.013,rim,chrome,0,0,-.236*k);
-          B((W-.159)*k,.631,-L+.037,.22,.13,.153,head,hm,-.449*k);
-          B((W-.271)*k,.312,-L-.009,.186,.041,.013,head,hm);
-        }
-        B(k*X,sill-.002,(start+end)/2,.117,.028,end-start,rim,chrome);
-        B(W*k,.339,.007,.027,.068,l*.44,rim);
-        B(W*k,.706,start+1.018,.029,.039,.174,hub,chrome);
-        B(W*k,.56,start+1.213,.009,.591,.016,rim,chrome);
-        if(!van) B(W*k,.706,start+1.912,.029,.039,.174,hub,chrome);
-        B((W+.063)*k,sill+.072,start+.231,.164,.084,.013,glass,dark);
-        B(k*(W-.223),.647,-L-.033,.254,.041,.017,head,hm);
-        B(k*(W-.135),.7,-L-.025,.078,.062,.018,0xe29132,chrome);
-        B(k*(W-.211),.603,L+.032,.161,.038,.017,car.speed<-.28?0xfff1ce:0xa9755b,car.speed<-.28?'lit':chrome);
-      }
-    }
-    if(pixo&&!lod) {
-      // The little five-door. Tall teardrop lamps, black grille, stub aerial,
-      // a missing wheel trim and a parking sticker glimpsed through the glass.
-      for(const k of side){
-        E(k*.658,.801,L-.032,.192,.471,.193,tail,tm,0,-.28,-k*.13);
-        E(k*.655,.824,L+.057,.131,.121,.041,0xcdb79f,chrome);
-        E(k*.565,.748,-L+.069,.338,.218,.364,head,hm,k*.16,.47);
-        B(k*.748,.966,1.125,.07,.33,.046,tyre,chrome,0,.22);
-      }
-      B(0,.353,-L-.046,.724,.158,.025,tyre);
-      B(0,.574,-L-.031,.703,.04,.052,hub,chrome);
-      C(.062,h+.116,-.124,.023,.31,.023,tyre,'plain',0,.53);
-      B(-.41,1.112,end-.085,.196,.084,.037,0xfde098,'plain',0,-.4);
-      S(-.36,.651,L+.054,.253,.082,'P I X O',paint,cream,pi);
-      S(.37,.649,L+.054,.247,.069,'NISSAN',paint,cream,pi);
-    }
-    if(interior) cockpit(w,h,start,van,car);
-  }
+  if(bus)doubleDecker(car,lod,w,l,h,paint);
+  else if(van)vanBody(car,lod,paint,head,tail,hm,tm,medical);
+  else saloon(car,lod,paint,head,tail,hm,tm);
   if(!lod){
     const plate=plates[n%plates.length];
-    S(0,bus?.612:.463,-L-.052,.497,.119,plate,0xf2f0df,tyre);
-    S(0,bus?.55:.471,L+.048,.514,.119,plate,0xffc52e,ink,pi);
+    S(0,bus?.612:van?.463:.43,-L-.056,.513,.116,plate,0xf2f0df,tyre);
+    S(0,bus?.55:van?.471:.43,L+.048,.52,.116,plate,0xffc52e,ink,pi);
   }
   pop(); pop();
 }
+// Right-hand drive. The speed needle is geared to road speed in mph.
+// One dial and two shades of graphite, as in the UK launch car.
 function cockpit(w,h,start,van,car) {
-  const {box:B,cyl:C,push,pop}=G;
-  const dx=.355*w/1.75, dash=van?1.03:.856;
-  B(0,dash-.11,start+.138,w-.082,.252,.436,0x252831);
-  B(dx,dash+.014,start+.276,.479,.117,.245,tyre);
-  B(0,dash-.051,start+.36,.311,.128,.047,0x1c353c,'lamp');
-  for(const k of side){
-    C(dx+.091*k,dash+.027,start+.403,.139,.028,.139,0x456068,'lamp',0,pi/2);
-    B(dx+.091*k,dash+.028,start+.42,.014,.102,.012,0xec633d,'lit',0,0,k*(car.speed||0)*.088);
-    B(k*.374,dash-.184,.14,.4,.619,.216,0x373943,fleece,0,.093);
+  const {box:B,cyl:C,push,pop,ball:E,sign:S}=G;
+  const dx=.355*w/1.75, eye=1.14*h/1.46, dash=eye-.252;
+  const charcoal=0x303238, middle=0x626666, pewter=0x929a9f;
+  const base=van?-1.63:-.91, column=-.665;
+  const live=car.running||car.crank>0;
+  const backlight=live?'lit':'plain', display=live?0x89b98d:0x212522;
+  B(0,dash-.178,(base-.47)*.5,w-.035,.198,-base-.41,middle);
+  B(0,dash-.114,(base-.472)*.5,w-.088,.116,-base-.288,charcoal,'plain',0,.094);
+  B(0,dash-.057,base+.046,w-.041,.066,.126,tyre);
+  for(const k of side) {
+    B(k*(w/2-.051),dash-.244,-.463,.117,.403,1.19,tyre);
+    B(k*(w/2-.094),dash-.123,-.55,.064,.041,.619,pewter,'metal');
+    B(k*(w/2-.079),dash-.081,-.48,.079,.046,.97,0x15181a);
   }
-  push(dx,dash-.021,start+.537,0,.322,-(car.steer||0)*2.55);
-  for(let i=0;i<14;i++) B(.17*sin(i*tau/14),.17*cos(i*tau/14),0,.086,.031,.034,tyre,'plain',0,0,-i*tau/14);
-  B(0,0,0,.337,.048,.038,rim);
-  B(0,0,0,.123,.093,.062,ink);
+  // Curved binnacle and a bevelled silver rim around the dial.
+  push(dx,dash,column,0,-.113);
+  C(0,-.007,-.12,.294,.218,.275,tyre,'plain',0,pi/2);
+  C(0,0,-.017,.231,.047,.233,pewter,'metal',0,pi/2);
+  C(0,0,.012,.216,.021,.216,0x141819,'plain',0,pi/2);
+  const speed=clamp(abs(car.speed||0)*2.23694/110), angle=-2.22+speed*4.44;
+  for(let i=0;i<=22;i++){
+    const a=-2.22+i*4.44/22;
+    B(.092*sin(a),.092*cos(a),.024,.0031,i%2?.006:.012,.002,i<19?cream:0xd04325,backlight,0,0,-a);
+    if(!(i%4)){
+      S(.072*sin(a),.072*cos(a),.025,.028,.016,String(i*5),0x16191c,cream,pi)
+    }
+  }
+  B(.043*sin(angle),.043*cos(angle),.031,.0052,.086,.0043,0xff5628,backlight,0,0,-angle);
+  C(0,0,.034,.023,.009,.023,0x565960,chrome,0,pi/2);
+  B(0,-.047,.026,.073,.023,.006,display,backlight);
+  if(live){
+    S(0,-.047,.031,.053,.014,'071628',display,tyre,pi);
+    if(!car.running)E(.038,-.019,.033,.019,.012,.011,0xff9426,'lit');
+    if(car.lights)E(-.038,-.019,.033,.013,.011,.01,0x54e497,'lit');
+  }
   pop();
+  // Stereo, vents and hazard switch.
+  push(0,dash-.042,-.576,0,-.144);
+  B(0,-.131,.009,.28,.332,.157,middle);
+  for(let k of side) {
+    B(k*.065,-.007,.093,.083,.098,.033,tyre);
+    for(let j=-2;j<=2;j++) B(k*.065,j*.016-.007,.112,.08,.006,.013,charcoal);
+  }
+  B(0,-.018,.108,.031,.036,.018,0xb6231c,'lit');
+  B(0,-.115,.104,.234,.081,.017,tyre);
+  S(0,-.114,.115,.133,.038,'FM    87.5',display,tyre,pi);
+  for(let k of side)C(k*.096,-.112,.121,.038,.021,.038,pewter,chrome,0,pi/2);
+  pop();
+  C(w*.5-.156,dash-.059,-.614,.115,.132,.115,pewter,chrome,0,pi/2);
+  C(w*.5-.156,dash-.059,-.541,.096,.027,.096,tyre,'plain',0,pi/2);
+  for(let i=-2;i<=2;i++)B(w*.5-.156,dash-.06+i*.016,-.525,.077,.007,.011,middle);
+  // Wheel and column stalks share the front-wheel steering angle.
+  for(let k of side)B(dx+k*.157,dash-.061,-.547,.115,.025,.029,tyre,'plain',k*.2,0,k*.06);
+  push(dx,dash-.034,-.421,0,-.268,-(car.steer||0)*2.55);
+  for(let i=0;i<28;i++){
+    const a=i*tau/28;
+    B(.18*sin(a),.18*cos(a),0,.051,.032,.032,0x272932,'plain',0,0,-a);
+  }
+  for(let k of side){
+    B(.122*k,0,0,.134,.042,.029,charcoal,'plain',0,0,k*.18);
+    B(.132*k,-.014,.014,.099,.012,.009,pewter,chrome,0,0,k*.18)
+  }
+  B(0,-.116,0,.042,.134,.027,charcoal);
+  E(0,-.014,-.004,.209,.166,.082,0x262932);
+  E(0,0,.038,.065,.065,.011,pewter,chrome);
+  E(0,0,.044,.047,.047,.005,tyre,chrome);
+  B(0,0,.05,.073,.017,.006,hub,chrome);
+  pop();
+  // Rain sets the arms sweeping across the screen. Shade a narrow band
+  // along the base of the windscreen so their pivots stay under the cowl.
+  if(!van){
+    const wet=car.wet>.17, cycle=(clock||0)*(.72+(car.wet||0)*.56)%1;
+    const lift=wet?(1-cos(tau*cycle))*.5:0;
+    for(let k of side){
+      push(.205+k*.287,dash-.033,start+.043,0,.867);
+      const ang=-.055-lift*(k<0?1.2:1.58);
+      B(-.184*cos(ang),-.184*sin(ang),.014,.382,.015,.025,tyre,'plain',0,0,ang);
+      B(-.312*cos(ang),-.312*sin(ang),.012,.397,.026,.023,0x262a2e,'plain',0,0,ang-.048);
+      pop()
+    }
+  }
 }
 function doubleDecker(car,lod,w,l,h,paint) {
   const {box:B,sign:S}=G;
