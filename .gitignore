@@ -1,0 +1,6 @@
+/history.git/
+/.work/
+*.bundle
+.DS_Store
+*.log
+__pycache__/
