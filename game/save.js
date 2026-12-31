@@ -81,7 +81,8 @@ function resolve(ref){
 }
 function snapshot(){
   const car=S.car,p=S.p.onBridge?S.bridge.ground:S.room?rooms.street(S):S.hire?.riding?S.hire.kerb():S.passenger?bus.nearest(S.passenger.x,S.passenger.z):window.pond?.bank(S)??S.focus();
-  const data={deck:S.p.onBridge?S.bridge.position():undefined,first:S.walkView??false,...Object.fromEntries(keys.map(k=>[k,S[k]])),p:coords(p),car:world.parked.indexOf(car),bay:bays.get(car),
+  const data={deck:S.p.onBridge?S.bridge.position():undefined,first:S.walkView??false,
+    driverView:car?S.first:S.driverView,...Object.fromEntries(keys.map(k=>[k,S[k]])),p:coords(p),car:world.parked.indexOf(car),bay:bays.get(car),
     moves:world.parked.flatMap((o,i)=>o.attempt?[[i,o.type,...Object.values(coords(o)),o.attempt,bays.get(o)]]:[]),
     engine:car&&{running:!!car.running,crank:Math.max(0,car.crank||0),fail:!!car.fail,lights:S.headlights},
     goalRef:reference(S.goal),busGoalRef:reference(S.busGoal),goal:S.goal===world.parked[0]?'Pixo':S.goal?.name};
@@ -143,11 +144,15 @@ function load(){
   }
   S.car=null;S.warp(data.p,data.p.yaw);
   if(data.deck&&!data.recovered)S.bridge?.restore(data.deck);
+  // Older saves carried only the walking preference. Keep its previous
+  // Continue behaviour until a driver picks a separate view with V.
+  S.driverView=typeof data.driverView==='boolean'?data.driverView:undefined;
   S.first=S.walkView=!!data.first;S.pitch=S.first?-.045:-.15;
   const vehicle=data.bay?byBay.get(data.bay):world.parked[data.car];
   if(vehicle&&world.dist(vehicle,data.p)<.5){
     S.car=vehicle;S.car.parked=false;S.car.running=data.engine?.running??true;S.car.crank=data.engine?.crank||0;
-    S.car.fail=!!data.engine?.fail;S.headlights=data.engine?.lights||0
+    S.car.fail=!!data.engine?.fail;S.headlights=data.engine?.lights||0;
+    S.first=S.driverView??S.walkView;S.pitch=S.first?-.045:-.18
   }
   S.busGoal=resolve(data.busGoalRef);
   S.navigate('goalRef' in data?resolve(data.goalRef):data.goal==='Pixo'?world.parked[0]:atlas.pois.find(o=>o.name===data.goal)||bus.platforms.find(o=>o.name===data.goal)||S.story.dest());

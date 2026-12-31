@@ -93,7 +93,7 @@ const journey=check(fields({
 },{
   rainTarget:unit,recorded:bool,mix:set(int(0,7),3),visits:names,finds:set(text,4096),
   deck:position,bay:nil(bay),engine:nil(fields({running:bool,crank:range(0,1.12),fail:bool,lights:small})),
-  goal:text,recovered:bool
+  goal:text,recovered:bool,driverView:bool
 }),j=>j.hour<24&&
   S.story.story.every((scene,i)=>!scene.key||(i<j.stage)===Object.hasOwn(j.choices,scene.key))&&
   (!j.mix||j.mix.every(i=>i<j.stage&&S.story.story[i]?.clip))&&

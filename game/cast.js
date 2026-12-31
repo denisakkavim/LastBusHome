@@ -2316,6 +2316,7 @@ function route(c,e,s) {
   const start=Math.min(e.len*.446,d),end=Math.min(j.len*.446,d);
   const [x,z]=along(e,e.len-start), [X,Z]=along(j,end);
   const chord=Math.hypot(X-x,Z-z), arm=turnBack?3.41:chord*(.334+.035*bend);
+  c.stoppedCar=null;c.rejoin=false;
   c.e=e;c.next=j;c.s=s;c.cut=e.len-start;c.out=end;c.arrival=0;
   c.curve=[x,z,x+arm*e.dx,z+arm*e.dz,X-arm*j.dx,Z-arm*j.dz,X,Z];
   c.span=Math.max(.2,turnBack?7.29:chord*(1+.052*bend*bend));
@@ -2323,7 +2324,7 @@ function route(c,e,s) {
 }
 function pose(c,dt) {
   const old=c.yaw, e=c.e;
-  if(c.s<=c.cut) {
+  if(c.s<=c.cut&&!c.rejoin) {
     const d=e.lane-(c.offset||0);
     c.x=e.a.x+e.dx*c.s+e.dz*d;
     c.z=e.a.z+e.dz*c.s-e.dx*d;
@@ -2367,6 +2368,55 @@ function allowed(c,remaining,nearby) {
     }
     v.owner=c;v.ownerYaw=e.yaw;v.through=cos(next.yaw-e.yaw)>.91;v.until=clock+.42;
   }
+  return true;
+}
+// Two drivers can see one another indefinitely on the tangent of a bend.
+// After a joint stop, check the rest of the actual curve against the four
+// separating axes of both bodies. Existing nose-to-corner contacts can only
+// get looser. Never allow a new one.
+function bodyGap(a,b) {
+  const [w,l]=size(a.type),[W,L]=size(b.type),x=b.x-a.x,z=b.z-a.z;
+  const s=sin(a.yaw),u=cos(a.yaw),S=sin(b.yaw),U=cos(b.yaw);
+  const co=abs(s*S+u*U),si=abs(s*U-u*S);
+  return Math.max(
+    abs(x*s-z*u)-(l+W*si+L*co)/2,abs(x*u+z*s)-(w+W*co+L*si)/2,
+    abs(x*S-z*U)-(L+w*si+l*co)/2,abs(x*U+z*S)-(W+w*co+l*si)/2);
+}
+function clearTurn(c,o,ctx) {
+  function clear(path,detour) {
+    const v={...path};
+    let prev=bodyGap(v,o);
+    // A bumper can brush a corner inside the first decimetre.
+    const count=Math.ceil((path.cut+path.span-path.s)/(prev<.18?.02:.14));
+    if(count<1||prev<-.03)return false;
+    for(let i=1;i<=count;i++) {
+      v.s=path.s+(path.cut+path.span-path.s)*i/count;
+      pose(v,0);
+      const gap=bodyGap(v,o);
+      if(gap<.18&&gap<=prev)return false;
+      prev=gap;
+      if(!detour)continue;
+      for(const a of ctx.nearby)if(a!==o&&sqDist(a,v)<100&&bodyGap(v,a)<.25)return false;
+      for(const a of traffic)if(a!==c&&sqDist(a,v)<100&&bodyGap(v,a)<.25)return false;
+      const [w,l]=size(v.type);
+      for(const k of [-1,0,1]) {
+        const d=k*(l-w)/2;
+        if(ctx.blocked?.(v.x+d*sin(v.yaw),v.z-d*cos(v.yaw),w/2+.12))return false;
+      }
+    }
+    return prev>=.18&&(o.x-v.x)*sin(v.yaw)-(o.z-v.z)*cos(v.yaw)<0;
+  }
+  if(clear(c,false))return true;
+  // A stationary bonnet can protrude into a broad right turn. Finish
+  // further down the same outgoing lane, preserving both tangent headings.
+  const j=c.next,turn=delta(c.yaw,j.yaw),out=Math.min(13,j.len*.446);
+  if(!c.e.b.signal||c.e.ring||j.ring||turn<.52||turn>1.35||out<10||c.rejoin)return false;
+  const [x,z]=along(j,out),chord=Math.hypot(x-c.x,z-c.z);
+  const a=.267*chord,b=.206*chord;
+  const plan={cut:c.s,span:chord*1.055,out,rejoin:true,curve:[
+    c.x,c.z,c.x+a*sin(c.yaw),c.z-a*cos(c.yaw),x-b*j.dx,z-b*j.dz,x,z]};
+  if(!clear({...c,...plan},true))return false;
+  Object.assign(c,plan);
   return true;
 }
 let hourNow;
@@ -2430,6 +2480,19 @@ function motor(c,dt,ctx) {
       offset=Math.min(offset,-.44);target=Math.min(target,1.9);return
     }
     const gap=ahead-front-(human?.37:(si*dims[0]+co*dims[1])*.5);
+    // Only the car the player is driving may grant this exception.
+    // Any movement ends the agreement. Earlier signal, crossing and
+    // vehicle limits still apply, and subsequent obstacles can stop us.
+    if(turning&&o===window.game?.car&&c.s>=c.cut&&gap<2&&!o.speed) {
+      let watch=c.stoppedCar;
+      if(!watch||watch.x!==o.x||watch.z!==o.z||watch.yaw!==o.yaw)
+        c.stoppedCar=watch={x:o.x,z:o.z,yaw:o.yaw,check:clock+.65};
+      if(!watch.clear&&c.speed<.05&&c.waited>1.25&&clock>=watch.check){
+        watch.check=clock+.75;
+        watch.clear=clearTurn(c,o,ctx);
+      }
+      if(watch.clear){target=Math.min(target,1.3);return}
+    }
     const closing=human?0:Math.max(0,(o.speed||0)*cos(c.yaw-o.yaw));
     const following=Math.min(13,1.9+c.speed*.71);
     if(gap<following+.6*c.speed) target=Math.min(target,Math.max(0,closing+(gap-following)*.95));

@@ -86,19 +86,28 @@ function nearest(p,drive){
 function route(a,b,drive=true){
   const start=nearest(a,drive),end=nearest(b,drive);
   if(!start||!end)return [];
-  const queue=new Set([start]),from=new Map(),cost=new Map([[start,0]]);
+  // The estimate stays constant for a given node and destination.
+  // Preserve the insertion order of tied alternatives when the cost falls.
+  const state=new Map(),queue=new Set();
+  function consider(node,cost,from){
+    let step=state.get(node);
+    if(!step){
+      step={node,guess:dist(node,end)*.65};state.set(node,step)
+    }else if(cost>=step.cost)return;
+    step.cost=cost;step.score=cost+step.guess;step.from=from;
+    queue.add(step)
+  }
+  consider(start,0);
   while(queue.size){
     let next,least=Infinity;
-    for(let q of queue){
-      let h=cost.get(q)+dist(q,end)*.65;
-      if(h<least){least=h;next=q}
-    }
-    if(next===end){
-      let out=[end];while(from.has(next)){next=from.get(next);out.push(next)}
+    for(const q of queue)if(q.score<least){least=q.score;next=q}
+    queue.delete(next);
+    if(next.node===end){
+      const out=[];
+      for(let step=next;step;step=step.from)out.push(step.node);
       return out.reverse()
     }
-    queue.delete(next);
-    for(let {to,len,road} of next.edges){
+    for(let {to,len,road} of next.node.edges){
       if(drive&&road.kind==='path')continue;
       // A footpath can be longer and still cost less than walking along a
       // busy carriageway. The interchange otherwise sends people into a
@@ -106,8 +115,7 @@ function route(a,b,drive=true){
       const price=drive
         ? (road.kind==='motorway'?.73:road.kind==='rural'?.87:1)
         : (road.kind==='path'?1:road.kind==='motorway'?6:1.52);
-      let c=cost.get(next)+len*price;
-      if(c<(cost.get(to)??Infinity)){from.set(to,next);cost.set(to,c);queue.add(to)}
+      consider(to,next.cost+len*price,next)
     }
   }
   return []

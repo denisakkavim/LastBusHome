@@ -319,3 +319,31 @@ I repeated the preparation and upload of all meshes within a single context per 
 In a separate image check the two renderers drew the same scene into separate WebGL canvases in each host. I tested the opening frame, nine outdoor viewpoints across three presets, then four frames behind the Pixo windscreen in rain. I repeated the test with the art in the 03:09 working tree. Each of those four checks matched at all 42,229,760 RGB pixel positions across 32 frames. The draw, instance, sample and lettering counts also matched.
 
 Run `node tools/check-index.js` to compare the words of each reconstructed triangle against the current source. The extra test cases cover signed zero, distinct NaN payloads, views with nonzero buffer offsets, an empty mesh, the largest mesh eligible for 16-bit indexing and the larger unindexed fallback. Mesh totals change as artists add pieces.
+
+### Fresh-page startup follow-up
+
+At 03:22 I started a new process for each trial with the same 03:09 art, Balanced at 1,280 × 800, menu bypassed and audio off. I alternated the order of the old and packed versions over four pairs per host. Timings start at `game.start()` **after the page scripts have loaded**. Each trial stopped after the first gameplay render and a blocking one-pixel read. The mesh column counts preparation and upload commands without a forced wait at that point.
+
+| Host | Median mesh phase ms, old → packed | Median through readback ms, old → packed | Paired savings through readback, ms |
+| --- | ---: | ---: | --- |
+| WebKit test player | 47 → 10 | 314.5 → 281.5 | 81, 65, 16, 6 |
+| Headless Chrome | 57.65 → 8.95 | 309.75 → 271.30 | 54.1, 23.5, 62.8, 18.0 |
+
+The packed version finished earlier in all eight pairs. The median within-pair savings were 40.5 ms and 38.8 ms respectively. These medians use the mean of the two middle observations. Fresh processes can still benefit from filesystem and driver caches. The small sample and wide range matter. These results exclude the time to launch the application, load its files or show the title screen. They give no estimate of a change to ongoing frame rate.
+
+### Directions during a journey
+
+After the startup trial I compared three versions of `world.route` inside the same working copy. All used the same road costs and destination estimate. The original search recalculated the remaining straight-line estimate whenever it considered a pending node. The second version retained the estimate and current score for each node for the duration of one search, preserving the order of equal alternatives. A third version kept the same scores in a binary heap.
+
+I moved the starting position along each route, asking for a new guide path at 28 points. The first call for each destination warmed the parking and walking guidance. Each host ran all six possible orders of the three versions. The table gives the median time per 28-query batch in milliseconds. This measures planning only. The game normally recalculates after a little over 0.6 simulated seconds while guiding.
+
+| Journey | WebKit original / score / heap | Chrome original / score / heap |
+| --- | --- | --- |
+| Parade to Broadgate, driving | 8 / 3.5 / 2.5 | 9.95 / 4.10 / 2.80 |
+| Parade to Broadgate, walking | 24.5 / 10 / 8 | 34.50 / 10.65 / 8.35 |
+| Piazza to Pump Rooms, driving | 4 / 3 / 2 | 6.25 / 2.55 / 1.80 |
+| Pump Rooms to Neon, walking | 4 / 4 / 4 | 3.90 / 3.70 / 3.80 |
+
+A short walk across town showed little benefit. The simpler score change captured most of the improvement on long journeys. The heap saved less than another tenth of a millisecond per query in these batches, so it stayed in the experiment.
+
+Every version returned matching waypoint coordinates for all 112 plans on each host. An independent Node comparison also matched the exact sequence of node references in 636 calls, including all 30 route requests made at bus initialisation. `node tools/check-directions.js` compares the current planner with a separate least-cost search on 60 road and foot routes and checks one-way links, equal scores and temporary nodes.

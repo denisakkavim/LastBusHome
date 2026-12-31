@@ -192,7 +192,7 @@ assert(!S.passenger&&!abandoned.waiting&&!abandoned.boarded&&!abandoned.target);
 step(180);assert(abandoned.s>s0,'Abandoned bus did not return to service');
 go('Parade');
 const ride=choose('Upper Parade');
-press('KeyV');assert(S.first);
+assert(!S.first&&S.driverView===false);press('KeyV');assert(S.first&&S.driverView===false);
 for(let i=0;i<1800&&S.passenger;i++){
   const d=ride.remaining;step(1,20);
   assert(ride.remaining<=d&&d-ride.remaining<1.1);
@@ -248,3 +248,31 @@ if(bays){
   }
   console.log(world.parked.length,'Pixo parking positions passed E and fast travel.')
 }
+
+// Save two deliberately different camera choices. V on a bus must
+// neither select a car seat nor overwrite the walking preference.
+require('../game/vault')
+const {read,encode}=S.vault.check
+for(const walk of [true,false]){
+  assert(S.fastTravel(pixo));step()
+  if(S.first!==walk)press('KeyV')
+  press('KeyE');assert.equal(S.car,pixo)
+  if(S.first===walk)press('KeyV')
+  assert(S.save())
+  const file=read(encode(S.readSave()))
+  assert.deepEqual([file.first,file.driverView],[walk,!walk])
+  S.first=walk;S.walkView=!walk;S.driverView=walk;S.car=null;S.load()
+  assert.equal(S.car,pixo);assert.equal(S.first,!walk,'Continue in driving view')
+  press('KeyE');step();assert(!S.car&&S.first===walk,'Return to walking view')
+  assert(S.save());S.driverView=walk;S.load();step()
+  press('KeyE');assert(S.car===pixo&&S.first===!walk,'Re-entry after saving on foot')
+  // A pre-change file has no independent driving view. Restore the
+  // walking preference in that case, as the previous build did.
+  assert(S.save())
+  const [id,body]=[...slots].find(([id])=>!id.endsWith(':options'))
+  const legacy=JSON.parse(body);delete legacy.driverView
+  read(encode(legacy));slots.set(id,JSON.stringify(legacy));S.load()
+  assert(S.car===pixo&&S.first===walk,'Resume older save')
+  press('KeyE');step()
+}
+console.log('Walking and driving views survived Continue, export, parking and old saves.')

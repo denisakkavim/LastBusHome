@@ -55,8 +55,9 @@ function startEngine(){
   S.audio?.start(c.fail)
 }
 function enter(c){
-  S.car=c;c.parked=false;c.speed=0;c.running=false;S.yaw=c.yaw;S.pitch=-.18;S.look=0;
-  S.first=false;S.headlights=0;S.nearCar=null;lastRoute=-1;startEngine()
+  S.car=c;c.parked=false;c.speed=0;c.running=false;S.yaw=c.yaw;S.look=0;
+  S.first=!!S.driverView;S.pitch=S.first?-.045:-.18;
+  S.headlights=0;S.nearCar=null;lastRoute=-1;startEngine()
 }
 // The driver's door often faces live traffic. Try both sides of the
 // vehicle, then a step towards the bonnet or boot to clear a lamp.
@@ -74,7 +75,7 @@ function exit(){
   function leave({x,z}){
     Object.assign(c,{speed:0,running:false,crank:0,parked:true,brake:false,lights:false,interior:false});
     Object.assign(p,{x,z,yaw:c.yaw,speed:0,y:world.surface(x,z)});
-    S.car=null;S.first=!!S.walkView;S.look=0;lastRoute=-1
+    S.car=null;S.first=!!S.walkView;S.pitch=S.first?-.045:-.15;S.look=0;lastRoute=-1
   }
   const space=pavementBy(c,(x,z)=>!blocked(x,z,.29,true));
   if(space)return leave(space);
@@ -191,7 +192,12 @@ function key(e){
     p.jump=3.95;S.audio?.pulse(164,71,.082,.06)
   }
   if(k==='KeyI')startEngine();
-  if(k==='KeyV'){S.first=!S.first;if(focus()===p)S.walkView=S.first;S.pitch=S.first?-.045:-.15}
+  if(k==='KeyV'){
+    S.first=!S.first;
+    if(focus()===p)S.walkView=S.first;
+    else if(S.car)S.driverView=S.first;
+    S.pitch=S.first?-.045:-.15
+  }
   if(k==='KeyL'&&S.car){S.headlights=(S.headlights+1)%3;say(['Lights · Auto','Lights · On','Lights · Off'][S.headlights])}
   if(k==='KeyG')S.passenger?S.deck?.bell():S.audio?.horn();
   if(k==='KeyP')$('hud').hidden=!$('hud').hidden;

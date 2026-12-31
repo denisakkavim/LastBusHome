@@ -193,3 +193,9 @@ After searching for the Nissan I turned up in traffic at the driver’s door. Th
 ## 03:21 GMT • Headlamps
 
 Compared the real commute’s Gibbet Hill parking pose with controlled copies in Chrome. Cabin view, external view and a wet night. The new beam removed near-white wash from the arrow and preserved the paving joints. See the matched cabin pictures in `chronicles/entries/morgan17.md`. Jan saw the A46 keep-left post regain its blue face on his parallel drive. Small arrows at speed remain a concern.
+
+## 03:25 GMT • Whose seat was this?
+
+In two fresh Chrome sessions I walked down the Parade, drove a few metres in the rain and saved by Queen Victoria. Switching to the cockpit with **V**, then using **Continue**, put the camera back outside. Switching to first person *before* getting in, leaving the car camera alone and continuing did the reverse. The game had one walking preference and used it for both.
+
+The two choices now survive independently. I repeated the two saves and two restores in Chrome, then exited to the pavement from both restores. I also ran the ordinary save, vault and Sherbourne restart tests. `node tools/check-driving.js` now exercises file export, both camera combinations, going back to a parked car, bus isolation, and an older file with no driving preference. The journey format accepts the new field as an optional boolean. Older editions with a strict file reader may reject files containing it.
