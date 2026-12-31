@@ -662,6 +662,92 @@ window.building = function (b,lod) {
       P()
     }
   }
+  // The accommodation blocks share a kit of parts. Fit bays, stair lights
+  // and doors to each real width, including Tocil's very short cross wings.
+  function residence() {
+    const tall=name==='Bluebell',whitefields=name==='Whitefields',rootes=name==='Rootes'
+    const jack=name==='Jack Martin',arthur=name==='Arthur Vick',tocil=name==='Tocil'
+    const unit=tall?3.55:rootes?2.67:tocil?2.52:3.03
+    const frame=tall?0x263338:whitefields?0x695247:rootes?0xe6e2d5:0xd5cec2
+    const shades=tall?[0x9b5949,0x975945]:whitefields?[0x84503c,0x855740]:jack?[0x9c644e,0xa1654a]:arthur?[0xa97a59,0xb88963]:tocil?[0x975f46,0x92634e]:rootes?[0x8d523c,0x9d5d43]:[0x944b35,0x9c573e]
+    const facing=pick(shades),roofTone=jack?0x694639:whitefields?0x554137:0x43444a
+    const floors=whitefields?2:tall?5:3,n=Math.max(2,count(w,unit)),fw=w/n,fh=h/floors
+    const main=b.hallWing===0,flat=tall||rootes||tocil, lit=0xe5bb7d
+    const accent=tall?0x304d57:whitefields?0x884b2c:rootes?0x435458:tocil?0x744e33:jack?0x833e37:arthur?0x396358:0x536576
+    wall(h,facing,'brick')
+    bar(h,.22,D,d+.45,flat?lead:cream,w+.37)
+    if(!flat)R(0,h+.87,D,w+.37,1.86,d+.69,roofTone,'slate')
+    else if(w>14)B(w*.17,h+.51,D,w*.21,1.04,d*.37,iron,'metal')
+    for(let j=0;j<floors;j++){
+      const y=fh*(j+.57)
+      if(far||!near&&w>17) {
+        bar(y,fh*.46,D,d+.22,glass,w-1.27,0,'darkglass')
+        if(!far&&rootes)bar(y-fh*.436,.18,D,d+.29,cement,w+.06)
+        continue
+      }
+      for(const s of sides){
+        const z=D*(1+s), wh=fh*(tall?.71:whitefields?.5:.55),ww=fw*(tall?.78:rootes?.72:.56)
+        if(rootes)bar(y-fh*.439,.192,z,.26,cement,w+.09)
+        for(let i=0;i<n;i++){
+          const xx=X(i,n,w)
+          if(main&&j===0&&s<0&&Math.abs(xx)<Math.min(w*.34,2.77))continue
+          const colour=pick(panes)
+          B(xx,y,z+.079*s,ww+.15,wh+.16,.15,frame,'metal')
+          B(xx,y,z+.165*s,ww,wh,.06,colour,tall?'glass':'sash')
+          if(!near)continue
+          B(xx+ww*.167,y,z+.204*s,.062,wh,.061,frame,'metal')
+          B(xx,y-wh*.5-.064,z+.12*s,ww+.27,.079,.31,cement)
+          if(tall){
+            B(xx+ww*.342,y,z+.227*s,ww*.25,wh-.04,.062,pick([0x986742,0x9a7047,0x765539]),'wood')
+            B(xx,y-wh*.295,z+.298*s,ww+.061,.058,.074,lead,'metal')
+          }else if((b.seed+i+j)%8===1)B(xx-.18,y-wh*.44,z+.244*s,.313,.18,.137,pick([lit,teal,red]),'cloth')
+        }
+      }
+    }
+    if(far)return
+    for(const s of sides){
+      if(tall||w>14) {
+        T(s*W,0,D,-s*pi*.5)
+        const strip=tall?d*.59:1.26
+        B(0,h*.52,-.05,strip+.237,h*.87,.11,tall?iron:frame,'metal')
+        for(let j=0;j<floors;j++){
+          B(0,(j+.499)*fh,-.127,strip,fh*.74,.065,pick(panes),'darkglass')
+          if(tall)B(.038,(j+.499)*fh,-.172,.061,fh*.75,.087,iron,'metal')
+        }
+        P()
+      }
+      if(!near)continue
+      const end=s*(W-.253)
+      C(end,h*.5,-.193,.052,h,.052,lead,'metal')
+      B(end,.438,-.17,.148,.841,.16,iron,'metal')
+      if(rootes)for(let k=1;k<n;k+=2)B(-W+k*fw,h*.5, D*(1+s)+s*.175,.17,h,.31,frame)
+    }
+    if(main){
+      const span=Math.min(5.26,w*.56),z=-.326
+      B(0,1.407,z+.12,span,2.79,.59,iron,'metal')
+      for(const side of sides){
+        pane(.686*side,1.326,z-.212,1.27,2.45,glass,'darkglass')
+        B(side*.113,1.18,z-.264,.041,.52,.07,cream,'metal')
+        if(span>4)pane((span*.5-.355)*side,1.361,z-.205,.55,2.35,tint,'glass')
+      }
+      B(0,2.758,-.882,span+.39,.138,1.84,lead,'metal')
+      B(0,2.656,-1.123,.918,.042,.127,lit,'lamp')
+      B(0,2.926,-1.751,span+.38,.512,.18,accent,'metal')
+      label(0,2.938,-1.85,span*.815,.361,name,accent,pale)
+      if(!near)return
+      B(1.475,1.293,z-.189,.118,.261,.139,iron,'metal')
+      B(1.475,1.376,z-.27,.051,.039,.018,0x76f0b5,'lamp')
+      if(w>=12)hallBoard(Math.min(5.07,W-1.32),-.242)
+      if(w>=16){
+        cycleStand(-W*.69,-2.49,-.86)
+        for(let j=0;j<2;j++)bin(W-.981-j*.728,-.719,j?0x374752:0x25483d)
+      }
+    }else if(near&&w>12&&b.hallWing%3===1){
+      B(-.16,1.37,-.246,1.317,2.64,.29,accent,'metal')
+      B(.222,1.29,-.421,.077,.52,.079,lead,'metal')
+      B(-.16,2.7,-.514,1.89,.109,1.18,iron,'metal')
+    }
+  }
   function academic() {
     const office=['campus','dcs','gibbet','uni','maths','office'].includes(type)
     const modern=['bluebell','maths','uni','office'].includes(type)
@@ -811,7 +897,7 @@ window.building = function (b,lod) {
     bar(-.134,.241,D-pad*.5,d+pad+.28,0xa59e91,w+.14,0,'paving')
     if(!near)return
     if(type==='su') {
-      cycleStand(W-4,-4.17,-pi/2)
+      cycleStand(W-4,-3.37,-pi/2)
       hallBoard(-W+20.04,-.153)
     }
     if(type==='library') {
@@ -1080,7 +1166,9 @@ window.building = function (b,lod) {
     case 'cannon': cannon();break
     case 'rootes':case 'jack':case 'arthur':case 'bluebell':case 'lakeside':case 'westwood':
     case 'maths':case 'dcs':case 'uni':case 'gibbet':case 'office':case 'slab':case 'halls':case 'campus':
-      academic();if(!far)academicDetail();break
+      if(b.hallWing!==undefined)residence()
+      else{academic();if(!far)academicDetail()}
+      break
     default: street()
   }
   P();P()

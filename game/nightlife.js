@@ -329,6 +329,21 @@ function club(neon){
   for(let s of sides)blocks.push([4.451*s,17,6.075,4.056])
   for(let v of [4.61,24.499])blocks.push([6.649,v,1.878,v<10?7.011:9.726])
   if(neon)blocks.push([4.964,5.542,.32,.47])
+  // People keep their own bit of floor. Leave the centre lane open
+  // through both rooms and keep the upstairs landing free.
+  const crowd=[],moving=[]
+  for(let j=0;j<19;j++){
+    const upper=j>10,v=j%5
+    const cx=(j%2?1:-1)*(3.329+(j%3)*.389)
+    const cz=upper?20.648+v*1.744:j===10?2.895:4.476+v*1.976
+    crowd.push([neon?cx*.852:cx,upper?Y:y,cz+(neon?.326:0),(cx>0?-1.844:1.733)+.226*cos(j),j+(neon?11:4),j*.51])
+  }
+  for(let j=0;j<11;j++){
+    const upper=j>5,v=upper?j-6:j
+    const a=(v%2?1:-1)*(1.496+.475*sin(j*3.87+neon*1.5))
+    moving.push([a,upper?Y:y,(upper?21.738:5.108)+v*1.366,a<0?2.233:-2.091,j+(neon?32:7)])
+  }
+  for(const [x,,z] of [...crowd,...moving])blocks.push([x,z,.35,.315])
   function draw(){
     T(0,y-.12,0)
     shell(w,d,h-y+.12,neon?plum:iron,neon?plumLight:ink)
@@ -355,11 +370,12 @@ function club(neon){
     turntable(0,Y,29.652,3.56,neon?violet:blue)
     plaque(-4.218,y+2.987,14.902,4.231,.687,neon?'N E O N':'S M A C K',ink,color)
     clubFit(neon,y,Y)
+    for(const pose of crowd)dancer(...pose)
   }
   add(neon?'Neon':'Smack',w=>neon?0:-.122*w,{
     w,d,draw,blocks,floor,sound:'club',
-    animate:t=>dance(t,neon,y,Y),
-    lights:[[-2.74,y+2.85,6.1,.719],[3.734,y+3.181,11.62,.631],[-3.257,Y+3.066,23,.689],[0,Y+2.775,28.44,.719]],
+    animate:t=>{for(const pose of moving)dancer(...pose,t);dance(t,neon,y,Y)},
+    lights:[[-2.74,y+2.85,6.1,-2.945],[3.734,y+3.181,11.62,-3.537],[-3.257,Y+3.066,23,-3.587],[0,Y+2.775,28.44,-3.09]],
     spots:neon?[spot(4.583,10.532,'Request slip','A receipt from the church stop. On the back, “Play the one we danced to in Freshers.” The DJ turns it over, looking for a year.'),
       spot(0,27.167,'The last coat','The cloakroom ticket is stapled to a library slip. Your book is overdue. Your coat is still here.')]:
       [spot(3.659,11.154,'Switch the LEDs','Three light cues on a strip of white tape. The engineer presses the headset tighter to one ear.',[
@@ -368,43 +384,85 @@ function club(neon){
     zones:[{x:0,z:24.792,r:8.219,name:neon?'Neon upstairs':'Smack · LED room',sound:'club'}]
   })
 }
-// Articulated dancers. Shifting hips pull one heel from the floor while
-// forearms reach and the shoulders counter-rotate. Times are game seconds.
+// Articulated dancers. Reuse the street tailor's shirt, trainer and face
+// meshes. A soft upper cuff covers the exact elbow rather than extending
+// the hard edge of a cylinder up towards the cheek.
 function dancer(x,y,z,bearing,seed,t){
-  const coats=[0xcb5a5b,0x6856ba,white,0x314c65,0x9a5369,blue,pine,gold,0x2a6590]
-  let skin=[0xe2a471,0xc28665,0x8d503c,0xf0ba8c,0x865038][seed%5]
-  let coat=coats[seed%9],locks=[ink,walnut,0xc4825b,iron][seed%4]
-  let beat=5.646*t+seed*7.165,sway=.078*sin(beat),bounce=.057*cos(beat*2)
-  T(x,y,z,bearing+.172*sin(beat*.5))
-  shade(0,.021,0,.621,.648)
-  for(let s of sides){
-    let l=.168*s+.04*cos(seed),lift=.101*max(0,s*sin(beat))
-    B(l,.071+lift,-.07,.137,.135,.295,seed%3?ink:cream)
-    B(l,.263+lift,-.072,.145,.396,.163,ink,'cloth',0,-.317)
-    C(l*.831+sway*.5,.632+bounce*.5+lift*.5,-.064,.178,.461+bounce-lift,.191,ink,'cloth',0,.26,-sway*2)
+  const S=window.game,v=S?.room&&S.view?rooms.local(S.room,S.view):null
+  const near=!v||(x-v.x)**2+(z-v.z)**2<67
+  const style=Math.imul(seed+37,0x9e3779b1)>>>0
+  const coats=[0xbb3951,0x6754af,white,0x253653,0x923665,0x165793,ink,gold,0x2761a0,0x116557,plum]
+  const skin=[0xe2a471,0xc28665,0x8d503c,0xf0ba8c,0x865038][style%5]
+  const coat=coats[(style>>>8)%coats.length],locks=[ink,walnut,0xc4825b,iron,0x6d4328][(style>>>15)%5]
+  const jeans=[0x13182d,0x191521,0x243854,0x252530][(style>>>6)%4]
+  const foot=seed%3?ink:cream,mode=(style>>>13)%7
+  const beat=(5.983+(style%4)*.086)*t+seed*7.165,phase=sin(beat)
+  const height=.924+(style>>>20)%16*.009,frame=.923+.039*((style>>>17)%5)
+  const sway=.071*phase,hip=height*(.86+.042*cos(beat*2)),step=.046*cos(.48*beat)
+  const E=near?G.ball:G.purl
+  function sleeve(x,y,z,a,b,c,w,col,cloth='cloth'){
+    const dx=a-x,dy=b-y,dz=c-z,h=Math.hypot(dx,dz),len=Math.hypot(h,dy)
+    const part=near?G.sleeve:G.pleat
+    part((x+a)/2,(y+b)/2,(z+c)/2,w/.14,(len+.078)/.336,w/.132,col,cloth,
+      Math.atan2(dz,dx),0,-Math.atan2(h,dy))
   }
-  T(sway,.823+bounce,0,.32*sin(beat),-.112,.072*sin(beat))
-  C(0,.277,0,.459,.625,.303,coat,'cloth')
-  E(0,.488,0,.54,.211,.313,coat,'cloth')
-  E(0,.672,-.031,.251,.347,.279,skin)
-  E(0,.739,.026,.273,.282,.312,locks,'cloth')
+  T(x,y,z,bearing+.189*sin(beat*.5))
+  shade(0,.015,0,.69,.72)
   for(let s of sides){
-    E(.054*s,.678,-.159,.026,.016,.017,ink)
-    B(.052*s,.705,-.151,.052,.009,.013,locks)
-    E(.113*s,.667,-.002,.043,.076,.037,skin)
+    const l=s*(.139+.044*sin(seed)),lift=.085*max(0,s*phase)
+    const h=.072+lift,knee=.425*height+lift*.45
+    const m=l*.8+sway*.39,a=-.106+step*s
+    G.trainer(l,h,step*s,1,1,1,foot,'cloth',s*.151)
+    if(near)G.trainer(l,h-.044,step*s,1.074,.266,1.075,cream,'cloth',s*.151)
+    sleeve(l,h,step*s,m,knee,a,.138,jeans)
+    sleeve(m,knee,a,sway+.09*s,hip,0,.179,jeans)
   }
-  E(0,.648,-.166,.046,.038,.044,skin)
-  B(0,.602,-.151,.057,.009,.012,walnut)
-  if(seed%3===2)C(0,.534,0,.301,.044,.283,seed%2?gold:cream,'cloth')
-  if(seed%3===0)E(.011,.562,.165,.309,.347,.181,locks,'cloth')
+  T(sway,hip,0,.253*phase,-.061,.057*phase)
+  E(0,.03,0,.398,.18,.272,jeans,'cloth')
+  G.outerwear(0,.272*height,0,frame,height,.97,coat,'cloth')
+  C(0,.57*height,0,.124,.149*height,.127,skin,'skin')
+  if(mode===1||mode===4){
+    E(0,.505*height,0,.285,.115,.298,mode===1?iron:coat,'cloth')
+    E(0,.386*height,.134,.306,.226,.17,mode===1?iron:coat,'cloth')
+  }
+  T(0,.713*height,-.018,-.297*phase,.114*cos(beat),-.065*phase)
+  if(near){
+    G.face(0,0,0,1.044,1.064,1.041,skin,'skin')
+    G.fringe(0,0,0,1.044,1.064,1.041,locks,'wool')
+    for(let s of sides){
+      E(.093*s,-.017,0,.042,.068,.039,skin,'skin')
+      E(.039*s,.004,-.103,.032,.014,.017,white)
+      E(.039*s,.003,-.108,.014,.013,.015,ink)
+      E(.043*s,.023,-.103,.049,.009,.013,locks)
+      if(mode===3)E(.094*s,-.051,.001,.022,.041,.021,gold,'metal')
+    }
+    E(0,-.069,-.118,.052,.01+.015*max(0,phase),.012,walnut)
+  }else{
+    E(0,0,0,.212,.266,.249,skin,'skin')
+    E(0,.056,.03,.232,.221,.251,locks,'cloth')
+  }
+  if(mode===0||mode===3||mode===5)E(.002,-.094,.103,.235,.347,.129,locks,'wool')
+  if(mode===6)E(.003,.131,.081,.147,.133,.151,locks,'wool')
+  P()
   for(let s of sides){
-    const raised=seed%3===1&&s===1||seed%6===2,angle=(raised?.78:2.283)+.427*sin(s*beat+seed)
-    T(s*.236,.46,0,-.369*s,0,-s*angle)
-    C(0,.139,0,.134,.315,.131,coat,'cloth')
-    T(0,.284,0,0,raised?-.39:-1.25,s*(raised?.41:1.05))
-    C(0,.141,0,.115,.292,.121,skin)
-    E(0,.303,0,.119,.146,.111,skin)
-    P();P()
+    const raised=mode===2||mode===4||s===1&&mode===0
+    const swing=sin(s*beat+seed)
+    const reach=s*(.266+(raised?.074:.051)+.071*swing)
+    const shoulder=.464*height,elbow=shoulder+(raised?.247:-.223)+.041*cos(beat+s)
+    const z=-.115+.065*cos(beat)
+    const wrist=elbow+(raised?.226:.128)+.067*swing
+    const a=reach+s*(raised?.061:-.09)+.073*phase,c=z-(raised?.12:.201)
+    const short=mode===1||mode===3||mode===5
+    sleeve(reach,elbow,z,s*.188*frame,shoulder,0,.157,coat)
+    E(.193*s*frame,shoulder,0,.182,.158,.169,coat,'cloth')
+    sleeve(a,wrist,c,reach,elbow,z,.108,short?skin:coat,short?'skin':'cloth')
+    T(a,wrist,c,s*.15,raised?-.45:-1.11)
+    E(0,.027,0,.099,.136,.101,skin,'skin')
+    if(near){
+      E(-s*.042,.03,-.032,.036,.072,.063,skin,'skin')
+      C(0,-.021,0,.111,.029,.118,(style>>>7)%3?rose:mint,'cloth')
+    }
+    P()
   }
   P();P()
 }
@@ -484,18 +542,8 @@ function clubFit(neon,y,Y){
   }
   for(let j=0;j<3;j++)banquette(7.117,Y,21.136+j*3.368,-Q,2.875,neon?plumLight:iron)
   for(let j=0;j<3;j++)banquette(7.117,y,2.211+j*2.333,-Q,2.146,neon?wine:ink)
-  for(let j=0;j<19;j++){
-    const upper=j>10,v=j%5
-    const cx=(j%2?1:-1)*(3.329+(j%3)*.389),cz=upper?20.648+v*1.744:4.476+v*1.976
-    dancer(neon?cx*.852:cx,upper?Y:y,cz+(neon?.326:0),(cx>0?-1.844:1.733)+.226*cos(j),j+(neon?11:4),j*.51)
-  }
 }
 function dance(t,neon,y,Y){
-  for(let j=0;j<11;j++){
-    let upper=j>5,v=upper?j-6:j
-    let a=(v%2?1:-1)*(1.496+.475*sin(j*3.87+neon*1.5))
-    dancer(a,upper?Y:y,(upper?21.738:5.108)+v*1.366,a<0?2.233:-2.091,j+(neon?32:7),t)
-  }
   if(neon){
     T(.6,y+3.348,9.516,t*.513)
     C(0,1.605,0,.034,3.21,.034,silver,'metal')

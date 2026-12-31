@@ -375,7 +375,7 @@ if(S.test&&S.query.has('photo'))S.darkroom.check=()=>{
   assert(!large&&roll.length===1&&!confirming,'keep')
   press('KeyG');assert(!S.panel&&S.goal?.name==="Vialli's",'next pin')
   S.fastTravel(target(2));S.update(.016);press('KeyE');S.update(.016)
-  assert(S.room?.name==='Sherbourne','enter flat')
+  assert(S.room?.name==='Sherbourne'&&S.first===first,'enter flat')
   press('KeyC');press('Digit0');press('Enter');S.render()
   assert(roll[1]?.subject==='Sherbourne'&&roll[0].img!==roll[1].img,'inside')
   read();assert(roll.length===2&&roll[1]?.subject==='Sherbourne','local roll')
@@ -383,7 +383,7 @@ if(S.test&&S.query.has('photo'))S.darkroom.check=()=>{
   press('Delete');press('Enter');read()
   assert(roll.length===1&&roll[0].subject==='Sherbourne','remove')
   press('KeyX');press('KeyC')
-  assert(!S.panel&&!S.photo&&S.first&&$('hud').hidden===hud&&!screen.style.transform,'restore')
+  assert(!S.panel&&!S.photo&&S.first===first&&$('hud').hidden===hud&&!screen.style.transform,'restore')
   press('KeyE');S.update(.016)
   assert(!S.room&&S.first===first,'outside')
   localStorage.removeItem(keyName);roll=null

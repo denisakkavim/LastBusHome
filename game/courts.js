@@ -11,6 +11,8 @@ const zinc=0x727c82,alloy=0xacb5b6,steel=0x45545c,ink=0x212b32,glass=0x557987,
   orange=0xce5926,lime=0x92ae35,gold=0xd6a32a,ocean=0x337984,wood=0x94633a,
   stone=0x969287,green=0x106c54,blue=0x376790,night=0x17232d
 const paint=[lime,orange,gold,orange,lime,ocean,gold,ocean,orange]
+const court=atlas.courts
+const reachOf=b=>court?court.reach[b.sher-1]:b.sher<=3?14:b.sher<=6?20:15
 const metal=(x,y,z,w,h,d,c=zinc)=>B(x,y,z,w,h,d,c,'metal')
 function feature(x,z,yaw,r,model){
   world.feature(x,z,r,lod=>{
@@ -22,7 +24,14 @@ function feature(x,z,yaw,r,model){
 // Hardstand and paving may cross it. Furniture and foliage may not.
 function fit(kind,x,z,w,d,yaw,model,h=1){
   const radius=hypot(w,d)/2
-  if(x+radius>=-1603&&x-radius<=-1577&&z+radius>=-4528&&z-radius<=-4504)return false
+  if(court?court.clear(x,z,radius):x+radius>=-1603&&x-radius<=-1577&&z+radius>=-4528&&z-radius<=-4504)return false
+  if(court){
+    const side=Math.max(w,d)
+    for(let i=-side/2;i<=side/2+.02;i+=.24){
+      const probe=world.nearestRoad(x+i*(w>=d?cos(yaw):-sin(yaw)),z+i*(w>=d?sin(yaw):cos(yaw)))
+      if(probe.road&&probe.gap+probe.road.w*.5<1.14+Math.min(w,d)*.5)return false
+    }
+  }
   // The compiler checks along a fitting's centreline. A trunk just off
   // that line can still come up through a broad bicycle shelter.
   if(w>1&&d>1&&world.trees.some(t=>{
@@ -208,7 +217,7 @@ function strip(x,z,w,d,colour=stone,y=.014){
   B(x,y-.076,z,w,.152,d,colour,'paving')
 }
 function approach(b,lod){
-  const span=b.sher<=3?14:b.sher<=6?20:15
+  const span=reachOf(b)
   const depth=span-1.42,z=-depth/2,apron=b.sher===5?25.4:30.2
   strip(0,-2.474,apron,4.981,0xa29e94,.007)
   strip(0,z,3.855,depth,0xafa99c)
@@ -402,7 +411,7 @@ function wayfinder(lod){
 }
 for(let b of atlas.buildings){
   if(!b.sher)continue
-  const reach=b.sher<=3?14:b.sher<=6?20:15
+  const reach=reachOf(b)
   const position=(u,v)=>rooms.worldPoint(b,u,v-8)
   const add=(kind,u,v,w,d,fn)=>{
     const p=position(u,v)
@@ -427,6 +436,24 @@ for(let b of atlas.buildings){
   if([1,4,7].includes(b.sher))add('hall notices',-4.159,-3.513,2.072,.286,board)
   if(b.sher===1||b.sher===3||b.sher===7)add('seat',-7.646,-4.007,2.239,.721,bench)
   if(b.sher!==1)add('low bed',-7.303,-1.003,5.935,1.116,shrub)
+}
+if(court){
+  const {p}=atlas.fit
+  const post=(label,x,y,w,d,a,fn,h)=>fit(label,...p(x,y),w,d,a,fn,h)
+  post('assembly marker',223,830,.122,.142,PI-.313,assembly,2.6)
+  post('courtyard sign',260,849,2.078,.222,PI-.795,wayfinder,2.5)
+  post('seat',248,843,2.239,.721,.486,bench,2)
+  post('low bed',247,845,5.935,1.116,.486,shrub,2)
+  post('seat',187,938,2.239,.721,-.29,bench,2)
+  const centre=court.at(0,18)
+  feature(centre.x,centre.z,court.angle,16,lod=>{
+    strip(0,0,23.881,16.769,0x94908a,-.011)
+    if(!lod)for(const k of both)B(k*11.762,.008,0,.086,.031,16.623,0xba953e,'plain')
+  })
+  for(const point of [[219,829],[229,834],[239,838],[255,842],[263,850],[278,859],[296,854],
+    [255,866],[241,798],[237,811],[225,819],[218,844],[267,812],[267,831],[202,858],[215,873],
+    [177,887],[155,899],[150,911],[161,926],[169,931],[187,940]])pointLamp(...p(...point))
+  return
 }
 fit('assembly marker',-1568.4,-4505.334,.12,.14,.791,assembly,2.563)
 fit('courtyard sign',-1520.31,-4512.803,2.078,.222,Q,wayfinder,2.447)

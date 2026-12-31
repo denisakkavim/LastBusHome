@@ -74,11 +74,12 @@ function settings(selected=0){
     ['Mouse sensitivity',(S.sensitivity||1)+'×','sensitivity',[.5,1,1.5,2]],
     ['Graphics',['Economy','Balanced','Fine'][S.detail],'detail',[0,1,2]],
     ['Frame cap',S.limit?'30':'Display','limit',[false,true]],
-    ['Weather',S.autoRain?'Automatic':'Manual','autoRain',[false,true]]
+    ['Weather',S.autoRain?'Automatic':'Manual','autoRain',[false,true]],
+    ['Resolution',S.adaptive?'Adaptive':'Fixed','adaptive',[false,true]]
   ];
   if(!S.sensitivity)S.sensitivity=1;
   S.limit=!!S.limit;
-  card('options','Pause   /   Preferences','Options','<p>Choose a setting to cycle through the options.</p>',[...rows.map(([t,v,k,set],i)=>[t,()=>{selected=i;cycle(k,set)}]),['Back',help]]);
+  card('options','Pause   /   Preferences','Options','<p>Adaptive resolution trims the picture size when play slows. Photo mode and the 30 fps cap use fixed resolution.</p>',[...rows.map(([t,v,k,set],i)=>[t,()=>{selected=i;cycle(k,set)}]),['Back',help]]);
   const btns=document.querySelectorAll('#sheet .actions button');
   for(let i=0;i<rows.length;i++){
     const x=document.createElement('span');x.textContent=rows[i][1]+'   ›';btns[i].append(x)
@@ -109,6 +110,16 @@ function footprint(b){
   shape={path,reach};
   outlines.set(b.outline,shape);
   return shape
+}
+// The point supplied by the route book is already in world coordinates.
+function insideLot(ctx,b,q){
+  if(b.outline?.length>=3){
+    ctx.save();ctx.resetTransform();
+    const hit=ctx.isPointInPath(footprint(b).path,q.x,q.z);
+    ctx.restore();return hit
+  }
+  const c=Math.cos(b.yaw),s=Math.sin(b.yaw),x=q.x-b.x,z=q.z-b.z;
+  return abs(x*c+z*s)<b.w/2&&abs(z*c-x*s)<b.d/2
 }
 function plot(ctx,o,k,rot,mini){
   const w=ctx.canvas.width,h=ctx.canvas.height,span=hypot(w,h)/(2*k);
@@ -247,5 +258,5 @@ function paint(){
     else if(S.near)$('prompt').innerHTML+=gap+'<b>F</b> Explore'
   }
 }
-S.ui={init,paint,map,card,close,panel,handle,buses,plot,help,fmt,time};
+S.ui={init,paint,map,card,close,panel,handle,buses,plot,insideLot,help,fmt,time};
 })();

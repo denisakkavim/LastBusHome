@@ -91,7 +91,8 @@ for(const o of atlas.fields){
     if(rand()>.45)continue;
     // These field polygons predate the west campus. Consume the same
     // random sample so fences elsewhere retain their original positions.
-    if(min(u,a)< -1510&&max(u,a)> -1690&&min(v,b)< -4470&&max(v,b)> -4610)continue;
+    if(atlas.courts?min(u,a)< -1660&&max(u,a)> -1935&&min(v,b)< -4215&&max(v,b)> -4540:
+      min(u,a)< -1510&&max(u,a)> -1690&&min(v,b)< -4470&&max(v,b)> -4610)continue;
     world.feature((u+a)/2,(b+v)/2,l*.5,lod=>{
       if(lod===2)return;
       T((u+a)/2,0,(b+v)/2,yaw);
@@ -106,7 +107,8 @@ for(const o of atlas.fields){
 // The Arden drive. Keep this seed separate from the farms and road graph.
 // Geometry is registered in short runs so the bends shed details behind us.
 worldArt.verges=true;
-const sherbourne=(x,z)=>x< -1510&&x> -1690&&z< -4470&&z> -4610;
+const sherbourne=(x,z)=>atlas.courts?x< -1660&&x> -1935&&z< -4215&&z> -4540:
+  x< -1510&&x> -1690&&z< -4470&&z> -4610;
 const thorn=[0x4d542a,0x5e5425,0x434622,0x5b672a,0x634723,0x71732c];
 const tips=[0x94933e,0x867331,0x955021,0xad7936,0x7d882e,0x986124];
 function spray(x,y,z,w,h,a,tip,color){

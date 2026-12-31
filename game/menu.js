@@ -45,6 +45,7 @@ function show(which='home',index=0){
       ['Sound   ·   '+Math.round(100*S.volume)+'%','Set the volume of traffic, weather and other sounds.',cycle('volume',[0,.25,.55,.8,1])],
       ['Mouse   ·   '+(S.sensitivity||1)+'×','Move the mouse to look around. No dragging needed.',cycle('sensitivity',[.5,1,1.5,2])],
       ['Frame cap   ·   '+(S.limit?'30':'Display'),'Use the lower cap for a lighter workload.',cycle('limit',[false,true])],
+      ['Resolution   ·   '+(S.adaptive?'Adaptive':'Fixed'),'Adaptive trims resolution when play slows. The 30 fps cap and photo mode always use fixed resolution.',cycle('adaptive',[false,true])],
       ['Back','Return to the title screen.',()=>show()]]
   }
   let nav=$('openingList');nav.replaceChildren();

@@ -222,8 +222,8 @@ function portrait(){
     "Vialli's":[.52,.95,2.3,.93],
     'The Library':[2.29+(atlas.central?atlas.academic.yaw:0)+(atlas.central?.library?Math.PI:0),.82,2.54,.978],
     "Kelsey's":[2.35,.97,2.24,.955],
-    'The Piazza':[2.21,1.25,2.19,.946],
-    'The Copper Rooms':[5.46,1.06,2.26,.975],
+    'The Piazza':[2.21+(atlas.piazzaPlan?atlas.academic.yaw:0),1.25,2.19,.946],
+    'The Copper Rooms':[5.46+(atlas.piazzaPlan?atlas.academic.yaw:0),1.06,2.26,.975],
     'Gourmet Food Kitchen':[3.48,1.14,2.22,.947],
     'Cathedral ruins':[2.72,.91,2.38,.97],
     'Royal Leamington Spa station':[.28,.99,2.2,.926]

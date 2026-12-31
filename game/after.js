@@ -5,10 +5,16 @@
 const S=game, {sin,cos,PI,abs,min,max,hypot,atan2}=Math;
 const {box:B,cyl:C,ball:E,sign:L}=G;
 const hall=rooms.all.find(o=>o.name==='Sherbourne');
+// Keep the 2019 scene in a single local frame. The origin is the centre
+// of Block 5, +z faces the court. Its old frame keeps legacy maps usable.
+const site=atlas.courts,angle=site?.angle||0;
+const at=site?.at||((u,v)=>({x:-1592+u,z:-4537+v}));
+const local=site?.local||((x,z)=>({u:x+1592,v:z+4537}));
+const origin=at(0,0);
 const meeting=[
-  {x:-1589,z:-4509,name:'Your friend'},
-  {x:-1517,z:-4509,name:'The path to the lake'},
-  {x:-1394,z:-4478,name:'Lakeside'}
+  {...at(3,28),name:'Your friend'},
+  {...(site?.checkpoint||{x:-1517,z:-4509}),name:'The path to the lake'},
+  {...(site?.end||{x:-1394,z:-4478}),name:'Lakeside'}
 ];
 const title='23 October 2019   /   Sherbourne';
 const note=(t,ps,actions)=>S.ui.card('after',title,t,ps.map(p=>'<p>'+p+'</p>').join(''),actions);
@@ -25,7 +31,7 @@ function offer(){
 function start(){
   S.save();
   home=Object.fromEntries(saved.map(k=>[k,S[k]]));pose={...S.p};
-  S.warp({x:-1592,z:-4507.5},-.075);
+  S.warp(at(0,29.5),angle-.075);
   Object.assign(S,{episode:true,free:true,hour:21.1,rain:.14,rainTarget:.22,autoRain:false,pitch:.176,
     take:0,canRecord:false,near:null,busGoal:null,nearCar:null,nearStop:null,until:0});
   choice=null;chapter=0;minute=0;pal=null;
@@ -43,11 +49,12 @@ function finish(result){
 }
 function next(answer){
   if(chapter===0){
-    choice=answer;pal={x:-1589,z:-4509,seed:59,phase:1,speed:0,social:true,yaw:PI/2};
+    choice=answer;pal={...at(3,28),seed:59,phase:1,speed:0,social:true,yaw:angle+PI/2};
     S.hour=21.28;S.audio?.pulse(603,635,.085,.055)
   }else S.hour=21.61;
   chapter++;S.navigate(meeting[chapter]);
-  S.yaw=atan2(S.goal.x-S.p.x,S.p.z-S.goal.z);S.pitch=-.12;
+  const target=S.path.find(q=>world.dist(S.p,q)>4)||S.goal;
+  S.yaw=atan2(target.x-S.p.x,S.p.z-target.z);S.pitch=-.12;
   S.say(chapter===1?'Walk east with your friend. Follow the gold line.':'Meet the others at Lakeside.',4)
 }
 function talk(){
@@ -83,6 +90,10 @@ function key(e){
   return !/^(Arrow.*|Key[WASDZVQ]|Shift.*|Space)$/.test(k)
 }
 function blocked(x,z,r){
+  if(site){
+    const {u,v}=local(x,z),[X,Y]=atlas.fit.inv(x,z);
+    return (v<25.2&&u> -15&&u<31)||X<186||X>326||Y<811||Y>922
+  }
   return z< -4511.8&&x< -1560||x< -1607||x> -1375||z> -4466||z< -4534
 }
 function update(dt){
@@ -102,19 +113,20 @@ function update(dt){
 function paint(){
   const near=world.dist(S.p,S.goal)<6;
   S.$('task').innerHTML='<small>SHERBOURNE   /   0'+(chapter+1)+' OF 03</small><br>'+[
-    'Meet your friend near the cordon.','Walk east together along Sherbourne Walk.','Follow the path to Lakeside.'
+    'Meet your friend near the cordon.','Walk together along Sherbourne Walk.','Follow the path to Lakeside.'
   ][chapter];
   S.$('prompt').innerHTML=near?'<b>F</b> &nbsp; '+['Talk to your friend','Check the phone','Join the others'][chapter]:''
 }
 function view(v){
   if(!S.episode)return;
   const t=minute;
-  v.lights=[[-1596,11,-4527,3.4+.28*sin(8*t)],[-1598,3,-4518,2.3],[-1588,3.1,-4509,2.3],
-    [-1517,3,-4509,2.2],[-1395,3,-4479,2],...(v.lights||[])].slice(0,12)
+  const lamp=(p,y,intensity)=>[p.x,y,p.z,intensity];
+  v.lights=[lamp(at(-4,10),11,3.4+.28*sin(8*t)),lamp(at(-6,19),3,2.3),
+    lamp(at(4,28),3.1,2.3),lamp(meeting[1],3,2.2),lamp(meeting[2],3,2),...(v.lights||[])].slice(0,12)
 }
 function pump(t){
   const red=0xb22922,metal=0x929494,ink=0x20282e,cream=0xece3cf;
-  G.push(-1599,.015,-4517,PI/2+.09);
+  G.push(-7,.015,20,PI/2+.09);
   G.shadow(0,.02,0,3.7,8.1);
   B(0,.8,0,2.36,.51,7.2,ink);
   B(0,1.67,.06,2.38,1.59,7.06,red,'lacquer');
@@ -147,26 +159,29 @@ function pump(t){
 function draw(){
   if(!S.episode)return;
   const t=minute;
-  if(S.p.x< -1510){
+  if(world.dist(S.p,origin)<110){
+    G.push(origin.x,0,origin.z,angle);
     pump(t);
-    for(const u of [-1597.82,-1595.16]){
-      B(u,11.29,-4528.764,1.53,1.98,.024,0xa1320b,'lit');
+    for(const u of [-5.82,-3.16]){
+      B(u,11.29,8.236,1.53,1.98,.024,0xa1320b,'lit');
       for(let i=0;i<7;i++){
         const h=.43+.33*sin(t*4+i)+.45*(1+sin(t*3.7+i*1.8));
-        E(u-.57+.19*i,10.36+h*.38,-4528.723,.365,h,.078,i%2?0xff6921:0xea4513,'lit',0,0,.14*sin(t*6+i))
+        E(u-.57+.19*i,10.36+h*.38,8.277,.365,h,.078,i%2?0xff6921:0xea4513,'lit',0,0,.14*sin(t*6+i))
       }
-      B(u-.43,11.25,-4528.66,.075,2.14,.052,0x2b2d30,'metal');
-      B(u,10.26,-4528.66,1.73,.119,.23,0x555356);
+      B(u-.43,11.25,8.34,.075,2.14,.052,0x2b2d30,'metal');
+      B(u,10.26,8.34,1.73,.119,.23,0x555356);
     }
-    for(let i=0;i<=6;i++){
-      C(-1604+7*i,.53,-4512.14,.077,1,.077,0x9c9b83,'metal');
-      if(i)for(let j=0;j<12;j++)B(-1604+7*(i-1)+(j+.5)*7/12,.91-.076*sin(j/12*PI),-4512.14,.589,.086,.027,j%2?0xdd4b2a:0xe0dcd1,'lamp')
+    for(let i=0;i<=(site?4:6);i++){
+      C(-12+7*i,.53,24.86,.077,1,.077,0x9c9b83,'metal');
+      if(i)for(let j=0;j<12;j++)B(-12+7*(i-1)+(j+.5)*7/12,.91-.076*sin(j/12*PI),24.86,.589,.086,.027,j%2?0xdd4b2a:0xe0dcd1,'lamp')
     }
+    G.pop()
   }
   for(let [i,a] of [meeting[0],meeting[2]].entries())if(world.dist(S.p,a)<85){
     for(let [j,[x,z,seed]] of people.entries()){
       if((!i&&pal||i)&&!j)continue;
-      x+=a.x;z+=a.z;
+      if(i){x+=a.x;z+=a.z}
+      else ({x,z}=at(x+3,z+28));
       cast.person({x,z,y:world.surface(x,z),seed:seed+9*i,phase:t+j,yaw:j?j*2.3:atan2(S.p.x-x,z-S.p.z),social:true,speed:0,rest:2},0)
     }
   }

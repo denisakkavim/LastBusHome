@@ -432,8 +432,14 @@ faculty('Warwick Business School','Warwick Business School',['WBS'],'business',1
  ['Feasibility study','The case study is a coffee cart on University Road. The model allows for bad weather but assumes the customers form an orderly queue.'],{board:'MARKETS AND STRATEGY'})
 faculty('Social Sciences','Social Sciences',['Law','Economics','PAIS'],'social',16,19,4.68,0x386674,
  ['Office hour','A queue on the landing, three paper cups balanced on the radiator. The tutor keeps coming out to apologise for the queue.'],{board:'OFFICE HOURS   •   TERM ONE'})
-faculty('Gibbet Hill','Gibbet Hill',['Life Sciences','Medical School','Biological Sciences'],'medical',16,19,5.32,0x317261,
+faculty('Gibbet Hill','Gibbet Hill',['Life Sciences',...(!atlas.fit?['Medical School']:[]),'Biological Sciences'],'medical',16,19,5.32,0x317261,
  ['The other hill','A muddy pair of trainers sits on a newspaper beside the room. Through the wall comes an impassioned defence of taking the bus just one stop.'],{board:'LIFE SCIENCES     /     MEDICINE'})
+if(atlas.buildings.some(b=>b.name==='Medical Teaching Centre')){
+  faculty('Medical Teaching Centre','Medical Teaching Centre',['MTC','WMS Reception','Medical School Reception'],'medical',16,19,5.32,0x3b6976,
+    ['Before the queue','A page of name stickers sits on the reception desk. Someone has peeled off the last blank one, written “VISITOR” and carefully stuck it to the stapler.'],{board:'OPEN DAY   /   GROUP 3'})
+  faculty('Warwick Medical School','Warwick Medical School',['WMS','Medical School'],'medical',16,19,5.32,0x436685,
+    ['Three knocks','A row of people in carefully ironed shirts waits outside. Every few minutes a bell rings and everybody moves along exactly one door.'],{board:'MOCK INTERVIEWS   /   14.00'})
+}
 faculty('University House','University House',['Westwood','Learning Grid'],'grid',16,19,5.88,navy,
  ['The all-nighter','Two people lie under a table discussing whether it counts as tomorrow yet. On the table, six highlighters arranged in order of remaining ink.'],{board:'LEARNING GRID',setback:2.3})
 faculty('Senate House','Senate House',['Student services'],'admin',16,19,4.67,plum,

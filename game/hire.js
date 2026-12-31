@@ -280,7 +280,7 @@ function arrive(skipped){
   if(skipped){t.s=t.path.length;pose(t)}
   const p=landing(t),yaw=atan2(t.goal.x-p.x,p.z-t.goal.z);
   Object.assign(S.p,{x:p.x,z:p.z,yaw,speed:0,jump:0,air:0,y:world.surface(p.x,p.z)});
-  Object.assign(S,{first:false,yaw,pitch:-.14,look:0,nearCar:null,nearStop:null,nearDoor:null});
+  Object.assign(S,{first:!!S.walkView,yaw,pitch:S.walkView?-.045:-.14,look:0,nearCar:null,nearStop:null,nearDoor:null});
   trip=null;
   // The car pulls away after the passenger has stepped onto the pavement.
   if(![...cast.traffic,...bus.cars].some(c=>overlaps(t.car,2.3,c))){

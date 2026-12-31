@@ -142,11 +142,11 @@ function jets(x,z,lod){
   }
   P()
 }
-function bench(x,z,yaw){
+function bench(x,z,yaw,floor=0){
   if(!world.furniture('lake seat',x,z,2.231,.62,yaw))return
   world.feature(x,z,2,lod=>{
     if(lod===2)return
-    T(x,0,z,yaw)
+    T(x,floor,z,yaw)
     for(let s of sides){
       B(.834*s,.206,0,.111,.438,.513,iron,'metal')
       B(.834*s,.653,.247,.071,.638,.073,iron,'metal',0,.126)
@@ -171,7 +171,13 @@ function deck(name,pier){
   const length=d+(pier?2.36:.72)
   // Leave a fan of turning space where three paths meet at the approach.
   for(const k of sides)railing(k*(w/2-.16),pier?2.93:0,0,pier?d-4.35:d-2.45)
-  if(pier)railing(0,d/2+1.059,PI/2,w-.51)
+  if(pier){
+    railing(0,d/2+1.059,PI/2,w-.51)
+    for(const side of sides){
+      const u=side*(w/2-2.18),v=2.7
+      bench(x+u*cos(yaw)-v*sin(yaw),z+u*sin(yaw)+v*cos(yaw),yaw+PI+side*.41,.111)
+    }
+  }
   world.feature(x,z,hypot(w,d)/2+1,lod=>{
     T(x,0,z,yaw)
     B(0,-.051,0,w+.054,.195,length+.022,0x4d4237,'wood')
@@ -192,6 +198,18 @@ function deck(name,pier){
         if(!lod)B(0,.128,q,.143,.179,.134,iron,'metal')
       }
       if(lod<2)for(let j=0;j<4;j++)B(0,.411+j*.168,0,.031,.025,l,zinc,'metal')
+      if(pier&&angle!==0&&lod!==2){
+        // Lifebuoy fixed inside the end rail. The front faces the approach.
+        T(-.121,0,-l*.31,-PI/2)
+        B(0,.907,.004,.11,1.724,.103,iron,'metal')
+        B(0,1.164,-.058,.961,1.182,.076,0xe5ded3,'metal')
+        L(0,1.607,-.102,.86,.188,'RESCUE  POINT',0xa92e1c,white)
+        for(let i=0;i<20;i++){
+          const a=PI*i*.1
+          B(.326*cos(a),1.053+.326*sin(a),-.155,.133,.113,.136,i%5===0?white:0xf45312,'plain',0,0,a)
+        }
+        P()
+      }
       P()
     }
     P()

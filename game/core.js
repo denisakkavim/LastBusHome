@@ -63,7 +63,7 @@ function exit(){
     if(blocked(x,z,.265,true))continue;
     Object.assign(c,{speed:0,running:false,crank:0,parked:true,brake:false,lights:false,interior:false});
     Object.assign(p,{x,z,yaw:c.yaw,speed:0,y:world.surface(x,z)});
-    S.car=null;S.first=false;S.look=0;lastRoute=-1;return
+    S.car=null;S.first=!!S.walkView;S.look=0;lastRoute=-1;return
   }
   say('Pull forwards a little. The door is blocked.')
 }
@@ -91,7 +91,7 @@ function arrive(){
     S.navigate(S.busGoal);
     if(!transfer)S.busGoal=null
   }
-  S.yaw=p.yaw;S.first=false;S.pitch=-.13;lastRoute=-1;say(c.stopName)
+  S.yaw=p.yaw;S.first=!!S.walkView;S.pitch=S.first?-.045:-.13;lastRoute=-1;say(c.stopName)
 }
 function warp(o,yaw=PI){
   S.hire?.reset();
@@ -99,12 +99,15 @@ function warp(o,yaw=PI){
   if(S.passenger){Object.assign(S.passenger,{boarded:false,waiting:false,target:null,interior:false});S.passenger=null}
   if(S.car){S.car.speed=0;S.car.parked=true;S.car.interior=false;S.car.running=false;S.car.crank=0;S.car.lights=false;S.car=null}
   Object.assign(p,{x:o.x,z:o.z,yaw,speed:0,jump:0,air:0,y:world.surface(o.x,o.z)});
-  Object.assign(S,{yaw,redraw:true,pitch:-.12,first:false,look:0});lastRoute=-1
+  Object.assign(S,{yaw,redraw:true,pitch:S.walkView?-.045:-.12,first:!!S.walkView,look:0});lastRoute=-1
 }
 function fastTravel(o){
   if(S.jobs.run)return say('Finish the delivery to fast travel');
-  const car=o===world.parked[0],square=o.name==='The Piazza',yaw=square?1.64+(atlas.piazzaPlan?atlas.academic.yaw:0):o.lines?stopView(o):o.yaw??(o.area==='Warwick'?-.2:PI);
-  const base=square?(atlas.piazzaPlan?rooms.worldPoint({...o,yaw:atlas.academic.yaw},-7.5,1):{x:o.x-8,z:o.z+1.2}):car?{x:o.x+cos(yaw)*1.66,z:o.z+sin(yaw)*1.66}:o;
+  const car=o===world.parked[0],square=o.name==='The Piazza',forecourt=square&&atlas.piazzaPlan;
+  // Stand inside the sail with the Big Screen on the right, the SU on the left,
+  // and the outside broadcast still within reach for the story.
+  const yaw=forecourt?1.38:square?1.64:o.lines?stopView(o):o.yaw??(o.area==='Warwick'?-.2:PI);
+  const base=forecourt?rooms.worldPoint(atlas.piazzaArt.rootes,-9,-22.6):square?{x:o.x-8,z:o.z+1.2}:car?{x:o.x+cos(yaw)*1.66,z:o.z+sin(yaw)*1.66}:o;
   function clear(x,z){
     if(world.blocked(x,z,.3))return false;
     for(let v of [...world.parked,...cast.traffic,...bus.cars]){
@@ -120,7 +123,8 @@ function fastTravel(o){
       const q=rooms.local(a,{x,z});
       return Math.abs(q.x)<a.w/2&&q.z>0&&q.z<a.d
     }))continue;
-    warp({x,z},yaw);S.busGoal=null;S.nearCar=S.nearStop=S.near=S.nearDoor=null;
+    warp({x,z},yaw);if(forecourt)S.pitch=.017;
+    S.busGoal=null;S.nearCar=S.nearStop=S.near=S.nearDoor=null;
     S.navigate(S.story.dest()||null);
     S.say(car?'Back at the Pixo':o.name,2);return true
   }
@@ -156,7 +160,7 @@ function key(e){
     p.jump=3.95;S.audio?.pulse(164,71,.082,.06)
   }
   if(k==='KeyI')startEngine();
-  if(k==='KeyV'){S.first=!S.first;S.pitch=S.first?-.045:-.15}
+  if(k==='KeyV'){S.first=!S.first;if(focus()===p)S.walkView=S.first;S.pitch=S.first?-.045:-.15}
   if(k==='KeyL'&&S.car){S.headlights=(S.headlights+1)%3;say(['Lights · Auto','Lights · On','Lights · Off'][S.headlights])}
   if(k==='KeyG')S.audio?.horn();
   if(k==='KeyP')$('hud').hidden=!$('hud').hidden;
@@ -234,10 +238,47 @@ function update(dt){
   if(S.goal&&S.time-lastRoute>.6||lastRoute===-1)reroute();
   if(S.episode)S.after.update(dt);else {S.story?.update(dt);S.orders?.update(dt)}S.audio?.update(dt);S.autosave?.();
 }
+// Trace the indoor camera along the actual horizontal part of the boom.
+// The halls have very low ceilings. Keep the eye below them when looking
+// down, and move over Jo's shoulder where a wall cuts the arm short.
+function roomCamera(room,yaw,pitch){
+  const C=cos(yaw),D=sin(yaw),slope=Math.tan(pitch);
+  let back=min(2.72*cos(pitch),slope<0?-.53/slope:1.17/max(.01,slope));
+  function hit(d,u){
+    const x=p.x-D*d+C*u,z=p.z+C*d+D*u,q=rooms.local(room,{x,z});
+    // Recessed doors and their lintels project beyond the collision wall.
+    if((!room.seamless&&q.z<.36)||q.z>room.d-.36||abs(q.x)>room.w/2-.36)return true;
+    return rooms.wall(room,x,z,.16,!room.seamless)||
+      (q.z<0&&world.blocked(x,z,.16,true))
+  }
+  for(let d=.14;d<back+.2;d+=.2){
+    let hi=min(d,back);
+    if(!hit(hi,0))continue;
+    let lo=max(0,d-.2);
+    for(let i=0;i<3;i++){
+      const m=(lo+hi)*.5;
+      if(hit(m,0))hi=m;else lo=m
+    }
+    back=lo;break
+  }
+  const tight=max(0,min(1,(1.75-back)*.85));
+  let side=.39*tight;
+  if(side){
+    // Keep both the endpoint and the short diagonal within the room.
+    for(let i=1;i<=6&&side;i++){
+      const t=i/6;
+      while(side&&hit(back*t,side*t))side=max(0,side-.065)
+    }
+  }
+  const x=p.x-D*back+C*side,z=p.z+C*back+D*side;
+  const q=rooms.local(room,{x,z});
+  const y=max(room.floor(q.x,q.z)+.53,p.y+min(2.24,1.71+(p.air||0)-back*slope));
+  return {x,y,z,widen:.15*tight}
+}
 function camera(){
   let a=focus(),c=S.car||S.hire?.riding,Y=S.yaw,F=S.first;
   let x=a.x,z=a.z,y=c?1.23:S.passenger?3.05:p.y+1.43;
-  let distance=F?0:c?7.85:S.passenger?13:S.room?2.72:4.48;
+  let distance=F?0:c?7.85:S.passenger?13:4.48,widen=0;
   if(F){
     if(c){
       let [w,l,h]=cast.size(c.type);
@@ -246,24 +287,27 @@ function camera(){
     }else if(S.passenger){
       x+=-.56*cos(a.yaw)+3.93*sin(a.yaw);z+=-.56*sin(a.yaw)-3.93*cos(a.yaw);y=3.48
     }else y=p.y+1.58+.026*sin(2*p.phase)*min(1,p.speed)
+  }else if(S.room){
+    ({x,y,z,widen}=roomCamera(S.room,Y,S.pitch))
   }else{
     // Entrance surrounds project forward of the building collision box.
-    if(!S.room&&a===p)for(const g of rooms.gates){
+    if(a===p)for(const g of rooms.gates){
       const d=dist(p,g);if(d>6.6)continue;
       const q=rooms.local(g,p),dot=cos(Y-g.yaw);
       if(abs(q.x)<2.9&&q.z<0&&dot>.12)distance=min(distance,max(.14,(-q.z-.44)/dot))
     }
-    for(let i=.32;i<distance;i+=.24)if(S.room?rooms.wall(S.room,x-sin(Y)*i,z+cos(Y)*i,.19,true):world.blocked(x-sin(Y)*i,z+cos(Y)*i,.22,true)){
+    for(let i=.32;i<distance;i+=.24)if(world.blocked(x-sin(Y)*i,z+cos(Y)*i,.22,true)){
       distance=max(.1,i-.33);break
     }
     let back=distance*cos(S.pitch);
     x-=sin(Y)*back;z+=cos(Y)*back;y=max(.46,y-sin(S.pitch)*distance+(c?.78:S.passenger?.91:.34))
   }
-  if(a===p)y+=p.air||0;
-  const scale=min(max(devicePixelRatio||1,S.detail===2?1.4:1),[.8,1.12,1.65][S.detail],Math.sqrt([920000,1800000,3500000][S.detail]/(innerWidth*innerHeight)));
+  if(a===p&&(!S.room||F))y+=p.air||0;
+  const baseScale=min(max(devicePixelRatio||1,S.detail===2?1.4:1),[.8,1.12,1.65][S.detail],Math.sqrt([920000,1800000,3500000][S.detail]/(innerWidth*innerHeight)));
+  const scale=resolution.scale(baseScale);
   let v={x,y,z,yaw:Y,interior:F&&a!==p,pitch:S.pitch,hour:S.hour,rain:S.rain,time:S.time,detail:S.detail,
     w:Math.round(innerWidth*scale),h:Math.round(innerHeight*scale),far:[238,332,465][S.detail],
-    fov:F?1.18:1.015+min(.14,abs(a.speed||0)*.005)};
+    fov:F?1.18:1.015+widen+min(.14,abs(a.speed||0)*.005)};
   if(c?.lights)v.headlights=[c.x,c.z,c.yaw,cast.size(c.type)[1]/2];
   if(S.hour>15.9||S.hour<8){
     let d=o=>(o[0]-x)**2+(o[2]-z)**2;
@@ -298,12 +342,55 @@ function render(){
   bus.draw(S.ctx);cast.draw(S.ctx);S.hire?.draw(S.ctx);life.draw(S);window.leam?.draw(S);window.pond?.draw(S);window.primrose?.draw(S);window.piazza?.draw(S);S.after?.draw();
   S.story?.draw();county.trains(S);window.details?.tick(S.hour)
   }
-  if(!S.menu&&a===p&&!S.portrait&&!S.first&&dist(p,v)>.52)cast.person(p,0);
+  if(!S.menu&&a===p&&!S.portrait&&!S.first&&dist(p,v)>(S.room ? .275 : .52))cast.person(p,0);
   rooms.actors(S);if(!S.episode)S.orders?.draw();window.kenilworth?.hands(S);
   S.stats=renderer.frame(v,groups,G.end());
   if(!S.menu){S.ui.paint();S.markers.paint(v);if(S.episode)S.after.paint();else {S.orders?.paint();S.cab?.paint()}S.darkroom?.paint()}S.frames++
 }
+// Only the 3D raster changes. Keep the selected scene detail, the HUD and
+// the photo canvas intact. Never infer load from the 30 fps cap or a pause.
+S.adaptive=false;
+const resolution=S.resolution=(()=>{
+  let step=0,previous,average=1000/60,slow=0,fast=0,hold=0;
+  let width,height,ratio,preset;
+  const fixed=()=>!S.adaptive||S.limit||test;
+  const suspended=()=>S.menu||S.panel||S.photo||S.portrait;
+  function pause(ms){
+    previous=undefined;average=1000/60;slow=fast=0;hold=ms
+  }
+  function observe(now){
+    if(fixed()){
+      if(previous!==undefined||step)pause(900);
+      step=0;return
+    }
+    if(preset!==S.detail||width!==innerWidth||height!==innerHeight||ratio!==devicePixelRatio){
+      width=innerWidth;height=innerHeight;ratio=devicePixelRatio;preset=S.detail;
+      step=0;pause(900)
+    }
+    if(suspended()||document.hidden||!document.hasFocus()||scrollX||scrollY||
+        window.visualViewport?.offsetLeft||window.visualViewport?.offsetTop){
+      pause(900);return
+    }
+    if(previous===undefined){previous=now;return}
+    const dt=now-previous;previous=now;
+    if(dt<=0||dt>100){pause(900);return}
+    if(hold>0){hold-=dt;return}
+    // Smooth real animation intervals independently of the simulation's
+    // clamped dt. A single streaming hitch should never resize the canvas.
+    average+=(dt-average)*(1-Math.exp(-dt/640));
+    slow=average>20.5?slow+dt:0;
+    fast=average<17.8?fast+dt:0;
+    if(step<3&&slow>=1600){step++;pause(3000)}
+    else if(step>0&&fast>=8500){step--;pause(3000)}
+  }
+  function scale(base){
+    if(!step||fixed()||suspended()||S.detail!==preset)return base;
+    return min(base,max(base*(1-.06*step),960/innerWidth,540/innerHeight))
+  }
+  return {observe,scale}
+})();
 function loop(now){
+  resolution.observe(now);
   if(S.menu&&now-last<41)return void requestAnimationFrame(loop);
   if(S.limit&&now-last<31)return void requestAnimationFrame(loop);
   const dt=min(.085,max(0,(now-last)/1000));last=now;

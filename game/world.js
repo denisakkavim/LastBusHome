@@ -181,7 +181,7 @@ for(const b of A.buildings){
 const rng=G.rand(2018);
 function plant(x,z,h){
   let seed=floor(rng()*1e9);
-  if(x> -1603&&x< -1577&&z> -4528&&z< -4504)return; // Sherbourne Block 5 forecourt
+  if(A.courts?A.courts.clear(x,z,.25):x> -1603&&x< -1577&&z> -4528&&z< -4504)return; // Sherbourne Block 5 forecourt
   if(x> -526&&x< -450&&z> -42&&z<34)return; // Victoria Park bowling greens
   // Reserve late-built river features in game/leam.js after consuming
   // the seed. An upstream map edit can change the park tree sequence.
@@ -233,6 +233,16 @@ for(const s of segments){
 }
 for(let i=parked.length-1;i>=0;i--)if(A.stops.some(p=>dist(p,parked[i])<35)||narrow(parked[i])||A.start&&dist(parked[i],A.start)<14)parked.splice(i,1);
 function narrow(p){const s=nearestRoad(p.x,p.z,false).road;return s&&s.w<=8.1&&cos(s.yaw-p.yaw)>0}
+// Two converging roads can both claim the same parking bay. Award it
+// once in road order, after seeding, so the rest of the town stays put.
+const occupied=new Map();
+let count=0;
+for(const p of parked){
+  if(at(occupied,12,p.x,p.z).some(q=>dist(p,q)<5.2))continue;
+  index(occupied,12,p.x,p.z,5.2,5.2,p);
+  parked[count++]=p;
+}
+parked.length=count;
 for(const p of parked){
   const s=nearestRoad(p.x,p.z,false).road;
   if(s)(s.bays??={})[cos(s.yaw-p.yaw)>0?-1:1]=true
@@ -291,5 +301,6 @@ function visible(view){
 window.world={furniture,fittings,addBlock,feature,nodes,route,nearest,nearestRoad,segments,surface,blocked,lights,trees,parked,fixtures,visible,cells,point,dist};
 if(window.worldArt)worldArt.decorate?.();
 A.lakes?.();
+A.northGrounds?.();
 window.primrose?.street?.();
 })();

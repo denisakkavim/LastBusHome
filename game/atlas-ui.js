@@ -19,6 +19,9 @@ const aliases={
   'WMG · International Manufacturing Centre':['wmg','imc'],
   'International Digital Laboratory':['idl','digital lab'],
   'Warwick Business School':['wbs'],
+  'Advanced Materials Manufacturing Centre':['ammc'],
+  'Materials Engineering Centre':['mec'],
+  'The Library':['library','warwick library'],
   'Maths Pond':['maths pond','zeeman pond','academic square pond'],
   'Royal Leamington Spa station':['leamington station','leam station','train station','leamington train station','leamington spa train station','royal leamington spa railway station'],
   'The Parade':['leamington spa','royal leamington spa','leamington town centre','town centre'],
@@ -26,6 +29,23 @@ const aliases={
   'Coventry railway station':['coventry train station'],
   'Kenilworth railway station':['kenilworth train station']
 };
+// Outline hits route to a playable entrance. On a residential court with
+// several exterior blocks, link all of them to the group's example flat.
+const buildingNames={
+  'Zeeman Building':'Mathematics','Mathematical Sciences':'Mathematical Sciences Building',
+  Library:'The Library',IMC:'WMG · International Manufacturing Centre',
+  'Rootes Building':'Rootes Grocery Store','Cannon Park':'Cannon Park Shopping Centre',
+  MEC:'Materials Engineering Centre',AMMC:'Advanced Materials Manufacturing Centre'
+};
+function campusLinks(){
+  const doors=new Map(atlas.pois.filter(o=>o.entry&&o.area==='Warwick').map(o=>[o.name,o]));
+  const links=[];
+  for(const b of atlas.buildings){
+    const p=doors.get(buildingNames[b.name]||b.name);
+    if(p)links.push({b,p})
+  }
+  return links
+}
 function trip(q){
   const a=S.focus(),start=bus.nearest(a.x,a.z),end=bus.nearest(q.x,q.z);
   if(!start||!end||start.name===end.name)return null;
@@ -96,7 +116,7 @@ function map(){
     <main><canvas id="plan"></canvas><div id="tools"></div><div id="key"><b>N ↑</b><span>━ U1</span> <em>━ 11</em> <span class="open"><i class="doorIcon"></i> Enter</span></div>
     <div id="pin"></div></main></div>`);
   let view={x:a.x,z:a.z},px=1.05,region='All',selected=S.goal||shift||top||pixo,drag,zoom=1,rows=[],routePreview=[],activeButton,labels=[];
-  const canvas=$('plan'),ctx=canvas.getContext('2d'),search=$('search');
+  const canvas=$('plan'),ctx=canvas.getContext('2d'),search=$('search'),links=campusLinks();
   function button(el,text,click,cls=''){
     let b=document.createElement('button');b.textContent=text;b.onclick=click;b.className=cls;el.append(b);return b
   }
@@ -241,15 +261,16 @@ function map(){
       ctx.strokeStyle='#87f2cb';ctx.lineWidth=2;ctx.stroke();
       ctx.fillStyle='#87f2cb';ctx.font='bold 12px Menlo, monospace';ctx.textBaseline='middle';ctx.fillText('H',x-3.5,y)
     }
-    if(selected&&px>=.26)label(selected,key(selected),'#ffd377',true);
-    if(px<.26){
+    const overview=px<.26&&!(region==='Warwick'&&px>.14);
+    if(selected&&!overview)label(selected,key(selected),'#ffd377',true);
+    if(overview){
       for(let [name,x,z] of districts.slice(1))label({x,z},name,'#87f2cb',true)
     }else{
       for(let p of bus.platforms)label(p,p.lines.join('·')+' '+p.name,'#86cfff');
       for(let p of atlas.pois)label(p,p.name,p.entry?'#87f2cb':'#f4ecd9');
       if(px>1.84)for(let p of streets)label(p,p.name,'#babfbb')
     }
-    if(px<.26){const [x,y]=xy(a);ctx.fillStyle='#fff5dd';ctx.beginPath();ctx.arc(x,y,5,0,2*PI);ctx.fill()}
+    if(overview){const [x,y]=xy(a);ctx.fillStyle='#fff5dd';ctx.beginPath();ctx.arc(x,y,5,0,2*PI);ctx.fill()}
   }
   canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(max(-.35,min(.35,-e.deltaY*.005))))};
   canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,ox:view.x,oz:view.z};canvas.setPointerCapture(e.pointerId)};
@@ -270,7 +291,12 @@ function map(){
     }
     const q={x:view.x+(e.offsetX-canvas.clientWidth/2)/px,z:view.z+(e.offsetY-canvas.clientHeight/2)/px};
     let p=items.reduce((p,r)=>dist(q,r)<dist(q,p)?r:p);
-    if(dist(q,p)*px<22)choose(p,false,true);
+    // Tiny door and stop icons take priority. A click further into the
+    // building selects the correct entrance even on a deeply zoomed plan.
+    const d=dist(q,p)*px;
+    const lot=px>.26&&d>8&&links.find(({b})=>U.insideLot(ctx,b,q));
+    if(lot)choose(lot.p,false,true);
+    else if(d<22)choose(p,false,true);
     else if(!world.blocked(q.x,q.z,.42))choose({...q,name:'Map pin'},false)
   };
   canvas.onpointercancel=()=>{drag=null};

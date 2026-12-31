@@ -85,11 +85,13 @@ if(game.query.has('save')){
     // old pavement. We must still be able to choose Continue and keep the tape.
     const old=atlas.pois.find(o=>o.name==='Mathematics');
     S.warp(old,1.2);
-    if(!S.save())throw Error('Pre-rebuild save failed');
+    S.key(new KeyboardEvent('keydown',{code:'KeyV'}));S.keys.clear();
+    if(!S.first||!S.save())throw Error('Pre-rebuild save failed');
+    S.key(new KeyboardEvent('keydown',{code:'KeyV'}));S.keys.clear();
     world.addBlock(old.x,old.z,13,13,0);
     if(!S.readSave()?.recovered)throw Error('Save lost after map revision');
     S.stage=0;S.jobs={};S.load();
-    if(S.stage!==4||S.jobs.pay!==27||S.car||world.dist(S.p,old)>150||world.blocked(S.p.x,S.p.z,.4))throw Error('Map relocation failed');
+    if(!S.first||S.stage!==4||S.jobs.pay!==27||S.car||world.dist(S.p,old)>150||world.blocked(S.p.x,S.p.z,.4))throw Error('Map relocation failed');
     if(!S.save()||S.readSave()?.recovered)throw Error('Repeated save relocation');
     initial();document.body.dataset.result='car, clock, rent choice, pay, scene and journal restored · resumed beside a changed footprint'
   }
@@ -400,8 +402,14 @@ if(game.query.has('after')){
     if(q.get('after')==='view')return capture();
     tap('Escape');button('Return');check(!S.episode&&S.goal===goal&&S.stage===record&&world.dist(S.p,before)<.1,'cancel');
     tap('KeyB');button('Sherbourne');button('Go to');step(3);tap('KeyF');button('phone');
-    walk(-1517,-4509);tap('KeyF');button('number');
-    walk(-1478,-4513);walk(-1414,-4497);walk(-1394,-4478);
+    const follow=()=>{
+      const route=world.route(S.p,S.goal,false);
+      check(route.length>1,'route to '+S.goal.name);
+      for(const node of route.slice(1))walk(node.x,node.z)
+    };
+    if(atlas.courts)follow();else walk(-1517,-4509);
+    tap('KeyF');button('number');
+    if(atlas.courts)follow();else{walk(-1478,-4513);walk(-1414,-4497);walk(-1394,-4478)}
     if(q.get('after')==='lake')return capture();
     tap('KeyF');button('kettle');
     check(!S.episode&&S.goal===goal&&S.stage===record&&world.dist(S.p,before)<.1&&S.hour<16,'return');

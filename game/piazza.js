@@ -129,10 +129,92 @@ panel(rootes,30,near=>{
 })
 footing(rootes,'café',-8.2,-4.16,4.21,1.71)
 
+// The old University Road angles out in front of the Union. A band of red
+// aggregate follows that line until the paving changes outside the theatre.
+// Use the same inset and scale as the survey, including the seating recess.
+if(atlas.piazzaPlan){
+  const inset=(u,v)=>{
+    const [x,z]=atlas.fit.p(588.8+u*.64/3,880+v*.64/3)
+    return {x,z,yaw:0}
+  }
+  const apron=(corners,y,color)=>{
+    const v=corners.map(c=>inset(...c)),o=v[0]
+    const radius=Math.max(...v.map(p=>world.dist(p,o)))
+    world.feature(o.x,o.z,radius,()=>{
+      for(let i=1;i<v.length-1;i++){
+        const a=v[i],b=v[i+1]
+        G.tri([o.x,y,o.z],[b.x,y,b.z],[a.x,y,a.z],color,'paving')
+      }
+    })
+  }
+  apron([[593,302],[790,295],[755,419],[542,542]],-.051,0xc9b594)
+  apron([[248,504],[397,463],[478,561],[245,613]],-.048,0xbcae9c)
+  apron([[309,348],[612,445],[594,599],[374,606],[185,395]],-.023,0xc3b093)
+  apron([[372,579],[577,574],[613,677],[392,818],[337,747]],-.031,0xb7a089)
+  apron([[510,499],[732,317],[788,425],[563,604]],-.043,0xb19b82)
+
+  const circle=inset(562,615)
+  panel(circle,13,near=>{
+    C(0,.004,0,8.01,.038,8.01,0xb9936d,'paving')
+    for(let j=0;j<42;j++){
+      const a=2*PI*j/42
+      B(6.73*sin(a),.04,-6.73*cos(a),1.018,.028,.23,cream,'stone',a)
+    }
+  })
+  // One solid per arc segment. The ends step down beside the through paths.
+  for(let j=-8;j<=7;j++){
+    const a=(j+.5)*.192
+    const segment=shift(shift(circle,0,0,a),0,-8.51)
+    if(!footing(segment,'bench',0,0,1.62,1.38))continue
+    panel(segment,2,near=>{
+      const top=.469+(abs(j+.5)<6?.305:0)
+      B(0,top/2-.049,0,1.646,top+.057,1.414,concrete,'stone')
+      B(0,top-.033,0,1.644,.107,1.456,cream,'stone')
+      if(!near)return
+      B(0,top-.137,.71,1.607,.038,.045,iron,'metal')
+      if(j%2)B(0,top-.203,.72,.626,.087,.047,warm,'lamp')
+    })
+  }
+
+  // Glazed bays where the western edge of the 20:20 site turns towards
+  // the interchange. Six shallow, weathered green roof panels carry along
+  // the foyer behind the scaffold. Keep the box-office lane in the open.
+  panel(arts,62,near=>{
+    for(let i=0;i<6;i++){
+      const x=3.4+i*5.58,z=3.32+Math.max(0,i-2)*2.19
+      const tint=[0x61908e,0x658a88,0x6a9491][i%3]
+      for(let s of sides){
+        B(x+1.394*s,15.614,z,2.93,.212,19.043,tint,'metal',0,0,-s*.29)
+        B(x+1.394*s,15.618,z-9.58,2.95,.341,.102,iron,'metal',0,0,-s*.29)
+        if(near)for(let k=0;k<3;k++){
+          const r=(k+.5)*.924
+          B(x+r*s,16.162-.294*r,z,.048,.083,18.986,0x4f7877,'metal')
+        }
+      }
+      B(x,15.036,z-9.46,5.586,.518,.239,alloy,'metal')
+      B(x,14.046,z-9.19,5.53,1.678,.172,0x4b6568,'darkglass')
+      B(x,13.137,z-9.34,5.621,.211,.178,ink,'metal')
+      if(near)for(let k=-1;k<=1;k++)B(x+1.83*k,14.116,z-9.353,.122,1.972,.125,alloy,'metal')
+      for(let k of sides){
+        B(x+2.719*k,13.98,z-9.336,.128,2.388,.166,iron,'metal')
+        beam([x+2.719*k,13.16,z-9.31],[x+2.719*k,8.77,z-3.48],.249,.169,iron)
+      }
+      B(x,12.986,z-2.69,5.588,.146,13.21,0x46565b,'metal')
+      for(let s of sides){
+        // Behind the screen a truss sits on the masonry of the upper hall.
+        B(x+2.719*s,10.765,z-3.48,.245,5.14,.294,iron,'metal')
+        beam([x+2.719*s,12.97,z-3.48],[x+2.719*s,8.3,z+3.21],.193,.21,iron)
+        B(x+2.719*s,8.34,z-.134,.23,.271,7.32,iron,'metal')
+      }
+    }
+  })
+}
+
 // The Piazza's red bands and pale aggregate seating have a common centre.
 // The chord length keeps the joints closed even in the lower-detail mesh.
 panel(shift(rootes,0,-13.5),49,near=>{
-  B(35,-.059,-5,120,.102,38.97,0xb38566,'paving')
+  if(atlas.piazzaPlan)B(3,-.059,-5,53,.102,38.97,0xb38566,'paving')
+  else B(35,-.059,-5,120,.102,38.97,0xb38566,'paving')
   B(0,-.018,0,33,.092,27.12,0xb07251,'paving')
   const n=near?40:22
   for(let r of [4.1,7.91,11.6]){
@@ -141,15 +223,15 @@ panel(shift(rootes,0,-13.5),49,near=>{
       B(sin(a)*r,.035,-cos(a)*r,(r+.14)*2*Math.tan(PI/n),.029,.266,cream,'stone',a)
     }
   }
-  for(let z of [-17.48,.48]){
+  if(!atlas.piazzaPlan)for(let z of [-17.48,.48]){
     B(44,.026,z,61,.037,.26,0xdbccab,'stone')
     B(44,.024,z-.46,61,.037,.073,iron,'metal')
   }
-  for(let i=0;i<11;i++){
+  for(let i=0;i<(atlas.piazzaPlan?3:11);i++){
     B(14+i*6,.015,-8.42,.19,.049,38.12,0xd8c8b0,'stone')
   }
   if(!near)return
-  for(let x of [-11,11,28,54,74])for(let z of [-13,9]){
+  for(let x of atlas.piazzaPlan?[-11,11,28]:[-11,11,28,54,74])for(let z of [-13,9]){
     B(x,.039,z,.423,.017,.62,0x6f6b59,'metal')
     for(let k=-3;k<=3;k++)B(x,.051,z+k*.074,.316,.012,.036,ink,'metal')
   }
@@ -179,12 +261,13 @@ for(const s of sides)for(let j=0;j<3;j++){
   footing(shift(rootes,0,0,a),'step',0,-r,1.96,2.85)
 }
 
+const crown=atlas.piazzaPlan?10.34:6.14
 // The membrane, cables and mast footings use the same local frame.
 world.feature(sail.x,sail.z,24,lod=>{
     const far=lod===2,near=lod===0
     T(sail.x,0,sail.z,sail.yaw)
     // A ruled surface between four anchors gives the Piazza its saddle silhouette.
-    const cloth=(u,v)=>[(u-.5)*28,6.14+4.32*(2*u-1)*(2*v-1)+2.41*(u-.5)**2+2.41*(v-.5)**2,(v-.5)*24]
+    const cloth=(u,v)=>[(u-.5)*28,crown+4.32*(2*u-1)*(2*v-1)+2.41*(u-.5)**2+2.41*(v-.5)**2,(v-.5)*24]
     for(const i of [0,1])for(const j of [0,1]) {
       const [x,y,z]=cloth(i,j)
       C(x,y*.5+.65,z,.26,y+1.32,.26,cream,'metal')
@@ -199,7 +282,7 @@ world.feature(sail.x,sail.z,24,lod=>{
     P()
 })
 panel(sail,24,near=>{
-  const edge=(u,v)=>[14*u,6.14+4.32*u*v+.6025*(u*u+v*v),12*v]
+  const edge=(u,v)=>[14*u,crown+4.32*u*v+.6025*(u*u+v*v),12*v]
   for(let a of sides)for(let b of sides){
     const [x,y,z]=edge(a,b)
     C(x,y+1.32,z,.395,.144,.395,iron,'metal')
@@ -711,6 +794,8 @@ add(bx,bz,turn,18,near=>{
   P()
 })
 
+atlas.piazzaPlan?.decorate?.()
+
 // Solid bases, registered once. Keep these separate from visual LOD
 // callbacks, which can execute more than once as the renderer streams.
 const anchors=atlas.fit?[
@@ -733,6 +818,9 @@ for(const [frame,x,z,angle] of anchors){
   }
 }
 for(let x of [-32.166,-24.73,-15.33,-8.252])footing(su,'column',x,-2.53,.15,.167)
+const union=atlas.buildings.find(b=>b.type==='su'),copper=union.entrances?.copper
+footing(su,'cycles',union.w/2-2.71,-3.37,2.72,1.78)
+if(copper!==undefined)for(let s of sides)footing(su,'barrier',copper+s*3.335,-2.271,3.182,.074)
 footing(arts,'hoarding',22.5,-3.5,22.5,.19)
 function footing(frame,kind,u,v,w,d){
   const {x,z}=rooms.worldPoint(frame,u,v)
@@ -758,7 +846,7 @@ if(fitted){
 
 // The six existing bays share their locations with the passenger queues.
 // Wire-edged roofs, etched bands and a map frame facing the pavement.
-for(let s of sides)for(let t of (atlas.fit?[-38,-24,-11]:atlas.interchangeBays)){
+for(let s of sides)for(let t of (atlas.fit?[-43,-30,-17]:atlas.interchangeBays)){
   // Find the actual tangent at this bay. The road bends south of the shelters.
   const aim=shift(interchange,0,t)
   const road=world.nearestRoad(aim.x,aim.z,false).road

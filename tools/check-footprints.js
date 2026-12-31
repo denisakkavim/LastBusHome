@@ -28,6 +28,11 @@ function probes(){
       return [sample(25,0),sample(18,7),sample(-19,-6),sample(-7,-6),sample(-19,6),sample(-7,6)]
     }
     const base=map()
+    ctx.save();ctx.scale(2,2)
+    check(game.ui.insideLot(ctx,corner,{x:x-19,z:z+6}),mode+' missed clickable wing')
+    check(!game.ui.insideLot(ctx,corner,{x:x-7,z:z+6}),mode+' courtyard clickable')
+    check(game.ui.insideLot(ctx,plain,{x:x+25,z}),mode+' rotated body unclickable')
+    ctx.restore()
     atlas.buildings.push(corner,plain)
     try{
       const pixels=map(),paint=pixels[0]
@@ -44,7 +49,8 @@ function probes(){
   for(const [query,destination] of [
     ['MS01','Mathematics'],['MS.01','Mathematics'],['MS02','Mathematics'],['MS.02','Mathematics'],
     ['MSB','Mathematical Sciences Building'],['WBS','Warwick Business School'],
-    ['IDL','International Digital Laboratory'],['cs','Computer Science'],['Maths Pond','Maths Pond']
+    ['IDL','International Digital Laboratory'],['MEC','Materials Engineering Centre'],
+    ['AMMC','Advanced Materials Manufacturing Centre'],['cs','Computer Science'],['Maths Pond','Maths Pond']
   ]){
     search.focus();search.value=query;search.dispatchEvent(new Event('input',{bubbles:true}))
     for(const type of ['keydown','keyup'])search.dispatchEvent(new KeyboardEvent(type,{code:'Enter',key:'Enter',bubbles:true,cancelable:true}))
@@ -52,6 +58,18 @@ function probes(){
     check(result===destination,query+' led to '+result+', expected '+destination)
     const active=document.querySelector('#results button.active')
     check(active&&active.classList.contains('doorRow')===(destination!=='Maths Pond'),query+' door availability')
+    if(query==='cs'){
+      // Selecting Computing gives a deterministic 1.51 px per game unit.
+      // Simulated mouse events have no hardware pointer for capture.
+      const plan=document.querySelector('#plan')
+      const b=atlas.buildings.find(o=>o.name==='Zeeman Building'),c=atlas.pois.find(o=>o.name===destination)
+      const offsetX=plan.clientWidth/2+(b.x-c.x)*1.51,offsetY=plan.clientHeight/2+(b.z-c.z)*1.51
+      const e={clientX:offsetX,clientY:offsetY,offsetX,offsetY}
+      check(offsetX>0&&offsetX<plan.clientWidth&&offsetY>0&&offsetY<plan.clientHeight,'Zeeman is outside the plan')
+      plan.setPointerCapture=()=>{}
+      try{plan.onpointerdown(e);plan.onpointerup(e)}finally{delete plan.setPointerCapture}
+      check(document.querySelector('#pin h2')?.textContent==='Mathematics','Clicking the Zeeman roof failed to select its door')
+    }
   }
   document.querySelector('#pin .setRoute').click()
   check(!game.panel&&game.goal===atlas.pois.find(p=>p.name==='Maths Pond')&&game.path.length,'Final pin failed to set a route')
@@ -73,4 +91,4 @@ if(run.error)throw run.error
 const passed=run.stdout.match(/data-footprints="(\d+)"/)?.[1]
 if(!passed||run.status||!run.stdout.includes('id="fault" hidden'))
   throw Error(run.stdout.match(/id="fault"[^>]*>([^<]+)/)?.[1]||run.stderr.slice(-350))
-console.log('Footprints ·',passed,'checks passed across full map, rotating minimap and nine campus searches')
+console.log('Footprints ·',passed,'checks passed across full map, rotating minimap and eleven campus searches')

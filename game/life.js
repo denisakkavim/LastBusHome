@@ -238,8 +238,17 @@ function campus(){
   }
   for(let j=0;j<7;j++){
     actor(local(su,duck-.61-j*.71,-1.71-.36*rng()),su.yaw+PI+.72*rng(),11.24+j*1.21,23.45-j*.11,{cup:j===3});
-    actor(local(su,copper+1.5+j*.69,-3.11-.41*rng()),su.yaw+PI+.91*rng(),18.48+j*.269,1.88-j*.104,{queue:true});
     actor(local(rootes,6+j*.89,-1.62-.55*rng()),rootes.yaw+PI-.31+.48*rng(),10.26+j*.62,21.51-j*.168,{cup:j===5})
+  }
+  // Curl the late arrivals away from the cycle racks, leaving a gap at
+  // the end of the barrier. The supervisor steps aside for the player.
+  actor(local(su,copper-1.26,-1.54),su.yaw+.41,18.43,2.24,{staff:true,covered:true});
+  for(let j=0;j<11;j++){
+    const front=j<3;
+    const x=copper+(front?1.66+j*.86:3.61-.15*(j-3)+.28*rng());
+    const z=-3.13-.33*rng()-(front?0:.87*(j-2));
+    actor(local(su,x,z),su.yaw+PI+(front?.75:-.46)+.49*rng(),
+      18.48+j*.267,1.98-j*.132,{queue:true})
   }
   for(const bay of bays){
     warm(bay.x,2.3,bay.z,1.05);

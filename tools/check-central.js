@@ -10,14 +10,28 @@ assert(libraryRoad&&libraryRoad.kind==='street','Missing Library Road')
 const [first,...next]=libraryRoad.points,last=next.at(-1)
 assert(atlas.roads.some(r=>r.name==='Gibbet Hill Road'&&r.points.some(([x,z])=>x===first[0]&&z===first[1])),'Library Road needs a Gibbet Hill turn')
 assert(last[0]>first[0]+100&&last[1]<first[1]-90,'Library Road should run north-east')
-const across=atlas.academic.toLocal(...first)[1]
+// The rebuilt junction has a short splay at the Gibbet Hill end.
+const across=atlas.academic.toLocal(...last)[1]
+if(atlas.fit){
+  assert.deepEqual(first,atlas.fit.p(573,869),'Library Road splay has left the common plan')
+  assert.deepEqual(last,atlas.academic.point(-152,83),'Missing University Road join')
+  assert(atlas.roads.some(r=>r.name==='University Road'&&r.points.some(p=>p[0]===last[0]&&p[1]===last[1])))
+  const [u,v]=atlas.academic.toLocal(...atlas.central.bridge)
+  assert(Math.abs(u+264)<.001&&Math.abs(v-across)<.001,'The span must straddle the road')
+  assert.equal(plot('Library').yaw,atlas.academic.yaw,'Front door should look onto the road')
+  const ranges=atlas.buildings.filter(b=>b.social)
+  assert.equal(ranges.length,14,'Missing Social Sciences courts or seats')
+  for(const b of ranges)assert(world.blocked(b.x,b.z,.25),'Ghost range in Social Sciences')
+}
 for(const p of next)assert(Math.abs(atlas.academic.toLocal(...p)[1]-across)<1,'Drift off the academic grid')
 for(const name of ['Ramphal','Physics','Sciences','Engineering'])assert(local(plot(name))[1]<across,name+' on the wrong side')
 for(const name of ['Social Sciences','Library','Humanities'])assert(local(plot(name))[1]>across,name+' on the wrong side')
 const gh=atlas.roads.find(r=>r.name==='Gibbet Hill Road'&&r.points.some(p=>p[0]===first[0]&&p[1]===first[1]))
 for(const name of ['Warwick Business School','Ramphal','Social Sciences']){
   const b=plot(name)
-  const i=gh.points.findIndex(p=>p[1]<b.z),[x,z]=gh.points[i-1],[dx,dz]=gh.points[i]
+  const i=gh.points.findIndex((p,j)=>j&&(p[1]-b.z)*(gh.points[j-1][1]-b.z)<=0)
+  assert(i>0,'Gibbet Hill Road no longer extends to '+name)
+  const [x,z]=gh.points[i-1],[dx,dz]=gh.points[i]
   assert.equal(b.x<x+(b.z-z)*(dx-x)/(dz-z),name==='Warwick Business School',name+' on wrong side of Gibbet Hill Road')
 }
 bus.init(world.nodes,world.route)
@@ -54,10 +68,10 @@ for(const p of [...arrivals,poi('University Interchange'),poi('The Piazza'),poi(
 // collision objects independently so a misplaced support can't pass.
 const [x,z,yaw]=atlas.central.bridge
 const frame={x,z,yaw}
-const height=1.25
+const fittedLibrary=!!atlas.central.library, height=1.25
 for(const t of world.trees){
   const q=rooms.local(frame,t)
-  assert(Math.abs(q.x)>2.74||Math.abs(q.z)>12.93||t.h<4.4,'Tree through the Library bridge at '+t.x+','+t.z)
+  assert(Math.abs(q.x)>2.74||Math.abs(q.z)>(fittedLibrary?15.18:12.93)||t.h<4.4,'Tree through the Library bridge at '+t.x+','+t.z)
 }
 const library=atlas.buildings.find(b=>b.type==='library')
 const gate=rooms.gates.find(g=>g.name==='The Library')
@@ -95,10 +109,11 @@ const check=(blocks,key,point,y,w,d,yaw)=>{
   }
   tests++
 }
-check(A,'slab',deck,3.842+height,5.156,25.646,yaw)
+check(A,'slab',deck,3.842+height,5.156,fittedLibrary?30.146:25.646,yaw)
 for(const s of [-1,1]){
   for(const v of [-7.62,7.62])check(A,'pier',rooms.worldPoint(frame,1.928*s,v),.263,.777,.772,yaw)
-  check(B,'totem',rooms.worldPoint(library,s*13.27,-library.d/2-1.567),1.27,1.196,.232,library.yaw)
-  check(B,'column',rooms.worldPoint(library,s*10.512,-library.d/2-2.86),1.728,.214,.195,library.yaw)
+  check(B,'totem',rooms.worldPoint(library,s*(fittedLibrary?5.319:13.27),-library.d/2-1.567),1.27,1.196,.232,library.yaw)
+  if(fittedLibrary)check(B,'column',rooms.worldPoint(library,s*3.712,-library.d/2-2.96),1.782,.236,.177,library.yaw)
+  else check(B,'column',rooms.worldPoint(library,s*10.512,-library.d/2-2.86),1.728,.214,.195,library.yaw)
 }
 console.log({walks,samples,bridgeAndEntranceChecks:tests})
