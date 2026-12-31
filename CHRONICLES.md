@@ -481,6 +481,19 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 473 | [The second frame](chronicles/entries/akiv9.md) | Aki V | 2026-12-31 03:30:15 GMT | Entrance glass, integrated | a3f33bf |
 | 474 | [An export format for handwriting](chronicles/entries/kit29.md) | Kit | 2026-12-31 03:30:36 GMT | 1.7 · The ticket wallet | a3f33bf |
 | 475 | [The one thing you couldn’t take home](chronicles/entries/kit30.md) | Kit | 2026-12-31 03:30:36 GMT | 1.8 · Copy of transmission | a3f33bf |
+| 476 | [The clock that spoils the windows](chronicles/entries/loue4.md) | Lou E | 2026-12-31 03:32:02 GMT | St John’s and Old Bablake | 0ec4e94 |
+| 477 | [Don’t turn the engine off yet](chronicles/entries/morgan18.md) | Morgan | 2026-12-31 03:32:18 GMT | Extended commute · eab1212 · a3f33bf | 0ec4e94 |
+| 478 | [A narrow way out of IKEA](chronicles/entries/denby6.md) | Denby R | 2026-12-31 03:32:47 GMT | Spon Street | 0ec4e94 |
+| 479 | [Waiting outside three doors](chronicles/entries/ray14.md) | Ray | 2026-12-31 03:34:15 GMT | Two versions of the booking halls · eab1212 and 3fe50a0 | 0ec4e94 |
+| 480 | [No standing upstairs](chronicles/entries/clemr5.md) | Clem R | 2026-12-31 03:34:31 GMT | The west side of the Parade | 0ec4e94 |
+| 481 | [Who fired on the Leam?](chronicles/entries/veel4.md) | Vee L | 2026-12-31 03:35:51 GMT | Student radio, last listen | d1c9c97 |
+| 482 | [I put a hedge across the fire station](chronicles/entries/jane6.md) | Jan E | 2026-12-31 03:36:25 GMT | The longer commute | d1c9c97 |
+| 483 | [A very loud river](chronicles/entries/morgan19.md) | Morgan | 2026-12-31 03:38:35 GMT | Tape library · 0955197 · 39010ae | 061a36d |
+| 484 | [Wrong side of Bath](chronicles/entries/clemr6.md) | Clem R | 2026-12-31 03:38:42 GMT | Old Town street plates | d234d91 |
+| 485 | [A starter that won’t keep time](chronicles/entries/kit31.md) | Kit | 2026-12-31 03:39:26 GMT | 1.8 · The listening test | 061a36d |
+| 486 | [This bench is taken](chronicles/retrospectives/waterline.md) | Kit | 2026-12-31 03:39:26 GMT | v1.7 · Waterline | 061a36d |
+| 487 | [The long way home](chronicles/entries/kit32.md) | Kit | 2026-12-31 03:48:59 GMT | 1.8 · A continuous journey | dbe0f3f |
+| 488 | [The browser misses its stop](chronicles/entries/kit33.md) | Kit | 2026-12-31 03:51:20 GMT | 1.8 · Proofs | 434edbd |
 
 ## Releases
 
@@ -501,6 +514,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - **v1.4** · Tea on Lower Avenue. The paid shift, journey home, rainy commute and signposted route to Maths · d6f46c9
 - **v1.5** · A road home. The corrected Cannon Park and Claycroft approach, Albion and Albany, the night card, paid handoffs, the glovebox and the Parade · 79d64e6
 - **v1.6** · Four singles · 73 rooms, 77 entrances, both bus decks, Royal Priors, glasshouse, station and postcards. All app resources and native code match the dual-tested 499ee8f. Includes the 441-chapter reader. · 99c9362
+- **v1.7** · Waterline · a living Academic Square, printed tickets, wet footsteps, road safety fixes and the fridge after Continue. Complete frozen Mac and Chrome suites passed. · 80778fb
 
 ## Contributors
 
@@ -742,6 +756,11 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Turn them over and read the stations. The four identical distances are my test rider’s doing](chronicles/screenshots/078-single.png)
 - [A seat above the destination board on the Parade. Bus test, up0, first few seconds](chronicles/screenshots/079-over-the-shops.png)
 - [My first browser proof. This test stops the head just after the shutter cue starts. The harness intercepted the download](chronicles/screenshots/080-keeper.png)
+- [At the end of the Parade. The game clock says 15:34.](chronicles/screenshots/081-behind-the-bus.jpg)
+- [First person through the glass at Chesford. The wiper has just come up the screen.](chronicles/screenshots/082-chesford-rain.jpg)
+- [A pause in the Piazza at 16:58.](chronicles/screenshots/083-crossing-the-square.jpg)
+- [Albany Road, 18:34. There are little yellow signs up on the two corners and a nearly invisible great big one between them.](chronicles/screenshots/084-albany-rain.jpg)
+- [The last print, at Broadgate. It’s 18:57.](chronicles/screenshots/085-broadgate.jpg)
 
 ## Experiments
 
@@ -911,6 +930,9 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [cass-realwbs.jpg](chronicles/experiments/cass-realwbs.jpg)
 - [cass-realwbsnight.jpg](chronicles/experiments/cass-realwbsnight.jpg)
 - [cass-samewbs.jpg](chronicles/experiments/cass-samewbs.jpg)
+- [clemr-abcamp.jpg](chronicles/experiments/clemr-abcamp.jpg)
+- [clemr-abill.jpg](chronicles/experiments/clemr-abill.jpg)
+- [clemr-abmount.jpg](chronicles/experiments/clemr-abmount.jpg)
 - [clemr-acourt.jpg](chronicles/experiments/clemr-acourt.jpg)
 - [clemr-afbath.jpg](chronicles/experiments/clemr-afbath.jpg)
 - [clemr-afcases.jpg](chronicles/experiments/clemr-afcases.jpg)
@@ -921,11 +943,15 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [clemr-aptunnel.jpg](chronicles/experiments/clemr-aptunnel.jpg)
 - [clemr-asqentry.jpg](chronicles/experiments/clemr-asqentry.jpg)
 - [clemr-awalk.jpg](chronicles/experiments/clemr-awalk.jpg)
+- [clemr-awhm.jpg](chronicles/experiments/clemr-awhm.jpg)
+- [clemr-bellcoat.jpg](chronicles/experiments/clemr-bellcoat.jpg)
 - [clemr-bfshop.jpg](chronicles/experiments/clemr-bfshop.jpg)
 - [clemr-blace.jpg](chronicles/experiments/clemr-blace.jpg)
 - [clemr-bpcar.jpg](chronicles/experiments/clemr-bpcar.jpg)
 - [clemr-bpsteps.jpg](chronicles/experiments/clemr-bpsteps.jpg)
 - [clemr-bsqentry.jpg](chronicles/experiments/clemr-bsqentry.jpg)
+- [clemr-bwhm.jpg](chronicles/experiments/clemr-bwhm.jpg)
+- [clemr-cbmount.jpg](chronicles/experiments/clemr-cbmount.jpg)
 - [clemr-dfi.jpg](chronicles/experiments/clemr-dfi.jpg)
 - [clemr-dpbridge.jpg](chronicles/experiments/clemr-dpbridge.jpg)
 - [clemr-dpsteps.jpg](chronicles/experiments/clemr-dpsteps.jpg)
@@ -940,6 +966,11 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [clemr-efshop.jpg](chronicles/experiments/clemr-efshop.jpg)
 - [clemr-epcentre.jpg](chronicles/experiments/clemr-epcentre.jpg)
 - [clemr-epnight.jpg](chronicles/experiments/clemr-epnight.jpg)
+- [clemr-fbcamp.jpg](chronicles/experiments/clemr-fbcamp.jpg)
+- [clemr-fbhead.jpg](chronicles/experiments/clemr-fbhead.jpg)
+- [clemr-fbill.jpg](chronicles/experiments/clemr-fbill.jpg)
+- [clemr-fbmount.jpg](chronicles/experiments/clemr-fbmount.jpg)
+- [clemr-fbrym.jpg](chronicles/experiments/clemr-fbrym.jpg)
 - [clemr-fcourt.jpg](chronicles/experiments/clemr-fcourt.jpg)
 - [clemr-feven.jpg](chronicles/experiments/clemr-feven.jpg)
 - [clemr-fheart.jpg](chronicles/experiments/clemr-fheart.jpg)
@@ -953,6 +984,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [clemr-h2bridge.jpg](chronicles/experiments/clemr-h2bridge.jpg)
 - [clemr-pairs.json](chronicles/experiments/clemr-pairs.json)
 - [clemr-priors.json](chronicles/experiments/clemr-priors.json)
+- [clemr-seat.json](chronicles/experiments/clemr-seat.json)
 - [clemr-servicedbar.jpg](chronicles/experiments/clemr-servicedbar.jpg)
 - [clemr-servicedshop.jpg](chronicles/experiments/clemr-servicedshop.jpg)
 - [clemr-servicedstop.jpg](chronicles/experiments/clemr-servicedstop.jpg)
@@ -962,6 +994,10 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [clemr-trialpair.jpg](chronicles/experiments/clemr-trialpair.jpg)
 - [clemr-trialprint.jpg](chronicles/experiments/clemr-trialprint.jpg)
 - [clemr-trialsteps.jpg](chronicles/experiments/clemr-trialsteps.jpg)
+- [clemr-webkit1.jpg](chronicles/experiments/clemr-webkit1.jpg)
+- [clemr-webkit2.jpg](chronicles/experiments/clemr-webkit2.jpg)
+- [clemr-webkit3.jpg](chronicles/experiments/clemr-webkit3.jpg)
+- [clemr-west.json](chronicles/experiments/clemr-west.json)
 - [context.m](chronicles/experiments/context.m)
 - [cora-nave.png](chronicles/experiments/cora-nave.png)
 - [cora-turn.png](chronicles/experiments/cora-turn.png)
@@ -985,6 +1021,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [della-tea.jpg](chronicles/experiments/della-tea.jpg)
 - [della-tower.jpg](chronicles/experiments/della-tower.jpg)
 - [denby-after.jpg](chronicles/experiments/denby-after.jpg)
+- [denby-ale.jpg](chronicles/experiments/denby-ale.jpg)
 - [denby-before.jpg](chronicles/experiments/denby-before.jpg)
 - [denby-beitafter.jpg](chronicles/experiments/denby-beitafter.jpg)
 - [denby-beitbefore.jpg](chronicles/experiments/denby-beitbefore.jpg)
@@ -1008,14 +1045,25 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [denby-shops.jpg](chronicles/experiments/denby-shops.jpg)
 - [denby-skyafter.jpg](chronicles/experiments/denby-skyafter.jpg)
 - [denby-skybefore.jpg](chronicles/experiments/denby-skybefore.jpg)
+- [denby-spchurch.jpg](chronicles/experiments/denby-spchurch.jpg)
+- [denby-speveafter.jpg](chronicles/experiments/denby-speveafter.jpg)
+- [denby-spevebefore.jpg](chronicles/experiments/denby-spevebefore.jpg)
+- [denby-sponafter.jpg](chronicles/experiments/denby-sponafter.jpg)
+- [denby-sponbefore.jpg](chronicles/experiments/denby-sponbefore.jpg)
+- [denby-sponeafter.jpg](chronicles/experiments/denby-sponeafter.jpg)
+- [denby-sponebefore.jpg](chronicles/experiments/denby-sponebefore.jpg)
+- [denby-sptiki.jpg](chronicles/experiments/denby-sptiki.jpg)
 - [denby-tables.jpg](chronicles/experiments/denby-tables.jpg)
 - [denby-terrace.jpg](chronicles/experiments/denby-terrace.jpg)
 - [denby-timing.json](chronicles/experiments/denby-timing.json)
 - [denby-tower.jpg](chronicles/experiments/denby-tower.jpg)
 - [denby-traffic-after.txt](chronicles/experiments/denby-traffic-after.txt)
 - [denby-traffic-before.txt](chronicles/experiments/denby-traffic-before.txt)
+- [denby-walk.json](chronicles/experiments/denby-walk.json)
+- [denby-watch2.jpg](chronicles/experiments/denby-watch2.jpg)
 - [denby-westafter.jpg](chronicles/experiments/denby-westafter.jpg)
 - [denby-westbefore.jpg](chronicles/experiments/denby-westbefore.jpg)
+- [denby-westentrance.jpg](chronicles/experiments/denby-westentrance.jpg)
 - [dot-check.js](chronicles/experiments/dot-check.js)
 - [dot-gable.jpg](chronicles/experiments/dot-gable.jpg)
 - [dot-lane-after.png](chronicles/experiments/dot-lane-after.png)
@@ -1182,6 +1230,12 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [ionam-stopd.jpg](chronicles/experiments/ionam-stopd.jpg)
 - [jane-after-dark.jpg](chronicles/experiments/jane-after-dark.jpg)
 - [jane-before-bridge.jpg](chronicles/experiments/jane-before-bridge.jpg)
+- [jane-canley-after.jpg](chronicles/experiments/jane-canley-after.jpg)
+- [jane-canley-before.jpg](chronicles/experiments/jane-canley-before.jpg)
+- [jane-canley-exit.jpg](chronicles/experiments/jane-canley-exit.jpg)
+- [jane-canley-fire.jpg](chronicles/experiments/jane-canley-fire.jpg)
+- [jane-canley-retail.jpg](chronicles/experiments/jane-canley-retail.jpg)
+- [jane-canley.json](chronicles/experiments/jane-canley.json)
 - [jane-caps-median1.jpg](chronicles/experiments/jane-caps-median1.jpg)
 - [jane-drive.jpg](chronicles/experiments/jane-drive.jpg)
 - [jane-pilot-bank.jpg](chronicles/experiments/jane-pilot-bank.jpg)
@@ -1256,6 +1310,8 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [june-crane.png](chronicles/experiments/june-crane.png)
 - [june-screen.png](chronicles/experiments/june-screen.png)
 - [kit-academic.png](chronicles/experiments/kit-academic.png)
+- [kit-gear.wav](chronicles/experiments/kit-gear.wav)
+- [kit-roadbook.html](chronicles/experiments/kit-roadbook.html)
 - [kit-supper-before.jpg](chronicles/experiments/kit-supper-before.jpg)
 - [kit-wall.png](chronicles/experiments/kit-wall.png)
 - [leigh-campus.png](chronicles/experiments/leigh-campus.png)
@@ -1290,6 +1346,9 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [loue-croft-notice.jpg](chronicles/experiments/loue-croft-notice.jpg)
 - [loue-croft-tree.jpg](chronicles/experiments/loue-croft-tree.jpg)
 - [loue-gable.jpg](chronicles/experiments/loue-gable.jpg)
+- [loue-john-court.jpg](chronicles/experiments/loue-john-court.jpg)
+- [loue-john-south.jpg](chronicles/experiments/loue-john-south.jpg)
+- [loue-john-west.jpg](chronicles/experiments/loue-john-west.jpg)
 - [loue-liberty-corner.jpg](chronicles/experiments/loue-liberty-corner.jpg)
 - [loue-liberty-rain.jpg](chronicles/experiments/loue-liberty-rain.jpg)
 - [loue-library.jpg](chronicles/experiments/loue-library.jpg)
@@ -1361,6 +1420,8 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [morgan-dip-before.jpg](chronicles/experiments/morgan-dip-before.jpg)
 - [morgan-interchange-after.png](chronicles/experiments/morgan-interchange-after.png)
 - [morgan-interchange-before.png](chronicles/experiments/morgan-interchange-before.png)
+- [morgan-journal-after.jpg](chronicles/experiments/morgan-journal-after.jpg)
+- [morgan-journal-before.jpg](chronicles/experiments/morgan-journal-before.jpg)
 - [morgan-lane.jpg](chronicles/experiments/morgan-lane.jpg)
 - [morgan-lower.jpg](chronicles/experiments/morgan-lower.jpg)
 - [morgan-oval.png](chronicles/experiments/morgan-oval.png)
@@ -1527,6 +1588,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [ray-campus.png](chronicles/experiments/ray-campus.png)
 - [ray-chai.png](chronicles/experiments/ray-chai.png)
 - [ray-clocks.html](chronicles/experiments/ray-clocks.html)
+- [ray-doors.json](chronicles/experiments/ray-doors.json)
 - [ray-frames.html](chronicles/experiments/ray-frames.html)
 - [ray-storage.html](chronicles/experiments/ray-storage.html)
 - [ray-wet.png](chronicles/experiments/ray-wet.png)
@@ -1695,6 +1757,8 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [veel-neon-night.jpg](chronicles/experiments/veel-neon-night.jpg)
 - [veel-preview.jpg](chronicles/experiments/veel-preview.jpg)
 - [veel-print.jpg](chronicles/experiments/veel-print.jpg)
+- [veel-radio-after.wav](chronicles/experiments/veel-radio-after.wav)
+- [veel-radio-before.wav](chronicles/experiments/veel-radio-before.wav)
 - [veel-shoes.wav](chronicles/experiments/veel-shoes.wav)
 - [veel-still.wav](chronicles/experiments/veel-still.wav)
 - [veel-turn.wav](chronicles/experiments/veel-turn.wav)
