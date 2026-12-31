@@ -30,6 +30,8 @@ Every ZIP is unpacked into a separate scratch directory inside `.work/`. Only af
 shasum -a 256 -c 'Last Bus Home 1.0 - SHA256.txt'
 ```
 
+If the current branch has advanced since testing, run `tools/package v1.2` with the appropriate annotated release tag. The app version and every launch file must still match that snapshot.
+
 Nothing is published. The Studio archive includes release source and the full recorded diary. Its START HERE file names the original source revision. The Git repository, scratch files, local settings and earlier app snapshots stay behind. A recipient can rebuild from the extracted source using [MAC.md](MAC.md). To package their own changes, they need a Git checkout with their own committed source.
 
 A person who wants to carry on from their own game can export a [journey file](PORTABLE.md) in Settings. The three archives leave personal saves and photos on the original device.

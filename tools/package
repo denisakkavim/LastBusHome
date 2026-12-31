@@ -103,7 +103,15 @@ function assemble(root,work,revision){
 function main(){
   const root=path.resolve(__dirname,'..')
   requireOK(fs.existsSync(path.join(root,'.git')),'Run tools/package from a local Git checkout with a committed release.')
-  const revision=run(root,'git','rev-parse','--verify','HEAD')
+  const tag=process.argv[2]
+  requireOK(process.argv.length<=3&&(!tag||/^v\d+(?:\.\d+)*$/.test(tag)),'Usage: tools/package [vVERSION]')
+  const ref=tag?'refs/tags/'+tag:'HEAD'
+  if(tag){
+    requireOK(run(root,'git','cat-file','-t',ref)==='tag','Expected an annotated local release tag')
+    const version=run(path.join(root,app),'plutil','-extract','CFBundleShortVersionString','raw','Contents/Info.plist')
+    requireOK('v'+version===tag,'Release tag and installed app version disagree')
+  }
+  const revision=run(root,'git','rev-parse','--verify',ref+'^{commit}')
   const scratch=path.join(root,'.work')
   fs.mkdirSync(scratch,{recursive:true})
   requireOK(fs.lstatSync(scratch).isDirectory(),'Expected .work to be a local directory')
