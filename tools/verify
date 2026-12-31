@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p .work/qa
-for check in atlas atlas-world rooms theatres buildings figures nameplates pond piazza south leam cast driving bus tour hire; do
+for check in atlas atlas-world rooms theatres primrose colly buildings figures nameplates pond central lakes piazza south leam cast driving bus priority tour hire; do
   echo "Testing $check"
   if ! node "tools/check-$check.js" --commute --bays >".work/qa/$check.txt" 2>&1; then
     tail -50 ".work/qa/$check.txt"; exit 1

@@ -5,7 +5,7 @@
 const S=game,{PI,cos,sin,hypot,atan2,sqrt,abs,max,min,round,floor}=Math
 const pub="Kelsey's", spoons='The Benjamin Satchwell'
 const copper='The Copper Rooms', duck='The Dirty Duck'
-const venues=['Smack','Neon',pub,'Shades',copper,duck]
+const venues=S.story.afterDark
 const printTrail=['Coventry railway station','Pool Meadow','FarGo Village']
 const find=name=>atlas.pois.find(p=>p.name===name)
 const room=name=>rooms.all.find(a=>a.name===name)
@@ -57,7 +57,7 @@ function guide(){
     ['Look for a wallet just inside the station in Coventry.','Try the lost property hatch inside Pool Meadow.','Ask the printmaker at FarGo about the negatives.','The print is safe with Mina.'][photo],printTrail[photo])
   let near=next(venues,night)
   option('Night card  ·  '+night.length+' / '+venues.length,'Night card',
-    'Between 7 pm and 3 am press F outside each of the six venues and punch the card. Before 7 pm you can wait there for dusk.'+progress(venues,night),near)
+    'Between 7 pm and 3 am press F outside each venue and punch the card. Before 7 pm you can wait there for dusk.'+progress(venues,night),near)
   if(S.cab)items.push(['Meter & Meteor  ·  H',()=>S.cab.open()])
   if(window.housing)items.push([window.housing.status?.()||'House hunt',()=>window.housing.open()])
   if(S.darkroom)items.push(['Photo album',()=>S.darkroom.album()])

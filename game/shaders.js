@@ -602,8 +602,11 @@ void main(){
       if(sq>729.||bulbs[i].w==0.)continue;
       float localFade=1.-smoothstep(361.,729.,sq);
       vec3 tint=mix(vec3(1.,.606,.257),vec3(.98,.75,.51),inside);
+      // Negative W opts a fixture into a club colour wash. The magnitude
+      // remains its luminous power. No rapid change in exposure or strobe.
+      if(bulbs[i].w<0.)tint=mix(vec3(.041,.312,1.42),vec3(1.27,.037,.614),.5+.5*sin(env.w*.65+float(i)*1.74));
       vec3 ldir=b*inversesqrt(max(.0001,sq));
-      float fall=localFade*bulbs[i].w/(1.+sq*(i>=12?.376:mix(.076,.165,inside)));
+      float fall=localFade*abs(bulbs[i].w)/(1.+sq*(i>=12?.376:mix(.076,.165,inside)));
       float shade=mix(.421+.579*smoothstep(.0,.8,ldir.y),1.,inside);
       pools+=tint*fall*shade*max(0.,dot(ldir,n));
       if(mat==22||mat==23||mat==6||mat==14||mat==15){

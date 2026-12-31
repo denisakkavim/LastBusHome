@@ -1,0 +1,104 @@
+// Use the same map, doors, signs and kerbs as the launcher.
+'use strict'
+const assert=require('node:assert/strict')
+require('./test-world')
+const poi=name=>atlas.pois.find(p=>p.name===name)
+const plot=name=>atlas.buildings.find(b=>b.name===name)
+const local=b=>atlas.academic.toLocal(b.x,b.z)
+const libraryRoad=atlas.roads.find(r=>r.name==='Library Road')
+assert(libraryRoad&&libraryRoad.kind==='street','Missing Library Road')
+const [first,...next]=libraryRoad.points,last=next.at(-1)
+assert(atlas.roads.some(r=>r.name==='Gibbet Hill Road'&&r.points.some(([x,z])=>x===first[0]&&z===first[1])),'Library Road needs a Gibbet Hill turn')
+assert(last[0]>first[0]+100&&last[1]<first[1]-90,'Library Road should run north-east')
+const across=atlas.academic.toLocal(...first)[1]
+for(const p of next)assert(Math.abs(atlas.academic.toLocal(...p)[1]-across)<1,'Drift off the academic grid')
+for(const name of ['Ramphal','Physics','Sciences','Engineering'])assert(local(plot(name))[1]<across,name+' on the wrong side')
+for(const name of ['Social Sciences','Library','Humanities'])assert(local(plot(name))[1]>across,name+' on the wrong side')
+const gh=atlas.roads.find(r=>r.name==='Gibbet Hill Road'&&r.points.some(p=>p[0]===first[0]&&p[1]===first[1]))
+for(const name of ['Warwick Business School','Ramphal','Social Sciences']){
+  const b=plot(name)
+  const i=gh.points.findIndex(p=>p[1]<b.z),[x,z]=gh.points[i-1],[dx,dz]=gh.points[i]
+  assert.equal(b.x<x+(b.z-z)*(dx-x)/(dz-z),name==='Warwick Business School',name+' on wrong side of Gibbet Hill Road')
+}
+bus.init(world.nodes,world.route)
+const arrivals=bus.platforms.filter(p=>p.name==='University Interchange')
+assert(arrivals.length,'No bus arrival point')
+const places=['Physics','Engineering','Sciences','The Library','Mathematics','Humanities',
+  'Warwick Business School','Social Sciences','Senate House','The Piazza','The Oculus',
+  'WMG · International Manufacturing Centre','Ramphal','Computer Science','Maths Pond','Mathematical Sciences Building']
+let samples=0,walks=0
+for(const p of [...arrivals,poi('University Interchange'),poi('The Piazza'),poi('The Library')]){
+  for(const name of places){
+    if(p===poi(name))continue
+    const goal=poi(name),nodes=world.route(p,goal,false)
+    assert(nodes.length,'Missing route to '+name)
+    if(p.name==='University Interchange'&&name==='The Library'){
+      for(let i=1;i<nodes.length;i++){
+        const edge=nodes[i-1].edges.find(e=>e.to===nodes[i])
+        assert.equal(edge.road.kind,'path','The Interchange route follows a traffic lane')
+      }
+    }
+    const points=[p,...nodes,goal]
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],steps=Math.max(1,Math.ceil(world.dist(a,b)*10))
+      for(let j=0;j<=steps;j++){
+        const t=j/steps,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t
+        assert(!world.blocked(x,z,.32),'On foot from '+p.name+' to '+name+' at '+x+', '+z)
+        samples++
+      }
+    }
+    walks++
+  }
+}
+// Mona's deck test. Inspect actual rendered instance transforms and
+// collision objects independently so a misplaced support can't pass.
+const [x,z,yaw]=atlas.central.bridge
+const frame={x,z,yaw}
+const height=1.25
+for(const t of world.trees){
+  const q=rooms.local(frame,t)
+  assert(Math.abs(q.x)>2.74||Math.abs(q.z)>12.93||t.h<4.4,'Tree through the Library bridge at '+t.x+','+t.z)
+}
+const library=atlas.buildings.find(b=>b.type==='library')
+const gate=rooms.gates.find(g=>g.name==='The Library')
+const deck=rooms.worldPoint(frame,0,0)
+assert(world.dist(gate,rooms.worldPoint(library,0,-library.d/2-1.8))<.001)
+assert.equal(gate.yaw,library.yaw)
+const blocks=b=>{
+  const key=Math.floor(b.x/58)*10000+Math.floor(b.z/58)
+  const out=[]
+  for(const model of world.cells.get(key).models){
+    G.begin();model(0)
+    const arr=G.end().box||[]
+    for(let i=0;i<arr.length;i+=16){
+      const mm=arr.slice(i,i+16)
+      out.push({x:mm[12],y:mm[13],z:mm[14],yaw:Math.atan2(mm[2],mm[0]),w:Math.hypot(mm[0],mm[2]),h:mm[5],d:Math.hypot(mm[8],mm[10])})
+    }
+  }
+  return out
+}
+const A=blocks(frame),B=blocks(rooms.worldPoint(library,0,-library.d/2))
+let tests=0
+const check=(blocks,key,point,y,w,d,yaw)=>{
+  const match=blocks.find(o=>world.dist(o,point)<.001&&Math.abs(o.y-y)<.001&&Math.abs(o.w-w)<.001&&Math.abs(o.d-d)<.001&&Math.abs(Math.sin(o.yaw-yaw))<.001)
+  assert(match,'No mesh for '+key)
+  if(key==='slab'){
+    const underside=match.y-match.h/2
+    assert(underside>4.22)
+    console.log('Deck underside',underside)
+  }else{
+    const f=world.fittings.find(f=>f.kind===key&&world.dist(f,point)<.001&&Math.abs(f.w*2-w)<.001&&Math.abs(f.d*2-d)<.001&&Math.abs(Math.sin(f.yaw-yaw))<.001)
+    assert(f,'No matching fitting for '+key+' at '+JSON.stringify(point))
+    assert(world.blocked(point.x,point.z,.2),'Ghost fitting '+key)
+    const gap=world.nearestRoad(point.x,point.z,false).gap
+    assert(gap>Math.max(w,d)/2,'Road struck by '+key)
+  }
+  tests++
+}
+check(A,'slab',deck,3.842+height,5.156,25.646,yaw)
+for(const s of [-1,1]){
+  for(const v of [-7.62,7.62])check(A,'pier',rooms.worldPoint(frame,1.928*s,v),.263,.777,.772,yaw)
+  check(B,'totem',rooms.worldPoint(library,s*13.27,-library.d/2-1.567),1.27,1.196,.232,library.yaw)
+  check(B,'column',rooms.worldPoint(library,s*10.512,-library.d/2-2.86),1.728,.214,.195,library.yaw)
+}
+console.log({walks,samples,bridgeAndEntranceChecks:tests})

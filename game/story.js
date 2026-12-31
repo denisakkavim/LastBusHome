@@ -67,12 +67,13 @@ const story=[
       '“Just the quiet bit.”'),
    answers:()=>options('Stay a little longer')}
 ];
-const afterDark=['Smack','Neon',"Kelsey's",'Shades','The Copper Rooms','The Dirty Duck'];
+const afterDark=['Smack','Neon',"Kelsey's",'Shades','The Copper Rooms','The Dirty Duck','Kasbah'];
 const notes={
   Smack:'A queue forming in two directions. Somebody is trying to negotiate the return of a coat with a photo of a similar coat.',
   Neon:'The ink on your wrist is still legible in the light above the door. Your last bus has stopped being a realistic proposition.',
   "Vialli's":'The walk home, measured in chips. The bag will be empty by the railway bridge.',
   "Kelsey's":'For sale on the noticeboard, one graduation gown. “Used once. Hope that’s it.”',
+  Kasbah:'The queue turns the corner. A lad in front is trying to get everyone to call it the Colly. He has been in Coventry for three weeks.',
   Shades:'Down this end of town you can hear the railway long before you see it. A cab waits with its engine running.',
   'The Dirty Duck':'You can identify six different societies by the backs of their hoodies. A seventh has had a spelling accident.',
   'The Copper Rooms':'Somebody’s drawn a circle in biro on the back of a receipt and put everybody’s initials round the edge.',
@@ -151,7 +152,7 @@ function journal(){
   const scene=current(),loc=dest();
   let head=scene?body('<strong>'+scene.task+'</strong> '+(loc?.name||''),'On foot, hold Space near the gold marker to record. F opens the scene.'):S.stage>=story.length?body('The broadcast is complete.'):body('You’re off the clock.');
   if(S.journal.length)head+=body('Open a recording and mark up to three favourites to put in the final edit.');
-  let content=head+'<div class="journalRows"></div><p>'+S.discovered.length+' of '+atlas.pois.length+' places &nbsp; · &nbsp; '+(S.jobs.stamps?.length||0)+' of 6 night stamps &nbsp; · &nbsp; £'+(S.jobs.pay||0)+' earned</p>'+
+  let content=head+'<div class="journalRows"></div><p>'+S.discovered.length+' of '+atlas.pois.length+' places &nbsp; · &nbsp; '+(S.jobs.stamps?.length||0)+' of '+afterDark.length+' night stamps &nbsp; · &nbsp; £'+(S.jobs.pay||0)+' earned</p>'+
     '<p>Take deliveries from Vialli’s, the Dirty Duck or Gourmet Food Kitchen. Collect stamps after 7 pm outside '+afterDark.join(', ')+'. Use F at a place.</p>';
   const actions=[['Close'],['Map',S.ui.map],['Find the Pixo',()=>S.navigate(world.parked[0])]];
   if(scene)actions.push(['Follow story',resume],['Free roam',free]);
@@ -219,7 +220,7 @@ function portrait(){
   const shots={
     'Royal Pump Rooms':[1.86,1.25,2.09,.859],
     "Vialli's":[.52,.95,2.3,.93],
-    'The Library':[2.29+(atlas.central?atlas.academic.yaw:0),.82,2.54,.978],
+    'The Library':[2.29+(atlas.central?atlas.academic.yaw:0)+(atlas.central?.library?Math.PI:0),.82,2.54,.978],
     "Kelsey's":[2.35,.97,2.24,.955],
     'The Piazza':[2.21,1.25,2.19,.946],
     'The Copper Rooms':[5.46,1.06,2.26,.975],
@@ -290,5 +291,5 @@ function paint(){
   mark.innerHTML='<span>'+(target===q&&s.who?s.who:target.name||'Pixo')+' · '+S.ui.fmt(world.dist(marker,S.focus()))+'</span><i></i>'
 }
 function init(){if(!S.free&&dest())S.navigate(dest())}
-S.story={init,update,draw,paint,journal,free,resume,current,dest,here,interact:interaction,story}
+S.story={afterDark,init,update,draw,paint,journal,free,resume,current,dest,here,interact:interaction,story}
 })();

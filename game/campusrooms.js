@@ -291,10 +291,13 @@ function stair(x,z){
 const pillars=[-1,1].flatMap(s=>[[s*1.398,9.13,.149,8.95],[s*1.99,10,1.985,.32],[s*9.46,10,3.08,.32],
   [5.5+s*3.611,13.27,.624,.611],[5.5+s*3.611,17.38,.624,.611],[s*8.198,6.34,2.56,2.034],
   [-5.5+s*4.815,14.91,.89,6.28],[-5.5+s*3.68,13.08,1.392,1.392],[-5.5+s*3.68,16.62,1.392,1.392]])
+const unionLot=atlas.buildings.find(b=>b.type==='su')
+const doorway=(lot,u,gap)=>({...rooms.worldPoint(lot,u,-lot.d/2-gap),yaw:lot.yaw})
+const unionDoor=(key,gap=1.5)=>doorway(unionLot,unionLot.entrances[key],gap)
 rooms.add({
-  name:'Students’ Union',x:-1074,z:-4331.8,yaw:0,w:22,d:22,seamless:false,door:2.84,
+  name:'Students’ Union',...unionDoor('main',1.3),w:22,d:22,seamless:false,door:2.84,
   aliases:['Warwick SU','The Dirty Duck','The Copper Rooms','The Bread Oven','POP!'],
-  anchors:[{x:-1030,z:-4332,yaw:0,name:'The Copper Rooms'},{x:-1065.39,z:-4332,yaw:0,name:'The Dirty Duck'}],
+  anchors:[{...unionDoor('copper'),name:'The Copper Rooms'},{...unionDoor('duck'),name:'The Dirty Duck'}],
   draw:atrium,animate:party,floor:stair,sound:'cafe',
   blocks:[...pillars,[0,13.654,2.826,.383],[0,17.987,.49,8.046],[7.793,1.381,5.122,1.788],
     [-5.5,20.689,9.812,2.477],[5.5,20.534,9.226,2.901]],
@@ -396,8 +399,11 @@ function library(){
   poster(-9.849,8.266,q,'24 / 7','QUIET STUDY',plum,su)
   poster(9.849,3.31,-q,'GET STARTED','FLOOR 1',plum,cyan,true)
 }
+// Walk through the same front shown by the lot, including the covered apron.
+const libraryLot=atlas.buildings.find(b=>b.type==='library')
 rooms.add({
-  name:'The Library',x:-1077,z:-4436.2,yaw:PI,w:20,d:19,door:2.84,seamless:false,draw:library,sound:'quiet',
+  name:'The Library',...rooms.worldPoint(libraryLot,0,-libraryLot.d/2-1.8),yaw:libraryLot.yaw,
+  w:20,d:19,door:2.84,seamless:false,draw:library,sound:'quiet',
   aliases:['Short Loan','Library Coffee Bar'],
   blocks:[[-6.221,4.419,7.566,2.096],[5.923,4.293,4.249,.148],[6.46,7.612,5.201,.984],
     ...Array.from({length:6},(_,j)=>[(j-2.5)*1.479,4.092,.254,1.334]),
@@ -544,7 +550,7 @@ function arts(){
   student(-4.121,18.854,952,2.846)
 }
 rooms.add({
-  name:'Warwick Arts Centre',x:-1068,z:-4367.1,yaw:PI,w:20,d:26,door:2.84,seamless:false,
+  name:'Warwick Arts Centre',...doorway(atlas.buildings.find(b=>b.type==='arts'),-5,1.4),w:20,d:26,door:2.84,seamless:false,
   draw:arts,sound:'hall',aliases:['Box Office','Butterworth Hall'],
   blocks:[[-6.344,4.646,6.17,.896],[0,23,19.861,6],
     ...sides.flatMap(s=>[[s*6.022,6.886,7.919,.661],[s*2.221,7.981,.185,1.579],

@@ -524,6 +524,7 @@ function dance(t,neon,y,Y){
   }
 }
 
+rooms.dancer=dancer // Shared with the Kasbah, across town.
 club(true)
 club(false)
 })()

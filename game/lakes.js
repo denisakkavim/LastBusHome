@@ -11,13 +11,13 @@ function move(b,x,z,w,d,h,yaw=0){
 function wing(source,seed,...p){
   A.buildings.push(move({...source,seed},...p))
 }
-const rad=move(find('Radcliffe'),-1272,-4413,52,21,10,PI-.19)
+const rad=move(find('Radcliffe'),-1261,-4350,52,21,10,-.19)
 const slate=move(find('The Slate'),-1366,-4411.6,40,21,6)
 const scarman=move(find('Scarman'),-1419,-4617,63,29,10,PI-.27)
 move(find('Heronbank'),-1408,-4346,41,17,10,-PI/4)
 move(find('Heronbank',1),-1445,-4309,44,17,10,-PI/4)
 wing(scarman,3321,-1471,-4595,33,18,10,PI-.72)
-wing(rad,3322,-1281,-4439,23,12,10,PI-.19)
+wing(rad,3322,-1303,-4358,29,14,10,1.01)
 wing(find('Lakeside'),3323,-1459,-4469,43,17,9,-.27)
 wing(find('Lakeside'),3324,-1510,-4426,44,17,9,PI/4)
 wing(find('Lakeside'),3325,-1544,-4388,42,17,9,PI/4)
@@ -39,7 +39,7 @@ const path=(name,points,width=3)=>A.roads.push({name,points,width,kind:'path'})
 A.roads.find(r=>r.name==='Heron Walk').points=[[-1353,-4272],[-1390,-4291],[-1442,-4343]]
 path('Heronbank',[[-1423.5,-4361.5],[-1416,-4354]],2.4)
 path('Heronbank',[[-1460.5,-4324.5],[-1453,-4317]],2.4)
-path('Lakeside terrace',[[-1435,-4450],[-1394,-4452],[-1365,-4453],[-1353,-4457],[-1332,-4451],[-1331,-4391]])
+path('Lakeside terrace',[[-1435,-4450],[-1394,-4452],[-1365,-4453],[-1353,-4457],[-1335,-4451],[-1331,-4391]])
 path('Lakeside reception',[[-1435,-4450],[-1422,-4453],[-1422,-4479],[-1414,-4497]])
 
 Object.assign(A.pois.find(p=>p.name==='Campus lakes'),{x:-1394,z:-4452,yaw:PI-.85})
@@ -75,7 +75,7 @@ window.building=(b,lod)=>{
     return
   }
   if(b!==slate)return previouslyBuilt(b,lod)
-  T(b.x,0,b.z,0)
+  T(b.x,0,b.z,b.yaw)
   B(0,.19,0,40,.53,21,iron,'metal')
   B(0,2.85,.88,39.63,4.84,18.98,0x475862,'darkglass')
   B(0,5.93,-.97,41.91,.32,23.13,iron,'metal')
@@ -125,8 +125,8 @@ window.building=(b,lod)=>{
 }
 
 // Low basin aerator. The water shader breaks each parabolic fan into droplets.
-function jets(lod){
-  T(-1386,0,-4434,0)
+function jets(x,z,lod){
+  T(x,0,z,0)
   C(0,.023,0,.733,.125,.733,iron,'metal')
   const strands=[28,17,9][lod],steps=[11,7,4][lod]
   for(let j=0;j<strands;j++){
@@ -156,11 +156,60 @@ function bench(x,z,yaw){
     P()
   })
 }
+// The crossing and viewing platform borrow the collision surface of their
+// path. Follow the endpoints of the entire path even if it has a midpoint.
+function deck(name,pier){
+  const r=A.roads.find(s=>s.name===name)
+  if(!r)return
+  const [x0,z0]=r.points[0],[x1,z1]=r.points[r.points.length-1]
+  const x=(x0+x1)/2,z=(z0+z1)/2,w=r.width,d=hypot(x1-x0,z1-z0)
+  const yaw=atan2(x0-x1,z1-z0),rails=[]
+  function railing(u,v,angle,l){
+    const X=x+u*cos(yaw)-v*sin(yaw),Z=z+u*sin(yaw)+v*cos(yaw)
+    if(world.furniture('lake handrail',X,Z,.139,l,yaw+angle))rails.push([u,v,angle,l])
+  }
+  const length=d+(pier?2.36:.72)
+  // Leave a fan of turning space where three paths meet at the approach.
+  for(const k of sides)railing(k*(w/2-.16),pier?2.93:0,0,pier?d-4.35:d-2.45)
+  if(pier)railing(0,d/2+1.059,PI/2,w-.51)
+  world.feature(x,z,hypot(w,d)/2+1,lod=>{
+    T(x,0,z,yaw)
+    B(0,-.051,0,w+.054,.195,length+.022,0x4d4237,'wood')
+    if(lod===2)B(0,.057,0,w,.031,length+.012,0x986d45,'wood')
+    else{
+      const n=Math.ceil(length/.241),span=length/n
+      for(let j=0;j<n;j++)B(0,.062,(j+.5-n/2)*span,w,.029,span-.014,
+        [0x8e6b4b,0x916745,0x977151,0x86603f,0x94704a][j%5],'wood')
+    }
+    for(const [u,v,angle,l] of rails){
+      T(u,0,v,angle)
+      const bays=Math.ceil(l/1.83)
+      B(0,1.113,0,.123,.083,l,honey,'wood')
+      B(0,.223,0,.061,.111,l,0x6b513c,'wood')
+      for(let j=0;j<=bays;j++){
+        const q=(j/bays-.5)*l
+        B(0,.614,q,.124,1.089,.116,0x866340,'wood')
+        if(!lod)B(0,.128,q,.143,.179,.134,iron,'metal')
+      }
+      if(lod<2)for(let j=0;j<4;j++)B(0,.411+j*.168,0,.031,.025,l,zinc,'metal')
+      P()
+    }
+    P()
+  })
+}
 A.lakes=()=>{
-  world.feature(-1386,-4434,6,jets)
-  for(const p of [[-1387,-4449.4,PI-.39],[-1402,-4448.8,PI-.6],[-1473,-4362,PI-.8],[-1411,-4378,-.88]])bench(...p)
+  const p=A.fit?.p
+  const [x,z]=p?p(470,829):[-1386,-4434]
+  world.feature(x,z,6,lod=>jets(x,z,lod))
+  const seats=p?[[...p(430,834),PI-.42],[...p(360,933),PI-.83],[...p(325,972),-.67],[...p(313,1010),-.35]]:
+    [[-1387,-4449.4,PI-.39],[-1402,-4448.8,PI-.6],[-1473,-4362,PI-.8],[-1411,-4378,-.88]]
+  for(const args of seats)bench(...args)
+  deck('Heron footbridge',false)
+  deck('Lake jetty',true)
   // Low path lights trace the first dark bend back to campus.
-  for(const [x,z] of [[-1412,-4454],[-1380,-4455],[-1334,-4430],[-1335,-4395],[-1408,-4382],[-1434,-4347],[-1464,-4325]]){
+  const lamps=p?[[427,836],[404,866],[359,920],[378,939],[356,961],[344,980],[310,1014]].map(q=>p(...q)):
+    [[-1412,-4454],[-1380,-4455],[-1334,-4430],[-1335,-4395],[-1408,-4382],[-1434,-4347],[-1464,-4325]]
+  for(const [x,z] of lamps){
     if(!world.furniture('lake light',x,z,.163,.163))continue
     world.lights.push([x,.764,z,.72])
     world.feature(x,z,1,lod=>{

@@ -262,7 +262,46 @@ function faculty(plot,name,aliases,kind,w,d,h,c,note,opts={}){
         }
         notices(s*4.86,d-.219,0,c)
       }
-      if(kind==='prototype'){
+      if(kind==='press'||kind==='mugs'||kind==='imaging'){
+        // The east-WMG corridor has one tabletop stop in each room.
+        table(0,11.32,3.22,1.38,kind==='press'?al:ash)
+        const title=kind==='press'?'STEEL    /    PRESSINGS':kind==='mugs'?'MEC    /    NEW ARRIVALS':'IINM    /    IMAGES'
+        B(0,.686,10.613,2.813,.316,.086,c)
+        L(0,.684,10.567,2.604,.221,title,c,ivory)
+        if(kind==='press'){
+          for(const s of side){
+            T(s*.772,.957,11.292,0)
+            B(0,.001,0,1.198,.062,.746,0x962d28,'metal')
+            for(const j of side){
+              B(j*.491,.124,0,.131,.345,.687,0xa52221,'metal',0,0,.19*j)
+              for(let i=0;i<4;i++)C(.119*i,.067,.252*j,.052,.022,.052,al,'metal')
+            }
+            for(let j=-2;j<=2;j++)B(j*.133,.048,0,.041,.085,.781,0xac2c23,'metal')
+            P()
+          }
+        }else if(kind==='mugs'){
+          B(.74,1.112,11.41,1.058,.395,.693,0xb1894d,'wood')
+          B(.74,1.316,11.41,1.056,.023,.122,0xe3bd82)
+          for(let j=0;j<12;j++){
+            const x=.25*j%1-1.225,z=10.974+.31*Math.floor(j/4)
+            C(x,1.039,z,.168,.244,.168,j%2?ivory:teal,'stone')
+            C(x,1.163,z,.138,.008,.138,ink)
+            C(x+.113,1.049,z,.043,.134,.043,al,'metal')
+            for(const s of side)B(x+.074,1.051+s*.065,z,.11,.022,.024,al)
+          }
+          B(.042,.936,11.032,.513,.027,.424,ivory)
+          for(let i=0;i<12;i++)B(.042,.951,10.87+i*.029,.409,.009,.011,navy)
+        }else for(const s of side){
+          B(s*.72,1.492,11.377,1.266,1.14,.062,ink)
+          B(s*.72,1.492,11.334,1.181,1.057,.062,al,'metal')
+          for(let j=0;j<13;j++)for(let k=0;k<10;k++){
+            const c=[0x899385,0xb8ada1,0xe7e2d0,0xc6c4ba,0x637677][Math.floor((1+sin((k+3*j)*s*.393)) *2.495)]
+            B(s*.72+.089*(j-6),1.024+.103*k,11.297,.091,.106,.014,c)
+          }
+          B(s*.72+.37,1.054,11.28,.328,.018,.017,ink)
+        }
+        boards(0,d-.25,0,0x29473e,opts.board)
+      }else if(kind==='prototype'){
         // Student demonstrator and parts bench, a fictional exhibit for
         // the sound walk. The model and print head run in room space.
         table(0,11.3,2.84,1.42,ash)
@@ -329,6 +368,7 @@ function faculty(plot,name,aliases,kind,w,d,h,c,note,opts={}){
     }
   }else{
     for(let s of side)for(let j=0;j<4;j++)add(4.16*s,4.17+j*3.44,4.54,2)
+    if(['press','mugs','imaging'].includes(kind))add(0,11.32,3.22,1.38)
     if(kind==='prototype'){
       add(0,11.3,2.84,1.42)
       animated.push(t=>{
@@ -370,6 +410,12 @@ faculty('International Digital Laboratory','International Digital Laboratory',['
  ['After the demo','Someone is trying to use the last of the catering vouchers to prop up a projector. The skyline on the monitor is Coventry, with every traffic light on green.'])
 faculty('IIPSI','IIPSI',['Product Innovation','International Institute for Product and Service Innovation','WMG IIPSI'],'prototype',16,19,5.65,0x336270,
  ['A noise from the boot','The print head chatters back and forth. Someone’s measured a broken parcel shelf clip from a Pixo and made a bright red replacement. “Is it yours?” asks the demonstrator. “Because the person who lent it to us has gone home on the bus.”'],{board:'POLYMER TOOLING    /    PROTOTYPES'})
+faculty('AMMC','Advanced Materials Manufacturing Centre',['AMMC','Steel research','WMG AMMC'],'press',15.6,18,5.6,0x28477b,
+ ['The heavy one','Two small pressings, both painted pillar-box red. You weigh them in your hands. A lad in safety specs asks if you can tell the newer one by feel. You shake them both. Neither rattles. Neither, then, is from your car.'],{board:'SHEET STEEL     /     MATERIAL TRIALS'})
+faculty('MEC','Materials Engineering Centre',['MEC','WMG MEC'],'mugs',16,19,6.5,0x16536e,
+ ['A new name on the door','The first box through the door contains forty mugs wrapped in newspaper. The lab manager is reading last Tuesday’s crossword aloud, one clue at a time.'],{board:'MATERIALS     /     TERM ONE'})
+faculty('IINM','IINM',['International Institute for Nanocomposites Manufacturing','WMG IINM'],'imaging',16,19,6.4,0x265469,
+ ['The second postcard','Pinned above the printer are two photographs of exactly the same piece of plastic. In one, it looks like a postage stamp. In the other, the Malvern Hills. A fingernail taps the little scale bar.'],{board:'IINM     /     IMAGING'})
 faculty('Physics','Physics',['Science Concourse','PLT','Physical Sciences'],'physics',18,21,9.3,0x205480,
  ['Fifteen pendulums','For a second they all swing together. A moment later each bob appears to be following a different tune. A student holds her breath until they line up again.'])
 faculty('Engineering','Engineering',['School of Engineering','Science Concourse'],'engine',18,21,10.7,0xa6482e,

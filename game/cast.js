@@ -1385,11 +1385,21 @@ function pose(c,dt) {
   c.steer=clamp(rate*.31,-.5,.5);c.roll=clamp(rate*c.speed*.009,-.06,.06);
 }
 function blockDistance(v){return v.setback}
-function allowed(c,remaining) {
+function allowed(c,remaining,nearby) {
   const {e,next}=c,v=e.b;
   if(e.ring||(!v.signal&&!v.ring&&v.cars.length<=2))return true;
   if(remaining<v.setback+1.75&&!c.arrival)c.arrival=clock;
   if(v.signal && window.signal(v.n,e.yaw,hourNow)!=='green')return false;
+  // Bus drivers follow a separate timetable and never bid for v.owner.
+  // A side road must still see the bus before its nose reaches the turn.
+  // Hold at the give-way line until the rear has cleared, never in the turn.
+  if(remaining<45)for(const b of nearby){
+    if(b.type!=='bus'||abs(cos(b.yaw-e.yaw))>.86)continue;
+    const x=v.x-b.x,z=v.z-b.z,fx=sin(b.yaw),fz=-cos(b.yaw);
+    const along=x*fx+z*fz;
+    if(along< -6.4||along>6.4+3.25*b.speed)continue;
+    if(abs(x*fz-z*fx)<5.5)return false;
+  }
   // At the give-way line, circulating traffic has priority.
   if(v.ring){
     for(const o of traffic){
@@ -1421,7 +1431,7 @@ function motor(c,dt,ctx) {
   // time spent waiting for a crossing. A fixed timer can expire mid-turn.
   if(e.a.owner===c&&c.s<blockDistance(e.a))e.a.until=clock+.42;
   if(e.b.owner===c&&line<0)e.b.until=clock+.42;
-  if(c.s<c.cut&&line>=-.09&&line<122&&!allowed(c,remaining)){
+  if(c.s<c.cut&&line>=-.09&&line<122&&!allowed(c,remaining,ctx.nearby)){
     target=Math.min(target,sqrt(7.6*Math.max(0,line)));
     clearance=Math.max(0,line);
     if(line<.19)target=0;

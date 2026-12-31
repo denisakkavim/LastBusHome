@@ -405,7 +405,30 @@ add(-967,-4364.5,PI,33,near=>{
 
 // The Library. Retain the original window grid and add a finer, recessed
 // layer of transoms, colour variation, blinds and an illuminated coffee bar.
-add(-1077,-4438,PI,44,near=>{
+const library=atlas.buildings.find(b=>b.type==='library')
+const face={...rooms.worldPoint(library,0,-library.d/2),yaw:library.yaw}
+// The usual wide sign texture squeezes a single capital into a hairline.
+// Set the tall purple blades in raised lettering, using a 6 × 8 grid.
+const letters={
+  L:[[0,8,0,0,6,0]],
+  I:[[1,8,5,8],[3,8,3,0],[1,0,5,0]],
+  B:[[0,4,4,4,5.3,5,5.3,7,4,8,0,8,0,0,4.3,0,5.7,1,5.7,3,4,4]],
+  R:[[0,0,0,8,4.3,8,5.5,7,5.5,5,4.3,4,0,4],[3,4,5.8,0]],
+  A:[[0,0,3,8,6,0],[1,2.5,5,2.5]],
+  Y:[[0,8,3,4,6,8],[3,4,3,0]]
+}
+function blade(x){
+  let y=14.287
+  for(let glyph of 'LIBRARY'){
+    for(let line of letters[glyph])for(let i=2;i<line.length;i+=2){
+      const u=line[i-2],v=line[i-1],a=line[i],b=line[i+1]
+      B(x+(6-a-u)*.0625,y+(v+b-8)*.0625,-.817,
+        hypot(a-u,b-v)*.125+.087,.146,.094,white,'metal',0,0,atan2(b-v,u-a))
+    }
+    y-=1.523
+  }
+}
+add(face.x,face.z,face.yaw,44,near=>{
   B(0,20.231,-.338,67.384,1.169,.222,concrete,'stone')
   B(0,19.675,-.433,67.478,.196,.483,cream,'stone')
   for(const s of sides){
@@ -415,7 +438,7 @@ add(-1077,-4438,PI,44,near=>{
       B(s*37.321,2.688+i*4.06,-.535,1.359,.119,.226,ink,'metal')
     }
     B(s*32.637,9.695,-.611,1.692,11.62,.324,plum,'metal')
-    if(near)for(let j=0;j<7;j++)L(s*32.637,14.287-j*1.523,-.816,1.373,1.521,'LIBRARY'[j],plum,white)
+    if(near)blade(s*32.637)
   }
   const rng=G.rand(1824)
   for(let i=0;i<5;i++){
@@ -457,9 +480,20 @@ add(-1077,-4438,PI,44,near=>{
   }
 })
 
-// 25.5 m physical span in the compressed game. Same landing height as
-// Vera's south door at Physics. Players and routes stay at ground level.
-add(-1104,-4488.75,0,16,near=>{
+// The 25.5 m span has local +Z facing the Library. Each pier and its
+// collision shape share this road frame. The path stays at ground level.
+const [bx,bz,turn]=atlas.central?.bridge||[-1104,-4488.75,0]
+const bridge={x:bx,z:bz,yaw:turn}
+const spans=atlas.central?.bridge?[-7.62,7.62]:[-6,7.62]
+// In the revised plan a double-decker can pass beneath. Lift the slab
+// with its rails and landings, lengthen just the two pairs of supports.
+const lift=atlas.central?.bridge?1.25:0
+add(bx,bz,turn,16,near=>{
+  for(let s of sides)for(let z of spans){
+    B(s*1.928,1.838+lift/2,z,.571,3.681+lift,.591,concrete,'stone')
+    B(s*1.928,.263,z,.777,.538,.772,iron,'metal')
+  }
+  T(0,lift,0)
   B(0,3.842,0,5.156,.501,25.646,concrete,'stone')
   B(0,4.047,0,4.913,.09,25.477,0xb0a599,'paving')
   for(let s of sides){
@@ -470,11 +504,10 @@ add(-1104,-4488.75,0,16,near=>{
     for(let j=-6;j<=6;j++){
       B(s*2.53,4.653,j*1.956,.125,1.1,.134,cream,'metal')
     }
-    for(let z of [-6,7.62]){
-      B(s*1.928,1.838,z,.571,3.681,.591,concrete,'stone')
-      B(s*1.928,.263,z,.777,.538,.772,iron,'metal')
-    }
     if(near){
+      // The old trough for services runs under the outside of the deck.
+      B(s*2.316,3.526,0,.129,.16,25.39,iron,'metal')
+      for(let i=-4;i<=4;i++)B(s*2.316,3.517,i*2.644,.196,.184,.074,alloy,'metal')
       T(s*2.615,4.682,1.751,s*PI/2)
       B(0,0,0,1.151,.709,.054,white,'metal')
       L(0,-.186,-.049,1.093,.181,'NO SMOKING',white,0xbd383a)
@@ -484,12 +517,25 @@ add(-1104,-4488.75,0,16,near=>{
       P()
     }
   }
-  for(let z of [-6,7.62])B(0,3.477,z,4.751,.321,.783,concrete,'stone')
+  for(let z of spans)B(0,3.477,z,4.751,.321,.783,concrete,'stone')
   for(let z of [-9,-3,3,9])B(0,3.539,z,2.268,.081,.21,warm,'lamp')
   T(0,4.099,12.332,0)
   B(0,1.573,0,5.16,3.336,.66,iron,'metal')
   doubleDoors(0,-.43,4.683)
   L(0,3.18,-.429,4.814,.51,'LIBRARY',plum,cream)
+  P()
+  if(atlas.central?.bridge){
+    T(0,4.099,-12.332,PI)
+    B(0,1.568,.078,6.418,3.916,.967,ink,'metal')
+    doubleDoors(0,-.51,4.718)
+    for(let s of sides){
+      B(s*2.759,1.445,-.511,.682,2.832,.075,glass,'glass')
+      B(s*2.759,1.362,-.586,.736,.072,.119,alloy,'metal')
+    }
+    B(0,3.248,-.471,5.168,.562,.231,plum)
+    L(0,3.248,-.6,4.862,.476,'SCIENCE CONCOURSE',plum,cream)
+    P()
+  }
   P()
 })
 
@@ -498,14 +544,18 @@ add(-1104,-4488.75,0,16,near=>{
 for(let x of atlas.piazzaBenches)for(let z of [-4359,-4341])world.furniture('bench',x,z,3.1,.76)
 for(let x of [-32.166,-24.73,-15.33,-8.252])world.furniture('column',-1054+x,-4333.03,.15,.167)
 world.furniture('hoarding',-1095.5,-4365,22.5,.19)
+function footing(frame,kind,u,v,w,d){
+  const {x,z}=rooms.worldPoint(frame,u,v)
+  world.furniture(kind,x,z,w,d,frame.yaw)
+}
 for(let s of sides){
   for(let t of sides)world.furniture('column',-1054+s*14,-4349.5+t*12,.52,.52)
   world.furniture('column',-1068+s*4.34,-4367.317,.2,.2)
   world.furniture('wall',-967+s*18.78,-4363.793,10.86,1.282)
   for(let x of [5.61,11.48])world.furniture('column',-967+s*x,-4363.324,.661,.717)
-  for(let z of [-6,7.62])world.furniture('pier',-1104+s*1.928,-4488.75+z,.777,.772)
-  world.furniture('totem',-1077+s*13.27,-4436.433,1.196,.232)
-  world.furniture('column',-1077+s*10.512,-4435.14,.24,.22)
+  for(let z of spans)footing(bridge,'pier',s*1.928,z,.777,.772)
+  footing(face,'totem',s*13.27,-1.567,1.196,.232)
+  footing(face,'column',s*10.512,-2.86,.214,.195)
 }
 
 // The six existing bays share their locations with the passenger queues.

@@ -17,7 +17,7 @@ window.makeSquare=function(A,lot,road,path,point){
   function roads(westGate){
     road('University Road',[westGate.e,[-1196,-4571],[-1135,-4571],g(-145,-38)],8)
     road('Academic Loop Road',[g(-145,-38),g(-104,-45),g(-89,-45),g(-74,-45),g(-30,-46),g(20,-38),g(49,-22),g(67,-6),g(87,22),g(97,60),g(93,94),g(65,131)],6)
-    road('University Road',[g(20,-38),[-1007,-4753]],7)
+    road('University Road',[g(20,-38),g(5,-103)],7)
   }
   function walks(){
     // The frontages of Computing and Maths share a broad, pedestrian-only walk.
@@ -32,7 +32,11 @@ window.makeSquare=function(A,lot,road,path,point){
     way('Academic Square',[[-76,38],[-76,54],[-76,75],[-44,75],[-31,75],[13,75],[13,50],[13,38]],4.2)
     path('Library Road approach',[[-1014,-4522],[-1014,-4542],g(-110,69)],5)
     path('Digital Laboratory',[[-962,-4522],g(-84,111),g(-84,82),g(-76,75)],4.2)
-    path('Academic Loop',[g(13,75),g(22,81),g(24,98),g(65,131)],3.8)
+    // The western flank of MEC looks down the path from the water.
+    way('Academic Loop',[[13,75],[27,75],[29,89],[29,97.5],[29,113],[29,121],[39.03,122.254],[53,124],[65,131]],3.8)
+    way('Materials Walk',[[27,75],[50,75],[50,54],[50,20],[67,-6]],3.5)
+    way('Foundry Walk',[[-84,111],[-69,119],[-39,113],[-19,113],[0,114],[29,113]],3.5)
+    way('Foundry Walk',[[-69,119],[-55,135],[-44,144],[-33.107,157.314],[-26,166],[-16,193]],3)
   }
   function water(){
     // The 2024 plan shows a thin sheet of water against IDL with a long,
@@ -49,7 +53,7 @@ window.makeSquare=function(A,lot,road,path,point){
   function pins(){
     point('Mathematics',...g(0,33))
     point('Computer Science',...g(-55,35))
-    point('Maths Pond',...g(-44,75),'water')
+    point('Maths Pond',...g(-44,74),'water')
     A.pois.find(p=>p.name==='Maths Pond').yaw=yaw+.412
     point('Academic Square',...g(-31,38),'garden')
     A.pois.find(p=>p.name==='Academic Square').yaw=yaw+1.32
@@ -59,6 +63,12 @@ window.makeSquare=function(A,lot,road,path,point){
     academic('campus','IMC',-110,18,52,80,14)
     academic('campus','International Digital Laboratory',-31,93.5,90,31,13,N)
     academic('campus','IIPSI',36,50,40,20,15,W)
+    academic('campus','MEC',51.5,97.5,36,39,13.25,W)
+    academic('campus','IINM',70,54,27,33,10.5,W)
+    academic('campus','Phytobiology Facility',24.3,139.2,39,17,11,-yaw)
+    academic('campus','AMMC',-14.4,144.7,57,19,11.5,.262-yaw+S)
+    academic('campus','Riley Court',57.5,-60.9,46,26,11,.48+S)
+    academic('campus','DAC site',117,9,36,20,2,S)
   }
   return {g,roads,walks,water,departments,pins,industry}
 }

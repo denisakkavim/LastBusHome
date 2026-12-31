@@ -23,6 +23,10 @@ function reroute(){
   lastRoute=S.time
 }
 function area(o){
+  if(atlas.fit){
+    const [x,y]=atlas.fit.inv(o.x,o.z);
+    if(x>88&&x<926&&y>164&&y<1230||x>823&&x<1200&&y>=1200&&y<1410)return 'University of Warwick'
+  }
   if(o.z> -660)return 'Royal Leamington Spa';
   if(o.z> -1900)return 'Warwickshire';
   if(o.z> -3000&&o.x<-570)return 'Kenilworth';

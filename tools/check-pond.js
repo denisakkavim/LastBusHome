@@ -33,7 +33,8 @@ const ray=[pond.x+7*Math.sin(pond.yaw),pond.z-7*Math.cos(pond.yaw)]
 assert(world.blocked(...ray,.26),'Pond should be visible immediately on arrival')
 assert(!blocked(25,-19)&&blocked(37,3)&&blocked(31,24),'Zeeman return should follow clipped outline')
 assert(!blocked(-31,14),'Path underneath the high link')
-const approaches=[zeeman,msb,dcs,imc,idl,iipsi,pond,place('Academic Square')]
+const approaches=[zeeman,msb,dcs,imc,idl,iipsi,pond,place('Academic Square'),
+  room('IINM'),room('Advanced Materials Manufacturing Centre'),room('Materials Engineering Centre')]
 let samples=0
 for(const p of approaches){
   const route=world.route(library,p,false)
