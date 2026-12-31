@@ -93,7 +93,9 @@ const G=window.G={
   panel(x,y,z,w,h,col,material,yaw,pitch,roll){
     put('sign',transform(x,y,z,yaw,pitch,roll),w,h,1,col,material)
   },
+  labelRequests:0,
   sign(x,y,z,w,h,text,bg,fg,yaw=0){
+    ++G.labelRequests;
     const key=text+'|'+bg+'|'+fg;
     if(!keys.has(key)&&labels.length<labelCapacity){
       keys.set(key,labels.length);labels.push([String(text),rgb(bg),rgb(fg)])

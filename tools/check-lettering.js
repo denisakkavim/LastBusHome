@@ -9,18 +9,22 @@ cast.init(atlas,world.nodes);
 bus.init(world.nodes,world.route);
 life.init();
 
-let signs=0;
+let signs=0,panels=0;
 function check(where,draw){
+  const requested=G.labelRequests,seen=signs;
   G.begin();draw();
   const {sign}=G.end();
-  if(!sign)return;
+  if(!sign)return assert.equal(G.labelRequests,requested,'Lost all signs at '+where);
   for(let i=15;i<sign.length;i+=16){
     // G.sign records a plain panel if it cannot allocate a lettering slot.
     const packed=sign[i],index=Math.floor(packed/32);
-    assert.equal(packed%32,18,where+' has a blank sign after '+G.labels.length+' labels');
+    // A non-lettered panel can be wood, glass or plain. Look for the
+    // sign material, then reconcile the count with actual G.sign calls.
+    if(packed%32!==18){panels++;continue}
     assert(G.labels[index]&&index<G.labelCapacity,where+' has an invalid lettering index '+index);
     signs++
   }
+  assert.equal(signs-seen,G.labelRequests-requested,where+' lost lettering after '+G.labels.length+' labels');
 }
 for(const level of [0,1,2])for(const cell of world.cells.values()){
   check('Cell '+cell.x+', '+cell.z,()=>{for(const draw of cell.models)draw(level)})
@@ -35,6 +39,7 @@ for(const vehicle of [...world.parked,...bus.cars]){
 }
 const view=rooms.worldPoint(atlas.piazzaArt.rootes,0,-19.5),before=signs;
 for(let i=0;i<112;i++)check('Big Screen',()=>piazza.draw({view,time:i/4}));
+assert(panels>0,'Missing architectural panels');
 assert(signs>before,'Missing Big Screen lettering');
 assert(signs>0&&outdoors>0&&indoors>0,'Missing outdoor or interior lettering');
 console.log(signs+' labelled surfaces, '+outdoors+' outdoor and '+indoors+' additional indoor labels.');
@@ -50,3 +55,5 @@ const first=G.labels.length;
 for(let i=first;i<G.labelCapacity;i++)assert.equal(sample(i),32*i+18);
 assert.equal(sample(G.labelCapacity),0,'Overwriting a previously used tile');
 assert.equal(sample(first),32*first+18,'Lost a cached label');
+
+assert.throws(()=>check('overflow',()=>G.sign(0,1,0,1,1,'overflow check',0,0xffffff)),/lost lettering/);
