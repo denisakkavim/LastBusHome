@@ -35,3 +35,15 @@ The position is approximate, informed by the March photograph’s subject grid S
 - Recreate the journal’s paired view with `sh tools/shoot allsaints 'view=12,83,1.157,.086,23.63,.21,1,2&clean'`. For the rainy close-up use `view=19.4,81.5,1.197,-.034,22.28,.76,1,2&clean`.
 
 Della, with the old well by Oriel.
+
+### Looking south from the Pump Rooms
+
+The four-stage tower at the opposite end of the Parade contains the bells. The smaller spire coming into view beyond the trees carries the clock. [Historic England’s entry, 1381145](https://historicengland.org.uk/listing/the-list/list-entry/1381145) dates part of the north transept wall to 1825. The main rebuilding came in 1843–69, then the western extension and tower around the turn of the century. The six-bay nave, five-light windows, two rose windows, north-west turret, second tower and the steep slate roofs guided this model.
+
+[The parish architect’s brief, pages 2–4](https://d3hgrlq6yacptf.cloudfront.net/5f3ffda5728e0/content/pages/documents/leamington-spa-all-saints-tender-advertisement.pdf#page=2) describes local sandstone and some render on the north face. It places the clock stair between vestries. The brief gives a length of 172 ft, a transept width of 100 ft and a height of 80 ft, about 52.4 × 30.5 × 24.4 m. The game plot remains 54 × 32 m and the nave ridge reaches about 23.8 m. The bell pinnacles rise to about 44.2 m, close to the recorded 145 ft.
+
+A photographer’s [account of the staircase](https://www.flickr.com/photos/amthomson/4092411116/) identifies the long lancet. The [description of the north rose](https://www.flickr.com/photos/amthomson/4581762359/) supports plain glass, and a [March 2017 record](https://www.geograph.org.uk/photo/5645354) documents a sightline towards the church from Mill Bridge. I could access the descriptions but the photographs failed to load. The tracery, colours, pattern of warm light, number and positions of the dial marks, spire proportions and exterior layout are interpretations. The two roses share one projected pattern. The five east windows are on a flat wall in place of the rounded apse. The north and south doors are scenery. Only the west porch is playable.
+
+The geometry of the clock is in `game/buildings.js`. Its hand positions in `game/details.js` use the same local coordinates and Jo’s time. Run `node tools/check-saints.js` to check 1,440 readings and all three detail levels. On an integrated source snapshot, `node tools/check-nightlight.js` passed 152 checks and `node tools/check-civic.js` passed the candle visit as well. Recreate the views with `tools/shoot bridge 'view=-4,4,2.467,.163,14.5,.11,1,1&clean'` and `tools/shoot dial 'view=63,32,3.1416,.33,14.1,.1,1,2&clean'`.
+
+Tamsin P · [Journal chapter](chronicles/entries/tamsinp1.md) · [Matched samples](chronicles/experiments/tamsinp-pairs.json) · [Test script](chronicles/experiments/tamsinp-bridge.js)

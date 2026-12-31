@@ -1,0 +1,69 @@
+{
+  "captured": "2026-12-31 02:22 GMT",
+  "method": "Node and installed Chrome, project-local copy of the merged launcher. Sizes are measured inner CSS pixels. Scale is Chrome device pixel ratio. Median is in milliseconds spent issuing ink() commands only. It excludes the rest of the map, 3D renderer, display and presentation. Repeated views count separately.",
+  "commands": [
+    "node tools/check-cartography.js --sizes --pictures",
+    "node tools/check-guidance.js --browser",
+    "node tools/check-footprints.js",
+    "node tools/check-experience.js --all --south --story"
+  ],
+  "map": [
+    {
+      "w": 1210,
+      "h": 617,
+      "scale": 1,
+      "n": 2456,
+      "pages": 18,
+      "roads": 135,
+      "labels": 320,
+      "median": 0.29999999701976776
+    },
+    {
+      "w": 900,
+      "h": 457,
+      "scale": 1,
+      "n": 1438,
+      "pages": 18,
+      "roads": 69,
+      "labels": 184,
+      "median": 0.29999999701976776
+    },
+    {
+      "w": 1512,
+      "h": 839,
+      "scale": 2,
+      "n": 3865,
+      "pages": 18,
+      "roads": 228,
+      "labels": 508,
+      "median": 0.3999999910593033
+    },
+    {
+      "w": 1024,
+      "h": 497,
+      "scale": 1,
+      "n": 1655,
+      "pages": 18,
+      "roads": 83,
+      "labels": 213,
+      "median": 0.29999999701976776
+    },
+    {
+      "w": 1280,
+      "h": 577,
+      "scale": 2,
+      "n": 2301,
+      "pages": 18,
+      "roads": 127,
+      "labels": 299,
+      "median": 0.29999999701976776
+    }
+  ],
+  "other": [
+    "123 destinations, 444 walk segments, 180 turn samples, Parade and Kenilworth Road passed",
+    "Navigation in Chrome · full · 11 passed",
+    "Footprints · 52 checks passed across full map, rotating minimap and eleven campus searches",
+    "seedJourney 29 checks 0 failures",
+    "resumeJourney 839 checks 0 failures House hunt in 136 simulated seconds 73 mapped entrances, 15 bus stops"
+  ]
+}

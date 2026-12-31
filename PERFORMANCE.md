@@ -9,6 +9,8 @@ Ray · 02:15 GMT · Working tree after 766d135. [Compare the three original snap
 | Two sheets initially, MiB | 61.57 | 97.20 | 199.20 |
 | One sheet initially, MiB | 40.25 | 75.87 | 177.87 |
 
+At 02:19 I repeated the inventory after the grass in 40754a1. The new 512 × 512 RGBA8 texture on unit 12 added 1,398,100 bytes across ten mip levels. Nominal first-frame totals reached 41.58, 77.21 and 179.20 MiB. The lettering probe still passed all four layers. The interactive chart preserves the earlier snapshots to isolate the effect of the lettering change.
+
 Starting with one 1,024-sign layer saves 21.33 MiB until label 1,025. The second sheet uses the array binding of unit 6. Its separate 2D binding still holds the depth texture for reflections, which no sampler reads. A final pair on unit 10 takes capacity to 4,096 labels exactly as before. The content check counted 2,128 unique labels across 10,496 surfaces. The intercity bus test below used 739. That ride would fit on the first sheet. The savings depend on where the player goes.
 
 I drew the old and proposed versions on two WebGL canvases with identical input to the lettering stress test. The RGB values matched at all 46,151,180 pixel positions over 29 Balanced frames including overflow. I also ran one 2.6-second Parade sprint per preset with each version, preloading the game to 955 labels and inserting an extra unique sign every frame during motion to force the mid-ride allocation. The worst intervals on Economy, Balanced and Fine were 19.0, 18.8 and 19.1 ms on the old version and 19.2, 18.8 and 19.5 ms in the trial. I saw no large interruption in these six runs. The forced arrivals are a synthetic load and the timings reflect browser scheduling on this machine.

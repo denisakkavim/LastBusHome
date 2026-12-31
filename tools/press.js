@@ -110,6 +110,15 @@ const frame=name=>plates.find(p=>path.parse(p.src).name.replace(/^\d+-/,'')===na
 // automatically align two studies merely because their filenames are similar.
 const series=[
  ['Town & country',[
+  ['Victoria Bridge','tamsinp-bridge-old','tamsinp-bridge-new','Keep an eye on the second tower, just left of the rose.'],
+  ['Priory Terrace','tamsinp-north-old','tamsinp-north-new','Find the smaller clock. It takes its time from Jo.'],
+  ['Past the Pump Rooms','tamsinp-parade-old','tamsinp-parade-new','Look over the Pixo at the windows beyond the trees.'],
+  ['Driving into Coventry','wynnr-approach-before','wynnr-approach-after','Check the turn instruction below the radar.'],
+  ['Where to park','wynnr-end-before','wynnr-end-after','The distance to walk now matters.'],
+  ['Road lettering','leigh-town-before','leigh-town-after','Follow Regent Street across the Parade.'],
+  ['The region','leigh-counties-before','leigh-counties-after','Look below the ticket for the Leamington label.'],
+  ['Cryfield','rowanm-cryfield-before','rowanm-cryfield-after','Find the Pixo under a double-decker.'],
+  ['Waiting van','rowanm-van-before','rowanm-van-after','Watch the foreground.'],
   ['Jephson Gardens','iris-before','iris-after','Look through the branches at the sky. Iris cut holes in the leaves.'],
   ['Town Hall','pavement','pavement-lit','Watch the row of windows opposite the steps. What’s behind the glass?'],
   ['The Pixo','pixo-before','pixo-after','Start at a headlamp and follow the curve of the bonnet.'],
