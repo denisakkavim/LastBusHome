@@ -88,6 +88,11 @@ const G=window.G={
     for(const k in batch)batch[k]=new Float32Array(batch[k]);
     return batch
   },
+  // Flat surface on an existing wall. Reuse the indexed sign quad and
+  // its no-shadow batch while retaining the requested material.
+  panel(x,y,z,w,h,col,material,yaw,pitch,roll){
+    put('sign',transform(x,y,z,yaw,pitch,roll),w,h,1,col,material)
+  },
   sign(x,y,z,w,h,text,bg,fg,yaw=0){
     const key=text+'|'+bg+'|'+fg;
     if(!keys.has(key)&&labels.length<labelCapacity){

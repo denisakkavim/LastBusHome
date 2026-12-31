@@ -55,7 +55,7 @@ const activities={
   postscript:fields({source:small,start:range(0,30),keys:bool,sent:bool}),
   nightlight:fields({drink:one('tea','coffee'),step:int(1,3)},{recorded:bool}),
   pixoLog:check(fields({miles:elapsed,zero:elapsed,fitted:bool}),o=>o.zero<=o.miles),
-  flyloft:phase,
+  flyloft:phase,priors:phase,
   arden:fields({},{order:bool,amended:bool,tea:bool,alarm:one('06.53')}),relief:phase,
   aisle:fields({},{one:bit,two:bit}),
   vialli:check(fields({orders:count,shared:count},{ticket:small,ready:elapsed,box:small}),

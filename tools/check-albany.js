@@ -44,12 +44,29 @@ for(let s of world.segments.filter(s=>['Albany Road','Earlsdon Avenue North','Th
     positions++
   }
 }
+// Panes reuse the indexed sign quad without allocating a sign, writing
+// to the label atlas or losing the outward-facing -Z basis.
+const labels=G.labels.length
+G.begin()
+G.panel(0,2,3,1.5,2.25,0xffffff,'sash')
+G.panel(0,2,5,1.5,2.25,0xffffff,'sash',Math.PI)
+const panes=G.end().sign
+assert.equal(G.labels.length,labels)
+assert.equal(panes.length,32)
+assert.equal(panes[15],17)
+assert.equal(panes[31],17)
+assert(panes[10]===1&&panes[26]===-1)
+assert.equal(G.meshes.sign.length,6*6)
 const tally=[]
 for(let lod=0;lod<3;lod++){
   let parts=0
   for(let f of surfaces){
     G.begin();f(lod);const model=G.end()
     G.begin();f(lod);assert.deepEqual(G.end(),model,'Changed after streaming')
+    if(f.plot){
+      G.begin();building(f.plot,lod)
+      assert.deepEqual(G.end(),model,'Plot rendering differs from street')
+    }
     for(let [key,m] of Object.entries(model)){
       assert(m.every(Number.isFinite)&&m.length%16===0)
       for(let i=0;i<m.length;i+=16)for(let j=i;j<i+12;j+=4)assert(Math.hypot(...m.slice(j,j+3))>.0001,'Zero extent '+key)
@@ -81,14 +98,14 @@ function inspect(){
       cell.models=list
       cell.lods=lods
     }
-    const w=g.drawingBufferWidth,h=g.drawingBufferHeight,pixel=new Uint8Array(4)
+    const w=v.w,h=v.h,pixel=new Uint8Array(4)
     const stats=[],times=[[],[]],delta=[]
     function draw(k){
       const start=performance.now()
       stats[k]=frame(v,k?groups:other,dynamic)
       g.readPixels(w/2|0,h/2|0,1,1,g.RGBA,g.UNSIGNED_BYTE,pixel)
       const ms=performance.now()-start
-      check(!g.getError()&&!g.isContextLost(),'WebGL')
+      check(w===g.drawingBufferWidth&&h===g.drawingBufferHeight,'Unexpected render scale');check(!g.getError()&&!g.isContextLost(),'WebGL')
       return ms
     }
     for(let i=0;i<settle+repeat;i++){

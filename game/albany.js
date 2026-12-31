@@ -2,14 +2,21 @@
 // Local +u heads citywards, +v is the right-hand verge. Elevations face -Z.
 ;(()=>{
 'use strict'
-const {box:B,ball:E,cyl:C,roof:R,push:T,pop:P,sign:S}=G
+const {box:B,ball:E,cyl:C,roof:R,push:T,pop:P,sign:S,panel:A}=G
 const {sin,cos,PI,hypot,atan2,abs}=Math,H=PI*.5,both=[-1,1]
 const iron=0x2c3339,blue=0x234861,cream=0xeee2c9,slate=0x4b4952,black=0x212429
 const stone=0xd5b986,buff=0xe3cca7,brick=0x9d4933,dark=0x73352c,ash=0xa29683
 const bricks=[0x9a4c38,0xac573d,0x943f2a,0x9d4230,0x964637,0x924635]
 const doors=[0x2b3b4f,0x568a7a,0x35494a,0x893930,0xd0c4ac,0x182e46,0x534140]
 const white=0xf0eada,brass=0xd2a963
-const plots=[],fixtures=[],surfaces=[]
+const plots=[],fixtures=[],surfaces=[],elevations=new Map()
+const building=window.building
+// The map and model inspectors should see exactly the street's geometry.
+window.building=(lot,lod)=>{
+  const draw=elevations.get(lot)
+  if(draw)return draw(lod)
+  return building(lot,lod)
+}
 function at(o,u,v){
   const c=cos(o.yaw),s=sin(o.yaw)
   return {x:o.x+c*u-s*v,z:o.z+s*u+c*v,yaw:o.yaw}
@@ -28,7 +35,7 @@ function solid(o,u,v,w,d){
 }
 function feature(o,r,fn,lot){
   const draw=lod=>{T(o.x,0,o.z,o.yaw);fn(lod);P()}
-  if(lot)draw.plot=lot
+  if(lot){draw.plot=lot;elevations.set(lot,draw)}
   world.feature(o.x,o.z,r,draw)
   surfaces.push(draw)
 }
@@ -50,23 +57,51 @@ function arch(x,y,z,r,t,c,steps=10,squash=1){
     B(x+r*cos(a)+dx/2,y+r*squash*sin(a)+dy/2,z,hypot(dx,dy)+.031,t,.113,c,'stone',0,0,atan2(dy,dx))
   }
 }
-function windowPane(x,y,z,w,h,lod,pale=white){
-  B(x,y,z-.061,w,h,.134,0x365064,'sash')
-  if(lod===2)return
-  B(x,y-h*.5-.065,z-.075,w+.19,.129,.244,pale,'stone')
-  if(!lod){
-    B(x,y+h*.5+.06,z-.067,w+.176,.132,.184,pale,'stone')
-    B(x,y,z-.154,w,.069,.046,pale)
+// One indexed stone surround replaces a dozen overlapping lintel and
+// jamb boxes per house. Only front and return faces can be seen.
+function surround(){
+  const ring=[]
+  function section(x,y,n,m){
+    return [.51,.662].map(r=>[(x+n*r)/1.33,(y+m*r-1.46)/2.92])
   }
+  ring.push(section(0,.102,1,0))
+  for(let i=0;i<=16;i++)ring.push(section(0,2.14,cos(i*PI/16),sin(i*PI/16)))
+  ring.push(section(0,.102,-1,0))
+  const stonework=[]
+  function face(a,b,c,d,n=[0,0,-1],m=n){
+    for(let v of [a,b,c,a,c,d])stonework.push(...v,...(v===a||v===d?n:m))
+  }
+  for(let j=1;j<ring.length;j++){
+    const [a,b]=ring[j-1],[c,d]=ring[j]
+    face([...a,-.5],[...c,-.5],[...d,-.5],[...b,-.5])
+    for(let side of [-1,1]){
+      const outer=side>0,p=outer?b:a,q=outer?d:c
+      function normal(i){
+        const t=Math.min(16,Math.max(0,i-1))*PI/16
+        return [side*cos(t),side*sin(t),0]
+      }
+      face([...p,-.5],[...q,-.5],[...q,.5],[...p,.5],normal(j-1),normal(j))
+    }
+  }
+  G.define('albanySurround',stonework)
+}
+surround()
+function windowPane(x,y,z,w,h,lod,pale=white){
+  // The bays project in stone. Keep the glass seated on the masonry,
+  // with real sills that still cast a shadow, even at grazing angles.
+  A(x,y,z-.068,w,h,0x365064,'sash')
+  if(lod===2||lod===1&&w<1)return
+  B(x,y-h*.5-.065,z-.075,w+.19,.129,.244,pale,'stone')
+  if(!lod)B(x,y+h*.5+.06,z-.067,w+.176,.132,.184,pale,'stone')
 }
 function bay(x,lod,render){
   B(x,2.967,-.326,2.336,5.9,.69,render,'stone')
-  for(let k of both)B(x+1.053*k,2.967,-.425,.902,5.906,.44,render,'stone',k*.91)
+  if(lod<2)for(let k of both)B(x+1.053*k,2.967,-.425,.902,5.906,.44,render,'stone',k*.91)
   B(x,5.951,-.34,2.71,.152,1.129,cream,'stone')
-  B(x,3.195,-.366,2.61,.12,1.002,cream,'stone')
   if(lod<2){
+    B(x,3.195,-.366,2.61,.12,1.002,cream,'stone')
     B(x,.51,-.354,2.6,.53,.98,render,'brick')
-    B(x,5.85,-.38,2.68,.081,1.167,ash)
+    if(!lod)B(x,5.85,-.38,2.68,.081,1.167,ash)
     if(!lod)for(let i=-3;i<=3;i++)B(x+i*.345,6.135,-.827,.204,.319,.171,render,'stone')
   }
   for(let y of [1.83,4.683]){
@@ -82,20 +117,18 @@ function porch(x,c,lod){
   const y=2.14
   B(x,1.201,-.065,1.103,2.165,.165,c,'wood')
   if(lod===2)return
-  disc(x,y,-.089,1.252,cream)
   disc(x,y,-.125,1.032,blue,'darkglass')
-  B(x,1.581,-.175,1.113,1.2,.108,c,'wood')
+  if(!lod)B(x,1.581,-.143,1.011,1.2,.108,c,'wood')
   B(x,.16,-.288,1.297,.16,.561,ash,'stone')
-  for(let k of both)B(x+k*.574,1.119,-.105,.128,2.02,.214,cream,'stone')
   if(lod)return
-  arch(x,y,-.149,.591,.134,cream)
+  G.albanySurround(x,1.46,-.113,1.33,2.92,.208,cream,'stone')
   B(x,y+.635,-.119,.236,.209,.233,stone,'stone')
   B(x,1.024,-.231,.295,.057,.035,brass,'metal')
   E(x+.366,1.177,-.223,.118,.113,.091,brass,'metal')
   for(let k of both){
-    B(x+k*.211,1.618,-.245,.282,.716,.028,0x475463,'darkglass')
-    B(x+k*.211,.64,-.163,.313,.574,.03,0x1e2a2e)
-    B(x+k*.211,.64,-.178,.271,.521,.036,c,'wood')
+    A(x+k*.211,1.618,-.204,.282,.716,0x475463,'darkglass')
+    A(x+k*.211,.64,-.163,.313,.574,0x1e2a2e)
+    A(x+k*.211,.64,-.178,.271,.521,c,'wood')
     B(x+k*.196,2.326,-.174,.026,.455,.023,cream,'plain',0,0,k*.7)
   }
 }
@@ -112,8 +145,8 @@ function chimney(x,z,y,c,lod){
 // painted half of a pair or a glazed shop at the end of a row.
 function shop(x,w,c,lod,name){
   B(x,1.501,-.132,w-.192,2.91,.27,c,'wood')
-  B(x+.592,1.487,-.277,w-1.92,1.79,.038,blue,'display')
-  B(x-w*.5+.729,1.326,-.294,1.081,2.28,.061,0x345061,'darkglass')
+  A(x+.592,1.487,-.279,w-1.92,1.79,blue,'display')
+  A(x-w*.5+.729,1.326,-.286,1.081,2.28,0x345061,'darkglass')
   B(x,2.756,-.31,w-.092,.604,.163,c)
   if(lod===2)return
   S(x,2.756,-.399,w-.385,.479,name,c,cream)
@@ -149,6 +182,8 @@ function terrace(line,start,n,side,opt={}){
     B(0,top-.225,-.052,w,.21,.182,opt.paint?white:dark,'brick')
     B(0,.01,(6.558-setback)/2,w,.14,setback-6.532,0x9b8b7d,'paving')
     if(!lod){
+      B(0,top,d+.075,w+.034,.153,.241,iron)
+      B(0,.261,d+.047,w,.511,.129,dark,'brick')
       // End party walls in brick, including the gable below the slate ridge.
       for(let k of both){
         T(k*w/2,0,d*.5,k*H)
@@ -176,7 +211,7 @@ function terrace(line,start,n,side,opt={}){
           const z=7.113-setback,wide=span-2.353
           B(xx,.403,z,wide,.67,.241,c,'brick')
           B(xx,.757,z,wide+.08,.082,.306,ash,'stone')
-          for(let k of both){
+          if(!lod)for(let k of both){
             const j=xx+k*(wide/2-.154)
             B(j,.537,z,.342,.856,.339,c,'brick')
             B(j,.989,z,.395,.1,.396,buff,'stone')
@@ -188,13 +223,17 @@ function terrace(line,start,n,side,opt={}){
           }
         }
       }
-      if(lod<2){
+      if(!lod){
         const px=x-span/2+.072
         B(px,3.224,-.114,.083,6.337,.091,iron,'metal')
-        if(!lod){
-          for(const y of [1.861,4.774])windowPane(x,y,d+.096,1.223,1.52,1)
-          for(let j=0;j<6;j++)B(x-.25*span+j*.332,6.168,-.124,.18,.183,.119,cream)
-        }
+        // Face the kitchen and landing panes out into the back yard.
+        // The lower scullery door clears the brick plinth.
+        A(xx,4.774,d+.056,1.223,1.52,0x365064,'sash',PI)
+        A(xx,1.861,d+.056,1.466,1.43,0x365064,'sash',PI)
+        A(left,1.104,d+.135,1.062,2.198,col,'wood',PI)
+        A(left,1.551,d+.161,.854,.975,0x274356,'darkglass',PI)
+        if(k>0)B(px,3.224,d+.114,.083,6.337,.091,iron,'metal')
+        for(let j=-2;j<=2;j++)B(left+j*.332,6.168,-.124,.18,.183,.119,cream)
       }
     }
   })
@@ -293,7 +332,7 @@ function pubFace(lod,w,front){
   if(!front&&lod<2)S(-2.283,3.564,-.184,5.42,.43,'A L B A N Y   H O T E L',0x193531,buff)
   for(let j=0;j<n;j++){
     const x=(j+.5)*pitch-w/2
-    B(x,5.656,-.057,1.785,2.169,.14,0x41454b,'darkglass')
+    A(x,5.656,-.057,1.785,2.169,0x41454b,'darkglass')
     const door=front&&j===1||!front&&j===3
     B(x,door?1.595:2.112,-.127,door?1.53:2.54,door?2.97:2.195,.164,door?0x342e2c:0x232d2e,door?'wood':'darkglass')
     B(x-pitch/2,2.166,-.053,.375,4.466,.394,brick,'brick')
@@ -370,7 +409,7 @@ function collegeFace(n,lod,main){
     for(let i=0;i<3;i++){
       const y=[2.411,6.866,11.512][i],height=[2.47,3.297,2.976][i],width=i?2.24:2.031
       if(!i&&entrance)continue
-      B(0,y,-.149,width,height,.104,glass,'sash')
+      A(0,y,-.149,width,height,glass,'sash')
       if(lod===0){
         for(let k of both)B(k*width*.292,y,-.215,.044,height,.029,iron,'metal')
         for(const k of [-.306,.298])B(0,y+k*height,-.216,width,.038,.039,iron,'metal')
@@ -494,9 +533,9 @@ function college(o){
       }else if(i===1)B(-9.638,19.32,d/2,13.54,5.374,d-.531,0x7f4635,'brick')
       for(let s of both){
         if(s<0&&i===0)continue
-        for(let j=-5;j<=5;j++)for(let k=0;k<3;k++)B(j*4.249,2.46+k*4.361,s<0?-.027:d+.027,2.17,2.719,.129,blue,'sash')
+        for(let j=-5;j<=5;j++)for(let k=0;k<3;k++)A(j*4.249,2.46+k*4.361,s<0?-.027:d+.027,2.17,2.719,blue,'sash',s<0?0:PI)
       }
-      for(let j=-1;j<=1;j++)for(let k=0;k<3;k++)B(-span*.5,2.63+k*4.31,d*.5+j*3.611,2.041,2.819,.168,blue,'sash',-H)
+      for(let j=-1;j<=1;j++)for(let k=0;k<3;k++)A(-span*.5-.053,2.63+k*4.31,d*.5+j*3.611,2.041,2.819,blue,'sash',-H)
     })
   }
 }
@@ -512,7 +551,7 @@ function telecom(o){
       for(let j=0;j<=pairs;j++){
         const x=(j/pairs-.5)*(width-1.519)
         B(x,27.885,.051,1.153,55.74,1.393,grey,'stone')
-        if(lod<2)B(x-.531,28.779,-.626,.097,53.613,.11,0x766754,'stone')
+        if(!lod)B(x-.531,28.779,-.626,.097,53.613,.11,0x766754,'stone')
       }
       for(let j=0;j<16;j++){
         const y=5.818+3.093*j
@@ -520,8 +559,8 @@ function telecom(o){
         if(lod===2)continue
         for(let k=0;k<pairs;k++){
           const x=((k+.5)/pairs-.5)*(width-1.519)
-          B(x,y-.479,.382,3.396,1.597,.408,blue,'sash')
-          if(!lod)B(x,y-.479,.108,.091,1.719,.183,black,'metal')
+          A(x,y-.479,.382,3.396,1.597,blue,'sash')
+          if(!lod)A(x,y-.479,.289,.091,1.719,black,'metal')
         }
       }
       if(i%2===0){
