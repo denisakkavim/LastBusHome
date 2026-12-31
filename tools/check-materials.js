@@ -32,6 +32,12 @@ for(const g of gates){
   geometry()
   if(S.room===a){
     assert.equal(a.deck,0)
+    S.view={...S.p,pitch:0,yaw:a.yaw+Math.PI,fov:1.18,w:1280,h:657}
+    assert.equal(rooms.groups(a).length,1,'Exterior still drawn behind the camera')
+    for(let i=-8;i<=8;i++){
+      S.view.yaw=a.yaw+i*Math.PI/16
+      assert.equal(rooms.groups(a).length,2,'Lost the outlook on a turn')
+    }
     for(const r of [1.704,2.913,3.723]){
       for(const direction of [1,-1]){
         for(let n=0;n<3;n++){
@@ -187,6 +193,7 @@ function practicals(names,stop){
   turn(1,2);corridor();kiosk()
   press('A bag of shopping',2);check(S.jobs.pixoClip===2,'Too soon')
   press('A bag of shopping',1);check(S.jobs.pixoClip===3,'Observation')
+  if(stop==='trial')tick(112)
   if(capture('trial',Math.PI,-.085))return
   corridor();turn(1,3);corridor()
   if(stop==='pond'){

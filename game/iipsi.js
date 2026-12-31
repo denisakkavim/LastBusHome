@@ -92,14 +92,27 @@ Object.assign(a,{
     const from=a.deck*10
     return a.lamps.slice(from,from+10)
   },
-  draw(){T(0,a.deck*h,0);shell(a.deck);[reception,boardroom,observation,sandpit][a.deck]();P()},
+  draw(){
+    T(0,a.deck*h,0)
+    shell(a.deck)
+    ;[reception,boardroom,observation,sandpit][a.deck]()
+    P()
+    tower()
+  },
   animate(t){
     T(0,a.deck*h,0);[printing,pitch,playback,tryout][a.deck](t);P()
   },
-  outlook,canSeeOut(){return true},
+  outlook,
+  canSeeOut(){
+    // Only the front ribbon faces the square. Drop the entire outside
+    // batch when even the nearest corner of the image looks away from it.
+    const v=window.game?.view
+    if(!v?.fov||!v.w||!v.h)return true
+    const C=cos(v.yaw-a.yaw),D=sin(v.yaw-a.yaw)
+    return C*cos(v.pitch)+Math.tan(v.fov/2)*(abs(D)*v.w/v.h+abs(C*sin(v.pitch)))>-.014
+  },
   outsideActors(S){
-    const eye=rooms.local(a,S.view)
-    if(eye.x<left||eye.z>14)return
+    if(!a.canSeeOut())return
     window.pond?.draw(S)
     for(const person of cast.people){
       const q=rooms.local(a,person)
@@ -184,9 +197,8 @@ function tower(){
   C(cx,4*h+.12,cz,R*2,.145,R*2,0x9eb6bf,'lit')
 }
 // Only features on the Academic Square side are visible through the
-// open ribbon windows. Keep views and stair body once for all four decks.
+// open ribbon windows. Keep a single cached view for all four decks.
 function outlook(){
-  T(a.x,0,a.z,a.yaw);tower();P()
   B(a.x,-.193,a.z,444,.155,444,0x748943,'grass')
   const views=new Set(['International Digital Laboratory','Zeeman Building','Computer Science','IMC','Mathematical Sciences'])
   for(const cell of world.cells.values()){
@@ -448,8 +460,10 @@ function meeting(n,colour){
   for(const k of both)B(1.93+k*.632,1.073,8.663,.099,1.787,.142,steel,'metal')
   display(1.93,1.735,8.542,3.24,0x213e4a)
   panel(1.93,2.483,8.394,2.901,.239,n===1?'01    /    PROFILE':'02    /    OBSERVATION',blue)
-  for(const k of both)C(1.93+k*.533,1.797,8.357,.463,.057,.463,ink,'metal',0,H)
-  B(1.93,1.337,8.333,2.428,.096,.066,ice,'lit')
+  if(n===1){
+    for(const k of both)C(1.93+k*.533,1.797,8.357,.463,.057,.463,ink,'metal',0,H)
+    B(1.93,1.337,8.333,2.428,.096,.066,ice,'lit')
+  }else film()
   station(n,12.362,9.119,.558)
   station(n+2,15.896,5.991,-H)
   for(let j=0;j<16;j++){
@@ -522,18 +536,52 @@ function observation(){
 }
 block(2,5.761,11.776,16.194,.144)
 for(let j=0;j<5;j++)block(2,1.294+2.997*j,15.387,2.644,2.621)
+// Side elevation on the playback screen. Back of the car to the right.
+// Each part of the moving hatch is drawn relative to the same top hinge.
+function film(){
+  T(1.93,1.518,8.42)
+  const paint=0xdf3628
+  function shape(c,z,p){
+    for(let i=1;i<p.length-1;i++)tri([...p[0],z],[...p[i],z],[...p[i+1],z],c,'lit')
+  }
+  B(0,-.328,0,2.79,.013,.016,steel,'lit')
+  shape(paint,0,[[-.764,-.161],[-.764,.117],[-.623,.465],[-.53,.502],[.353,.502],[.524,.452],[.867,.109],[1.126,.075],[1.269,-.032],[1.251,-.169],[1.18,-.202],[-.676,-.202]])
+  shape(ink,-.009,[[-.671,.149],[-.584,.411],[-.532,.447],[-.347,.447],[-.347,.149]])
+  shape(ink,-.009,[[-.291,.138],[-.291,.447],[.062,.447],[.062,.128]])
+  shape(0x384f5e,-.009,[[.112,.119],[.112,.447],[.337,.447],[.496,.39],[.762,.116]])
+  for(const x of [-.428,.851]){
+    C(x,-.155,-.027,.347,.025,.347,ink,'lit',0,H)
+    C(x,-.155,-.053,.197,.025,.197,steel,'lit',0,H)
+    C(x,-.155,-.077,.087,.025,.087,ice,'lit',0,H)
+  }
+  for(const x of [-.217,.187])B(x,.068,-.018,.077,.025,.021,ink,'lit')
+  for(const x of [-.324,.086,.716])B(x,-.038,-.017,.011,.217,.012,ink,'lit')
+  B(.218,-.148,-.016,.972,.011,.021,ink,'lit')
+  B(1.187,.011,-.018,.126,.057,.018,cream,'lit',0,0,-.34)
+  B(-.721,.02,-.018,.066,.096,.018,amber,'lit')
+  B(-.29,.241,-.03,.084,.296,.019,steel,'lit',0,0,.162)
+  L(.841,-.484,-.052,.737,.129,'REAR  /  02',ink,ice)
+  P()
+}
 function playback(t){
-  if(state()>=3)for(let i=0;i<22;i++){
+  const solved=state()>=3,theta=t*(solved?1.498:4.88),rise=.5-.5*cos(theta)
+  T(1.93,1.518,8.42)
+  T(-.62,.456,-.028,0,0,-1.671*rise)
+  B(-.099,-.174,0,.051,.411,.015,0xe64a32,'lit',0,0,-.472)
+  B(-.187,-.417,0,.061,.143,.015,0xe64a32,'lit')
+  B(-.194,-.503,0,.114,.035,.019,cream,'lit')
+  P()
+  // This end of the shelf is unsupported. It bounces on opening.
+  const kick=.164*rise+.039*sin(theta*5.02)*rise
+  B(-.484,.187+kick/2,-.097,.369,.032,.018,amber,'lit',0,0,-atan2(kick,.369))
+  if(solved)for(let i=0;i<22;i++){
     const u=i*tau/22
-    B(1.139+.226*cos(u),1.865+.211*sin(u),7.894,.079,.032,.022,0xff4a36,'lit',0,0,u+H)
+    B(-.649+.116*cos(u),.187+kick+.114*sin(u),-.116,.036,.016,.018,0xff553a,'lit',0,0,u+H)
   }
-  for(const k of both){
-    const u=state()>=3?.056:.082+.075*sin(t*2.573)
-    T(1.93+.524*k,1.769,8.168,k*.065)
-    clip(.028,0,.017,.317*sin(t*.639),red)
-    B(k*(.411+u),.058,-.113,.165,.087,.085,amber,'lit')
-    P()
-  }
+  const frame=(theta/tau)%1
+  B(-.497,-.481,-.042,1.598,.016,.014,steel,'lit')
+  B(-1.296+frame*1.598,-.481,-.067,.039,.136,.018,sky,'lit')
+  P()
 }
 function sandpit(){
   partition(3,0x993a26)
