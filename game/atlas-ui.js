@@ -65,6 +65,131 @@ function finalWalk(a,q){
   if(d>68)return false;
   return world.walkable(a,q)
 }
+// Driving ends at a real stretch of street, including on long segments with
+// no junction by the destination. A foot route takes over for the last leg.
+// An island, dual carriageway or a bridge is never the parking suggestion.
+const roadEnds=new WeakMap();
+const street=s=>s.road.kind==='street'||s.road.kind==='rural';
+function dropOff(q){
+  const old=roadEnds.get(q);
+  if(old&&old.x===q.x&&old.z===q.z)return old;
+  const n=world.nearest(q,true),roads=n.edges.filter(e=>e.road.kind!=='path');
+  let stop=roads.some(street)&&!roads.some(e=>e.road.kind==='roundabout')?n:null,span;
+  let best=stop?dist(stop,q):Infinity;
+  for(const s of world.segments){
+    if(!street(s))continue;
+    const x=q.x-s.a.x,z=q.z-s.a.z,margin=min(8,s.l*.4);
+    const t=max(margin,min(s.l-margin,x*s.sin-z*s.cos));
+    const d=hypot(x-t*s.sin,z+t*s.cos);
+    if(d+(stop===n?4:0)>=best)continue;
+    best=d;span=s;
+    stop={x:s.a.x+t*s.sin,z:s.a.z-t*s.cos,via:s.road};
+  }
+  if(!stop)stop=n;
+  let walk=[stop,...world.footRoute(stop,q),q],metres=distance(walk);
+  // A closer road can be a much longer walk behind a lake or across a
+  // campus. Try at most sixteen alternatives the first time a pin is set.
+  if(metres>120&&metres>1.2*best){
+    const nearby=world.nodes.filter(v=>dist(v,q)<min(best+240,metres)&&
+      v.edges.some(street)&&!v.edges.some(e=>e.road.kind==='roundabout'));
+    nearby.sort((a,b)=>dist(a,q)-dist(b,q));
+    for(const v of nearby.slice(0,16)){
+      if(dist(v,q)>=metres-8)break;
+      const trial=[v,...world.footRoute(v,q),q],cost=distance(trial);
+      if(cost+8<metres){stop=v;span=null;walk=trial;metres=cost}
+    }
+  }
+  const result={stop,span,walk,metres,x:q.x,z:q.z};
+  roadEnds.set(q,result);
+  return result
+}
+// Several road surfaces overlap near a give-way line. A wider side
+// road mustn't steal a vehicle following the centre of a roundabout.
+function currentRoad(a){
+  const s=world.nearestRoad(a.x,a.z,false).road;
+  if(!s||min(dist(a,s.a),dist(a,s.b))>13)return s;
+  let best=s,cost=Infinity;
+  for(const e of world.segments){
+    if(e.path||e.rail||abs(a.x-e.x)>e.l*.5+12||abs(a.z-e.z)>e.l*.5+12)continue;
+    const dx=a.x-e.x,dz=a.z-e.z;
+    const along=max(0,abs(dx*e.sin-dz*e.cos)-e.l*.5),side=dx*e.cos+dz*e.sin;
+    const error=hypot(along,side)+2.7*abs(Math.sin(a.yaw-e.yaw));
+    if(error<cost){cost=error;best=e}
+  }
+  return best
+}
+// A point in the middle of a road can reach either end. Only the forward
+// end is available inside roundabouts. Don't edit the shared traffic graph.
+function carRoute(a,q){
+  const {stop,span,walk,metres}=dropOff(q);
+  const s=currentRoad(a);
+  let path=[];
+  if(!span||span!==s){
+    const end=!span?stop:dist(stop,span.a)<dist(stop,span.b)?span.a:span.b;
+    if(s){
+      const dest=s.road.kind==='roundabout'?[s.b]:[s.a,s.b];
+      const edges=dest.map(to=>({to,road:s.road,len:dist(a,to)}));
+      path=world.route({x:a.x,z:a.z,edges},end,true).slice(1)
+    }else path=world.route(a,end,true);
+    // When the route already passes the destination, spare the driver
+    // the remainder of that road and the U-turn at the far junction.
+    if(span&&(path.at(-2)===span.a||path.at(-2)===span.b))path.pop()
+  }
+  if(span)path.push(stop);
+  if(!path.length)return path;
+  path.walk=walk;path.metres=metres;path.road=s?.road;
+  // The car may have just passed the first point when the next route is
+  // due. Never mistake that brief rearward bearing for an instruction.
+  path.approach=dist(a,path[0])>7?bearing(a,path[0]):a.yaw;
+  return path
+}
+const bearing=(p,r)=>atan2(r.x-p.x,p.z-r.z);
+const edgeRoad=(a,b)=>b?.via||a?.edges?.find(e=>e.to===b&&e.road.kind!=='path')?.road;
+function driveDirections(a,q,path){
+  const walk=path.metres;
+  const remaining=dist(a,path[0])+distance(path);
+  const onFoot=U.fmt(walk)+' on foot';
+  if(remaining<16||remaining<45&&path.length===1&&dist(a,q)<walk+12)return '<span>'+ (walk>9?'Find parking · '+onFoot:'Destination nearby')+'</span><br><b>'+key(q)+'</b>';
+  let turn='',d=0;
+  const angle=t=>atan2(Math.sin(t),Math.cos(t));
+  let road=path.road;
+  for(let i=0;i<path.length;i++){
+    const prev=path[i-1]||a,b=path[i],c=path[i+1],out=edgeRoad(b,c);
+    d+=dist(prev,b);
+    const heading=i?bearing(prev,b):path.approach,ring=road?.kind==='roundabout';
+    // Use the actual car's heading, never a camera swung towards a shop.
+    if(!i&&!ring&&d>7&&remaining>45&&abs(angle(heading-a.yaw))>2.33){
+      // Leave enough room to clear the two cars opposite the Pixo.
+      const gap=atlas.pixo.z+34-a.z;
+      const parade=road?.name==='The Parade'&&gap>4&&gap<45&&Math.cos(a.yaw)<-.77;
+      turn='↶  '+(parade?U.fmt(gap)+' · ':'')+'Turn when clear';break
+    }
+    if(!out)break;
+    const cue=metres=>metres<8?'now':U.fmt(metres);
+    if(ring||out.kind==='roundabout'){
+      let j=i,exits=1;
+      while(j+1<path.length&&edgeRoad(path[j],path[j+1])?.kind==='roundabout'){
+        if(j>i&&path[j].edges.some(e=>!['path','roundabout'].includes(e.road.kind)))exits++;
+        j++;
+      }
+      const exit=edgeRoad(path[j],path[j+1]);
+      if(exit){
+        if(ring){
+          for(let k=i;k<j;k++)d+=dist(path[k],path[k+1]);
+          turn='Exit '+cue(d)+' · '+exit.name
+        }else turn='↻  '+cue(d)+' · '+exits+(['','st','nd','rd'][exits]||'th')+' exit · '+exit.name
+      }
+      break
+    }
+    const t=angle(bearing(b,c)-heading);
+    if(abs(t)>.55&&(road?.name!==out.name||abs(t)>2.35||abs(t)>1.3&&b.edges.filter(e=>e.road.kind!=='path').length>2)){
+      turn=(abs(t)>2.35?'↶':t>0?'↱':'↰')+'  '+cue(d)+' · '+out.name;break
+    }
+    road=out
+  }
+  if(!turn&&walk>9)turn='Find parking in '+U.fmt(remaining)+' · '+onFoot;
+  return (turn?'<span>'+turn+'</span><br>':'')+'<b>'+key(q)+' · '+U.fmt(remaining+walk)+'</b>'
+}
 function directions(){
   if(S.hire?.riding){
     const t=S.hire.trip;
@@ -77,6 +202,7 @@ function directions(){
   }
   if(!S.goal)return '';
   const a=S.focus(),q=S.goal;
+  if(S.car&&S.path.walk)return driveDirections(a,q,S.path);
   if(finalWalk(a,q)){
     const d=dist(a,q),angle=atan2(q.x-a.x,a.z-q.z)-S.yaw;
     const arrow='↑↗→↘↓↙←↖'[round(angle*4/PI)&7];
@@ -132,15 +258,18 @@ function map(){
     activeButton?.classList.add('active');
     if(scroll)activeButton?.scrollIntoView({block:'nearest'})
   }
+  let previewWalk;
   function choose(o,centre=true,scroll=false){
     selected=o;
     if(centre){view={x:o.x,z:o.z};px=max(px,1.51)}
     const cab=S.hire?.riding&&S.hire.trip,aboard=cab&&cab.goal===o;
     const el=$('pin'),tr=aboard?null:trip(o);
-    routePreview=aboard?[a,...cab.path.points.filter(p=>p.s>cab.s),cab.drop]:
-      [a,...(finalWalk(a,o)?[]:S.car?world.route(a,o,true):world.footRoute(a,o)),o];
+    const drive=S.car&&carRoute(a,o);
+    previewWalk=drive?.walk;
+    routePreview=drive?[a,...drive]:aboard?[a,...cab.path.points.filter(p=>p.s>cab.s),cab.drop]:
+      [a,...(finalWalk(a,o)?[]:world.footRoute(a,o)),o];
     el.hidden=false;
-    el.innerHTML='<div><small>'+district(o)+'  /  '+U.fmt(distance(routePreview))+(aboard?' by cab':S.car?' by road':' on foot')+(o.entry?'  /  Open door':'')+'</small><h2>'+key(o)+'</h2>'+
+    el.innerHTML='<div><small>'+district(o)+'  /  '+U.fmt(distance(routePreview))+(aboard?' by cab':drive?' by road'+(drive.metres>9?' · '+U.fmt(drive.metres)+' on foot':''):' on foot')+(o.entry?'  /  Open door':'')+'</small><h2>'+key(o)+'</h2>'+
       (aboard?'<p>Leave the car on '+cab.drop.street+' · walk '+U.fmt(cab.walk)+'</p>':
         tr&&dist(a,o)>400?'<p>From '+tr.start.name+' · '+tr.title+' · walk '+U.fmt(dist(tr.end,o))+'</p>':'')+'</div><div class="directions"></div>';
     let controls=el.lastChild;
@@ -250,7 +379,11 @@ function map(){
     if(routePreview.length){
       trace(routePreview,'#14272e95',6);
       if(!S.car&&(!S.hire?.riding||selected!==S.hire.trip.goal))ctx.setLineDash([5,5]);
-      trace(routePreview,'#ffd377',3.1);ctx.setLineDash([])
+      trace(routePreview,'#ffd377',3.1);
+      if(previewWalk){
+        ctx.setLineDash([5,5]);trace(previewWalk,'#ffd377',3.1)
+      }
+      ctx.setLineDash([])
     }
     if(S.hire?.trip&&!S.hire.riding&&px>.3){
       // A hired car can be moving into the pickup from out of shot.
@@ -323,5 +456,5 @@ function map(){
   refresh();choose(selected,false);
   if(dist(selected,a)>550)chooseRegion(districts[0])
 }
-S.guide={map,directions,trip,finalWalk,dismiss,keys:e=>keys?.(e)}
+S.guide={map,directions,carRoute,trip,finalWalk,dismiss,keys:e=>keys?.(e)}
 })();

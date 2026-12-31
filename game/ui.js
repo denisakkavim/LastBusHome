@@ -154,8 +154,12 @@ function plot(ctx,o,k,rot,mini){
   if(mini&&S.goal){
     const t=S.hire?.riding&&S.hire.trip;
     // The hire route follows the car's lane, including roundabout arcs.
-    const pts=t?[a,...t.path.points.filter(p=>p.s>t.s&&p.s<t.s+300)]:[a,...S.path,S.goal];
+    const walk=S.car&&S.path.walk;
+    const pts=walk?[a,...S.path]:t?[a,...t.path.points.filter(p=>p.s>t.s&&p.s<t.s+300)]:[a,...S.path,S.goal];
     if(pts.length>1)line(pts.map(p=>[p.x,p.z]),'#ffd377',7/k)
+    if(walk){
+      ctx.setLineDash([9/k,9/k]);line(walk.map(p=>[p.x,p.z]),'#ffd377',5/k);ctx.setLineDash([])
+    }
   }
   function dot(p,r,c){
     ctx.fillStyle=c;ctx.beginPath();ctx.arc(p.x,p.z,r/k,0,2*PI);ctx.fill()
