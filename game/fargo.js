@@ -10,6 +10,17 @@ const coal=0x212429, ink=0x162433, blue=0x367c98, ochre=0xe4a235, pale=0xefe7d3,
 const sides=[-1,1], hues=[red,ochre,jade,blue,pale,plum]
 const front=-5852, unit=67/7, kitchen=2094-unit
 const solid=(...args)=>world.furniture(...args)
+const units=new WeakMap()
+// Full buildings need camera obstruction as well as collision with players.
+// Check their footprints against the same protected walks as the furniture.
+function register(lot){
+  const {type,x,z,w,d,yaw}=lot
+  if(!world.furniture(type,x,z,w,d,yaw,true))return false
+  world.addBlock(x,z,w,d,yaw)
+  atlas.buildings.push(lot)
+  world.feature(x,z,hypot(w,d)*.5+4,lod=>building(lot,lod))
+  return true
+}
 function model(x,z,r,draw,angle=0){
   world.feature(x,z,r,lod=>{T(x,0,z,angle);draw(lod);P()})
 }
@@ -46,6 +57,7 @@ const arcades=[
 ]
 for(const [i,title,paint] of arcades){
   const x=2094-i*unit
+  solid('display window',x,front+.229,unit-.08,.447,PI)
   model(x,front,9,lod=>{
     B(0,2.89,-.141,unit-.18,.56,.389,paint,'metal')
     if(lod===2)return
@@ -122,8 +134,10 @@ model(kitchen,front,12,lod=>{
 // Stack 20-foot shop containers. The open gap below the higher footbridge
 // lines up with the city elephant painted on the gable across the road.
 function container(x,z,paint,label,top,angle=0){
-  if(!solid('yard unit',x,z,6.03,2.55,angle))return
-  model(x,z,7,lod=>{
+  const lot={type:'container',x,z,w:6.03,d:2.55,h:top?5.352:2.72,yaw:angle,name:label,seed:paint}
+  if(!register(lot))return
+  units.set(lot,lod=>{
+    T(x,0,z,angle)
     for(let i=0;i<(top?2:1);i++){
       T(0,.087+2.63*i,0)
       const skin=i?top:paint
@@ -161,7 +175,14 @@ function container(x,z,paint,label,top,angle=0){
               B(t,.945,-1.301,.392,.486,.031,pale)
               B(t,.973,-1.325,.316,.377,.022,hues[j+3])
               C(t,.997,-1.342,.232,.013,.232,ink,'plain',0,PI/2)
-            }else if(paint===ochre||paint===red&&angle===0){
+            }else if(paint===red&&angle===0){
+              // An orderly line of clocks is Ronnie’s contribution to the window.
+              const y=.94+.193*sin(j*1.6)
+              C(t,y,-1.361,.534,.114,.534,0xa77740,'wood',0,PI/2)
+              C(t,y,-1.421,.435,.022,.435,pale,'plain',0,PI/2)
+              B(t,y+.056,-1.44,.024,.175,.021,ink)
+              B(t-.047,y+.011,-1.448,.151,.024,.026,ink,'plain',0,0,-.29)
+            }else if(paint===ochre){
               const y=1.1+sin(x*j)*.154
               C(t,y*.5+.147,-1.315,.046,y-.208,.043,ochre,'metal')
               C(t,.354,-1.315,.345,.084,.138,ochre,'metal')
@@ -190,7 +211,8 @@ function container(x,z,paint,label,top,angle=0){
       B(0,3.256,-2.292,6.031,1,.031,coal,'rail')
       for(let j=-2;j<=2;j++)B(j*1.49,3.258,-2.306,.05,1.081,.058,steel,'metal')
     }
-  },angle)
+    P()
+  })
   world.lights.push([x+sin(angle)*3,2.45,z-cos(angle)*3,1.82])
 }
 const line=-5828.85
@@ -366,15 +388,14 @@ planter(2112.31,-5836.819,4.216,PI*.5)
 const steer=atan2(16,119)
 function shop(x,z,w,h,seed,name=''){
   const lot={x,z,w,d:13.14,yaw:steer,h,seed,name,type:'highstreet'}
-  if(!solid('street frontage',x,z,w,lot.d,steer))return
-  atlas.buildings.push(lot)
-  world.feature(x,z,hypot(w,lot.d)*.5+2,lod=>building(lot,lod))
+  if(!register(lot))return
   return lot
 }
 const ordinary=window.building
 const school=shop(2039.61,-5805.45,18.48,7.18,147,'Scholars')
 for(let j=1;j<=2;j++)shop(2039.61-j*18.62*cos(steer),-5805.45-j*18.62*sin(steer),18.47,8.16+j*.49,145-j*2)
 window.building=(b,lod)=>{
+  if(units.has(b))return units.get(b)(lod)
   if(b!==school)return ordinary(b,lod)
   T(b.x,0,b.z,b.yaw)
   const {w,d,h}=b, brick=0x994934, stucco=0xcdbaa3, sash=0x174e41, sash2=0x38685b

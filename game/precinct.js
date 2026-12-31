@@ -7,23 +7,68 @@ const {box:B,cyl:C,ball:E,sign:S,push:T,pop:P,shadow:D}=G
 const chalk=0xe2dbca, cream=0xfff4d6, gold=0xe3b763, brick=0xa1583c, chestnut=0x824532,
       tile=0xb89a77, slate=0x35534e, gun=0x2b373c, steel=0x9caaaf, light=0xffe8b5,
       glass=0x86a6b1, black=0x181f24, green=0x176251, blue=0x20485b, plum=0x793443
-// Fictional tenants. Reuse the same lettering for the galleries and shop windows.
+// Fictional tenants. Reuse the Lower Precinct names on either side of its threshold.
 const shops=[['HAWKINS',gun],['PAPER CUP',plum],['LOWER CASE',blue],['BECKETT',black],
              ['fine print',green],['KEEPSAKE',0x6e4332],['SOLE',0x363036],['PAGE SIX',0x32576e],
-             ['VIOLET',0x5a3a64],['LITTLE FOX',chestnut]]
+             ['VIOLET',0x5a3a64],['LITTLE FOX',chestnut],
+             ['MADE LOCAL',green],['TEA LEAF',chestnut],['TURNOVER',plum],['BEDFORD',gun],
+             ['STUDIO ONE',0x475a67],['MILL & SON',black],['HOLT SHOES',blue],['BOX SET',green],
+             ['ELM',plum],['MINNOW',blue],
+             ['STOCKROOM',black],['BUN STOP',0x6f4135],['COVER STORY',green],['LUMEN',slate],
+             ['MARSHALL',chestnut],['VALE',plum],['FOOTWEAR',gun],['ELEVEN',0x3c4261],
+             ['silk road',green],['FALLOW',0x994632]]
 function storefront(w,i,lod){
-  const [name,c]=shops[i%shops.length]
+  const k=i%10,[name,c]=shops[i]
   B(0,1.62,-.053,w,3.25,.132,c)
-  B(0,1.58,-.143,w-.19,2.86,.07,steel,'display')
+  B(0,1.58,-.143,w-.19,2.86,.07,steel,[1,2,7].includes(k)?'display':'darkglass')
   B(0,3.53,-.156,w,.81,.26,c)
   S(0,3.51,-.298,w*.77,.49,name,c,cream)
+  // Empty unit behind a concertina shutter.
+  if(k===3){
+    B(0,1.582,-.209,w-.16,3.094,.149,0x677172,'metal')
+    if(!lod){
+      for(let j=1;j<16;j++)B(0,.191*j,-.294,w-.232,.038,.05,0x354143,'metal')
+      B(0,.125,-.294,w-.16,.11,.091,gun)
+      S(-.57,1.673,-.351,1.53,.698,'TO LET',plum,cream)
+    }
+    return
+  }
   if(lod)return
-  for(const k of both){
-    B(k*(w/2-.092),1.64,-.182,.108,3.16,.21,gun,'metal')
-    B(k*.821,1.57,-.205,.09,3.07,.116,gun,'metal')
-    B(k*.104,1.29,-.284,.041,.46,.05,steel,'metal')
-    B(k*.441,1.39,-.191,.723,2.41,.06,glass,'darkglass')
-    B(k*(w/4+.401),.242,-.224,w/2-.928,.27,.11,c)
+  for(const s of both){
+    B(s*(w/2-.092),1.64,-.182,.108,3.16,.21,gun,'metal')
+    B(s*.821,1.57,-.205,.09,3.07,.116,gun,'metal')
+    B(s*.104,1.29,-.284,.041,.46,.05,steel,'metal')
+    B(s*.441,1.39,-.191,.723,2.41,.06,glass,'darkglass')
+    const x=s*(w/4+.401),dw=w/2-.928
+    B(x,.242,-.224,dw,.27,.11,c)
+    if(k===5||k===6){
+      // A goldsmith's plinths and isolated trainers, each in a spotlit case.
+      B(x,.742,-.233,dw-.129,.787,.244,c,'wood')
+      for(let j=-1;j<=1;j++){
+        let X=x+dw*j*.28,y=j===0?1.473:1.26
+        B(X,1.193,-.354,.307,2*(y-1.193),.249,chalk,'stone')
+        if(k===6){
+          B(X,y+.061,-.321,.328,.105,.136,j===1?chestnut:cream,'cloth')
+          B(X+.083,y+.137,-.321,.156,.067,.136,j===1?chestnut:cream,'cloth')
+        }else{
+          E(X,y+.098,-.333,.19,.203,.123,black,'cloth')
+          C(X,y+.133,-.35,.147,.027,.161,gold,'metal',0,.499)
+        }
+        C(X,2.472,-.341,.107,.053,.112,light,'lamp')
+      }
+    }else if(k===4||k===0){
+      B(x,1.51,-.214,dw*.824,1.841,.072,cream)
+      B(x,1.51,-.267,dw*.751,1.717,.072,k===4?0x327985:plum)
+      C(x,1.841,-.311,.64,.048,.64,k===4?gold:0xaa5940,'plain',0,H)
+      S(x,1.024,-.365,dw*.669,.351,k===4?'PRINT   £5':'HALF PRICE',k===4?blue:plum,cream)
+    }else if(k===8||k===9){
+      // Hem, tunic and neck of a window mannequin.
+      C(x,.414,-.31,.58,.081,.28,gun,'metal')
+      C(x,.807,-.31,.069,.78,.069,steel,'metal')
+      G.cone(x,1.437,-.304,.577,1.091,.361,k===8?0xb889a4:chestnut,'cloth')
+      E(x,1.564,-.308,.434,.582,.282,k===8?0xb889a4:chestnut,'cloth')
+      E(x,1.946,-.31,.188,.265,.191,chalk)
+    }
   }
   B(0,2.65,-.213,w-.14,.073,.07,gun)
   B(0,1.56,-.2,.083,3.07,.101,gun)
@@ -104,7 +149,7 @@ function upper(b,lod){
   if(lod<2){
     for(let j=0;j<10;j++){
       let x=(j-4.5)*bay
-      T(x,0,0);storefront(bay-.28,j+(north?1:4),lod);P()
+      T(x,0,0);storefront(bay-.28,(j+(north?1:4))%10+(north?10:20),lod);P()
       B(x,8.161,-.117,bay-.071,.694,.51,chestnut,'wood')
       if(!lod){
         B(x,3.922,-1.64,1.94,.057,.3,light,'lamp')
@@ -203,6 +248,9 @@ function square(lod){
       C(-24.36,3.71,s*11.93-2.66,.77,.466,.77,slate,'metal')
       C(-24.36,.61,s*11.93-2.66,.68,1.336,.68,slate,'metal')
       S(-24.36+s*1.679,4.2,-2.54,5.13,.467,s>0?'LOWER PRECINCT':'UPPER PRECINCT',blue,cream,s*H)
+      for(let i=0;i<5;i++){
+        B(-24.36+s*.847,3.921,i*5.23-12.81,.201,.081,3.491,light,'lamp')
+      }
     }
   }
   P()
@@ -302,7 +350,7 @@ function leofric(b,lod){
       const count=Math.round(span/3.187)
       for(let i=0;i<count;i++){
         const px=(i-(count-1)*.5)*span/count
-        if(a===PI&&px<10)continue // backing onto the north gallery
+        if(a===PI&&px> -10)continue // backing onto the north gallery
         C(px,2.053,-1.932,.423,4.216,.423,tile,'stone')
         for(let j=0;j<3;j++){
           const y=6.83+4.14*j
@@ -401,8 +449,6 @@ function booth(){
   B(-.501,1.327,-.854,.716,1.211,.097,chalk,'metal')
   B(-.501,1.632,-.922,.511,.313,.062,black)
   B(-.501,1.033,-.932,.51,.123,.089,gun,'metal')
-  B(-.501,.879,-.981,.174,.294,.018,cream,'stone',0,-.17)
-  for(let j=0;j<4;j++)B(-.51+(j%2)*.065-.022,.829+(j>1?.108:0),-1.003,.056,.088,.014,gun)
   for(let s of both)B(s*1.098,1.311,-.861,.061,2.391,.184,steel,'metal')
   P()
 }
@@ -435,7 +481,11 @@ function arcade(){
     for(let j=0;j<5;j++){
       T((j-2)*6.392,0,0)
       storefront(6.237,j+(s>0?5:0),0)
-      T(0,4.356,0);storefront(6.251,9-j,1);P()
+      // A quieter ribbon of first-floor casements breaks up the retail level.
+      B(0,6.131,-.178,6.279,3.622,.464,tile,'stone')
+      B(0,6.337,-.427,5.952,2.494,.106,glass,(j+s+1)%3?'glass':'darkglass')
+      for(let k=-1;k<=1;k++)B(k*1.482,6.337,-.521,.061,2.526,.113,steel,'metal')
+      B(0,6.885,-.533,6,.081,.127,steel,'metal')
       B(3.174,4.117,-.389,.248,8.39,.356,tile,'stone')
       B(3.174,2.083,-2.428,.259,4.061,.274,tile,'stone')
       B(0,3.887,-1.386,4.5,.081,.183,light,'lit')
@@ -489,10 +539,56 @@ function arcade(){
   B(0,.287,31.341,19.824,.328,.986,slate,'stone')
   for(let k=0;k<6;k++)B(0,.489,31.011+k*.138,19.951,.101,.126,chestnut,'wood')
   counter();booth()
-  for(const [x,z,yaw,id] of [[-5.41,12.72,1.73,92],[1.83,11.57,3.97,82],[-8.71,25.73,4.05,48],[7.41,23.71,1.924,4],[7.558,24.74,-.13,67]]){
+  for(const [x,z,yaw,id] of [[-5.41,12.72,1.73,92],[-8.71,25.73,4.05,48],[7.41,23.71,1.924,4],[7.558,24.74,-.13,67]]){
     cast.person({x,z,y:.129,yaw,seed:id,phase:0,speed:0},0)
     D(x,.139,z,1.3,1.34)
   }
+}
+function family(t){
+  const stage=window.game?.jobs?.rotunda||0
+  if(!stage){
+    T(-7.52,0,7.2)
+    B(-.501,.879,-.981,.174,.294,.018,cream,'stone',0,-.17)
+    for(let j=0;j<4;j++)B(-.51+(j%2)*.065-.022,.829+(j>1?.108:0),-1.003,.056,.088,.014,gun)
+    P()
+  }
+  const together=stage===3
+  // As the print changes hands the two people in it meet again at the counter.
+  T(1.43,0,11.625,together?1.11:3.97)
+  cast.person({x:0,z:0,y:.12,yaw:0,seed:82,speed:0,phase:0,rest:1,social:true},0)
+  const h=1.852+.004*sin(2.21*(t+82))
+  C(0,h,-.03,.268,.086,.257,gold,'cloth')
+  for(let i=0;i<9;i++){
+    T(0,h,-.03,i*PI/4.5)
+    G.tri([-.045,.04,-.124],[.045,.04,-.124],[0,.119,-.131],gold,'cloth')
+    P()
+  }
+  P()
+  T(together?2.19:.941,.12,together?11.26:30.238,together?-1.831:-.51)
+  D(0,.014,0,.576,.593)
+  // Padded jacket, small boots, mittens and a bobble hat.
+  for(const s of both){
+    C(s*.068,.314,0,.119,.589,.129,gun,'wool')
+    E(s*.071,.07,-.031,.134,.152,.211,black,'cloth')
+    C(s*.163,.672,0,.105,.388,.116,plum,'wool',0,0,s*.166)
+    E(s*.192,.461,-.021,.106,.153,.14,0xbf302d,'wool')
+  }
+  for(let i=0;i<4;i++)E(0,.555+.091*i,0,.329,.176,.251,plum,'wool')
+  C(0,.869,0,.247,.078,.241,cream,'wool')
+  T(0,.997,-.021,.22*sin(t*1.064),together?.221:0)
+  E(0,0,0,.197,.243,.221,0xc48354,'skin')
+  for(const s of both){
+    E(s*.041,.002,-.1,.018,.018,.013,gun)
+    E(s*.095,-.013,.002,.035,.051,.031,0xc48354,'skin')
+    B(s*.04,.022,-.096,.032,.006,.012,chestnut,'wool',0,0,.08*s)
+    E(s*.055,-.021,-.084,.038,.021,.021,0xc47851,'skin')
+  }
+  E(0,-.019,-.105,.026,.031,.031,0xc48354,'skin')
+  E(0,-.05,-.102,.051,.009,.01,0x803f36)
+  E(0,.084,.004,.219,.154,.239,blue,'wool')
+  C(0,.048,.005,.217,.024,.233,cream,'wool')
+  E(0,.169,.004,.072,.071,.073,cream,'wool')
+  P();P()
 }
 // A small find-and-return story. It never redirects an active delivery.
 function lostStrip(x,z,title,lines,n,action,reply){
@@ -511,7 +607,7 @@ function lostStrip(x,z,title,lines,n,action,reply){
     }}
 }
 rooms.add({name:'The Precinct',aliases:['Lower Precinct','Shopping Centre','Rotunda café'],
-  x:1257,z:-5961.02,yaw:PI,w:23.2,d:32,door:3.12,sound:'hall',draw:arcade,
+  x:1257,z:-5961.02,yaw:PI,w:23.2,d:32,door:3.12,sound:'hall',draw:arcade,animate:family,
   zones:[{x:0,z:12,r:4.6,sound:'cafe',name:'Rotunda café'}],
   lights:[[-7,3,4,1],[7,3,4,1],[0,2.9,11,1.51],[-6,3,16,1.34],[6,3,16,1.34],[-6,3,26,1.21],[6,3,26,1.21],[0,3,30,1.41],[0,4,5,.88]],
   blocks:[[-7.52,7.2,2.31,1.95],[0,16,6.52,3.24],[0,16,3.24,6.62],[0,16,4.851,4.851,PI/4],[0,12.67,2.26,.49],
@@ -534,7 +630,7 @@ rooms.add({name:'The Precinct',aliases:['Lower Precinct','Shopping Centre','Rotu
       'A man at the counter in a paper crown is asking who owns the photo booth by the entrance. He’s got the exact time of the incident written on his hand.',
       'A man at the counter in a paper crown is explaining his complaint. Best check the tiled wall first.',
       '“I’ve been on hold nine minutes. I’ve missed my bus and I can see him from here.” You tell him the camera worked after all.',
-      'On the counter a newly framed photo of a man in a paper crown and his grandson. The complaints number is still in biro on the back.'
+      'Two teas. The little boy is blowing bubbles through a straw while his grandad draws moustaches on three of the photos. He leaves the fourth alone.'
     ],2,'Give him the photos','“Put the kettle on, love. This one’s on me.”')
   ]})
 function plot(type,x,z,w,d,h,yaw=0,name=''){
@@ -543,9 +639,16 @@ function plot(type,x,z,w,d,h,yaw=0,name=''){
 plot('upperPrecinct',1344.5,-5970,53,16,16,PI)
 plot('upperPrecinct',1344.5,-5919,53,16,16)
 plot('westOrchards',1344.5,-5955.63,13.6,5.6,7.5,PI)
+for(const x of [1333,1356]){
+  plot('broadgateSeat',x,-5928.37,4.49,.98,.9)
+  plot('broadgateLight',x,-5951.86,.29,.29,8.61,PI)
+}
 plot('leofric',1375.32,-5971.34,34.05,7.26,22,H)
 plot('owen',1427.6,-5993.83,41.6,15.26,23,PI)
 plot('trinity',1474,-5986,38,24,72,0,'Holy Trinity')
+plot('courtTree',1386,-5983,.9,.9,8.7)
+plot('courtTree',1391,-5994,.9,.9,8.1)
+plot('courtTree',1459,-5971,.9,.9,6.8)
 for(let x of [1381,1420]){
   for(let z of [-5971,-5917])plot('broadgateSeat',x,z,4.49,.98,.9,x>1400?H:-H)
   for(let z of [-5977,-5953,-5923])plot('broadgateLight',x,z,.29,.29,8.61,x>1400?-H:H)
@@ -555,6 +658,7 @@ const standard=window.building
 window.building=(b,lod)=>{
   let draw
   switch(b.type){
+    case 'courtTree':return worldArt.tree(b.x,b.z,b.h,b.seed,lod)
     case 'precinct':draw=lower;break
     case 'godiva':draw=()=>godiva(lod);break
     case 'leofric':draw=leofric;break

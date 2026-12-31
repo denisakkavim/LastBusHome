@@ -184,6 +184,8 @@ function boathouse(lod){
     for(let k of [-1,0,1])B(x+k*.504,4.092,-2.75,.064,.68,.075,cream)
   }
   T(8.59,0,0,H);
+  B(0,2.382,.958,4.885,.717,.168,timber,'wood');
+  S(0,2.381,.862,4.644,.557,'LEAM BOAT CENTRE',timber,cream);
   for(let s of sides)B(s*1.092,.89,0,.1,1.84,.09,timber,'metal');
   for(let i=0;i<3;i++){
     const y=.28+i*.558;
@@ -196,6 +198,73 @@ function boathouse(lod){
 register(bx,bz,ba,16,boathouse,[[8.59,0,.85,3.86]]);
 footprint('Leam Boat Centre',bx,bz,15.5,6.7,5.35,ba);
 place('Leam Boat Centre',141.7,-6.47);
+// The shallow, enclosed boating pond is separate from the river. The map
+// and sound engine use the same eight corners as the retaining wall. It is
+// built after the water compiler, so the collision strips are explicit.
+const px=184,pz=-12.66,pa=-.341;
+const rim=[[-20.6,-6],[20.6,-6],[23,-3.6],[23,3.6],[20.6,6],[-20.6,6],[-23,3.6],[-23,-3.6]];
+atlas.water.push({name:'Mill Gardens boating pond',points:rim.map(([u,v])=>
+  [px+cos(pa)*u-sin(pa)*v,pz+sin(pa)*u+cos(pa)*v])});
+function pond(lod){
+  const rope=0x4d6461;
+  for(let j=0;j<rim.length;j++){
+    const [x,z]=rim[j],[u,v]=rim[(j+1)%rim.length],w=hypot(u-x,v-z);
+    G.tri([0,-.026,0],[u,-.026,v],[x,-.026,z],0x4f7475,'water');
+    T((x+u)/2,0,(z+v)/2,atan2(v-z,u-x));
+    B(0,.009,0,w+.169,.198,.369,0x855944,'brick');
+    B(0,.112,0,w+.183,.072,.437,cornice,'stone');
+    B(0,-.071,-1.051,w+1.63,.129,1.723,0xb1a695,'paving');
+    if(!lod)for(let x=-w/2+.44;x<w/2;x+=1.258)B(x,.15,0,.018,.007,.441,0x887961);
+    P()
+  }
+  if(lod===2)return;
+  // Two short pontoons at the service end. A few craft stay out between
+  // summer sessions. Keep all the floating parts inside the water bounds.
+  for(let s of sides){
+    B(-20.23,.046,s*3.456,5.53,.249,.781,0x806148,'wood');
+    for(let x of [-21.97,-17.842]){
+      C(x,.338,s*3.459,.157,.772,.157,rope,'metal');
+      C(x,.694,s*3.459,.166,.083,.166,cream)
+    }
+  }
+  if(lod)return;
+  T(-23.252,0,2.91,-H);
+  B(0,.682,0,.162,1.429,.178,rope,'wood');
+  ring(0,1.031,-.137);
+  P();
+  for(let u of [-6,10]){
+    B(u,.419,7.985,2.43,.091,.547,0x8b5943,'wood');
+    for(let y of [.722,.922])B(u,y,8.237,2.397,.158,.064,0x8b5943,'wood');
+    for(let k of sides){
+      B(u+k*.947,.219,7.929,.091,.536,.431,rope,'metal');
+      B(u+k*.947,.513,8.252,.083,1.074,.089,rope,'metal')
+    }
+  }
+}
+register(px,pz,pa,27,pond,[
+  ...Array.from({length:7},(_,i)=>[0,0,41.42+i*.8,12.22-i*.8]),
+  [-23.252,2.91,.232,.232],[-6,8,2.33,.5],[10,8,2.33,.5]
+]);
+function pedalo(t,i){
+  T(-20.231,.033+.02*sin(t*1.61+i),i*2.263,H+.042*cos(t+i*1.49),0,.023*sin(t*2.15+i));
+  const paint=[0xdf4c26,0x1a849e,0xedae3b][i+1];
+  for(let s of sides){
+    E(s*.615,.082,0,.467,.528,2.751,paint,'lacquer');
+    B(s*.61,.249,.127,.46,.174,1.946,paint,'lacquer');
+    E(s*.61,.214,-.827,.47,.274,.935,paint,'lacquer');
+    B(s*.318,.318,.155,.53,.159,.522,paint,'lacquer');
+    B(s*.321,.512,.422,.562,.411,.121,paint,'lacquer',0,.185);
+    C(s*.321,.718,.461,.109,.557,.109,cream,'plain',0,0,H);
+    B(s*.321,.558,.508,.319,.092,.019,iron,'plain',0,.185);
+    rod([s*.309,.291,-.252],[s*.309,.494,-.474],.027,iron);
+    B(s*.311,.492,-.481,.235,.05,.133,iron)
+  }
+  B(0,.132,.045,1.145,.144,2.133,paint,'lacquer');
+  C(0,.336,-.76,.463,.661,.461,paint,'lacquer',0,0,H);
+  B(0,.267,.921,1.411,.171,.314,paint,'lacquer');
+  S(0,.262,1.09,.362,.124,'LBC 0'+(i+2),paint,lime,PI);
+  P()
+}
 function boat(t,i,near){
   const x=-7.2+i*4.474,phase=t*1.77+i*1.52;
   rod([x-2.24,.41,-8.82],[x-1.97,.292,-10.14],.037,0xc6aa7c);
@@ -306,6 +375,29 @@ function colonnade(lod){
 register(-16.25,26.914,0,27,colonnade,
   Array.from({length:14},(_,j)=>[(j-6.5)*2.34,-3,.506,.506]));
 footprint('Victoria Colonnade',-23.814,33.754,15.93,13.62,12.12);
+// Keep the north side of the arcade open to the water. The service strip
+// ends here, before the unrealised boardwalk in the 2018 masterplan.
+register(-20,5.33,.263,22,lod=>{
+  B(0,-.088,0,32.14,.326,.44,stone,'stone');
+  B(0,-.074,1.528,32.18,.146,2.84,0xb4a995,'paving');
+  B(0,1.023,0,32.16,.092,.074,iron,'metal');
+  if(lod===2)return;
+  B(0,.532,0,32.052,.928,.041,iron,'rail');
+  B(0,.156,0,32.091,.085,.087,iron);
+  for(let k=-5;k<=5;k++){
+    C(k*3.198,.512,0,.104,1.105,.104,iron,'metal');
+    E(k*3.198,1.119,0,.151,.151,.151,iron,'metal')
+  }
+  if(!lod)ring(10.598,.651,.084)
+},[[0,0,32.14,.168]]);
+register(-18.39,17.94,0,20,()=>{
+  B(0,-.09,0,35.223,.139,5.204,0x787577,'road');
+  for(let s of sides)B(0,-.051,s*2.658,35.261,.108,.156,0xb0aa96,'stone')
+});
+for(let [x,z,h] of [[-40,12,12],[-52,24,13],[132,13,8.8],[93,14,10.3]]){
+  world.feature(x,z,h,lod=>worldArt.tree(x,z,h,1903001+x,lod));
+  world.addBlock(x,z,.32,.32,0)
+}
 // A park notice on the northern lodge, sized to the actual opening in
 // details.js. The title stays high enough to read over the palisade.
 register(-21.65,-59.13,-H-.511,12,lod=>{
@@ -374,7 +466,7 @@ function pavilion(lod){
 register(-476,-39.216,PI-.087,16,pavilion,Array.from({length:9},(_,i)=>[(i-4)*2.932,-6.628,.199,.199]));
 footprint('Bowls pavilion',-476,-39.216,23.51,7.82,6,PI-.087);
 // Davis Clock plaza. Four dials are static. Eight hands share game time.
-const cx=211.88,cz=-99.4,ca=-.571,granite=0xbbb6ad;
+const cx=211.88,cz=-99.4,ca=PI-.571,granite=0xbbb6ad;
 function clock(lod){
   C(0,-.056,0,12.57,.138,12.57,0xbdab94,'paving');
   for(let j=0;j<3;j++)B(0,.086+j*.152,0,3.437-j*.45,.165,3.437-j*.45,granite,'stone');
@@ -386,6 +478,11 @@ function clock(lod){
   B(0,6.154,0,1.991,.208,1.991,lime,'stone');
   B(0,6.334,0,1.735,.165,1.735,granite,'stone');
   if(lod===2)return;
+  for(let a of [.33,.62,.91,1.2,1.49]){
+    const x=5.894*cos(a),z=5.894*sin(a);
+    E(x,.214,z,1.742,.751,1.523,0x526237,'leaf',a);
+    if(!lod)for(let j=0;j<6;j++)E(x+.527*cos(j),.52,z+.527*sin(j),.385,.184,.319,0x8e5c42,'leaf',j)
+  }
   for(let j=0;j<4;j++){
     T(0,5.227,0,j*H);
     C(0,0,-.864,1.372,.105,1.372,iron,'metal',0,H);
@@ -426,6 +523,7 @@ function hands(hour){
 const ax=215,az=-80.4,aa=-.61,ironwork=0x315146;
 function aviary(lod){
   B(0,-.051,-1.37,14.213,.134,9.584,0xccb39b,'paving');
+  B(0,-.064,-7.664,5.491,.133,3.193,0xb8a388,'paving');
   B(0,1.948,.151,13.652,4.102,5.269,0xa3674e,'brick');
   B(0,3.992,-1.341,14.866,.356,9.511,cream,'wood');
   B(0,4.177,-1.341,15.077,.142,9.633,ironwork,'metal');
@@ -479,7 +577,7 @@ function aviary(lod){
       rod(p(j),p(j+1),.094,ironwork)
     }
   }
-  R(0,4.751,-5.598,4.633,1.375,1.334,cream);
+  R(0,4.751,-5.598,1.334,1.375,4.633,cream,'wood',H);
   for(let s of sides)B(s*1.149,4.781,-6.282,2.806,.172,.169,ironwork,'wood',0,0,-s*.539);
   S(0,4.458,-6.285,2.729,.466,'THE  AVIARY',cream,ironwork)
 }
@@ -559,6 +657,11 @@ function pair(x,z,t,ox,oz,rx,rz,slope,swan){
 function draw(S){
   const {x,z}=S.view,d=hypot(x-bx,z-bz);
   if(hypot(x-cx,z-cz)<90)hands(S.hour);
+  if(hypot(x-165,z+6)<55){
+    T(px,0,pz,pa);
+    for(let i=-1;i<=1;i++)pedalo(S.time,i);
+    P()
+  }
   pair(x,z,S.time+41,21,-.76,9.42,4.57,-.059,true);
   pair(x,z,S.time+13,137,-88.74,8.22,3.48,-.16,true);
   pair(x,z,S.time+21,101,-13.6,7.52,3.35,-.26,false);

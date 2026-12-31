@@ -2,7 +2,7 @@
    Local +z inside the castle is north, local +x is west. All masonry is procedural. */
 (()=>{
 'use strict';
-const {PI,sin,cos,abs,hypot,atan2}=Math,H=PI/2;
+const {PI,sin,cos,hypot,atan2}=Math,H=PI/2;
 const A=window.atlas,base=window.building;
 const {push:T,pop:P,box:B,cyl:C,cone:K,ball:E,roof:R,sign:S}=G;
 const castle={name:'Kenilworth Castle',x:-1366,z:-2696,w:76,d:84,h:22,yaw:PI,solid:false,type:'fort',seed:1575};
@@ -11,7 +11,7 @@ A.buildings.push(castle,clock);
 A.roads.push({name:'The Tiltyard',kind:'path',width:3.4,points:[[-1245,-2612],[-1278,-2595],[-1315,-2588],[-1366,-2592],[-1366,-2635],[-1366,-2651.5]]});
 A.pois.push({name:castle.name,area:'Kenilworth',kind:'landmark',x:castle.x,z:-2652.1},
   {name:clock.name,area:'Kenilworth',kind:'landmark',x:clock.x+3,z:clock.z});
-const sides=[-1,1],rust=0x935543,clay=0xad6851,ochre=0xbf8365,soot=0x653d33,cream=0xe0cead,
+const sides=[-1,1],rust=0x8b5546,clay=0xa66853,ochre=0xbf876c,soot=0x654339,cream=0xe0cead,
   iron=0x323331,oak=0x533d2e,slate=0x504c47,leaf=0x536b38;
 const stone=(x,y,z,w,h,d,c=rust,r=0)=>B(x,y,z,w,h,d,c,'stone',0,0,r);
 const faces=fn=>{for(let i=0;i<4;i++){T(0,0,0,i*H);fn();P()}};
@@ -102,7 +102,7 @@ function gate(lod){
       C(k*5,.45,.6,5.69,.9,5.69,soot,'stone');
       C(k*5,1.18,.6,5.59,.21,5.59,ochre,'stone');
       for(let j=0;j<10;j++){
-        let a=(j+.5)*PI/5,t=.19+.45*(1+sin(j*1.51+k));
+        let a=j*PI/5,t=.19+.45*(1+sin(j*1.51+k));
         T(k*5,0,.6,a);stone(0,h+t/2,-2.18,1.48,t,.72,j%2?rust:clay);
         if(j%3===0)B(0,2.64,-2.59,.14,1.13,.08,0x392d29);
         P()
@@ -120,7 +120,6 @@ function gate(lod){
     }
   }
   if(lod!==2){
-    // At a distance the castle lies in a different terrain cell from this sign.
     T(-3.64,0,-4.65,.18);notice('KENILWORTH CASTLE','The Tiltyard   •   Mortimer’s Tower');P();
     T(3.9,0,8.9,PI);notice('INNER COURT','Garden   •   Great Hall   •   Stables');P()
   }
@@ -390,12 +389,12 @@ function garden(lod){
         B(s*3,.32,l*1.41,5.76,.35,.39,0x618348,'leaf',s*l*.466);
         for(let n of [0,1]){
           let x=s*(1.55+n*4.14),z=l*(1.09+n*1.73);
-          C(x,.73,z,.082,.81,.082,oak,'bark');E(x,1.14,z,.86,1.07,.86,0x496a34,'leaf')
+          C(x,.73,z,.082,.81,.082,oak,'bark');E(x,1.14,z,.86,1.07,.86,0x496a34,'grass')
         }
       }
       if(!lod)for(let i=0;i<21;i++){
         let x=s*(1.64+i%7*.62),z=1.71*(Math.floor(i/7)-1);
-        E(x,.39,z,.63,.43,.69,[0xb36055,0xc98145,0xd8b785,0x92483a][(i+2)%4],'leaf')
+        E(x,.35,z,.58,.33,.49,[0xb36055,0xc98145,0xd8b785,0x92483a][(i+2)%4],'grass')
       }
     }
     P()
@@ -493,6 +492,11 @@ A.buildings.push(hotel);
 function inn(lod){
   T(hotel.x,0,hotel.z,hotel.yaw);
   const grey=0x8c8981,white=0xd8cbaf,teal=0x2e674e;
+   B(0,.013,-8.85,35,.1,7.41,0x89877e,"paving");
+  if(lod!==2)for(let k of sides){
+    stone(k*10.72,.26,-10.97,7.18,.45,1.23,grey);
+    for(let i=0;i<9;i++)E(k*(7.68+i*.76),.57,-10.97,1.27,.96,1.05,i%2?0x525b35:0x617140,"leaf")
+  }
   stone(0,11.85,0,35,23.7,14,white);
   stone(0,23.79,0,35.7,.41,14.6,grey);
   stone(-7,24.64,0,7.55,1.44,5.21,grey);
@@ -545,7 +549,7 @@ function init(){
     [-853,-2575],[-850,-2594],[-861,-2608],[-892,-2578],[-934,-2531],[-931,-2557],[-866,-2542]])tree(x,z,8+rng()*6);
   for(let [x,z,yaw,label,line] of [
     [-804.5,-2201.5,2.31,'KENILWORTH','Warwickshire'],
-    [-887.2,-2527.8,PI,'←   Kenilworth Castle','Abbey Fields'],
+    [-892,-2527.8,PI,'←   Kenilworth Castle','Abbey Fields'],
     [-1226.8,-2591,2.14,'←   Kenilworth Castle','The Tiltyard   •   on foot']
   ]){
     if(world.blocked(x,z,.9))continue;
@@ -562,6 +566,67 @@ function init(){
     for(let k of sides)world.addBlock(x+1.44*k*cos(yaw),z+1.44*k*sin(yaw),.16,.16,0)
   }
 }
+// Vary wall height, surface courses and the growth inhabiting a seam. Sparse
+// near geometry keeps these details stable as the daylight moves.
+function ivy(x,y,z,h,count,seed){
+  let r=G.rand(seed);
+  for(let i=0;i<count;i++){
+    let t=i/count,w=(1-t*.63)*(.57+r()*.86);
+    E(x+.39*sin(t*7)+r()*.54,y+t*h,z,w,.38+w*.76,.32+r()*.42,r()>.5?0x596036:0x475232,'leaf')
+  }
+}
+function scars(lod){
+  if(lod===2)return;
+  let r=G.rand(1215);
+  for(let k of sides){
+    // Buttresses and saturated courses along the curtain.
+    for(let i=0;i<4;i++){
+      let x=k*(10.62+i*7.69),h=(k>0?2.53:1.98)-r()*.4;
+      stone(x,h/2,-.92,1.46,h,1.29,clay);
+      stone(x,h,-.92,1.56,.18,1.36,ochre);
+      stone(x,.4,-.96,1.68,.81,1.38,soot);
+      if(!lod){
+        ivy(x-1.21,.36,-.56,h,9,i+212);
+        for(let n=0;n<8;n++)stone(x+(r()-.5)*6.52,.19,-1.1-r()*.95,.41+r()*.61,.17+r()*.4,.44,rust,r()*.38)
+      }
+    }
+    // Rebuild a few projecting blocks around each face of the round towers.
+    for(let i=0;i<10;i++){
+      T(k*5,0,.6,PI*i/5);
+      const top=k>0?4.4:5;
+      stone(0,top+.16+r()*.33,-2.13,1.46,.34+r()*.61,.85,clay,r()*.14-.07);
+      if(!lod){
+        for(let j=0;j<10;j++){
+          let y=.44*j+.65;
+          if(y>top-.12)continue;
+          const col=[0x905544,0x835343,0x794d42,0xa36850][Math.floor(r()*4)];
+          stone((r()-.5)*.71,y,-2.533,.33+r()*.73,.41,.156,col);
+          if(r()>.45)stone(0,y+.21,-2.556,1.62,.037,.09,soot)
+        }
+        if((i+k)%4===0)ivy(0,top-.14,-2.56,-1-r()*2.7,8,1630+i)
+      }
+      P()
+    }
+    if(!lod){
+      let x=4+7.86*k;
+      for(let i=0;i<46;i++){
+        const y=.77+r()*19.42;
+        stone(x+(r()-.5)*2.12,y,43.123,.42+r()*.76,.2+r()*.31,.056,r()>.44?0x8f5848:0xab7860)
+      }
+      for(let i=0;i<5;i++)stone(x+(i-2)*.72,20.85+r()*.32,43.8,.72,.34+r()*.91,1.43,clay);
+      ivy(x+.61,.53,43.09,5.9,19,1541+k);
+      ivy(22.47+k*1.41,3.51,49.08,-2.93,12,1460-k);
+      ivy(10+k*4.06,1.03,15.8,7.7,24,1970+k)
+    }
+  }
+  if(lod)return;
+  // Soft, uneven tufts along the route through the base court.
+  for(let j=0;j<88;j++){
+    const s=j%2?1:-1,x=s*(2.78+r()*1.11),z=11.4+r()*28.4;
+    E(x,.111,z,.42+r()*.82,.12+r()*.22,.36+r()*.32,0x788449,'leaf');
+    if(r()>.71)E(x+.23,.22,z,.14,.13,.12,0xb88742,'grass')
+  }
+}
 function fort(lod){
   T(castle.x,0,-2654,PI);
   B(0,.017,42,76,.16,84,0x82914c,'grass');
@@ -571,14 +636,14 @@ function fort(lod){
     T(k*38,0,42,H);ruin(0,0,84,2.35,.94,lod);P()
   }
   ruin(0,84,76,2.08,1,lod);
-  gate(lod);outer(lod);garden(lod);hall(lod);keep(lod);lodging(lod);
+  gate(lod);scars(lod);outer(lod);garden(lod);hall(lod);keep(lod);lodging(lod);
   P()
 }
 window.building=(b,lod)=>b===castle?fort(lod):b===clock?tower(lod):b===hotel?inn(lod):base(b,lod);
 rooms.add({name:castle.name,x:castle.x,z:-2654,yaw:PI,w:castle.w,d:castle.d,door:4.5,seamless:true,openAir:true,
   aliases:["Mortimer’s Tower","The Tiltyard","Elizabethan Garden"],sound:'quiet',draw(){},animate:animation,spots,
   zones:[{x:4,z:72,r:15,sound:"quiet",name:"Elizabethan Garden"},{x:23,z:37,r:12,sound:"hall",name:"John of Gaunt’s Great Hall"},{x:-26,z:27,r:14,sound:"cafe",name:"Leicester’s Stables"}],
-  blocks:[[3.08,9.88,.52,.52],
+  blocks:[[3.08,9.88,.52,.52],...sides.flatMap(k=>[0,1,2,3].map(i=>[k*(10.62+i*7.69),-.92,1.46,1.29])),
     [-33.13,28.2,8,32],...[-10,5,13].map(x=>[-26.01,28.2-x,2.08,2.06]),
     [-21.7,64.7,16.9,13.47],[-34,80,7.5,7.5],[-34,49,6.68,6.68],[34,80,7.8,7.8],
     [4,72,4.4,4.4],...sides.flatMap(s=>sides.map(k=>[4+9.13*k,72+5.72*s,13.66,7.4])),

@@ -2,12 +2,12 @@
    The works in the gallery and the glass designs are original. CIVIC.md. */
 (() => {
 'use strict'
-const {cos,sin,abs,PI,hypot,atan2,sqrt,min,max}=Math,H=PI/2,pair=[-1,1]
-const {box:B,ball:E,cone:K,cyl:C,sign:L,push:T,pop:P,shadow:D}=G
+const {cos,sin,abs,PI,hypot,atan2,min,max}=Math,H=PI/2,pair=[-1,1]
+const {box:B,ball:E,cone:K,cyl:C,sign:L,push:T,pop:P}=G
 const ink=0x182831,coal=0x2e2930,teal=0x185552,aqua=0x5fa19f,green=0x367961,
- sky=0x93c6df,night=0x273a63,blue=0x254989,clay=0xb45437,red=0x9e3230,rose=0xd68775,
+ sky=0x93c6df,night=0x273a63,blue=0x254989,clay=0xb45437,red=0x9e3230,
  gold=0xe7b151,brass=0xbb8840,cream=0xf6ebcc,white=0xfff6df,ochre=0xe9c083,stone=0xc3a883,
- sand=0xe5c695,slate=0x636069,iron=0x443d42,rust=0x723725,oak=0x83472a,walnut=0x49251c,
+ sand=0xe5c695,slate=0x636069,iron=0x443d42,oak=0x83472a,walnut=0x49251c,
  pine=0xbb8951,amber=0xffcf74,linen=0xf5e1c9,silver=0xaea9a7
 const spot=(x,z,title,text,actions)=>({x,z,title,text,actions})
 function register(type,gap,spec){
@@ -359,7 +359,7 @@ function glassLight(x,y,z,w,h,seed){
   P()
 }
 const saintBlocks=[[0,32.3,4.7,2.41],[0,34.56,5.05,.784],[-8.15,6.38,4.664,1.03],[8.41,5.18,1.42,1.42],
-  [-8.84,28.1,3.62,5.67],[8.56,20.92,2.66,1.264]]
+  [8.84,28.1,3.62,5.67],[8.56,20.92,2.66,1.264]]
 for(let s of pair){
   for(let i=0;i<7;i++)saintBlocks.push([s*5.17,3.9+4.65*i,1.263,1.263])
   for(let i=0;i<12;i++)saintBlocks.push([s*2.83,6.36+1.309*i,.1+3,.636])
@@ -455,9 +455,9 @@ function parish(){
   }
   for(let i=0;i<6;i++)chandelier(0,9.906,5.64+i*4.649,5.732,6)
   // The organ case is north-east of the crossing.
-  B(-8.85,3.482,28.14,3.612,6.74,5.56,walnut,'wood')
+  B(8.85,3.482,28.14,3.612,6.74,5.56,walnut,'wood')
   for(let a=0;a<3;a++){
-    let h=5+.96*abs(a-1),base=-10.03+a*1.178
+    let h=5+.96*abs(a-1),base=7.672+a*1.178
     B(base,h+.921,25.27,1.177,.186,.629,oak,'wood')
     for(let i=-3;i<=3;i++){
       let X=base+.158*i,L=h-2-.388*abs(i)
