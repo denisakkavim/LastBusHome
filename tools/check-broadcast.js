@@ -8,10 +8,12 @@ const document={createElement(){return{}},querySelector(){return {append:r=>rows
 const S={stage:9,choices:{},discovered:[],jobs:{},journal:[],
   ui:{card:(kind,sub,title,body,actions)=>{rows.length=0;card={kind,body,actions}}},
   say:m=>seen.push(m),audio:{snippet:k=>heard.push(k)}}
-vm.runInNewContext(fs.readFileSync('game/story.js','utf8'),{
+const context={
   game:S,atlas:{pois:[]},document,clearTimeout:i=>timers.delete(i),
   setTimeout(f,delay){assert(delay>=1400);timers.set(++id,f);return id}
-})
+}
+context.window=context
+vm.runInNewContext(fs.readFileSync('game/story.js','utf8'),context)
 const chapters=S.story.story
 S.journal=chapters.map(({name,title,clip})=>({name,title,clip,page:'previous edit'}))
 const orders=[]
