@@ -110,6 +110,7 @@ const frame=name=>plates.find(p=>path.parse(p.src).name.replace(/^\d+-/,'')===na
 // automatically align two studies merely because their filenames are similar.
 const series=[
  ['On the way into town',[
+  ['First and last','parade','homeward','The first and last views towards the Leam. The street plan and camera changed as well as the buildings.'],
   ['The wrong door','clemr-awhm','clemr-bwhm','There is still something to eat at H&M. Look at the door.'],
   ['The meeting rail','clemr-abmount','clemr-fbmount','Look past the grab rail to the shop windows.'],
   ['Ironwork','clemr-abcamp','clemr-fbcamp','Watch for the third heart.'],
@@ -377,7 +378,7 @@ const catalog=[...notes.map(n=>[n.key,n.num+' · '+n.title,n.author+' · '+n.sta
 // Reading routes are small selections, distinct from the full chronology.
 const routes=[
   ['The red car',['kit6','pip5','rex1','rex2','kit11','kit23','kit24','kit25','kit31','kit32']],
-  ['The short route',['kit5','kit6','rowan1','rex2','simi3','kit17','kit19','kit20','retro-release','norap1','barlow2','joel1','kit22','kit24','kit26','kit27','kit31','kit32']],
+  ['The short route',['kit5','kit6','rowan1','rex2','simi3','kit17','kit19','kit20','retro-release','norap1','barlow2','joel1','kit22','kit24','kit26','kit27','kit31','kit32','retro-transmission']],
   ['Where the map went wrong',['rowanw1','kit17','rowanw3','giles2','mona3','kit19','kit20']],
   ['A night at the Union',['alip1','lenm1','bessr1','barlow1','lenm2','cyh2','ren1','bessr3','barlow2','barlow3','ren2','kit21','zeph2']],
   ['The weekly shop',['noorc1','franc1','stephc1','noorc3','franc2','norap1','morgan11','norap2','norap3','halw3','giles7','ionam3','ewanc1','giles8']],
@@ -417,7 +418,7 @@ const guides=[
 }).join('');
 const routeMenu=routes.map((r,i)=>`<option value="${i}">${esc(r.name)} · ${r.stops.length}</option>`).join('');
 const seats=[['Royal Leamington Spa','Leamington on foot'],['Kenilworth','An hour in Kenilworth'],['University of Warwick','A walk across campus'],['Coventry','Across Coventry']];
-const covers=['town-hall','immersion','terrace-sunset','ms02','three','pavement-lit'].map(frame).filter(Boolean);
+const covers=['homeward','immersion','terrace-sunset','ms02','three','pavement-lit'].map(frame).filter(Boolean);
 if(!covers.length&&pictures.length)covers.push(pictures[0]);
 function jacket(p,i){
   return `<figure class="cover"${i?' hidden':''}>${pic(p,'',false)}<span class="jacket">Frame ${pad(p.id+1)}</span>
