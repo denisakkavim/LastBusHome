@@ -18,6 +18,11 @@ S.readSave=()=>{
 };
 const keys=['hour','time','rain','autoRain','rainTarget','free','volume','detail','stage','choices','discovered','jobs','miles','recorded','mix','limit','visits','finds','sensitivity'];
 let last=0,disabled=false;
+// Parked arrays can grow as roads are added. A new save follows the
+// car from its original bay, even after it has moved or the order changes.
+const bay=o=>[o.type,o.seed,o.x.toFixed(3),o.z.toFixed(3)].join('/');
+const bays=new Map(world.parked.map(o=>[o,bay(o)]));
+const byBay=new Map([...bays].map(([o,id])=>[id,o]));
 const coords=o=>({x:o.x,z:o.z,yaw:o.yaw});
 const valid=o=>o&&Number.isFinite(o.x)&&Number.isFinite(o.z)&&Number.isFinite(o.yaw)&&!world.blocked(o.x,o.z,.21);
 // A pavement, a stop and a building can all have the same name.
@@ -41,17 +46,17 @@ function resolve(ref){
   return null
 }
 function save(){
-  if(S.menu||S.episode||disabled||S.test&&!S.query.has('save')&&!S.query.has('journey')&&!cross)return false;
+  if(S.menu||S.episode||disabled||S.test&&!S.query.has('save')&&!S.query.has('journey')&&!S.query.has('houseCheck')&&!cross)return false;
   const car=S.car,p=S.room?rooms.street(S):S.passenger?bus.nearest(S.passenger.x,S.passenger.z):S.focus();
-  const data={...Object.fromEntries(keys.map(k=>[k,S[k]])),p:coords(p),car:world.parked.indexOf(car),
-    moves:world.parked.flatMap((o,i)=>o.attempt?[[i,o.type,...Object.values(coords(o)),o.attempt]]:[]),
+  const data={...Object.fromEntries(keys.map(k=>[k,S[k]])),p:coords(p),car:world.parked.indexOf(car),bay:bays.get(car),
+    moves:world.parked.flatMap((o,i)=>o.attempt?[[i,o.type,...Object.values(coords(o)),o.attempt,bays.get(o)]]:[]),
     engine:car&&{running:!!car.running,crank:Math.max(0,car.crank||0),fail:!!car.fail,lights:S.headlights},
     goalRef:reference(S.goal),busGoalRef:reference(S.busGoal),goal:S.goal===world.parked[0]?'Pixo':S.goal?.name};
   try{localStorage.setItem(id,JSON.stringify(data));S.options();last=S.time;return true}
   catch{disabled=true;S.say('Local storage unavailable. This session won’t be saved.',6);return false}
 }
 function load(){
-  if(S.test&&!S.query.has('save')&&!S.query.has('journey')&&!cross)return;
+  if(S.test&&!S.query.has('save')&&!S.query.has('journey')&&!S.query.has('houseCheck')&&!cross)return;
   if((cross||S.query.has('journey'))&&!S.frames)return;
   const data=S.readSave();if(!data)return;
   for(let k of keys)if(k in data)S[k]=data[k];
@@ -59,13 +64,14 @@ function load(){
   for(const s of S.story.story.slice(0,S.stage)){
     S.journal.push({title:s.title,clip:s.clip,tape:s.tape,answer:s.answers()[S.choices[s.key]||0],page:s.scene(),name:typeof s.name==='function'?s.name():s.name})
   }
-  for(const [i,type,x,z,yaw,attempt] of data.moves){
-    const o=world.parked[i];
+  for(const [i,type,x,z,yaw,attempt,id] of data.moves){
+    const o=id?byBay.get(id):world.parked[i];
     if(o?.type===type&&valid({x,z,yaw}))Object.assign(o,{x,z,yaw,attempt,parked:true,speed:0})
   }
   S.car=null;S.warp(data.p,data.p.yaw);
-  if(data.car>=0&&world.parked[data.car]&&world.dist(world.parked[data.car],data.p)<.5){
-    S.car=world.parked[data.car];S.car.parked=false;S.car.running=data.engine?.running??true;S.car.crank=data.engine?.crank||0;
+  const vehicle=data.bay?byBay.get(data.bay):world.parked[data.car];
+  if(vehicle&&world.dist(vehicle,data.p)<.5){
+    S.car=vehicle;S.car.parked=false;S.car.running=data.engine?.running??true;S.car.crank=data.engine?.crank||0;
     S.car.fail=!!data.engine?.fail;S.headlights=data.engine?.lights||0
   }
   S.busGoal=resolve(data.busGoalRef);

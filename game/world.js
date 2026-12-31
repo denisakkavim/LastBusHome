@@ -177,7 +177,16 @@ for(const b of A.buildings){
 const rng=G.rand(2018);
 function plant(x,z,h){
   let seed=floor(rng()*1e9);
+  if(x> -1603&&x< -1577&&z> -4528&&z< -4504)return; // Sherbourne Block 5 forecourt
   if(x> -526&&x< -450&&z> -42&&z<34)return; // Victoria Park bowling greens
+  // Reserve late-built river features in game/leam.js after consuming
+  // the seed. An upstream map edit can change the park tree sequence.
+  if(x>21&&x<226&&z> -106&&z<9){
+    if(hypot(x-25.82,z+92.17)<2.8||hypot(x-211.88,z+99.4)<4.8)return; // Obelisk and clock
+    if(x>204&&x<224&&abs(z+82+.69*(x-214))<7.1)return; // Aviary and portico
+    if(x>138&&x<161&&abs(z+11+.271*(x-151))<8.1)return; // Boat centre and jetty
+    if(x>159&&x<209&&abs(z+12.66+.355*(x-184))<8.34)return; // Boating pond
+  }
   if(blocked(x,z,.17)||A.pois.some(p=>dist(p,{x,z})<2.6))return;
   feature(x,z,h,lod=>worldArt.tree(x,z,h,seed,lod));trees.push({x,z,h});
   addBlock(x,z,.32,.32,0)

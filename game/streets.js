@@ -70,7 +70,7 @@ function street(s,lod){
     if(motorway){
       longBox(k*(r+.31),.62,0,.11,.47,l,0x939b9b,'metal');
       longBox(k*.33,.36,0,.12,.71,l,0x9da6a3,'metal')
-    } else if(span>20){
+    } else if(span>20&&!worldArt.verges){
       longBox(k*(r+2.65),.63,mid,1.8,1.58,span-9,0x515a2c,'leaf');
       if(lod<2)for(let v=lo+6;v<hi-6;v+=3.8)E(k*(r+2.65),1.04,v,2.35,1.61+sin(v)*.48,5.3,0x6a6b33,'leaf')
     }

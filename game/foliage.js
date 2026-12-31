@@ -114,7 +114,7 @@ function tree(x,z,h,seed,lod){
 const roadBase=worldArt.street
 function street(s,lod){
   roadBase(s,lod)
-  if(lod===2||s.road.kind!=='rural')return
+  if(worldArt.verges||lod===2||s.road.kind!=='rural')return
   const r=G.rand((s.x*37+s.z*49)|0)
   for(let k of [-1,1])for(let t=8-s.l/2;t<s.l/2-8;t+=2+r()*2.1){
     const p=world.point(s,k*(s.w/2+2.24),t)
