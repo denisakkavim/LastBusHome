@@ -72,7 +72,11 @@ function kerbs(q,limit=4){
       if(world.parked.some(c=>abs(c.x-body.x)<7&&abs(c.z-body.z)<7&&
           abs((c.x-body.x)*cos(yaw)+(c.z-body.z)*sin(yaw))<2.18&&
           abs((c.x-body.x)*sin(yaw)-(c.z-body.z)*cos(yaw))<5.55))continue;
-      const score=walk+(clearWalk(p,q)?0:36);
+      // If the straight line to a pin cuts through a building or water,
+      // the passenger needs an unobstructed start on the suggested walk.
+      const direct=clearWalk(p,q);
+      if(!direct&&!clearWalk(p,world.nearest(p,false)))continue;
+      const score=walk+(direct?0:36);
       if(best&&best.score<=score)continue;
       best={walk,score,s,centre,body,a:dir>0?s.a:s.b,b:dir>0?s.b:s.a,
         kerb:{...p,yaw:yaw+PI/2,name:s.road.name,street:s.road.name}};

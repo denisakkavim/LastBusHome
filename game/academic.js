@@ -262,7 +262,26 @@ function faculty(plot,name,aliases,kind,w,d,h,c,note,opts={}){
         }
         notices(s*4.86,d-.219,0,c)
       }
-      if(kind==='cs'||kind==='digital'){
+      if(kind==='prototype'){
+        // Student demonstrator and parts bench, a fictional exhibit for
+        // the sound walk. The model and print head run in room space.
+        table(0,11.3,2.84,1.42,ash)
+        B(0,1,11.3,1.29,.177,1.09,ink,'metal')
+        B(0,1.108,11.3,.97,.036,.78,al,'metal')
+        for(const s of side)for(const k of side)B(s*.596,1.551,11.3+k*.461,.058,.992,.074,al,'metal')
+        B(0,2.049,11.3,1.282,.103,1.054,ink,'metal')
+        B(0,1.973,10.874,.89,.054,.038,ice,'lit')
+        B(0,.699,10.584,2.295,.337,.065,navy)
+        L(0,.699,10.545,2.17,.216,'WMG    /    PROTOTYPE   06',navy,ivory)
+        for(const s of side){
+          B(.233*s,1.179,11.27,.083,.121,.372,0xbc3932)
+          B(.233*s,1.246,11.37,.083,.118,.15,0xbc3932)
+        }
+        B(0,1.159,11.27,.439,.069,.317,0xb13027)
+        for(let k=0;k<5;k++)C(1.052,.946+k*.087,11.36,.47,.077,.47,k%2?ink:teal)
+        monitor(-1.02,11.41,3,false)
+        boards(0,d-.25,0,0x29473e,opts.board)
+      }else if(kind==='cs'||kind==='digital'){
         B(0,1.48,d-1.1,3.82,2.78,1.38,ink,'metal')
         for(let j=0;j<14;j++){
           B(0,.347+j*.175,d-1.812,3.54,.118,.087,0x364557,'metal')
@@ -310,6 +329,16 @@ function faculty(plot,name,aliases,kind,w,d,h,c,note,opts={}){
     }
   }else{
     for(let s of side)for(let j=0;j<4;j++)add(4.16*s,4.17+j*3.44,4.54,2)
+    if(kind==='prototype'){
+      add(0,11.3,2.84,1.42)
+      animated.push(t=>{
+        const x=.234*sin(t*3.6),z=11.32+.13*sin(t*2.3)
+        B(0,1.697,z,1.248,.065,.076,al,'metal')
+        B(x,1.62,z,.19,.241,.156,ink,'metal')
+        C(x,1.436,z,.064,.142,.064,amber,'metal')
+        B(x,1.652,z-.088,.067,.063,.026,lime,'lit')
+      })
+    }
     if(['cs','digital'].includes(kind))add(0,d-1.1,3.88,1.43)
   }
   for(let s of side)for(let z of [3,8,13,d-2])lights.push([s*w/5,3.36,z,lab?.94:1.17])
@@ -339,6 +368,8 @@ faculty('IMC','WMG · International Manufacturing Centre',['Warwick Manufacturin
  ['The cell','Two arms sweep the same arc over a car body. They miss each other by a hand’s breadth. The engineer has drawn a heart round the emergency stop.'])
 faculty('International Digital Laboratory','International Digital Laboratory',['WMG','IDL'],'digital',16,19,5.8,0x873549,
  ['After the demo','Someone is trying to use the last of the catering vouchers to prop up a projector. The skyline on the monitor is Coventry, with every traffic light on green.'])
+faculty('IIPSI','IIPSI',['Product Innovation','International Institute for Product and Service Innovation','WMG IIPSI'],'prototype',16,19,5.65,0x336270,
+ ['A noise from the boot','The print head chatters back and forth. Someone’s measured a broken parcel shelf clip from a Pixo and made a bright red replacement. “Is it yours?” asks the demonstrator. “Because the person who lent it to us has gone home on the bus.”'],{board:'POLYMER TOOLING    /    PROTOTYPES'})
 faculty('Physics','Physics',['Science Concourse','PLT','Physical Sciences'],'physics',18,21,9.3,0x205480,
  ['Fifteen pendulums','For a second they all swing together. A moment later each bob appears to be following a different tune. A student holds her breath until they line up again.'])
 faculty('Engineering','Engineering',['School of Engineering','Science Concourse'],'engine',18,21,10.7,0xa6482e,

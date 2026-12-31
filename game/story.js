@@ -219,7 +219,7 @@ function portrait(){
   const shots={
     'Royal Pump Rooms':[1.86,1.25,2.09,.859],
     "Vialli's":[.52,.95,2.3,.93],
-    'The Library':[2.29,.82,2.54,.978],
+    'The Library':[2.29+(atlas.central?atlas.academic.yaw:0),.82,2.54,.978],
     "Kelsey's":[2.35,.97,2.24,.955],
     'The Piazza':[2.21,1.25,2.19,.946],
     'The Copper Rooms':[5.46,1.06,2.26,.975],

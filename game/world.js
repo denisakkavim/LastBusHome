@@ -142,6 +142,13 @@ for(const s of segments)if(!s.rail){
   for(const u of s.path||s.road.kind==='roundabout'?[0]:[-s.w/4,s.w/4])
     protect(point(s,u,-s.l/2),point(s,u,s.l/2),s.path?.51:1.43)
 }
+function acrossRoute(px,pz,radius){
+    for(const {p,dx,dz,l2,r} of at(clearways,50,px,pz)){
+      const u=px-p.x,v=pz-p.z,a=max(0,min(1,(u*dx+v*dz)/l2));
+      if((u-a*dx)**2+(v-a*dz)**2<(radius+r)**2)return true
+    }
+    return false
+}
 function furniture(kind,x,z,w,d,yaw=0,preview=false){
   if(![x,z,w,d,yaw].every(Number.isFinite)||w<=0||d<=0)throw Error('Invalid footprint for '+kind);
   // A post on one pavement can be in the next road at an acute fork.
@@ -153,10 +160,7 @@ function furniture(kind,x,z,w,d,yaw=0,preview=false){
   for(let i=0;i<n;i++){
     const t=(i+.5)/n-.5,px=x+t*(w>=d?c*w:-s*d),pz=z+t*(w>=d?s*w:c*d);
     if(blocked(px,pz,.06))return false;
-    for(const {p,dx,dz,l2,r} of at(clearways,50,px,pz)){
-      const u=px-p.x,v=pz-p.z,a=max(0,min(1,(u*dx+v*dz)/l2));
-      if((u-a*dx)**2+(v-a*dz)**2<(radius+r)**2)return false
-    }
+    if(acrossRoute(px,pz,radius))return false
   }
   if(preview)return true;
   const solid={kind,x,z,w:w/2,d:d/2,c,s,yaw};
@@ -187,7 +191,7 @@ function plant(x,z,h){
     if(x>138&&x<161&&abs(z+11+.271*(x-151))<8.1)return; // Boat centre and jetty
     if(x>159&&x<209&&abs(z+12.66+.355*(x-184))<8.34)return; // Boating pond
   }
-  if(blocked(x,z,.17)||A.pois.some(p=>dist(p,{x,z})<2.6))return;
+  if(blocked(x,z,.17)||acrossRoute(x,z,.23)||A.pois.some(p=>dist(p,{x,z})<2.6))return;
   feature(x,z,h,lod=>worldArt.tree(x,z,h,seed,lod));trees.push({x,z,h});
   addBlock(x,z,.32,.32,0)
 }

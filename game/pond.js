@@ -1,14 +1,40 @@
-// Maths Pond. Follow the real water polygon and the playable footpath.
+// Maths Pond. The pond, its paths and its geese share one academic grid.
+// Only cell registration, collision tests and camera distances use world metres.
 (() => {
 'use strict'
 const pool=atlas.water.find(p=>p.name==='Maths Pond');
 if(!pool)return;
-const {sin,cos,atan2,hypot,max,min,abs,ceil,PI}=Math;
+const {sin,cos,atan2,hypot,max,min,abs,PI}=Math;
 const {box:B,cyl:C,tri:F,push:T,pop:P,ball:E}=G;
-const bank=pool.points,iron=0x344142,beech=0x97653d,grey=0xadb0aa,bright=0xd3d0be;
+const iron=0x344142,beech=0x97653d;
+const grid=atlas.academic;
+if(!grid)return;
+const [ox,oz]=grid.point(0,0),turn=grid.yaw;
+const local=(x,z)=>grid.toLocal(x,z);
+const map=(x,z)=>grid.point(x,z);
+// Split the long straight edges into short static features so plant
+// density and visibility do not depend on the survey vertex count.
+const outline=pool.points.map(([x,z])=>local(x,z));
+const bank=outline.flatMap(([x,z],j)=>{
+  const [u,v]=outline[(j+1)%outline.length];
+  const n=Math.ceil(hypot(u-x,v-z)/7.1);
+  return Array.from({length:n},(_,i)=>[x+(u-x)*i/n,z+(v-z)*i/n])
+});
+// Ensure our outward verge and inward lily pads stay on the correct side
+// even if an editor reverses polygon winding.
+if(bank.reduce((acc,[x,z],i)=>{const [u,v]=bank[(i+1)%bank.length];return acc+x*v-z*u},0)<0)bank.reverse();
 const xs=bank.map(p=>p[0]),zs=bank.map(p=>p[1]);
 const left=min(...xs),right=max(...xs),north=min(...zs),south=max(...zs);
-const cx=(left+right)/2,cz=(north+south)/2;
+const cx=(left+right)/2,cz=(north+south)/2,span=right-left;
+// Derive the line of seats and trees from the pedestrian strip, keeping
+// the broad central lawn between the walk and the water clear.
+let lawn=north-19;
+for(const seg of world.segments){
+  if(!seg.path||seg.road.name!=='Academic Square')continue;
+  const [ua,va]=local(seg.a.x,seg.a.z),[ub,vb]=local(seg.b.x,seg.b.z);
+  if(abs(va-vb)>.1||max(ua,ub)<left||min(ua,ub)>right||va>=north)continue;
+  lawn=max(lawn,va+seg.w/2+2.35)
+}
 function cut(x){
   const at=[];
   for(let j=0;j<bank.length;j++){
@@ -17,85 +43,50 @@ function cut(x){
   }
   return [min(...at),max(...at)]
 }
-function railDeck(s){
-  const x=s.x,[n0,s0]=cut(x),w=s.w;
-  const start=n0-.94,end=s0+.94,z=(start+end)*.5,h=(end-start)*.5;
-  const bays=ceil(2*h/2.1),bay=2*h/bays,k=w*.5-.17;
-  if(!(h>1))return;
-  for(const side of [-1,1]){
-    const rx=x+side*k;
-    world.furniture('Maths footbridge',rx,z,.14,2*h)
-  }
-  world.feature(x,z,h+3,lod=>{
-    T(x,0,z);
-    B(0,-.056,0,w+.14,.19,2*h,iron,'metal');
-    B(0,.045,0,w-.11,.021,2*h,0x93765b,'wood');
-    for(const dir of [-1,1]){
-      const rx=dir*k;
-      B(rx,.106,0,.168,.184,2*h,0x665440,'wood');
-      B(rx,1.086,0,.132,.071,2*h+.14,beech,'wood');
-      B(rx,.27,0,.058,.071,2*h,iron,'metal');
-      if(lod===2)continue;
-      B(rx,1.012,0,.069,.071,2*h,iron,'metal');
-      for(let j=0;j<=bays;j++){
-        const p=-h+j*bay;
-        B(rx,.601,p,.084,.95,.103,iron,'metal');
-        if(j===0||j===bays){
-          B(rx,.55,p,.141,1.1,.157,grey,'metal');
-          B(rx,1.12,p,.188,.058,.179,grey,'metal');
-          B(rx,.109,p,.34,.33,.49,0x968675,'stone')
-        }
-        if(!lod&&j<bays)for(let i=1;i<12;i++)
-          B(rx,.641,p+bay*i/12,.018,.711,.022,0x445254,'metal')
-      }
-      if(!lod){
-        for(let d of [-1,1]){
-          B(rx-dir*.078,.889,d*(h-.21),.056,.143,.05,0xd4942c,'lamp');
-          B(rx-dir*.079,.889,d*(h-.21),.059,.076,.049,0xf5e7cd)
-        }
-      }
-    }
-    if(!lod){
-      const count=ceil(2*h/.188),r=G.rand(9119);
-      for(let i=0;i<count;i++){
-        B(0,.056,-h+2*h*(i+.5)/count,w-.254,.007,2*h/count-.012,
-          [0x796e5b,0x867a64,0x80705e,0x75644e][r()*4|0],'wood')
-      }
-      for(let d of [-1,1])for(let p of [-1,1])
-        B(d*.761,.061,p*(h-.17),1.41,.009,.034,bright)
-    }
-    P()
-  })
+function feature(x,z,r,fn){
+  const [px,pz]=map(x,z);
+  world.feature(px,pz,r,lod=>{T(ox,0,oz,turn);fn(lod);P()})
 }
-const crossing=world.segments.find(s=>s.road.name==='Maths footbridge'&&abs(s.z-cz)<s.l*.5);
-if(crossing)railDeck(crossing);
+// The old path across the water was spurious. Keep all foot traffic
+// on the square and place the wildlife relative to the bank itself.
+const at=f=>left+span*f;
+
+// Damp stripes on the open lawn. Each strip ends at the surveyed lip.
+feature(cx,(north+lawn)/2,span*.63,()=>{
+  const n=Math.ceil(span/2.58);
+  const edge=i=>left+.06+(span-.12)*i/n;
+  const y=-.048;
+  for(let j=0;j<n;j++){
+    const u=edge(j),v=edge(j+1);
+    const a=[u,y,lawn-2.7],b=[v,y,lawn-2.7],c=[v,y,cut(v)[0]],d=[u,y,cut(u)[0]];
+    const tint=j%2?0x7f8a47:0x788543;
+    F(a,d,c,tint,'grass');F(a,c,b,tint,'grass')
+  }
+});
 
 // Seed a tree by its leaf palette index. The existing seven-colour
 // generator still owns trunk shape, crown geometry and litter.
-function sweetgum(x,z,h,start,tone){
+function sweetgum(u,v,h,start,tone,back=false){
+  const [x,z]=map(u,v);
+  if(back&&(world.nearestRoad(x,z).gap<1.26||world.blocked(x,z,2.85)))return;
   let seed=start;
   while((G.rand(seed)()*7|0)!==tone)seed++;
   if(world.furniture('sweetgum',x,z,h*.036,h*.036))
     world.feature(x,z,h,lod=>worldArt.tree(x,z,h,seed,lod))
 }
-for(const [j,f] of [.275,.378,.51,.626,.758,.894].entries()){
-  const x=left+(right-left)*f;
-  sweetgum(x,cut(x)[0]-2.86,7.12+1.05*cos(j*4.8),1653*j+114,j%3?3:0)
+// The centres of the two façades are u ≈ −57 and u ≈ 0. Leave a
+// break in the row at each, looking back across the pond from IDL.
+for(const [j,f] of [.069,.306,.408,.548,.617,.755].entries()){
+  const x=at(f);
+  sweetgum(x,lawn,7.12+1.05*cos(j*4.8),1653*j+114,j%3?3:0)
 }
-// A second line of trees breaks up the open campus boundary glimpsed
-// between the academic buildings. Keep the path back to the library clear.
 for(const [j,[x,z,h]] of [
-  [right+10,-4594,10.47],[right+9.3,-4602.3,11.72],[right+13,-4599.4,8.2],
-  [right+11.41,-4586.14,8.98],[right+5.37,-4613,8.83],[right-1.5,-4619.06,9.44],
-  [-923,-4627,12.65],[-929.26,-4632.2,9.74],[-936.38,-4631.22,8.47],
-  [-940.9,-4638.9,11.53],[-945.05,-4641,12.6],[-950,-4639.87,9.6]
-].entries()){
-  if(world.nearestRoad(x,z).gap>1.26&&!world.blocked(x,z,2.85))
-    sweetgum(x,z,h,17339+j*971,[2,0,4,6,1,0,2,3,5,4,5,0][j])
-}
+  [right+1.34,lawn+4.3,8.3],[right+.85,lawn+10.83,8.71],
+  [left+.13,lawn+6.63,8.61],[left+.37,lawn+13.36,9.06]
+].entries())sweetgum(x,z,h,17339+j*971,[2,0,4,6][j],true);
 function bankSeat(x,z,yaw){
-  if(!world.furniture('waterside seat',x,z,1.991,.58,yaw))return;
-  world.feature(x,z,2,lod=>{
+  if(!world.furniture('waterside seat',...map(x,z),1.991,.58,yaw+turn))return;
+  feature(x,z,2,lod=>{
     if(lod===2)return;
     T(x,0,z,yaw);
     G.shadow(0,-.047,0,2.15,.95);
@@ -114,9 +105,9 @@ function bankSeat(x,z,yaw){
     P()
   })
 }
-for(const f of [.332,.69]){
-  const x=left+(right-left)*f;
-  bankSeat(x,cut(x)[0]-3.12,PI)
+for(const f of [.36,.684]){
+  const x=at(f);
+  bankSeat(x,lawn,PI)
 }
 
 // A dark retaining lip, softened by overlapping pads, loose blades
@@ -124,9 +115,8 @@ for(const f of [.332,.69]){
 for(let i=0;i<bank.length;i++){
   const [x,z]=bank[i],[u,v]=bank[(i+1)%bank.length];
   const mx=(x+u)/2,mz=(z+v)/2,l=hypot(u-x,v-z);
-  if(crossing&&abs(mx-crossing.x)<2.04)continue;
   const yaw=atan2(v-z,u-x);
-  world.feature(mx,mz,l+2,lod=>{
+  feature(mx,mz,l+2,lod=>{
     const rand=G.rand(506+i*119);
     T(mx,0,mz,yaw);
     B(0,-.042,0,l+.046,.112,.305,0x524537,'wood');
@@ -137,15 +127,14 @@ for(let i=0;i<bank.length;i++){
         const x=l*(rand()-.5),z=-.16-rand()*.48,h=.121+rand()*.242;
         for(let k=0;k<(lod?1:4);k++){
           const dx=(rand()-.5)*.33,dz=(rand()-.5)*.109;
-          if(crossing&&abs(mx+x*cos(yaw)-z*sin(yaw)-crossing.x)<crossing.w/2+.17)continue;
           F([x-.027,-.064,z],[x+.035,-.064,z-.022],[x+dx,h*.63+rand()*.101,z+dz],k%2?0x6a7d35:0x96a442,'grass')
         }
       }
       if(!lod&&[7,11,16,20,24,28,31].includes(i)){
         for(let j=0;j<27;j++){
           const a=2.4*j,r=.39*Math.sqrt(j+1),w=.142+rand()*.232;
-          if(crossing&&abs(mx+.71*r*cos(a)*cos(yaw)-(1.22+.394*r*sin(a))*sin(yaw)-crossing.x)<crossing.w/2+.24)continue;
-          C(.71*r*cos(a),-.016+rand()*.012,1.22+.394*r*sin(a),w,.012,w*.92,[0x5e7131,0x4c6235,0x677b37,0x839447][j%4],'plain',a,.054)
+          const dx=.71*r*cos(a),dz=1.22+.394*r*sin(a);
+          C(dx,-.016+rand()*.012,dz,w,.012,w*.92,[0x5e7131,0x4c6235,0x677b37,0x839447][j%4],'plain',a,.054)
         }
       }
     }
@@ -157,16 +146,16 @@ for(let i=0;i<bank.length;i++){
 // A ribbon widens as each stream breaks up on the descending arc. The
 // renderer already stipples wet triangles above the surface into spray.
 const sprays=[];
-for(const f of [.407,.717]){
-  const x=left+(right-left)*f,[a,b]=cut(x),z=(a+b)*.5;
+for(const f of [.359,.719]){
+  const x=at(f),[lo,hi]=cut(x),z=(lo+hi)*.5;
   sprays.push({x,z});
-  world.feature(x,z,5,lod=>{
+  feature(x,z,5,lod=>{
     T(x,0,z);
     C(0,.004,0,.726,.113,.726,iron,'metal');
     const strands=[17,11,7][lod],steps=[9,6,5][lod],r=G.rand(101);
     for(let i=0;i<strands;i++){
       const theta=2.4*i,height=i%3?2.831+.92*r():1.15+1.04*r();
-      const radius=i%3?.23+1.24*r():1.33+r()*1.48;
+      const radius=i%3?.20+.94*r():1.03+r()*1.11;
       const u=cos(theta),v=sin(theta);
       function pt(t,k){
         const w=k*(.03+t*(i%3?.17:.11));
@@ -247,39 +236,55 @@ function heron(t){
   for(let d of [-1,1]) E(d*.051,.016,-.041,.017,.017,.017,black);
   P()
 }
+// Fit each orbit into a strip that remains wet for its entire length.
+const orbits=[];
+for(const f of [.188,.566]){
+  const u=at(f),rx=min(4.59,span*.074);
+  const slices=[u-rx-.65,u+rx+.65,...xs.filter(x=>abs(x-u)<rx+.65)].map(x=>cut(x));
+  const lo=max(...slices.map(p=>p[0])),hi=min(...slices.map(p=>p[1]));
+  const rz=min(4.48,(hi-lo)*.5-.71);
+  if(rz>0)orbits.push({u,v:(hi+lo)/2,rx,rz})
+}
+const flock=[];
+for(let j=0;j<6;j++){
+  const u=at(.108+.023*j),v=cut(u)[0]-1.92-1.384*sin(j*2.41);
+  flock.push({u,v})
+}
 function draw(S){
-  const {x,z}=S.view,t=S.time;
-  if(hypot(x-cx,z-cz)>99)return;
+  const [x,z]=local(S.view.x,S.view.z),t=S.time;
+  if(hypot(x-cx,z-cz)>60+span/2)return;
+  const [px,pz]=local(S.p.x,S.p.z);
+  T(ox,0,oz,turn);
   for(const p of sprays){
-    const d=world.dist(p,S.view);
+    const d=hypot(x-p.x,z-p.z);
     if(d>54)continue;
     T(p.x,0,p.z);
     mist(t+p.x-left,d<31);
     P()
   }
-  for(let i=0;i<4;i++){
-    const a=t*.048+i*.319,b=left+(right-left)*(i<2?.268:.548),[n,s]=cut(b);
-    const rx=i%2?4.86:4.32,rz=i%2?3.95:4.76;
-    const u=b+rx*cos(a),v=(n+s)*.5+rz*sin(a),d=hypot(u-x,v-z);
+  for(let i=0;i<orbits.length*2;i++){
+    const {u:mx,v:mz,rx,rz}=orbits[i>>1],q=t*.048+i*.432;
+    const u=mx+rx*cos(q),v=mz+rz*sin(q),d=hypot(u-x,v-z);
     if(d>59)continue;
-    T(u,-.022+.013*sin(t*2.3+i),v,atan2(-rx*sin(a),-rz*cos(a)));
+    T(u,-.022+.013*sin(t*2.3+i),v,atan2(-rx*sin(q),-rz*cos(q)));
     for(const k of [-1,1])F([k*.116,0,-.2],[k*.673,0,1.74],[k*.243,.007,.361],0xb2cac1);
     goose(t+i*4.83,d<26,false,false);
     P()
   }
-  for(let i=0;i<6;i++){
-    const u=left+(right-left)*(.19+.021*i),v=cut(u)[0]-1.92-1.384*sin(i*2.41),d=hypot(x-u,z-v);
+  for(let i=0;i<flock.length;i++){
+    const {u,v}=flock[i],d=hypot(x-u,z-v);
     if(d>45)continue;
-    const player=hypot(S.p.x-u,S.p.z-v),facing=.962*i;
-    const alert=max(0,min(1,(5-player)/2)),angle=atan2(S.p.x-u,v-S.p.z)-facing;
+    const player=hypot(px-u,pz-v),facing=.962*i;
+    const alert=max(0,min(1,(5-player)/2)),angle=atan2(px-u,v-pz)-facing;
     T(u,-.053,v,facing+alert*atan2(sin(angle),cos(angle)));
     goose(t+i*3.28,d<19,true,alert);
     P()
   }
-  if(S.hour>5.38&&S.hour<9.17&&crossing){
-    const u=crossing.x+3.64,v=cut(u)[1]-.58;
+  if(S.hour>5.38&&S.hour<9.17){
+    const u=at(.132),v=cut(u)[1]-.58;
     if(hypot(x-u,z-v)<47){T(u,-.031,v,-.344);heron(t);P()}
   }
+  P()
 }
 window.pond={draw}
 })();

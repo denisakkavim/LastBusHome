@@ -30,11 +30,19 @@ window.runTests=()=>{
   }
   S.fastTravel(atlas.pois.find(q=>q.name==='Mathematics'))
   S.update(.001);S.use();visit('Mathematics')
-  go(-984,-4629);go(-987,-4629);go(-987,-4582);go(-997.5,-4585);go(-1025,-4585);
-  go(-1025,-4592);S.use();visit('Computer Science')
-  go(-1025,-4585);go(-1053,-4585);go(-1053,-4629);go(-1046,-4629);go(-1046,-4636);
+  const move=(u,v)=>go(...atlas.academic.point(u,v))
+  move(0,38);move(-55,38);move(-55,35.11)
+  S.use();visit('Computer Science')
+  move(-55,38);move(-80.5,38);move(-80.5,-20)
   S.use();visit('Mathematical Sciences Building')
-  go(-1046,-4629); go(-984,-4629);go(-984,-4634)
+  move(-80.5,-20);move(-80.5,1);move(-31,1);move(-31,38)
+  move(13,38);move(13,50);move(22.89,50)
+  S.use();visit('IIPSI')
+  move(13,50);move(13,75);move(-31,75)
+  S.use();visit('International Digital Laboratory')
+  move(-31,75);move(-76,75);move(-81,69);move(-110,69);move(-110,61.11)
+  S.use();visit('WMG · International Manufacturing Centre')
+  move(-110,69);move(-81,69);move(-80.5,38);move(-55,38);move(0,38);move(0,33.11)
   S.use();visit('Mathematics')
   S.render();
   document.body.dataset.result=path.map(x=>typeof x==='string'?x:x.join(',')).join(' → ')
