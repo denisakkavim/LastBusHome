@@ -232,7 +232,7 @@ function paint(){
   if(here()){
     press.innerHTML=S.canRecord?'<b>Hold Space</b> &nbsp; Record here'+(S.take?' &nbsp; '+Math.round(S.take/1.9*100)+'%':''):'<b>F</b> &nbsp; '+(s.who?'Talk to '+s.who:'Listen')
   }else if(S.near&&!S.car&&!S.passenger&&!press.innerHTML)press.innerHTML='<b>F</b> &nbsp; '+S.near.name;
-  window.housing?.paint(t,press);
+  if(!S.episode)window.housing?.paint(t,press);
   mark.hidden=true;
   let target=S.goal||q;
   if(!target)return;

@@ -21,9 +21,13 @@ function journey(){
   function step(n=1){
     for(let i=0;i<n&&!S.panel;i++)S.update(1/60);
   }
-  function key(code,ticks=0){
-    const send=kind=>(document.activeElement||document).dispatchEvent(new KeyboardEvent(kind,{code,key:code,bubbles:true,cancelable:true}));
-    send('keydown');step(ticks);send('keyup');
+  function send(kind,code){
+    (document.activeElement||document).dispatchEvent(new KeyboardEvent(kind,{code,key:code,bubbles:true,cancelable:true}));
+  }
+  function key(code,ticks=0,until){
+    send('keydown',code);
+    for(let i=0;i<ticks&&!S.panel&&!until?.();i++)step();
+    send('keyup',code);
   }
   function click(label,selector='button'){
     const b=[...document.querySelectorAll(selector)].find(e=>e.textContent.trim().startsWith(label));
@@ -50,6 +54,57 @@ function journey(){
   }
   function resume(){
     S.save();S.load();step(2)
+  }
+  // Sprint along the same graph the route book uses. Steer through canvas
+  // deltas, never write player coordinates or advance the quest ourselves.
+  function sprint(target){
+    const path=[...world.route(S.p,target,false),target],canvas=$('#screen');
+    // A vehicle waiting for Jo to clear a crossing can straddle a waypoint.
+    // Try small deviations on either side before taking a step into its flank.
+    let flank=0;
+    function steer(point){
+      const direct=Math.atan2(point.x-S.p.x,S.p.z-point.z),reach=Math.min(2.6,world.dist(point,S.p));
+      for(let i=0;i<=22;i++){
+        const turn=flank?flank*(i<=11?i:11-i):(i%2?-1:1)*Math.ceil(i/2);
+        const angle=direct+turn*Math.PI/12;
+        // The controller tests X and Z independently before committing the step.
+        const step=(S.p.speed+(6.45-S.p.speed)*14/30)/30;
+        const x=S.p.x+step*Math.sin(angle),z=S.p.z-step*Math.cos(angle);
+        if(S.blocked(x,S.p.z,.25,true)||S.blocked(x,z,.25,true))continue;
+        let clear=true;
+        for(let j=1;j<=8;j++){
+          const d=j*reach/8;
+          if(S.blocked(S.p.x+d*Math.sin(angle),S.p.z-d*Math.cos(angle),.25,true)){clear=false;break}
+        }
+        if(clear){flank=Math.sign(turn);return angle}
+      }
+      return direct
+    }
+    send('keydown','ShiftLeft');send('keydown','KeyW');
+    try{
+      for(const point of path){
+        const radius=point===target ? .24 : 1.25;
+        let remaining=Math.ceil(30*(world.dist(point,S.p)/5+5));
+        while(world.dist(point,S.p)>radius&&remaining-->0&&!S.panel){
+          const yaw=steer(point);
+          for(let i=0;i<6;i++){
+            const angle=Math.atan2(Math.sin(yaw-S.yaw),Math.cos(yaw-S.yaw));
+            if(Math.abs(angle)<.002)break;
+            const movementX=Math.round(angle/(.00345*(S.sensitivity||1)));
+            canvas.dispatchEvent(new PointerEvent('pointermove',{movementX}))
+          }
+          S.update(1/30)
+        }
+        if(world.dist(point,S.p)>radius){
+          const near=[...bus.cars,...S.local,...cast.traffic].filter(o=>world.dist(o,S.p)<8);
+          notes.push('Blocked at '+S.p.x+','+S.p.z+' speed '+S.p.speed+' room '+S.room?.name+' keys '+[...S.keys]+' blocked '+S.blocked(S.p.x,S.p.z,.25,true));
+          for(const v of near)notes.push([v.type,v.x,v.z,v.yaw,v.speed,cast.size(v.type),rooms.local(v,S.p)]);
+        }
+        check(world.dist(point,S.p)<=radius,'On foot to '+target.name+' via '+point.x+','+point.z,
+          S.p.x.toFixed(1)+','+S.p.z.toFixed(1))
+      }
+    }finally{send('keyup','KeyW');send('keyup','ShiftLeft')}
+    step(8);
   }
   const title='#openingList button', actions='#sheet .actions button';
   try{
@@ -127,6 +182,49 @@ function journey(){
       key('KeyE');click('11  ·  Pool Meadow',actions);step(80);key('KeyE');step(3);
       check(S.nearStop?.name==='Pool Meadow'&&!S.busGoal&&S.goal?.name==='Gourmet Food Kitchen',
         'Resume walking route after the second bus',S.goal?.name);
+      if(S.query.has('south')){
+        const home='Jo’s house',hunt=()=>S.jobs.letting;
+        trip(home,'#results .doorRow');
+        key('KeyE');step(2);key('KeyF');click('House hunt',actions);click('Start the clock',actions);
+        const started=S.time;
+        check(hunt()?.scene===1&&S.goal?.name==='Tara & Co StudentHomes','Start the hunt at the hall board');
+        key('KeyE');step(2);
+        sprint(S.goal);S.render();key('KeyF');click('Four. Find a fourth',actions);
+        check(hunt().scene===2&&S.goal?.name==='Charlotte Street','Read the windows in Clemens Street');
+        resume();
+        check(hunt().scene===2&&S.goal?.name==='Charlotte Street','Reload in the middle of the hunt');
+        sprint(S.goal);S.render();key('KeyF');click('Let Bea host',actions);
+        check(hunt().scene===3&&S.goal?.name===home,'Find the board in Charlotte Street');
+        sprint(S.goal);S.render();
+        check(S.nearDoor?.name===home,'Return to Lower Avenue');
+        key('KeyE');step(2);key('KeyF');click('House hunt',actions);click('Read your ending',actions);
+        check(hunt().result==='dusk'&&S.time-started<240,'Get back before the deadline');
+        notes.push('House hunt in '+Math.round(S.time-started)+' simulated seconds');
+        key('Escape');resume();
+        check(hunt().result==='dusk'&&S.nearDoor?.name===home,'Outcome survives reload at front door');
+      }
+      if(S.query.has('story')){
+        for(let chapter=2;chapter<=9;chapter++){
+          const destination=S.story.dest();
+          key('KeyM');click('Story','#shortcuts button');
+          check($('#pin h2')?.textContent===destination.name,'Story shortcut for chapter '+chapter);
+          key('KeyF');step(2);
+          check(!S.panel&&!S.room&&S.story.here(),'Reach chapter '+chapter+' outside '+destination.name);
+          if(S.canRecord)key('Space',125);else key('KeyF');
+          check(S.panel==='chapter','Open chapter '+chapter,S.panel);
+          if(document.querySelectorAll(actions).length>1)key('ArrowDown');
+          key('Enter');step(2);
+          check(S.stage===chapter&&S.journal.at(-1)?.name===destination.name,'Journal for chapter '+chapter);
+        }
+        check(S.panel==='final'&&S.journal.length===9,'Complete the broadcast');
+        const lines=()=>S.journal.map(j=>j.answer+' '+j.page).join('\n');
+        const edit=lines();
+        click('Keep exploring',actions);
+        resume();
+        check(S.stage===9&&S.free&&lines()===edit,'Restore the finished story and chosen answers');
+        key('KeyJ');click('Play the edit',actions);step();
+        check(!S.panel,'Play the edit from the field book');
+      }
       if(S.query.has('all')){
         const doors=atlas.pois.filter(p=>p.entry);
         for(const stop of bus.platforms){
@@ -135,10 +233,22 @@ function journey(){
           key('Escape');
         }
         for(const door of doors){
-          trip(door.name,'#results .doorRow');key('KeyE');step(2);
+          trip(door.name,'#results .doorRow');
+          key('KeyW',75,()=>S.room);step(2);
+          expect(S.room&&S.gate.pin===door,'Walk into '+door.name,S.nearDoor?.name||S.gate?.name);
+          if(S.room){
+            key('KeyS',75,()=>!S.room);step(2);
+            check(!S.room&&S.nearDoor?.pin===door,'Walk back out of '+door.name,S.nearDoor?.name);
+          }
+          key('KeyE');step(2);
           check(S.room&&S.gate.pin===door,'Map to interior of '+door.name,S.nearDoor?.name||S.gate?.name);
           key('KeyE');step(2);
           expect(!S.room&&!S.blocked(S.p.x,S.p.z,.25,true),'Outside '+door.name);
+          key('KeyE');step(2);
+          check(S.gate?.pin===door,'Re-enter '+door.name);
+          resume();
+          expect(!S.room&&S.nearDoor?.pin===door&&!S.blocked(S.p.x,S.p.z,.25,true),
+            'Saved interior returns to the right entrance for '+door.name,S.nearDoor?.name);
         }
         notes.push(doors.length+' mapped entrances, '+bus.platforms.length+' bus stops');
       }
@@ -152,6 +262,8 @@ function journey(){
         expect(!S.room&&!S.blocked(S.p.x,S.p.z,.25,true),'Leave '+name);
       }
       const lookups={
+        'Computer Science':['cs','dcs','comp sci'],'Mathematics':['maths','zeeman'],
+        'Maths Pond':['maths pond','zeeman pond','academic square pond'],
         'The Copper Rooms':['Copper Rooms'],'The Dirty Duck':['The Dirty Duck'],
         'Students’ Union':['SU','The SU'],'Rootes':['Rootes'],'Mathematical Sciences Building':['New stats'],
         'The Benjamin Satchwell':['Wetherspoons'],"Vialli's":['Viallis'],
@@ -162,9 +274,14 @@ function journey(){
         for(const query of queries){
           const first=search(query);
           expect(first===target,'Search '+query,first);
-          key('Escape');
+          if(['Computer Science','Mathematics','Maths Pond'].includes(target)){
+            key('KeyF');step(2);
+            expect(!S.panel&&(target==='Maths Pond'?S.near?.name:S.nearDoor?.name)===target,
+              'Travel to '+query,S.near?.name);
+          }else key('Escape');
         }
       }
+      trip('Gourmet Food Kitchen','#results .doorRow');
       const position={...S.p},goal=S.goal;
       search('No such club zxyx');key('Enter');key('KeyF');step();
       expect(S.panel==='map'&&!$('#pin button')&&S.goal===goal&&!world.dist(position,S.p),
@@ -189,11 +306,12 @@ const instrument=html.replace('<head>',()=>'<head><base href="'+pathToFileURL(ro
 if(!instrument.includes('window.runTests=function journey'))throw Error('Missing launcher hook');
 const page=path.join(work,'experience.html');
 fs.writeFileSync(page,instrument);
+const flags=['all','south','story'].filter(f=>process.argv.includes('--'+f)).map(f=>'&'+f).join('');
 for(const mode of ['seedJourney','resumeJourney']){
   const result=spawnSync(chrome,['--headless','--user-data-dir='+path.join(work,'profile'),'--host-resolver-rules=MAP * ~NOTFOUND',
     '--disable-background-networking','--disable-component-update','--no-first-run','--no-default-browser-check','--disable-extensions',
     '--disable-sync','--disable-breakpad','--disable-crash-reporter','--disable-features=OptimizationHints,MediaRouter','--window-size=1280,800',
-    '--hide-scrollbars','--virtual-time-budget=1500','--screenshot='+path.join(work,mode+'.png'),'--dump-dom',pathToFileURL(page).href+'?test=1&'+mode+(process.argv.includes('--all')?'&all':'')],
+    '--hide-scrollbars','--virtual-time-budget=1500','--screenshot='+path.join(work,mode+'.png'),'--dump-dom',pathToFileURL(page).href+'?test=1&'+mode+flags],
     {encoding:'utf8',timeout:60000,maxBuffer:8*1024*1024});
   if(result.error)throw result.error;
   const data=result.stdout.match(/data-experience="([^"]+)"/)?.[1];

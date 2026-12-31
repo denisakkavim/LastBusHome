@@ -4,12 +4,18 @@ Run from the repository root with the existing Node and Google Chrome on this Ma
 
 ```sh
 node tools/check-experience.js
-node tools/check-experience.js --all
+node tools/check-experience.js --all --south --story
 ```
 
-The first command starts a new game in a private profile and then runs Continue in a second browser process. The second command repeats that and opens every mapped door and departure menu. Run one at a time. The checks use the launcher's own script order, CSS and models, loaded from disk. A copy of the launcher with an instrumented test entry point, a Chrome profile and two end-of-launch screenshots stay under `.work/etta/`. Each run resets only its own journey keys there. No server or external downloads are needed.
+The first command starts a new game in a private profile and then runs Continue in a second browser process. The second command adds three optional checks. You can combine the flags in any order.
 
-The test sends keyboard events to the focused element and clicks game buttons. It advances the normal simulation in 1/60-second steps, renders selected checkpoints and checks for page and WebGL errors. Some save round trips within a session call the game's save and load functions directly. The cross-process test selects Continue on the actual title screen. The harness never places Jo with a warp or writes a fabricated journey.
+- `--all` selects every mapped entrance and departure menu. It walks through each front door and out with W and S, repeats with E, then saves inside and checks which entrance the player returns to after loading.
+- `--south` starts the housing quest at Jo’s noticeboard. It sprints the three legs via Clemens Street and Charlotte Street, saves and reloads after the first stop and finishes back inside. For this run the player follows the game's road graph, turning around obstacles with synthetic pointer movement. The test holds Shift for the entire route and occasionally runs in the road. It does not model a cautious pedestrian.
+- `--story` uses the route book and recording prompts through all nine chapters. It takes the second answer when available and checks the dialogue and answers against the restored field book. It also checks that the final edit can be selected.
+
+Run one command at a time. The checks use the launcher's own script order, CSS and models, loaded from disk. A copy of the launcher with an instrumented test entry point, a Chrome profile and two end-of-launch screenshots stay under `.work/etta/`. Each run resets only its own journey keys there. No server or external downloads are needed.
+
+The test sends keyboard events to the focused element and clicks game buttons. It advances the normal simulation in 1/60-second steps (1/30 on the housing sprint), renders selected checkpoints and checks for page and WebGL errors. Some save round trips within a session call the game's save and load functions directly. The cross-process test selects Continue on the actual title screen. The harness never places Jo with a warp or writes a fabricated journey.
 
 ## What to look for
 

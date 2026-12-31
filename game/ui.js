@@ -184,7 +184,7 @@ function paint(){
   let a=S.focus(),street=world.nearestRoad(a.x,a.z).road;
   html('street',S.zone?.name||S.room?.name||street?.road.name||S.area(a));html('district',S.zone?S.room.name:S.area(a));
   const climate=S.rain>.42?'rain':S.hour>17.6||S.hour<6.4?'night':S.rain>.2?'cloud':'day';
-  html('clock',weather[climate]+'<strong>'+time()+'</strong><small>Oct 2018</small>');
+  html('clock',weather[climate]+'<strong>'+time()+'</strong><small>'+(S.episode?'23 OCT 2019':'Oct 2018')+'</small>');
   let car=S.car,bus=S.passenger,pr='',pace=car||bus;
   if(pace)pr=bus?'<b>E</b> Skip to '+bus.target.name:car.crank>0?'Turning over…':!car.running?'<b>I</b> Try ignition':abs(car.speed)<1?'<b>E</b> Get out':'';
   else if(S.room)pr=(S.nearDoor?'<b>E</b> Leave ':'')+(S.spot?'<b>F</b> '+S.spot.title:'');
@@ -204,7 +204,7 @@ function paint(){
     const north=$('bearing');north.hidden=!!S.room;
     const angle=-S.yaw+'rad';north.style.transform='translate(-50%,-50%) rotate('+angle+') translateY(calc(-.5 * var(--radar))) rotate('+S.yaw+'rad)'
   }
-  const tips=S.room?key('B','Activities')+key('V','View')+key('M','Map'):car?key('L','Lights')+key('V','View')+key('M','Map'):bus?key('V','Deck')+key('M','Map'):
+  const tips=S.episode?key('Shift','Run')+key('F','Talk')+key('Esc','Leave'):S.room?key('B','Activities')+key('V','View')+key('M','Map'):car?key('L','Lights')+key('V','View')+key('M','Map'):bus?key('V','Deck')+key('M','Map'):
     S.time<14?key('WASD','Move')+key('Shift','Run')+key('M','Map')+key('?','Controls'):key('B','Activities')+key('C','Camera')+key('M','Map');
   html('tips',tips);
   S.redraw=false;S.story?.paint();

@@ -265,3 +265,140 @@ if(game.query.has('rail')){
     initial();document.body.dataset.result='3 station walks · 6 routes · delivery lock · cancel · window swap · skip · arrival · clock'
   }
 }
+// Jo's kitchen and the house hunt. Test-save namespace only.
+if(game.test&&game.query.has('houseCheck')){
+  const initial=runTests;
+  window.runTests=()=>{
+    const S=game,pass=[],home='Jo’s house';
+    const step=()=>{S.update(.016);S.keys.clear()};
+    function ok(x,t){if(!x)throw Error('House check · '+t);pass.push(t)}
+    function click(tag){
+      const buttons=[...document.querySelectorAll('#sheet button')];
+      const b=buttons.find(o=>o.textContent.includes(tag));
+      if(!b)throw Error('No '+tag+' from '+buttons.map(o=>o.textContent).join(' • '));
+      b.click()
+    }
+    function key(code){S.key({code:'Key'+code,preventDefault(){}});S.keys.clear()}
+    function visit(tag){
+      S.fastTravel(atlas.pois.find(o=>o.name===tag));step();
+      if(S.near?.name!==tag)throw Error('Missing '+tag)
+    }
+    function enter(){
+      key('E');step();
+      if(S.room?.name!==home||!S.spot?.title.startsWith('Six'))throw Error('Front door or noticeboard')
+    }
+    // Jo uses the ordinary movement and collision update throughout the house.
+    function walk(x,z){
+      const p=rooms.worldPoint(S.room,x,z);
+      for(let i=0;i<250;i++){
+        if(world.dist(p,S.p)<.07)return;
+        S.yaw=Math.atan2(p.x-S.p.x,S.p.z-p.z);S.keys.add('KeyW');step()
+      }
+      throw Error('Obstruction at '+JSON.stringify(rooms.local(S.room,S.p))+' towards '+x+','+z)
+    }
+    function at(x,z,label){
+      walk(x,z);
+      if(!S.spot?.title.startsWith(label))throw Error('Found '+S.spot?.title+' expected '+label);
+      key('F')
+    }
+    function through(){walk(.133,1.715);walk(.133,6.816)}
+    function fridge(){at(1.465,6.785,'Fridge')}
+    function hob(){at(-1.42,7.704,'Hob')}
+    function table(){at(-1.118,9.52,'Kitchen')}
+    S.jobs={};key('M');
+    const field=S.$('search');
+    for(const [query,label] of [['21 Clemens Street','Tara & Co StudentHomes'],['StudentHomes','Tara & Co StudentHomes'],['Lower Avenue',home]]){
+      field.value=query;field.dispatchEvent(new Event('input'));
+      ok([...document.querySelectorAll('#results .doorRow')].some(b=>b.textContent.includes(label)),'map '+query)
+    }
+    S.ui.close();visit(home);enter();
+    at(-1.367,1.672,'Ring');click('Close binder');
+    at(-1.236,2.427,'Sleep');click('Morning');ok(S.hour===8,'nap');
+    S.jobs.run='Victoria Park';S.jobs.left=200;
+    at(-1.236,2.427,'Sleep');click('Get up');ok(S.hour<8.1,'delivery guarded');S.jobs.run=null;
+    through();
+    for(const [ingredient,method,end] of [['Bread','Toasties','Keep a portion'],['Red lentils','Soup','Pass the pan'],['Potatoes','Bubble','Keep a portion']]){
+      fridge();click(ingredient);hob();click(method);
+      if(ingredient==='Bread'){
+        ok(S.save(),'save at hob');S.jobs.house={};S.load();step();
+        ok(S.jobs.house.ready&&!S.room,'reload outside');enter();through();walk(-1.42,7.704)
+      }
+      table();click(end);click('Wash up');walk(-1.42,7.704)
+    }
+    ok(S.jobs.house.saved===2&&S.jobs.house.recipes===7,'three correct requests');
+    walk(.133,6.816);walk(.133,1.715);
+    at(-1.367,1.672,'Ring');click('Play the home recording');
+    through();hob();click('Make a brew');ok(S.jobs.house.teas===1,'tea');
+    fridge();click('Potatoes');hob();click('Mash');table();click('Pass the pan');click('Wash up');
+    ok(S.jobs.house.plates===4,'different dish');
+    function start(){
+      key('B');click('House hunt');click(S.jobs.letting?'Record another':'Start the clock');
+      if(S.jobs.letting.scene!==1)throw Error('Start the clock')
+    }
+    for(const [a,b,result] of [['Four','Take the show','shift'],['Two','Take the single','split'],['Four','Let Bea','dusk'],['Two','Turn both','rebel']]){
+      start();visit('Tara & Co StudentHomes');
+      if(result==='shift'){
+        key('E');step();
+        ok(S.room?.name==='Tara & Co StudentHomes','studio set');
+        at(0,3.25,'Desk bell');click('Record sound');
+        at(2.663,3.26,'Photocopier');click('Record sound');
+        at(-3.26,3.55,'Key board');click('Record sound');
+        at(0,3.25,'Desk bell');click('Play the three cues');
+        ok(S.jobs.foley.join('')==='012','prop recording order');
+        key('F');click('House hunt')
+      }else key('F');
+      click(a+'.');
+      if(result==='shift'){
+        ok(S.save(),'save at Tara');S.jobs.letting={};S.load();step();
+        ok(S.jobs.letting.scene===2&&S.jobs.letting.route==='four'&&S.jobs.foley.length===3,'load at Tara')
+      }
+      visit('Charlotte Street');key('F');click(b);
+      visit(home);enter();key('F');click('House hunt');click('Read your ending');click('Leave it');
+      ok(S.jobs.letting.result===result,result)
+    }
+    start();S.time+=241;key('B');click('House hunt');ok(S.jobs.letting.result==='late','deadline');
+    S.ui.close();key('E');step();ok(!S.room,'exit');
+    S.render();initial();document.body.dataset.result=pass.join(' | ')
+  }
+}
+if(game.query.has('after')){
+  const capture=runTests;
+  window.runTests=()=>{
+    const S=game,q=S.query,goal=S.goal,before={...S.p},record=S.stage;
+    const tap=code=>S.key({code,preventDefault(){}});
+    const check=(x,t)=>{if(!x)throw Error('Sherbourne / '+t);results.push(t)};
+    let results=[];
+    const button=t=>{
+      const b=[...document.querySelectorAll('#sheet button')].find(b=>b.textContent.includes(t));
+      check(b,t);b.click()
+    };
+    const step=n=>{for(let i=0;i<n;i++)S.update(1/60);S.render()};
+    const walk=(x,z)=>{
+      S.yaw=Math.atan2(x-S.p.x,S.p.z-z);S.keys.add('ShiftLeft');S.keys.add('KeyW');
+      for(let i=0;i<2800&&Math.hypot(S.p.x-x,S.p.z-z)>.16;i++)S.update(1/60);
+      S.keys.clear();step(1);
+      check(Math.hypot(S.p.x-x,S.p.z-z)<.2,'walk '+x+' '+z+' via '+S.p.x.toFixed(2)+' '+S.p.z.toFixed(2))
+    };
+    tap('KeyB');button('Sherbourne');button('Go to');step(30);
+    check(S.episode&&!S.save()&&S.hour>21,'start with save protected');
+    if(q.get('after')==='view')return capture();
+    tap('Escape');button('Return');check(!S.episode&&S.goal===goal&&S.stage===record&&world.dist(S.p,before)<.1,'cancel');
+    tap('KeyB');button('Sherbourne');button('Go to');step(3);tap('KeyF');button('phone');
+    walk(-1517,-4509);tap('KeyF');button('number');
+    walk(-1478,-4513);walk(-1414,-4497);walk(-1394,-4478);
+    if(q.get('after')==='lake')return capture();
+    tap('KeyF');button('kettle');
+    check(!S.episode&&S.goal===goal&&S.stage===record&&world.dist(S.p,before)<.1&&S.hour<16,'return');
+    check(S.jobs.sherbourne.kept==='tea'&&S.jobs.sherbourne.message==='call','decisions');
+    document.body.dataset.result=results.join(' · ');capture()
+  }
+}
+// In a paused test the initial browser viewport may grow to the capture
+// size after the query completes. Redraw at the new aspect without ticking.
+if(game.test){
+  let width=innerWidth,height=innerHeight;
+  window.addEventListener('resize',()=>{
+    if(!game.frames||width===innerWidth&&height===innerHeight)return;
+    width=innerWidth;height=innerHeight;game.render()
+  })
+}

@@ -31,7 +31,7 @@ function area(o){
 }
 function blocked(x,z,r,walking=false){
   if(S.room&&walking)return rooms.wall(S.room,x,z,r);
-  if(world.blocked(x,z,r))return true;
+  if(world.blocked(x,z,r)||S.episode&&S.after.blocked(x,z,r))return true;
   for(let list of [S.local||[],bus.cars,walking?cast.traffic:[]])for(let o of list){
     if(o===S.car&&!walking)continue;
     let dx=x-o.x,dz=z-o.z;if(abs(dx)>9||abs(dz)>9)continue;
@@ -91,8 +91,8 @@ function warp(o,yaw=PI){
 }
 function fastTravel(o){
   if(S.jobs.run)return say('Finish the delivery to fast travel');
-  const car=o===world.parked[0],yaw=o.yaw??(o.area==='Warwick'?-.2:PI);
-  const base=car?{x:o.x+cos(yaw)*1.66,z:o.z+sin(yaw)*1.66}:o;
+  const car=o===world.parked[0],square=o.name==='The Piazza',yaw=square?1.64:o.yaw??(o.area==='Warwick'?-.2:PI);
+  const base=square?{x:o.x-8,z:o.z+1.2}:car?{x:o.x+cos(yaw)*1.66,z:o.z+sin(yaw)*1.66}:o;
   function clear(x,z){
     if(world.blocked(x,z,.3))return false;
     for(let v of [...world.parked,...cast.traffic,...bus.cars]){
@@ -280,7 +280,7 @@ function render(){
     if(d<167){c.interior=c===S.car&&S.first;cast.car(c,d<30?0:d<73?1:2)}
   }
   for(let c of bus.cars)c.interior=S.passenger===c&&S.first;
-  bus.draw(S.ctx);cast.draw(S.ctx);life.draw(S);window.leam?.draw(S);window.piazza?.draw(S);S.after?.draw();
+  bus.draw(S.ctx);cast.draw(S.ctx);life.draw(S);window.leam?.draw(S);window.pond?.draw(S);window.piazza?.draw(S);S.after?.draw();
   S.story?.draw();county.trains(S);window.details?.tick(S.hour)
   }
   if(!S.menu&&a===p&&!S.portrait&&!S.first&&dist(p,v)>.52)cast.person(p,0);

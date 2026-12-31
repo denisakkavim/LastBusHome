@@ -31,7 +31,7 @@ function set(update,msg,sound){
 function serve(save){
   const h=kitchen(),i=h.food-1,r=recipes[i],hit=i===h.plates%3&&r.choice===h.side;
   const who=h.plates%3===0?'Dev':h.plates%3===1?'Immy':'Jo';
-  const line=hit?r.line:'Lovely '+r.dish[h.side]+'. “Right,” says Immy. “Who’s going to tell '+(who==='Jo'?'Jo':who)+' we didn’t read the note?”';
+  const line=hit?r.line:'Lovely '+r.dish[h.side]+'. “Right,” says '+(who==='Immy'?'Dev':'Immy')+'. “Who’s going to tell '+who+' we didn’t read the note?”';
   const saved=save?h.saved+1:h.saved;
   const detail=save?['You divide it three ways and put the last portion in a tub. The only lid that fits says FLOOR TWO • BLUEBELL.',
     'There’s a reply on the last empty tub. “I do come home for these, you know.”',
@@ -54,6 +54,121 @@ function play(){
   a?.pulse(2515,421,.11,.19,'noise',4.81);
   game.say('HOUSE_03   /   Everybody’s in',5)
 }
+// A piece of student radio fiction. The speaking shop windows are played
+// by the students. The windows and the entire play are fictional.
+const agency='Tara & Co StudentHomes',board='Charlotte Street';
+const place=title=>atlas.pois.find(p=>p.name===title);
+const act=()=>game.jobs.letting||{},target=h=>[name,agency,board,name][h.scene||0];
+const seconds=h=>Math.max(0,Math.ceil(h.end-game.time));
+function recognised(h){
+  if(!h.scene||game.car||game.passenger)return false;
+  if(target(h)===name)return game.room?.name===name;
+  if(target(h)===agency&&game.room?.name===agency)return true;
+  const p=place(target(h));
+  return !!p&&!game.room&&world.dist(game.p,p)<10
+}
+const outcomes={
+  shift:['The early edition','You move the programme to six. Four sets of keys land on Formica. Bea comes down from the night bus to find her room absolutely silent. You do the links from the Pixo on Lower Avenue, in a woolly hat.'],
+  dusk:['The quiet hour','Bea pulls her chair up to the desk. “You don’t need to cut it. Give me thirty seconds.” The new bulletin opens with the sound of the town going to bed, reported by the one person still up. Four keys, £98 each.'],
+  split:['Two roads over','The windows get to split you up. Your new room costs £98. There’s a neat circle on the wall where a clock used to be. On the first Sunday Dev turns up at eight with three plates and the toaster. “Couldn’t find your doorbell.”'],
+  rebel:['The windows go dark','You tear the two-bed advert into three strips and write ROOM WANTED on each. There’s no key for you when the show ends. When the red light goes off, Immy gets the blue marker out. “Could write the next part ourselves.”'],
+  late:['LET AGREED','The cards turn over in unison. Your bit of the programme ends with the three of you in different kitchens, each boiling enough water for the others. Nobody in the studio laughs.']
+};
+function page(title,lines,buttons){
+  game.ui.card('activities','STUDENT RADIO   /   FICTIONAL SATIRE',title,lines.map(s=>'<p>'+s+'</p>').join(''),buttons)
+}
+function plan(h){
+  const p=place(target(h));if(!p)return;
+  if(!game.jobs.run)game.navigate(p);
+  game.say((game.room?'Leave through the front door  ·  ':'')+p.name+'  ·  F on foot',4);
+  game.save?.()
+}
+function go(values){
+  const h=game.jobs.letting={...act(),...values};
+  game.audio?.snippet('shutter');plan(h)
+}
+function finish(result){
+  const h=act();
+  if(!game.jobs.run&&(!game.goal||game.goal===place(target(h))))game.navigate(game.story.dest());
+  game.jobs.letting={scene:0,result,attempts:h.attempts,route:h.route,choice:h.choice};
+  game.audio?.snippet(result==='late'?'shutter':'mug');game.save?.();openHunt()
+}
+function openHunt(){
+  const h=act(),n=h.scene,here=game.room?.name===name;
+  if(n&&!seconds(h))return finish('late');
+  if(!n){
+    const actions=[];
+    if(game.jobs.run)actions.push(['Finish the delivery first']);
+    else if(here)actions.push([h.result?'Record another take':'Start the clock  ·  4 minutes',()=>{
+      go({scene:1,end:game.time+240,route:null,choice:null,result:null,attempts:(h.attempts||0)+1})
+    }]);
+    else actions.push(['Route to Jo’s house',()=>plan(h)],['Fast travel to Lower Avenue',()=>game.fastTravel(place(name))]);
+    actions.push(['Leave it']);
+    const brief='Start inside Jo’s house. Four minutes of play to reach two signs and get back to the hall board. Press F at each stop. B reopens the hunt.';
+    if(h.result){
+      const [title,line]=outcomes[h.result];
+      return page(title,[line,game.stage>=4?(game.choices.rent?
+        'You turn Ruth’s beer mat over. That star beside your name looks different now.':
+        'Ruth’s ad is still up in the Library. You keep thinking about the bit she took the pen off you for.'):
+        '“Leave it in,” says Dev. “Even if you can hear me turning the page.”',brief],actions)
+    }
+    return page('The Letting Game',[
+      'Immy’s written a radio horror for three voices. Outside Tara & Co StudentHomes on Clemens Street, two windows come to life. The villains, listings and events are all made up.',
+      'Dev rattles the keys. “I’m Keyhole & Kettle. I take perfectly good friendships and divide them by the number of bedrooms.”',
+      '“I’m Six Weeks Up Front,” says Immy through the fan in the kitchen. “I’ll be playing the clock.”',
+      game.stage>=3?'“In this version I get to stay,” says Dev. Nobody asks him to do a second take.':'Three students. £105 a week each. One kitchen if you can manage it.',brief],actions)
+  }
+  const title=target(h),resume=[['Follow the route',()=>plan(h)],['Close']];
+  if(!recognised(h)){
+    return page('The Letting Game',['<strong>'+seconds(h)+' seconds left</strong> · '+title,
+      ['','Find the double act in the windows of Tara & Co StudentHomes, 21 Clemens Street.','Find the TO LET board on Charlotte Street.', 'Return to Jo’s noticeboard on Lower Avenue.'][n]+' Use F on foot.',
+      game.jobs.run?'You’ve got a delivery on. The clock is still running.':'Three friends. £315 a week between you.'],resume)
+  }
+  if(n===1)return page('Divide by bedrooms',[
+    'The cards in the window turn like the numbers on a fruit machine. Three beds. Three beds. Two.',
+    'KEYHOLE & KETTLE • “Two at £105 each. Pick your favourite friend.”',
+    'SIX WEEKS UP FRONT • “Or four at £98. That’s £392 a week for three of you. Unless you can find somebody else.”',
+    'Dev, off mic. “I hate this bit.” Which card do you take to Charlotte Street?'
+  ],[['Four. Find a fourth.',()=>go({scene:2,route:'four'})],['Two. I’ll go spare.',()=>go({scene:2,route:'two'})],['Think about it']]);
+  if(n===2){
+    if(h.route==='four')return page('Room for a fourth',[
+      'There’s a note taped to the post. Bea, night porter. Needs a quiet room from seven in the morning. That’s your entire breakfast show.',
+      'SIX WEEKS UP FRONT • “Tick the box for professional sharer. Tick the box for student sharer. You may tick one box.”',
+      'Immy, into her sleeve. “I could do evenings.”'
+    ],[['Take the show outside at six',()=>go({scene:3,choice:'shift'})],['Let Bea host at night',()=>go({scene:3,choice:'dusk'})],['Wait']]);
+    return page('Spare',[
+      'A card under the board offers a single on Charlotte Street at £98. A room for you, two for the others. The figures finally add up.',
+      'KEYHOLE & KETTLE • “Lovely. You can wave to each other on the way to the bus.”',
+      'Dev can’t manage the last word in character. “Jo, you could say no.”'
+    ],[['Take the single on Charlotte Street',()=>go({scene:3,choice:'split'})],['Turn both cards down',()=>go({scene:3,choice:'rebel'})],['Wait']])
+  }
+  return page('One line left',[
+    '“And that concludes another successful letting season.” Immy clicks off the fan.',
+    '“Is that honestly how you want it to end, Jo?”'
+  ],[['Read your ending',()=>finish(h.choice)],['Take the microphone away from the signs',()=>finish('rebel')]])
+}
+function huntPrompt(){
+  const h=act();
+  if(!h.scene)return 'House hunt  ·  '+(h.result?outcomes[h.result][0]:'The Letting Game');
+  return 'House hunt  ·  '+(seconds(h)?seconds(h)+' s  ·  '+target(h):'Time’s up')
+}
+window.housing={
+  open:openHunt,status:huntPrompt,
+  interact(){
+    const h=act();
+    if(!recognised(h)&&game.near?.name!==agency&&game.near?.name!==name)return false;
+    openHunt();return true
+  },
+  paint(task,press){
+    const h=act();
+    if(!h.scene||game.jobs.run||game.story.here()||game.time-h.end>10)return;
+    task.innerHTML='<small>STUDENT RADIO  /  FICTION  ·  '+seconds(h)+' s</small><br>'+
+      (seconds(h)?target(h):'Time’s up')+'<br><b>B</b> House hunt';
+    if(recognised(h))press.innerHTML='<b>F</b> &nbsp; House hunt';
+    else if(h.scene===3&&game.nearDoor?.room.name===name)press.innerHTML='<b>E</b> &nbsp; Return to the hall board'
+  }
+};
+
 const spots=[
   {x:2.71,z:1.76,title:'Six notes and a drawing pin',
    get text(){
@@ -65,7 +180,8 @@ const spots=[
        s>=4?(shifts?'DEV • Ruth rang about that shift. Borrow my shoes.':'DEV • One of the people for the room wants to know if we’ve got somewhere dry for a bike.'):'DEV • Green tape’s on the headphones.',
        s>=9?(shifts?'IMMY • I’ve set my alarm too. Give the door two knocks when you get in.':'IMMY • We’re going to need another chair. For the cello.'):'IMMY • Leave the kitchen blind up. I like the light in there first thing.'
      ].join('</p><p>')
-   }},
+   },
+   get actions(){return [[huntPrompt(),openHunt],['Leave the notes']] }},
   {x:-.8,z:.59,title:'Ring binder',
    get text(){
      const h=kitchen();
@@ -145,10 +261,20 @@ function sash(x,z,yaw,w){
   E(w*.48,1.74,-.15,.035,.066,.035,oak);
   P()
 }
-function frame(x,y,z,yaw,w,h,col){
+function frame(x,y,z,yaw,w,h,col,art=0){
   T(x,y,z,yaw);B(0,0,0,w,h,.045,dark,'wood');B(0,0,-.025,w*.925,h*.931,.01,paper);
   B(0,0,-.034,w*.76,h*.76,.01,col);C(-w*.185,h*.18,-.044,w*.22,.013,w*.22,gold,'plain',0,pi/2);
-  for(let i=0;i<7;i++){
+  if(art===1){
+    // The Viaduct. Framed blocks leave the sky showing through each span.
+    B(0,-h*.049,-.043,w*.76,.064,.01,dark);
+    for(const dx of [-.319,0,.319])B(dx*w,-h*.213,-.044,w*.081,h*.341,.01,cream)
+  }else if(art===2){
+    // Two hills cut from coloured paper.
+    B(-w*.074,-h*.169,-.046,w*.48,h*.18,.011,0x778447,'plain',0,0,.23);
+    B(w*.068,-h*.22,-.053,w*.512,h*.167,.011,0x497560,'plain',0,0,-.19)
+  }else if(art===3){
+    for(let i=0;i<13;i++)B(w*(i-6)*.05,-.025,-.045,w*.033,(.051+Math.sin(i*.85)**2*.381)*h,.01,paper)
+  }else for(let i=0;i<7;i++){
     const height=h*(.12+Math.abs(Math.sin(i*1.54))*.15);
     B((i-3)*w*.105,-h*.38+height/2,-.046,w*.102,height,.012,i%2?dark:red,'brick')
   }
@@ -164,7 +290,7 @@ function plant(x,y,z,size){
 function living(){
   // Front bay, three folds of each curtain caught on the lining.
   T(-.78,0,.05,pi);sash(0,0,0,2.11);
-  B(0,1.86,.116,2.26,1.78,.05,0x849291,'glass');
+  B(0,1.86,.041,2.26,1.78,.036,0x849291,'glass');
   for(const s of [-1,1])for(let i=0;i<8;i++){
     const x=s*(1.03+i*.046);
     C(x,1.59,-.205,.089,2.58,.131,i%2?0x995337:0xb56748,'cloth');
@@ -308,6 +434,25 @@ function cookery(){
   plant(1.99,1.052,11.27,.34);plant(-1.045,1.052,11.359,.258);
   for(let i=0;i<8;i++)C(1.08,1.066+i*.018,11.255,.302,.019,.302,i%2?cream:paper);
   C(1.38,1.177,11.286,.095,.24,.095,teal);C(1.38,1.333,11.286,.043,.095,.043,red);
+  
+  // Forgotten washing. Socks trapped between the door and the glass.
+  T(-2.347,0,8.489,pi/2);
+  B(0,.553,-.048,.616,.816,.678,0xd3d5ca,'metal');
+  C(0,.504,-.405,.449,.047,.449,steel,'metal',0,pi/2);
+  C(0,.504,-.441,.363,.028,.363,0x424456,'darkglass',0,pi/2);
+  C(-.216,.88,-.41,.09,.039,.09,dark,'metal',0,pi/2);
+  B(.107,.871,-.402,.271,.086,.021,ink);
+  E(.077,.402,-.463,.132,.074,.014,0x8e6b5a,'cloth');
+  P();
+  // Open wire drainer. A tea towel hanging through a drawer pull.
+  B(.38,1.111,11.314,.56,.041,.361,steel,'metal');
+  for(let i=0;i<5;i++){
+    const x=.21+i*.082;
+    C(x,1.251,11.301,.277,.019,.277,i?paper:0x638c98,'plain',0,0,pi/2-.093);
+    for(const z of [11.166,11.439])C(x-.036,1.162,z,.012,.15,.012,steel,'metal')
+  }
+  B(1.578,.671,10.928,.308,.49,.033,cream,'cloth');
+  for(const y of [.457,.499,.829,.862])B(1.578,y,10.907,.311,.023,.006,red,'cloth');
   // Freestanding cooker, kettle, cooker hood and jars.
   T(-2.39,0,7.688,pi/2);
   B(0,.586,0,.852,.925,.652,paper);B(0,.529,-.343,.767,.596,.063,ink);
@@ -384,6 +529,14 @@ function animate(t){
   }
   if(h.saved)B(2.118,2.167,6.817,.197,.099,.316,0x899fac);
   if(h.teas)mug(-2.285,1.05,9.624,teal);
+  if(s.jobs.letting?.result){
+    const win=['shift','dusk'].includes(s.jobs.letting.result);
+    for(let i=0;i<(win?4:1);i++){
+      C(1.278+i*.162,1.238,5.511,.061,.021,.062,gold,'metal',0,pi/2);
+      B(1.278+i*.162,1.166,5.511,.019,.129,.02,gold,'metal');
+      B(1.254+i*.162,1.115,5.511,.059,.041,.02,gold,'metal')
+    }
+  }
   if(s.stage>=6){
     C(1.105,1.023,9.596,.103,.201,.103,steel,'metal');C(1.105,1.129,9.596,.119,.039,.119,dark)
   }
@@ -393,6 +546,275 @@ function animate(t){
     }
   }
 }
+// Address from Warwick SU's March 2018 list. The listings and colour scheme
+// are drawn for the radio play. The same pin also opens an invented studio set.
+const office={name:agency,type:'shop',x:23.5,z:304,h:9.96,d:11,w:9,yaw:-pi/2,seed:573344};
+atlas.buildings.push(office);
+// Indoors is the students' invented radio set. The exterior F interaction
+// stays on the pavement for people taking the timed route.
+const propNames=['Desk bell','Photocopier','Key board'];
+const collected=()=>game.jobs.foley||[];
+function effect(i,delay=0){
+  const a=game.audio;if(!a)return;
+  const pulse=(f,to,len,v,wave,t)=>a.pulse(f,to,len,v,wave,t+delay);
+  if(!i){
+    pulse(2700,143,.035,.19,'noise',0);
+    pulse(1721,1719,.74,.09,'sine',.014);pulse(2544,2542,.37,.019,'sine',.013)
+  }else if(i===1){
+    pulse(78,157,.39,.08,'triangle',0);pulse(347,651,.431,.18,'noise',.08);
+    pulse(613,182,.418,.188,'noise',.532);pulse(1771,318,.192,.199,'noise',.862)
+  }else for(let j=0;j<7;j++){
+    const f=[4834,3381,2146][j%3];
+    pulse(f,f-31,.088,.031,'sine',j*.065);
+    pulse(2710,1200,.07,.121,'noise',j*.065)
+  }
+}
+function take(i){
+  const cue=game.jobs.foley??=[];
+  if(!cue.includes(i))cue.push(i);
+  game.say(cue.length===3?'Take complete  ·  Play the cues at the desk':propNames[i]+'  ·  '+cue.length+' / 3',3);
+  game.save?.();effect(i)
+}
+function mix(){
+  collected().forEach((i,j)=>effect(i,1.18*j));
+  game.say('21 Clemens Street  ·  '+collected().map(i=>propNames[i]).join('  /  '),4)
+}
+function prop(i){
+  return {x:[0,3.718,-4.148][i],z:[3.458,3.594,4.21][i],title:propNames[i],
+    get text(){
+      const cues=collected();
+      const line=['“Do the bell after the bad news,” says Immy. “It sounds so pleased with itself.”',
+        'One copy of the script goes face down on the glass. The machine makes a noise like a bus pulling away. Then it gives you twelve copies of your hand.',
+        '“The jangly bit’s easy. It’s getting the keys off the board quietly between takes.”'][i];
+      return line+'</p><p>Student radio • fictional set. Capture the bell, copier and keys for a three-part sound effect. '+cues.length+' / 3 in the bag.'
+    },
+    get actions(){
+      const a=[[(collected().includes(i)?'Listen again':'Record sound'),()=>take(i)]];
+      if(!i){
+        a.unshift([huntPrompt(),openHunt]);
+        if(collected().length===3)a.push(['Play the three cues',mix],['Start a fresh take',()=>{game.jobs.foley=[];game.save?.()}])
+      }
+      return [...a,['Step away']]
+    }}
+}
+function keyRack(){
+  T(-4.196,1.77,4.21,pi/2);
+  B(0,0,0,2.084,1.658,.135,dark,'wood');B(0,0,-.079,1.966,1.533,.074,0x886040,'wood');
+  L(0,.626,-.134,1.496,.183,'KEY RETURN',0x282e43,paper);
+  for(let i=0;i<8;i++)for(let j=0;j<4;j++){
+    const x=(i-3.5)*.224,y=.393-j*.298;
+    B(x,y+.067,-.119,.129,.044,.015,paper);
+    C(x,y,-.168,.028,.104,.028,steel,'metal',0,pi/2);
+    if((i+2*j)%5===2)continue;
+    C(x,y-.014,-.218,.06,.012,.063,steel,'metal',0,pi/2);
+    B(x,y-.09,-.216,.019,.123,.018,gold,'metal');B(x-.018,y-.141,-.217,.048,.024,.023,gold,'metal');
+    B(x+.052,y-.087,-.211,.054,.126,.018,[red,teal,gold][(i+j)%3],'plain',0,0,.34)
+  }
+  P()
+}
+function photocopier(){
+  T(3.662,0,3.57,-pi/2);
+  A(0,.128,0,1.329,1.243);
+  B(0,.66,0,.876,1.021,.74,0xd6d4c5);
+  for(let j=0;j<3;j++){
+    B(0,.31+j*.199,-.369,.828,.172,.041,0xb8b9b0);
+    B(0,.337+j*.199,-.394,.243,.057,.046,ink)
+  }
+  B(0,.961,-.084,.772,.245,.601,dark);B(.051,.875,-.22,.467,.057,.43,paper,'plain',-.088);
+  B(0,1.177,-.029,.915,.146,.798,paper);B(0,1.264,.141,.821,.118,.393,0xb1b4ac);
+  B(.193,1.26,-.425,.38,.094,.265,ink,'plain',0,.32);
+  B(.124,1.303,-.436,.179,.022,.179,0x559597,'lit',0,.32);
+  for(let i=0;i<3;i++)C(.299,1.288+.021*i,-.495+.067*i,.049,.025,.047,[red,cream,green][i],'plain',0,.32);
+  B(-.577,1.039,0,.35,.028,.448,ink,'plain',0,0,-.161);B(-.601,1.071,0,.26,.042,.377,paper,'plain',0,0,-.161);
+  P()
+}
+function mapBoard(){
+  T(4.217,1.782,6.167,-pi/2);
+  B(0,0,0,2.682,1.942,.082,dark,'wood');B(0,0,-.049,2.593,1.868,.041,cream);
+  // Plot actual simulation road segments onto the framed plan of South Leam.
+  const xy=([x,z])=>[(x+15)*.0046,(368-z)*.0036];
+  for(const road of atlas.roads){
+    const rail=road.kind==='rail';
+    for(let i=1;i<road.points.length;i++){
+      const [x,y]=xy(road.points[i-1]),[u,v]=xy(road.points[i]);
+      if(Math.max(Math.abs(x),Math.abs(u))>1.233||Math.max(Math.abs(y),Math.abs(v))>.756)continue;
+      B((x+u)/2,(y+v)/2,-.077,Math.hypot(u-x,v-y),rail?.028:.016,.009,rail?dark:0x7e9188,'plain',0,0,Math.atan2(v-y,u-x))
+    }
+  }
+  for(const [title,col] of [[agency,red],[board,gold],[name,teal]]){
+    const p=place(title);if(!p)continue;
+    const [x,y]=xy([p.x,p.z]);
+    E(x,y,-.107,.082,.083,.057,col)
+  }
+  L(-.601,.817,-.087,1.184,.134,'SOUTH LEAMINGTON',cream,ink);
+  P()
+}
+function officeSet(){
+  const blue=0x242e48,wall=0xe2d9c5;
+  B(0,.053,5.214,8.861,.134,10.451,0x45505e,'cloth');
+  B(0,3.417,5.212,8.864,.113,10.456,paper);
+  B(0,1.696,10.434,8.871,3.432,.144,wall);
+  B(0,1.696,.031,8.871,3.432,.126,blue);
+  B(0,1.392,.156,1.282,2.613,.148,0x61929b,'glass');
+  for(const s of [-1,1]){
+    B(s*.658,1.394,.229,.091,2.603,.198,paper);
+    B(s*4.361,1.699,5.234,.162,3.417,10.521,wall);
+    B(s*4.253,.227,5.261,.096,.221,10.483,blue);
+    B(s*2.423,1.742,.144,3.182,2.397,.099,0x91a7ac,'glass');
+    for(let i=0;i<4;i++){
+      const x=s*(1.243+.785*i);
+      C(x,1.733,.27,.011,2.43,.01,steel,'metal');
+      for(let j=0;j<3;j++){
+        B(x,.977+j*.657,.251,.621,.509,.032,cream);
+        B(x,.977+j*.657,.276,.573,.433,.029,wall)
+      }
+    }
+    B(s*2.086,3.361,5.208,.035,.019,10.411,steel);
+    for(let j=0;j<4;j++){
+      B(s*2.083,3.308,1.342+j*2.481,.596,.109,1.312,steel);
+      for(const dx of [-.143,.143])B(s*2.083+dx,3.239,1.342+j*2.481,.165,.048,1.164,0xfff2db,'lit')
+    }
+    plant(s*3.714,.12,1.152,.612)
+  }
+  B(.499,1.297,.297,.042,.633,.086,steel,'metal');
+  L(0,2.912,.14,.681,.216,'EXIT',0x246c49,paper,pi);
+  B(0,.128,.963,1.75,.016,1.185,ink,'cloth');
+  // Backlit reception wall and return desk.
+  B(0,1.691,6.941,4.973,3.419,.184,blue);
+  L(0,2.494,6.801,2.816,.427,'Keyhole & Kettle',blue,paper);
+  L(0,2.048,6.801,2.512,.312,'Six Weeks Up Front',blue,0xffd569);
+  B(0,1.828,6.807,2.865,.018,.02,gold,'lamp');
+  for(const s of [-1,1])for(let i=0;i<7;i++)B(s*(1.642+.118*i),1.707,6.805,.065,3.296,.099,oak,'wood');
+  A(0,.125,4.641,5.002,1.583);
+  B(0,.571,4.641,4.244,.946,.846,blue);
+  for(let i=-21;i<=21;i++)B(i*.098,.592,4.197,.074,.864,.056,i%3?oak:0xad744d,'wood');
+  B(0,1.055,4.641,4.457,.134,1.051,wall,'stone');
+  B(0,.22,4.144,4.163,.024,.034,gold,'lamp');
+  B(0,.723,4.126,2.118,.382,.077,blue);
+  L(0,.723,4.072,1.876,.251,'STUDENT RADIO   /   SET 01',blue,paper);
+  C(.003,1.15,4.368,.243,.059,.243,ink);
+  E(.003,1.212,4.368,.204,.155,.204,steel,'metal');C(.003,1.303,4.368,.053,.048,.053,ink);
+  for(let i=0;i<5;i++)B(-1.743,1.141+i*.037,4.523,.308,.038,.419,i%2?cream:paper,'plain',i*.059);
+  B(1.127,1.149,4.652,.414,.049,.193,ink);B(1.127,1.303,4.652,.081,.297,.079,steel,'metal');
+  B(1.127,1.522,4.652,.733,.434,.079,ink,'plain',-.327,-.113);
+  B(1.127,1.51,4.716,.661,.372,.027,0x63b4ad,'display',-.327,-.113);
+  plant(1.845,1.125,4.419,.296);mug(-1.179,1.122,4.727,gold);
+  B(-.651,1.166,4.498,.135,.084,.244,ink);B(-.651,1.189,4.498,.138,.059,.044,green);
+  for(const s of [-1,1])C(-.651+s*.031,1.188,4.361,.047,.086,.047,steel,'metal',0,pi/2);
+  photocopier();keyRack();mapBoard();
+  for(let i=0;i<5;i++){
+    T(-3.854,0,5.991+i*.778,pi/2);
+    A(0,.129,0,.839,.809);
+    for(const s of [-1,1])for(const t of [-1,1])C(s*.217,.365,t*.206,.046,.486,.046,steel,'metal');
+    B(0,.556,0,.55,.14,.543,blue,'cloth');B(0,.836,.223,.55,.556,.106,blue,'cloth',0,.106);
+    P()
+  }
+  for(const s of [-1,1]){
+    B(s*2.831,1.162,9.972,1.351,2.089,.587,oak,'wood');
+    for(let j=0;j<5;j++){
+      B(s*2.831,.339+j*.402,9.698,1.293,.349,.124,steel,'metal');
+      B(s*2.831,.339+j*.402,9.616,.248,.061,.096,ink);
+      B(s*2.434,.379+j*.402,9.614,.221,.105,.039,paper)
+    }
+  }
+  B(0,1.481,10.273,3.428,2.731,.164,0x55736c,'wood');
+  L(0,2.407,10.173,1.678,.24,'THE LETTING GAME',0x55736c,paper);
+  for(let i=0;i<6;i++){
+    T((i%3-1)*.766,i<3?1.81:1.031,10.139,0,0,Math.sin(i)*.103);
+    B(0,0,0,.479,.661,.036,paper);E(0,.277,-.022,.049,.049,.049,red);
+    for(let j=0;j<6;j++)B(0,.154-.061*j,-.023,j%2?.362:.329,.018,.01,ink);
+    P()
+  }
+  C(0,1.648,7.058,.758,.054,.758,paper,'plain',0,pi/2);
+  for(let i=0;i<12;i++)B(.319*Math.sin(i*pi/6),1.648+.319*Math.cos(i*pi/6),7.096,.025,.065,.031,ink,'plain',0,0,-i*pi/6);
+}
+function officeScene(t){
+  const s=window.game;
+  if(!s)return;
+  cast.person({x:-.671,z:5.778,y:.12,role:'Immy',seed:24,yaw:-.017,phase:t,rest:1,social:true,speed:0},0);
+  for(const [a,r] of [[s.hour*pi/6,.112],[s.hour*2*pi,.151]]){
+    B(-r*Math.sin(a),1.648+r*Math.cos(a),7.131,.017,r*2,.019,red,'plain',0,0,a)
+  }
+}
+rooms.add({name:agency,x:17,z:304,yaw:-pi/2,w:8.736,d:10.4,door:1.374,sound:'quiet',
+  // The address belongs to the street. The two speaking windows are
+  // characters in the students' play, as seen on the set inside.
+  aliases:['Keyhole and Kettle','Six Weeks Up Front','21 Clemens Street','Letting Game',
+    'Tara & Co','Tara and Co','StudentHomes','Student Homes'],
+  spots:[0,1,2].map(prop),
+  lights:[[0,2.936,3.974,1.23],[-3.194,2.828,3.73,1.09],[3.36,2.781,4.31,1.13],[.184,2.955,8.47,1.27]],
+  blocks:[[0,4.637,4.46,1.061],[0,6.94,4.993,.192],[-.671,5.778,.598,.6],
+    [3.655,3.57,.976,1.198],[-4.139,4.21,.255,2.101],[-3.843,7.561,.657,3.738],
+    ...[-1,1].flatMap(s=>[[s*3.714,1.152,.501,.501],[s*2.831,9.942,1.349,.712]])],
+  draw:officeSet,animate:officeScene
+});
+
+const base=window.building;
+window.building=(b,lod)=>{
+  if(b!==office){
+    base(b,lod);
+    if(lod||b!==lot)return;
+    // Pick out Jo's bay with the same curtains and a plant on the sill.
+    T(b.x,0,b.z,b.yaw);T(-b.w/5*.136,0,-b.d/2);
+    B(0,.752,-.853,2.083,.096,.269,paper,'stone');
+    for(const s of [-1,1])for(let i=0;i<4;i++){
+      C(s*(.842-i*.043),1.673,-.855,.065,1.63,.059,i%2?0xab5c42:0xb6704c,'cloth')
+    }
+    plant(.433,.802,-.917,.236);
+    P();T(door,0,-b.d/2);C(-.388,1.271,-.225,.089,.086,.077,gold,'metal',0,pi/2);
+    B(-.416,1.239,-.28,.156,.028,.034,gold,'metal');
+    B(.631,1.461,-.174,.081,.146,.08,ink);E(.631,1.467,-.217,.052,.052,.038,paper);
+    P();P();return
+  }
+  const navy=0x222947,lemon=0xe9c24b,clay=0x97523c;
+  T(b.x,0,b.z,b.yaw);B(0,4.97,0,9,9.94,11,clay,'brick');G.roof(0,10.932,0,9.22,2.08,11.24,ink,'slate');
+  T(0,0,-5.5);
+  // Continue the paving under the small join of the two road segments.
+  B(0,.054,-2.495,9.111,.121,4.99,0xaca398,'paving');
+  B(0,1.93,-.051,9,3.875,.169,navy);
+  if(lod!==2){
+    for(const y of [5.331,8.211])for(const x of [-3.229,-1.087,1.087,3.229]){
+      B(x,y,-.078,1.294,1.874,.136,0x526573,'sash');
+      if(!lod){
+        for(const s of [-1,1]){
+          B(x+s*.647,y,-.136,.063,1.89,.052,cream);
+          B(x,y+s*.953,-.139,1.518,.156,.272,cream,'stone')
+        }
+        B(x,y,-.156,1.298,.066,.043,paper)
+      }
+    }
+    B(0,9.875,-.093,9.12,.206,.339,cream,'stone');B(0,3.902,-.16,9,.156,.453,paper);
+    for(const s of [-1,1]){
+      const x=s*2.42;
+      B(x,1.685,-.178,3.456,2.432,.135,0x465361,'darkglass');
+      L(x,3.451,-.221,3.781,.539,s===1?'Tara & Co':'StudentHomes',navy,s===1?paper:lemon);
+      if(!lod){
+        for(const u of [-1,1])B(x+u*1.773,1.627,-.23,.137,2.987,.247,paper);
+        for(const u of [-1.5,-.5,.5,1.5]){
+          const a=x+u*.806;
+          B(a,1.67,-.273,.015,2.379,.02,steel,'metal');
+          for(const y of [.968,1.635,2.302]){
+            B(a,y,-.292,.659,.499,.031,paper,'lamp');
+            const col=[clay,0x8f7d5f,cream][Math.round(y)];
+            B(a,y+.058,-.316,.535,.275,.026,col,'brick');
+            for(const v of [-1,0,1])B(a+v*.152,y+.079,-.333,.093,.128,.019,0x34414b);
+            B(a,y-.132,-.335,.453,.025,.024,navy);B(a,y-.183,-.335,.348,.019,.024,navy)
+          }
+        }
+        B(x,2.896,-.273,3.385,.064,.101,lemon,'lamp')
+      }
+    }
+    B(0,1.518,-.197,1.062,2.527,.107,0x56757b,'glass');
+    C(.392,1.186,-.294,.051,.586,.051,steel,'metal');
+    L(0,2.949,-.288,.493,.249,'21',navy,lemon);
+    for(const x of [-4.331,4.331]){
+      B(x,8.721,5.491,.612,6.624,.974,clay,'brick');
+      for(const z of [5.255,5.72])C(x,12.255,z,.281,.633,.281,0x9d5c39,'brick')
+    }
+  }
+  P();P()
+};
+
 rooms.add({name,...front,yaw:lot.yaw,w:5.64,d:11.8,door:1.28,doors:[door],sound:'quiet',
   aliases:['Home','Lower Avenue','Student house','Cooking'],
   zones:[{x:0,z:8.937,r:3.397,name:'Back kitchen',sound:'quiet'}],spots,
@@ -405,7 +827,19 @@ rooms.add({name,...front,yaw:lot.yaw,w:5.64,d:11.8,door:1.28,doors:[door],sound:
   lights:[[-.32,2.437,3.113,1.018],[.433,2.426,9.249,1.163],[-2.19,1.876,7.671,.56],
     [-.771,1.895,.598,.635],[.094,2.126,11.36,.655]],
   draw(){
-    B(0,.051,5.91,5.646,.138,11.82,oak,'wood');B(0,3.231,5.91,5.816,.135,12,cream);
+    B(0,.051,5.91,5.646,.138,11.82,oak,'wood');
+    // A cut-out over the last run of stairs, with the landing in shadow.
+    B(-.654,3.231,5.91,4.504,.135,12,cream);
+    B(2.25,3.231,1.618,1.304,.135,3.416,cream);
+    B(2.25,3.231,8.762,1.304,.135,6.296,cream);
+    B(2.25,5.395,4.464,1.42,.14,2.762,dark);
+    for(const x of [1.572,2.795])B(x,4.179,4.464,.096,2.15,2.762,cream);
+    for(const z of [3.29,5.629])B(2.25,4.179,z,1.396,2.15,.094,cream);
+    frame(2.189,3.939,5.541,0,.534,.686,0x527258,2);
+    frame(1.314,1.792,5.534,0,.601,.864,0x48705e,1);
+    frame(-1.657,1.969,5.534,0,.816,1.136,0x71414b);
+    frame(-2.399,2.08,5.534,0,.401,.592,0x427074,2);
+    frame(-2.399,1.552,5.534,0,.296,.321,0x143549,3);
     for(let i=-13;i<=13;i++)B(i*.207,.12,2.856,.202,.006,5.652,i%3?0x9f6d44:0xb57c49,'wood');
     for(const s of [-1,1]){
       B(s*2.82,1.593,5.91,.14,3.216,11.967,0xe5d9be);
