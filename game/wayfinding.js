@@ -66,7 +66,11 @@ function paint(v){
     for(let g of rooms.gates)point(g,2.15,true,g.name)
   }else{
     for(let u of a.doors)point(rooms.worldPoint(a,u,.18),2.16,true,'Exit');
-    for(let spot of a.spots)point(rooms.worldPoint(a,spot.x,spot.z),a.floor(spot.x,spot.z)+1.57,false,spot.title,S.finds?.includes(a.name+'/'+spot.title))
+    const here=rooms.local(a,S.p);
+    for(let spot of a.spots){
+      if(spot.radius&&world.dist(here,spot)>=spot.radius)continue;
+      point(rooms.worldPoint(a,spot.x,spot.z),a.floor(spot.x,spot.z)+1.57,false,spot.title,S.finds?.includes(a.name+'/'+spot.title))
+    }
   }
   const drawn=[];let text=false;
   for(let o of list.sort((a,b)=>a.d-b.d)){

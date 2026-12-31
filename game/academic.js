@@ -329,7 +329,7 @@ function faculty(plot,name,aliases,kind,w,d,h,c,note,opts={}){
     sound:lab?'hall':kind==='grocery'?'cafe':'quiet',draw:()=>model(G.rand(b.seed)),animate:t=>{for(let f of animated)f(t)}})
   b.academic={spec:a,c}
 }
-faculty('Zeeman Building','Mathematics',['Zeeman Building','Maths','Mathematics Institute'],'maths',16,21,14.8,0xb4512b,
+faculty('Zeeman Building','Mathematics',['Zeeman Building','Maths','Mathematics Institute','MS.01','MS.02','MS01','MS02'],'maths',16,21,14.8,0xb4512b,
  ['The squeaky board','Somebody has rubbed out an entire proof except for the words “and hence”. A fine white line crosses the sleeve of every coat on the back row.'],{setback:2.21})
 faculty('Mathematical Sciences','Mathematical Sciences Building',['Statistics','Stats','MSB','New stats'],'stats',16,21,15.4,teal,
  ['A term of late buses','The acrylic rods are a histogram. Delay in minutes, measured at the stop. The final rod is labelled “walked to campus”. The protective plastic is still on the plinth.'])

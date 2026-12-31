@@ -18,7 +18,7 @@ mac)
   for file in 'Last Bus Home.html' game/*.js game/*.css tools/lens.js; do
     cmp "$file" "Last Bus Home.app/Contents/Resources/$file" || { echo 'App differs from source. Build it again.'; exit 1; }
   done
-  for test in live title seedJourney resumeJourney look pool journey interiors smoke story save audio after houseCheck rail orders photo; do
+  for test in live title seedJourney resumeJourney look pool journey interiors smoke story save audio cabDesk after houseCheck rail orders photo; do
     "$app" --self-test "$test" >".work/qa/mac-$test.json"
     cat ".work/qa/mac-$test.json"
   done ;;

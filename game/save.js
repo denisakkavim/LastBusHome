@@ -46,7 +46,7 @@ function resolve(ref){
   return null
 }
 function save(){
-  if(S.menu||S.episode||disabled||S.test&&!S.query.has('save')&&!S.query.has('journey')&&!S.query.has('houseCheck')&&!cross)return false;
+  if(S.menu||S.episode||disabled||S.test&&!S.query.has('save')&&!S.query.has('journey')&&!S.query.has('houseCheck')&&!S.query.has('cabDesk')&&!cross)return false;
   const car=S.car,p=S.room?rooms.street(S):S.hire?.riding?S.hire.kerb():S.passenger?bus.nearest(S.passenger.x,S.passenger.z):S.focus();
   const data={...Object.fromEntries(keys.map(k=>[k,S[k]])),p:coords(p),car:world.parked.indexOf(car),bay:bays.get(car),
     moves:world.parked.flatMap((o,i)=>o.attempt?[[i,o.type,...Object.values(coords(o)),o.attempt,bays.get(o)]]:[]),
@@ -56,7 +56,7 @@ function save(){
   catch{disabled=true;S.say('Local storage unavailable. This session won’t be saved.',6);return false}
 }
 function load(){
-  if(S.test&&!S.query.has('save')&&!S.query.has('journey')&&!S.query.has('houseCheck')&&!cross)return;
+  if(S.test&&!S.query.has('save')&&!S.query.has('journey')&&!S.query.has('houseCheck')&&!S.query.has('cabDesk')&&!cross)return;
   if((cross||S.query.has('journey'))&&!S.frames)return;
   const data=S.readSave();if(!data)return;
   for(let k of keys)if(k in data)S[k]=data[k];

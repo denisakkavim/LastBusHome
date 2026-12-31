@@ -116,7 +116,10 @@ function walk(S,forward){
   S.zone=a.zones.find(o=>world.dist(q,o)<o.r);
   S.nearDoor=a.doors.some(u=>hypot(q.x-u,q.z)<2.65)?S.gate:null;
   let near=2.65;
-  for(let o of a.spots){let d=world.dist(q,o);if(d<near){S.spot=o;near=d}}
+  for(let o of a.spots){
+    let d=world.dist(q,o);
+    if(d<near&&d<(o.radius??near)){S.spot=o;near=d}
+  }
   return a.floor(q.x,q.z)
 }
 function use(S){
@@ -141,6 +144,7 @@ function plan(S,ctx){
   for(let b of a.solids){ctx.save();ctx.translate(b.x,b.z);ctx.rotate(b.yaw);ctx.fillRect(-b.w,-b.d,2*b.w,2*b.d);ctx.restore()}
   ctx.fillStyle='#6ef5b8';for(let d of a.doors)ctx.fillRect(d-a.door/2,-.34,a.door,.69);
   for(let o of a.spots){
+    if(o.radius&&world.dist(p,o)>=o.radius)continue;
     ctx.fillStyle=S.finds?.includes(a.name+'/'+o.title)?'#8baeaa':'#ffce72';
     ctx.beginPath();ctx.arc(o.x,o.z,8/k,0,PI*2);ctx.fill()
   }

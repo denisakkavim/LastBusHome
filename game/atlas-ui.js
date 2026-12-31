@@ -7,6 +7,7 @@ const district=p=>p.lines?'Bus stop · '+p.lines.join(' / '):p.area||S.area(p);
 const districts=[['All',120,-2880,7770],['Leamington',-60,120,1560],['Kenilworth',-923,-2480,1110],['Warwick',-1020,-4420,1140],['Coventry',1370,-5900,1470]];
 // Local shorthand should put a useful arrival point ahead of a district-wide match.
 const aliases={
+  'The Benjamin Satchwell':['the satchwell','spoons','wetherspoons'],
   'The Piazza':['university of warwick','warwick uni','warwick university','central campus','campus','warwick campus','main campus','uni of warwick'],
   'Students’ Union':['su','the su','warwick su','student union','the students union'],
   'Computer Science':['cs','dcs','comp sci'],
