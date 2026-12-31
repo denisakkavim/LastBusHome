@@ -1,0 +1,268 @@
+{
+  "version": "Second print desk, with zoom, filenames and district stamps",
+  "method": "Offline headless Chrome in local frames. Synthetic keystrokes, actual movement, shutter and UI handlers. Download anchors intercepted. Byte comparisons use the arrays passed to native Blob construction. Screen size is measured inside the game.",
+  "limits": "A request is an attempted local download. No system destination or browser file dialogue is exercised. Contact sheets in the two narrowest portrait frames require vertical scrolling.",
+  "checks": 1128,
+  "requests": 21,
+  "cases": [
+    {
+      "run": "trip-1280-800",
+      "when": "2026-12-31T02:54:44Z",
+      "view": [
+        1280,
+        800
+      ],
+      "passed": 161,
+      "requests": 3,
+      "albumScrollHeight": 800,
+      "cardScrollHeight": 800,
+      "largeImage": [
+        700.8,
+        537.3
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°",
+        "Royal Leamington Spa"
+      ],
+      "sizes": [
+        [
+          "Day return",
+          496405
+        ],
+        [
+          "Last bus",
+          483720
+        ],
+        [
+          "Original",
+          116852
+        ]
+      ]
+    },
+    {
+      "run": "click-800-520",
+      "when": "2026-12-31T02:54:50Z",
+      "view": [
+        800,
+        520
+      ],
+      "passed": 161,
+      "requests": 3,
+      "albumScrollHeight": 520,
+      "cardScrollHeight": 520,
+      "largeImage": [
+        411.1,
+        325
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°",
+        "Royal Leamington Spa"
+      ],
+      "sizes": [
+        [
+          "Day return",
+          484111
+        ],
+        [
+          "Last bus",
+          471044
+        ],
+        [
+          "Original",
+          91968
+        ]
+      ]
+    },
+    {
+      "run": "big-1512-870",
+      "when": "2026-12-31T02:55:00Z",
+      "view": [
+        1512,
+        870
+      ],
+      "passed": 161,
+      "requests": 3,
+      "albumScrollHeight": 870,
+      "cardScrollHeight": 870,
+      "largeImage": [
+        813.2,
+        584.6
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°",
+        "Royal Leamington Spa"
+      ],
+      "sizes": [
+        [
+          "Day return",
+          483054
+        ],
+        [
+          "Last bus",
+          470756
+        ],
+        [
+          "Original",
+          114513
+        ]
+      ]
+    },
+    {
+      "run": "trip-640-940",
+      "when": "2026-12-31T02:55:07Z",
+      "view": [
+        640,
+        940
+      ],
+      "passed": 161,
+      "requests": 3,
+      "albumScrollHeight": 940,
+      "cardScrollHeight": 940,
+      "largeImage": [
+        500.2,
+        683.6
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°",
+        "Royal Leamington Spa"
+      ],
+      "sizes": [
+        [
+          "Day return",
+          678429
+        ],
+        [
+          "Last bus",
+          666271
+        ],
+        [
+          "Original",
+          120694
+        ]
+      ]
+    },
+    {
+      "run": "short-375-812",
+      "when": "2026-12-31T02:55:12Z",
+      "view": [
+        375,
+        812
+      ],
+      "passed": 161,
+      "requests": 3,
+      "albumScrollHeight": 1363,
+      "cardScrollHeight": 812,
+      "largeImage": [
+        342,
+        467.4
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°",
+        "Royal Leamington Spa"
+      ],
+      "sizes": [
+        [
+          "Day return",
+          495987
+        ],
+        [
+          "Last bus",
+          483642
+        ],
+        [
+          "Original",
+          67244
+        ]
+      ]
+    },
+    {
+      "run": "short-320-568",
+      "when": "2026-12-31T02:55:16Z",
+      "view": [
+        320,
+        568
+      ],
+      "passed": 161,
+      "requests": 3,
+      "albumScrollHeight": 1129,
+      "cardScrollHeight": 568,
+      "largeImage": [
+        212.1,
+        289.9
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°",
+        "Royal Leamington Spa"
+      ],
+      "sizes": [
+        [
+          "Day return",
+          512362
+        ],
+        [
+          "Last bus",
+          499567
+        ],
+        [
+          "Original",
+          43742
+        ]
+      ]
+    },
+    {
+      "run": "race-800-520",
+      "when": "2026-12-31T02:55:35Z",
+      "view": [
+        800,
+        520
+      ],
+      "passed": 162,
+      "requests": 3,
+      "albumScrollHeight": 520,
+      "cardScrollHeight": 520,
+      "largeImage": [
+        411.1,
+        325
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°",
+        "Royal Leamington Spa"
+      ],
+      "sizes": [
+        [
+          "Day return",
+          484111
+        ],
+        [
+          "Last bus",
+          471044
+        ],
+        [
+          "Original",
+          91968
+        ]
+      ]
+    }
+  ]
+}

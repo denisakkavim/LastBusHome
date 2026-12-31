@@ -1,0 +1,138 @@
+{
+  "method": "One stored exposure, native WKWebView. All sizes are data URL characters including the prefix. Repeated at the same simulation times starting in first person.",
+  "rollLimit": 165000,
+  "stripSize": [
+    1200,
+    576
+  ],
+  "qualitySweep": [
+    [
+      0.85,
+      381847
+    ],
+    [
+      0.73,
+      293523
+    ],
+    [
+      0.67,
+      254383
+    ],
+    [
+      0.64,
+      241271
+    ],
+    [
+      0.61,
+      228203
+    ],
+    [
+      0.59,
+      213251
+    ],
+    [
+      0.56,
+      199483
+    ],
+    [
+      0.53,
+      181583
+    ],
+    [
+      0.5,
+      165103
+    ],
+    [
+      0.47,
+      154543
+    ],
+    [
+      0.43,
+      133999
+    ],
+    [
+      0.4,
+      122803
+    ],
+    [
+      0.35,
+      103679
+    ]
+  ],
+  "retained": "ask / Immy / arm / cancel / splash / view retained / one on roll / valid length / dry bank / back to Lower Avenue / walk / walk / walk / under the magnet / fridge / open / WebGL / three complete plates 5629056 at 1200x576 · album length 157463",
+  "snapshot": "03:01:13 GMT. Private build writes validated native messages to a fixed project folder. Copies of the full local Mac and Chrome tests used standard no-picker mode.",
+  "nativeFiles": [
+    [
+      "postcard-day.jpg",
+      594694,
+      1800,
+      1381
+    ],
+    [
+      "postcard-night.jpg",
+      583390,
+      1800,
+      1381
+    ],
+    [
+      "postcard-original.jpg",
+      104700,
+      828,
+      518
+    ],
+    [
+      "postcard=city-day.jpg",
+      617652,
+      1800,
+      1381
+    ],
+    [
+      "postcard=city-night.jpg",
+      606591,
+      1800,
+      1381
+    ],
+    [
+      "postcard=city-original.jpg",
+      109182,
+      828,
+      518
+    ],
+    [
+      "postcard=pond-day.jpg",
+      613259,
+      1800,
+      1381
+    ],
+    [
+      "postcard=pond-night.jpg",
+      603778,
+      1800,
+      1381
+    ],
+    [
+      "postcard=pond-original.jpg",
+      107597,
+      828,
+      518
+    ]
+  ],
+  "checks": {
+    "postcard": {
+      "native": "postcard Roll / Photograph / District / Day return / Pan / Fit / Caption / Reject non-image / First card / Last bus / Second card / Unframed / Original JPEG / Return to caption / Unchanged album / Return to finder / Back outside / No note retained",
+      "browser": "postcard Roll / Photograph / District / Day return / Pan / Fit / Caption / First card / JPG / Identical bytes / Last bus / Second card / JPG / Identical bytes / Unframed / Original JPEG / JPG / Identical bytes / Return to caption / Unchanged album / Return to finder / Back outside / No note retained"
+    },
+    "postcard=city": {
+      "native": "postcard Roll / Photograph / District / Day return / Pan / Fit / Caption / Reject non-image / First card / Last bus / Second card / Unframed / Original JPEG / Return to caption / Unchanged album / Return to finder / Back outside / No note retained",
+      "browser": "postcard Roll / Photograph / District / Day return / Pan / Fit / Caption / First card / JPG / Identical bytes / Last bus / Second card / JPG / Identical bytes / Unframed / Original JPEG / JPG / Identical bytes / Return to caption / Unchanged album / Return to finder / Back outside / No note retained"
+    },
+    "postcard=pond": {
+      "native": "postcard Roll / Photograph / District / Day return / Pan / Fit / Caption / Reject non-image / First card / Last bus / Second card / Unframed / Original JPEG / Return to caption / Unchanged album / Return to finder / Back outside / No note retained",
+      "browser": "postcard Roll / Photograph / District / Day return / Pan / Fit / Caption / First card / JPG / Identical bytes / Last bus / Second card / JPG / Identical bytes / Unframed / Original JPEG / JPG / Identical bytes / Return to caption / Unchanged album / Return to finder / Back outside / No note retained"
+    },
+    "postcard=night": {
+      "native": "postcard Roll / Photograph / District / Day return / Pan / Fit / Caption / Reject non-image / First card / Last bus / Second card / Unframed / Original JPEG / Return to caption / Unchanged album / Return to finder / Back outside / No note retained",
+      "browser": "postcard Roll / Photograph / District / Day return / Pan / Fit / Caption / First card / JPG / Identical bytes / Last bus / Second card / JPG / Identical bytes / Unframed / Original JPEG / JPG / Identical bytes / Return to caption / Unchanged album / Return to finder / Back outside / No note retained"
+    }
+  }
+}

@@ -1389,6 +1389,110 @@ if(game.query.has('dip')){
   }
 }
 
+// Photograph the actual Pixo, prepare both cards and recover the original.
+// Intercept browser downloads in memory. WebKit's test host validates the
+// data before it declines to open a save panel, as it does for journey files.
+if(game.test&&game.query.has('postcard')){
+  const capture=runTests
+  window.runTests=()=>{
+    const S=game,native=window.webkit?.messageHandlers?.journeyFile
+    const passed=[],key='millweir:lastbus:prints:1:checks'
+    const check=(test,label)=>{if(!test)throw Error(label);passed.push(label)}
+    const tap=(code,node=document)=>{
+      node.dispatchEvent(new KeyboardEvent('keydown',{code,cancelable:true,bubbles:true}))
+      node.dispatchEvent(new KeyboardEvent('keyup',{code,bubbles:true}))
+    }
+    const delay=()=>new Promise(done=>setTimeout(done,8))
+    const get=q=>document.querySelector('#postcard '+q)
+    async function wait(test){
+      for(let i=0;i<130&&!test();i++)await delay()
+      if(!test())throw Error('Timeout '+test)
+    }
+    let blob,filename,bytes
+    async function journey(){
+      localStorage.removeItem(key)
+      const mode=S.query.get('postcard')
+      const stop=mode==='pond'?'Maths Pond':mode==='city'?'Broadgate':null
+      if(stop){S.fastTravel(atlas.pois.find(p=>p.name===stop));S.update(1/60)}
+      tap('KeyC')
+      if(!stop)S.yaw=Math.PI+.43
+      if(mode==='city'){
+        const horse=atlas.buildings.find(b=>b.type==='godiva')
+        S.yaw=Math.atan2(horse.x-S.p.x,S.p.z-horse.z);S.pitch=.23
+      }
+      tap('Enter');S.render();tap('KeyX')
+      const data=localStorage.getItem(key)
+      check(!!data&&S.panel==='album','Roll')
+      const p=JSON.parse(data)[0]
+      check(stop?!!p:p?.subject==='Pixo','Photograph')
+      check(p.district===(mode==='pond'?'University of Warwick':mode==='city'?'Coventry':'Royal Leamington Spa'),'District')
+      tap('Enter');tap('KeyP')
+      await wait(()=>get('canvas')&&!get('canvas').hidden)
+      const canvas=get('canvas')
+      const displays=()=>get('strong').textContent
+      check(canvas.width===1800&&displays()==='Day return','Day return')
+      tap('Enter')
+      const main=get('main'),offset=main.scrollLeft
+      tap('ArrowLeft')
+      check(offset>main.scrollLeft&&displays()==='Day return','Pan')
+      tap('Escape');check(!main.classList.contains('closeup'),'Fit')
+      tap('KeyF')
+      const line=get('input')
+      line.value=mode==='city'?'Meet me by the horse. I’ll be wearing your coat.':
+        mode==='pond'?'I thought you said it was shallow.':'Here’s hoping she starts in the morning.'
+      line.dispatchEvent(new Event('input'));tap('Enter',line)
+      check(line.value.length>12&&line!==document.activeElement,'Caption')
+      const day=canvas.toDataURL('image/jpeg',.94)
+      if(native){
+        let invalid=false
+        try{await native.postMessage({operation:'postcard',data:'YWJj'})}catch{invalid=true}
+        check(invalid,'Reject non-image')
+      }
+      const save=async(expected,label)=>{
+        filename=blob=bytes=null
+        tap('KeyS')
+        await wait(()=>!get('[data-post="KeyS"]').disabled)
+        check(get('[role=status]').textContent===(native?'Save cancelled':'Check browser downloads'),label)
+        if(native)return
+        check(filename?.endsWith('.jpg')&&blob?.type==='image/jpeg','JPG')
+        const original=atob(expected.split(',')[1])
+        check(blob.size===original.length&&bytes.every((b,i)=>b===original.charCodeAt(i)),'Identical bytes')
+      }
+      await save(day,'First card')
+      get('[data-post="ArrowRight"]').click()
+      const night=canvas.toDataURL('image/jpeg',.94)
+      check(displays()==='Last bus'&&night!==day,'Last bus')
+      await save(night,'Second card')
+      tap('ArrowRight');check(displays()==='Original'&&get('label').hidden,'Unframed')
+      await save(p.img,'Original JPEG')
+      tap('ArrowRight');check(canvas.toDataURL('image/jpeg',.94)===day,'Return to caption')
+      tap('Escape')
+      check(document.querySelector('#darkroom.enlarge')&&localStorage.getItem(key)===data,'Unchanged album')
+      tap('Escape');tap('Escape')
+      check(S.photo&&!S.panel,'Return to finder')
+      tap('KeyC');check(!S.photo&&!S.panel,'Back outside')
+      tap('KeyX');tap('KeyP')
+      await wait(()=>get('canvas')&&!get('canvas').hidden)
+      check(!get('input').value,'No note retained')
+      if(S.query.get('postcard')==='night')tap('ArrowRight')
+      localStorage.removeItem(key)
+      capture();document.body.dataset.result='postcard '+passed.join(' / ')
+    }
+    const click=HTMLAnchorElement.prototype.click,NativeBlob=window.Blob
+    if(!native){
+      HTMLAnchorElement.prototype.click=function(){filename=this.download}
+      window.Blob=class extends NativeBlob{
+        constructor(parts,options){super(parts,options);blob=this;bytes=parts[0]}
+      }
+    }
+    journey().catch(e=>{
+      const f=S.$('fault');f.hidden=false;f.textContent='Postcard · '+e.message
+    }).finally(()=>{
+      if(!native){HTMLAnchorElement.prototype.click=click;window.Blob=NativeBlob}
+    })
+  }
+}
+
 // Inspect the LCD mesh from the driving seat. Optical zoom only.
 if(game.query.has('clockface')){
   const capture=runTests

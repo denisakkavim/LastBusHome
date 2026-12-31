@@ -1,0 +1,417 @@
+{
+  "version": "First print desk, before district stamps",
+  "method": "Offline headless Chrome in local frames. Synthetic keystrokes, actual movement, shutter and UI handlers. Download anchors intercepted. Byte comparisons use the arrays passed to native Blob construction. Screen size is measured inside the game.",
+  "limits": "A request is an attempted local download. No system destination or browser file dialogue is exercised. Contact sheets in the two narrowest portrait frames require vertical scrolling.",
+  "checks": 950,
+  "requests": 25,
+  "cases": [
+    {
+      "run": "trip-1280-800",
+      "when": "2026-12-31T02:51:29Z",
+      "view": [
+        1280,
+        800
+      ],
+      "passed": 107,
+      "requests": 3,
+      "albumScrollHeight": 800,
+      "cardScrollHeight": 800,
+      "largeImage": [
+        700.8,
+        537.3
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°"
+      ],
+      "sizes": [
+        [
+          "Day return",
+          491951
+        ],
+        [
+          "Last bus",
+          480168
+        ],
+        [
+          "Original",
+          116852
+        ]
+      ]
+    },
+    {
+      "run": "click-800-520",
+      "when": "2026-12-31T02:51:32Z",
+      "view": [
+        800,
+        520
+      ],
+      "passed": 107,
+      "requests": 3,
+      "albumScrollHeight": 520,
+      "cardScrollHeight": 520,
+      "largeImage": [
+        411.1,
+        325
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°"
+      ],
+      "sizes": [
+        [
+          "Day return",
+          480362
+        ],
+        [
+          "Last bus",
+          468449
+        ],
+        [
+          "Original",
+          91968
+        ]
+      ]
+    },
+    {
+      "run": "big-1512-870",
+      "when": "2026-12-31T02:51:38Z",
+      "view": [
+        1512,
+        870
+      ],
+      "passed": 107,
+      "requests": 3,
+      "albumScrollHeight": 870,
+      "cardScrollHeight": 870,
+      "largeImage": [
+        813.2,
+        584.6
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°"
+      ],
+      "sizes": [
+        [
+          "Day return",
+          478913
+        ],
+        [
+          "Last bus",
+          467546
+        ],
+        [
+          "Original",
+          114513
+        ]
+      ]
+    },
+    {
+      "run": "trip-640-940",
+      "when": "2026-12-31T02:51:46Z",
+      "view": [
+        640,
+        940
+      ],
+      "passed": 107,
+      "requests": 3,
+      "albumScrollHeight": 940,
+      "cardScrollHeight": 940,
+      "largeImage": [
+        500.2,
+        683.6
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°"
+      ],
+      "sizes": [
+        [
+          "Day return",
+          674054
+        ],
+        [
+          "Last bus",
+          662797
+        ],
+        [
+          "Original",
+          120694
+        ]
+      ]
+    },
+    {
+      "run": "short-375-812",
+      "when": "2026-12-31T02:51:49Z",
+      "view": [
+        375,
+        812
+      ],
+      "passed": 107,
+      "requests": 3,
+      "albumScrollHeight": 1363,
+      "cardScrollHeight": 812,
+      "largeImage": [
+        342,
+        467.4
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°"
+      ],
+      "sizes": [
+        [
+          "Day return",
+          491532
+        ],
+        [
+          "Last bus",
+          480100
+        ],
+        [
+          "Original",
+          67244
+        ]
+      ]
+    },
+    {
+      "run": "short-320-568",
+      "when": "2026-12-31T02:51:52Z",
+      "view": [
+        320,
+        568
+      ],
+      "passed": 107,
+      "requests": 3,
+      "albumScrollHeight": 1129,
+      "cardScrollHeight": 568,
+      "largeImage": [
+        235.7,
+        322.1
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°"
+      ],
+      "sizes": [
+        [
+          "Day return",
+          507992
+        ],
+        [
+          "Last bus",
+          496123
+        ],
+        [
+          "Original",
+          43742
+        ]
+      ]
+    },
+    {
+      "run": "focus-1280-800",
+      "when": "2026-12-31T02:51:02Z",
+      "view": [
+        1280,
+        800
+      ],
+      "passed": 59,
+      "requests": 0,
+      "albumScrollHeight": 800,
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°"
+      ]
+    },
+    {
+      "run": "empty-800-520",
+      "when": "2026-12-31T02:51:04Z",
+      "view": [
+        800,
+        520
+      ],
+      "passed": 7,
+      "requests": 0,
+      "albumScrollHeight": 520,
+      "clipping": 0
+    },
+    {
+      "run": "broken-800-520",
+      "when": "2026-12-31T02:51:06Z",
+      "view": [
+        800,
+        520
+      ],
+      "passed": 8,
+      "requests": 0,
+      "albumScrollHeight": 520,
+      "cardScrollHeight": 520,
+      "clipping": 0
+    },
+    {
+      "run": "junk-800-520",
+      "when": "2026-12-31T02:51:09Z",
+      "view": [
+        800,
+        520
+      ],
+      "passed": 7,
+      "requests": 0,
+      "albumScrollHeight": 520,
+      "clipping": 0
+    },
+    {
+      "run": "race-800-520",
+      "when": "2026-12-31T02:51:55Z",
+      "view": [
+        800,
+        520
+      ],
+      "passed": 108,
+      "requests": 3,
+      "albumScrollHeight": 520,
+      "cardScrollHeight": 520,
+      "largeImage": [
+        411.1,
+        325
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°"
+      ],
+      "sizes": [
+        [
+          "Day return",
+          480362
+        ],
+        [
+          "Last bus",
+          468449
+        ],
+        [
+          "Original",
+          91968
+        ]
+      ]
+    },
+    {
+      "run": "activities-1512-982",
+      "when": "2026-12-31T02:53:24Z",
+      "view": [
+        1512,
+        982
+      ],
+      "passed": 31,
+      "requests": 1,
+      "albumScrollHeight": 982,
+      "cardScrollHeight": 982,
+      "largeImage": [
+        835.7,
+        660.2
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°"
+      ],
+      "sizes": [
+        [
+          "Day return",
+          441561
+        ]
+      ]
+    },
+    {
+      "run": "denied-800-520",
+      "when": "2026-12-31T02:53:26Z",
+      "view": [
+        800,
+        520
+      ],
+      "passed": 28,
+      "requests": 1,
+      "albumScrollHeight": 520,
+      "cardScrollHeight": 520,
+      "largeImage": [
+        411.1,
+        325
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°"
+      ],
+      "sizes": [
+        [
+          "Day return",
+          453934
+        ]
+      ]
+    },
+    {
+      "run": "volatile-1280-800",
+      "when": "2026-12-31T02:53:28Z",
+      "view": [
+        1280,
+        800
+      ],
+      "passed": 25,
+      "requests": 1,
+      "albumScrollHeight": 800,
+      "cardScrollHeight": 800,
+      "largeImage": [
+        700.8,
+        537.3
+      ],
+      "clipping": 0,
+      "sizes": [
+        [
+          "Day return",
+          468600
+        ]
+      ]
+    },
+    {
+      "run": "full-800-520",
+      "when": "2026-12-31T02:53:30Z",
+      "view": [
+        800,
+        520
+      ],
+      "passed": 35,
+      "requests": 1,
+      "albumScrollHeight": 520,
+      "cardScrollHeight": 520,
+      "largeImage": [
+        411.1,
+        325
+      ],
+      "clipping": 0,
+      "caption": [
+        "Red Pixo",
+        "15:21",
+        "Ember 200 · 56°"
+      ],
+      "roll": 12
+    }
+  ]
+}

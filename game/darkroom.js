@@ -163,14 +163,17 @@ function print(a){
   develop(ctx,w,h)
   return jpeg(sheet)
 }
-function jpeg(sheet){
+function jpeg(sheet,burst=false){
   const ctx=sheet.getContext('2d')
   ctx.resetTransform()
-  for(let j=0;j<4;j++){
-    const img=sheet.toDataURL('image/jpeg',[.85,.73,.66,.61][j])
+  // The three small timecodes on the pond strip suffer when resampled.
+  // Try the same footprint at a lower JPEG quality before reducing it.
+  const grades=burst?[.85,.73,.59,.48,.64,.61]:[.85,.73,.66,.61]
+  for(let j=0;j<grades.length;j++){
+    const img=sheet.toDataURL('image/jpeg',grades[j])
     if(!img.startsWith('data:image/jpeg;base64,'))throw Error()
     if(img.length<=cap)return img
-    if(j){
+    if(j>=(burst?3:1)&&j+1<grades.length){
       const small=document.createElement('canvas')
       small.width=round(sheet.width*.69);small.height=round(sheet.height*.69)
       small.getContext('2d').drawImage(sheet,0,0,small.width,small.height)
@@ -184,7 +187,7 @@ function shoot(i,place,a){
   let img
   try{img=print(a)}catch{return status('No picture · try another view')}
   const fresh=i>=0&&findID(i)<0
-  roll.push({img,place,time:S.ui.time(),setting:stocks[film][0]+' · '+fov+'°',
+  roll.push({img,place,district:S.area(S.gate||S.focus()),time:S.ui.time(),setting:stocks[film][0]+' · '+fov+'°',
     subject:briefs[i]?.[0]})
   write()
   S.audio?.pulse(2900,1,.055,.28,'noise')
@@ -238,7 +241,7 @@ function show(){
     '<button class="first-shot" data-key="KeyC"><b>01</b><strong>Room for twelve.</strong>'+
     '<span>Take any pictures you like. Find the six on the list to piece together Jo’s note.</span>'+hint('C','Pick up camera')+'</button>'
   const keys=(p?action('ArrowLeft','←','Previous')+action('ArrowRight','→','Next')+
-    action('Enter','↵',large?'Contact sheet':'Enlarge')+action('Delete','⌫','Remove'):'')+
+    action('Enter','↵',large?'Contact sheet':'Enlarge')+(S.postcard?action('KeyP','P','Postcard'):'')+action('Delete','⌫','Remove'):'')+
     (next>=0&&!S.room&&!S.jobs.run?action('KeyG','G','Route to next'):'')+
     action('KeyC','C','Camera')+action('Escape','Esc',fromCamera?'Back':'Close')
   const message=confirming?'<strong>Remove print '+number(current+1)+'?</strong>'+
@@ -294,6 +297,7 @@ function browse(k){
     if(k==='Enter'||k==='Space')browse('KeyC')
     return
   }
+  if(k==='KeyP'&&S.postcard)return S.postcard.open(roll[current],current,show)
   if(k==='Backspace'||k==='Delete')confirming=true
   else if(k==='ArrowLeft'||k==='KeyA')current=(current+roll.length-1)%roll.length
   else if(k==='ArrowRight'||k==='KeyD')current=(current+1)%roll.length
@@ -305,6 +309,7 @@ function zoom(n){fov=min(84,max(16,fov+n))}
 function key(e){
   const k=e.code
   if(S.panel==='album'){
+    if(S.postcard?.key(e))return true
     if(k==='Tab')return true
     if(e.target?.tagName==='BUTTON'&&(k==='Enter'||k==='Space'))return true
     e.preventDefault();if(!e.repeat)browse(k);return true
@@ -346,7 +351,7 @@ function booth(place){
   S.render()
   let img
   try{img=print(0)}catch{return S.say('No picture  ·  Try again',3)}
-  roll.push({img,place,time:S.ui.time(),setting:stocks[film][0]+' · Height wall'})
+  roll.push({img,place,district:S.area(S.gate||S.focus()),time:S.ui.time(),setting:stocks[film][0]+' · Height wall'})
   write()
   S.audio?.pulse(2900,1,.055,.28,'noise')
   S.audio?.pulse(750,1,.066,.18,'noise',.062)
@@ -361,7 +366,7 @@ function space(){if(!roll)read();return roll.length<count}
 function strip(sheet){
   if(!space())return S.say('Full roll  ·  X to review your prints',4)
   let img
-  try{img=jpeg(sheet)}catch{return S.say('No picture  ·  Try again',3)}
+  try{img=jpeg(sheet,true)}catch{return S.say('No picture  ·  Try again',3)}
   roll.push({img,place:'Maths Pond',district:'University of Warwick',time:S.ui.time(),setting:'Immy’s phone · Burst'})
   S.contact?.develop(sheet)
   write()

@@ -36,3 +36,14 @@ To reproduce the full six-stop check, run `tools/shoot camera-roll 'photo&reel'`
 At the bank, face the water. When the jump prompt appears, press **F** and ask Immy to take one for the fridge. Walk into the jump with **W + Space**. She takes a burst using her own camera angle on the bank. You still choose your own view with **V**. The result occupies one print on the roll, visible with **X**. The timings under the exposures follow actual game time. Press **F** again at the lip or move away to cancel. A jump without a request never adds to the album.
 
 The latest strip also goes under a magnet at Jo’s house. Use **B** and choose Home. At the fridge, when you’re between recipes, use **F** and look at the strip to reopen it in colour. Removing the print from the local album takes it off the fridge too. This follows the album across new games on the same device. It does not travel with an exported journey.
+
+## Take a print home
+
+Open **X**, choose a print, then **P** or **Postcard**. Use **←** and **→** to choose a warm **Day return** with its illustrated stamp, a dark **Last bus** ticket or **Original**, the unframed JPEG already on the roll. **F** adds an optional line of up to 64 characters. Press **Enter** to finish writing or **Esc** to undo your latest edit. The line stays on this preview and the card you save. It never changes the contact print.
+
+**Enter** or a click zooms into the card. Use the arrows to pan and **Esc** to fit it back into the desk. **S** or **Save JPG** requests a copy in browser downloads or opens the native Mac save sheet. There’s no upload. **P** returns to the selected print. A website or browser can block a download, so check the file before removing anything from your roll.
+
+New exposures keep the district name. As on the HUD, that’s the district where the picture was taken, which may differ from the location of a distant subject. The stamp shows the goose at Warwick, a spire in Coventry and Jo’s red car elsewhere. Existing prints without a district show the print number instead. Original files keep the exact album bytes and do not include any added line.
+
+### Repeating the desk checks
+Run `tools/shoot desk postcard` or `'Last Bus Home.app/Contents/MacOS/LastBusHome' --self-test postcard` from the repository. Swap `postcard` for `postcard=pond`, `postcard=city` or `postcard=night` for other views. These checks capture a photograph in the game, render both designs, write a temporary note, examine the negative and return to the finder. They intercept browser saves in memory and exercise the app’s JPEG validation before its test mode declines to open a panel. The operating system’s destination picker is outside this check.

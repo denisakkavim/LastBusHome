@@ -1,0 +1,46 @@
+/* A print desk inside the contact sheet. The canvas is the real design. */
+#postcard{
+  height:100%;min-height:410px;max-width:1780px;margin:auto;
+  padding:3.2vh 4.4vw;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;
+  gap:1.6vh;font-size:clamp(13px,min(1.4vw,2vh),21px)
+}
+#postcard header,#postcard footer,#postcard .edition,#postcard .dedication{
+  display:flex;gap:1.2em;justify-content:center;align-items:center
+}
+#postcard header,#postcard footer{justify-content:space-between}
+#sheet #postcard h1{margin:0;font-size:2em;line-height:1.18;letter-spacing:-.045em}
+#postcard header span{color:var(--mint);white-space:pre;font:700 .91em var(--mono)}
+#postcard main{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+#postcard canvas{max-width:100%;max-height:100%;box-shadow:0 1.05em 1.65em #02090b70}
+#postcard .edition strong{font-size:1.35em;text-align:center;min-width:7.6em;line-height:1.2}
+#postcard .edition button{font-size:1.45em;color:var(--mint);padding:.12em .52em;line-height:1}
+#postcard .dedication{color:var(--paper);min-height:2.9em}
+#postcard label{display:flex;gap:.62em;align-items:center;width:min(42em,100%)}
+#postcard input{
+  min-width:0;flex:1;color:var(--paper);font:italic 1.12em/1.35 Georgia,serif;
+  background:#0b202ab5;border:0;border-bottom:1px solid #d3f7e4a1;
+  padding:.45em .7em;user-select:text
+}
+#postcard input::placeholder{color:#d6dfd4af}
+#postcard footer{border-top:1px solid #a2ead43b;padding-top:1.8vh}
+#postcard footer button{font-size:1em;font-weight:700;padding:.25em 0}
+#postcard footer>span{font-weight:650;color:var(--gold);text-align:center}
+#postcard button:disabled,#postcard label:has(:disabled){opacity:.6}
+#postcard button:not(:disabled):hover{color:var(--gold)}
+#postcard kbd{font:800 1em/1 var(--face);padding:.19em .44em;background:var(--paper);color:var(--ink);border-radius:.22em}
+#postcard button kbd{margin-right:.7em}
+#postcard [data-post=KeyS] kbd{background:var(--mint)}
+#darkroom footer{flex-wrap:wrap;row-gap:.55em}
+#darkroom [data-key=KeyP] kbd{background:var(--mint)}
+@media(max-width:600px){
+  #postcard header,#postcard footer{flex-wrap:wrap;gap:.44em}
+  #postcard footer>span{width:100%;order:3;min-height:1.42em}
+}
+#postcard main button{
+  display:flex;align-items:center;justify-content:center;width:100%;height:100%;
+  padding:0;cursor:zoom-in
+}
+#postcard main.closeup{display:block;overflow:auto}
+#postcard main.closeup button{display:block;cursor:zoom-out;width:max(1020px,150%);height:auto}
+#postcard main.closeup canvas{display:block;width:100%;height:auto;max-height:none}
+#postcard button span{color:inherit}

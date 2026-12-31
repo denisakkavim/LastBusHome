@@ -19,12 +19,12 @@ mac)
     case "$file" in game/*) grep -Fq "\"$file\"" 'Last Bus Home.html' || continue;; esac
     cmp "$file" "Last Bus Home.app/Contents/Resources/$file" || { echo 'App differs from source. Build it again.'; exit 1; }
   done
-  for test in live title seedJourney resumeJourney look pool vault journey interiors smoke story save audio cabDesk dip strip aisle theatres concourse unionWalk northWalk northShops rootesWalk unionSteps grocerWalk lakewalk after houseCheck 'houseCheck&payday' rail orders photo 'seedJourney&seven&path=mug' 'seedJourney&seven&path=pixo' 'seedJourney&seven&path=pause'; do
+  for test in live title seedJourney resumeJourney look pool vault journey interiors smoke story save audio cabDesk dip strip postcard aisle theatres concourse unionWalk northWalk northShops rootesWalk unionSteps grocerWalk lakewalk after houseCheck 'houseCheck&payday' rail orders photo 'seedJourney&seven&path=mug' 'seedJourney&seven&path=pixo' 'seedJourney&seven&path=pause'; do
     "$app" --self-test "$test" >".work/qa/mac-$test.json"
     cat ".work/qa/mac-$test.json"
   done ;;
 browser)
-  for test in pool vault journey interiors smoke story save dip strip aisle theatres concourse unionWalk northWalk northShops rootesWalk unionSteps grocerWalk lakewalk after houseCheck rail orders photo; do
+  for test in pool vault journey interiors smoke story save dip strip postcard aisle theatres concourse unionWalk northWalk northShops rootesWalk unionSteps grocerWalk lakewalk after houseCheck rail orders photo; do
     tools/shoot "qa-$test" "$test"
   done
   tools/shoot qa-payday 'houseCheck&payday'

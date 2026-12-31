@@ -5,6 +5,20 @@
 
 static NSString *const title = @"Last Bus Home";
 
+// JPEGs come from the local canvas or its stored contact prints. Keep the
+// cap, content type, suggested names and selected destination in the host.
+static NSData *printData(id encoded) {
+    if (![encoded isKindOfClass:NSString.class] || [encoded length] > 8 * 1024 * 1024) return nil;
+    NSData *data = [[NSData alloc] initWithBase64EncodedString:encoded options:0];
+    if (data.length < 5) return nil;
+    const unsigned char *p = data.bytes;
+    if (p[0] != 0xff || p[1] != 0xd8 || p[2] != 0xff ||
+        p[data.length - 2] != 0xff || p[data.length - 1] != 0xd9) return nil;
+    NSBitmapImageRep *photo = [NSBitmapImageRep imageRepWithData:data];
+    if (!photo || photo.pixelsWide > 2400 || photo.pixelsHigh > 2600) return nil;
+    return data;
+}
+
 static NSMenu *submenu(NSMenu *bar, NSString *name) {
     NSMenu *menu = [[NSMenu alloc] initWithTitle:name];
     [bar addItemWithTitle:name action:nil keyEquivalent:@""].submenu = menu;
@@ -153,12 +167,17 @@ static NSMenu *submenu(NSMenu *bar, NSString *name) {
         reply(nil, @"Invalid request"); return;
     }
     NSDictionary *request = message.body;
-    BOOL exporting = [request[@"operation"] isEqual:@"export"];
+    BOOL postcard = [request[@"operation"] isEqual:@"postcard"];
+    BOOL photo = postcard || [request[@"operation"] isEqual:@"print"];
+    BOOL exporting = photo || [request[@"operation"] isEqual:@"export"];
     if (!exporting && ![request[@"operation"] isEqual:@"import"]) {
         reply(nil, @"Invalid operation"); return;
     }
     NSData *data = nil;
-    if (exporting) {
+    if (photo) {
+        data = printData(request[@"data"]);
+        if (!data) { reply(nil, @"Invalid JPEG"); return; }
+    } else if (exporting) {
         NSString *json = request[@"data"];
         if (![json isKindOfClass:NSString.class] || json.length > cap) {
             reply(nil, @"Invalid copy"); return;
@@ -175,7 +194,9 @@ static NSMenu *submenu(NSMenu *bar, NSString *name) {
     NSSavePanel *panel;
     if (exporting) {
         panel = NSSavePanel.savePanel;
-        panel.nameFieldStringValue = @"Last Bus Home - Journey.json";
+        BOOL night = [request[@"night"] isEqual:@YES];
+        panel.nameFieldStringValue = postcard ? (night ? @"Last Bus Home - Last bus.jpg" : @"Last Bus Home - Day return.jpg") :
+            photo ? @"Last Bus Home - Print.jpg" : @"Last Bus Home - Journey.json";
         panel.prompt = @"Export";
     } else {
         NSOpenPanel *picker = NSOpenPanel.openPanel;
@@ -184,7 +205,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *name) {
         picker.prompt = @"Review";
         panel = picker;
     }
-    panel.allowedContentTypes = @[UTTypeJSON];
+    panel.allowedContentTypes = photo ? @[UTTypeJPEG] : @[UTTypeJSON];
     panel.allowsOtherFileTypes = NO;
     panel.title = @"Last Bus Home";
     [panel beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse response) {
@@ -345,6 +366,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *name) {
         @"if(!problem?.hidden)throw Error(problem?.textContent||'Launcher was not loaded');"
         @"if(!window.game?.frames)throw Error('No rendered frames');"
         @"const gl=game.renderer.gl,check=JSON.parse(document.body.dataset.check||'{}'),result=document.body.dataset.result||'';"
+        @"if(game.query.has('postcard')&&!result.startsWith('postcard '))return 'wait';"
         @"if(game.query.has('audio')&&!result.startsWith('audio '))return 'wait';"
         @"if(['vault','pool','seedJourney','resumeJourney','smoke','story','save','bench','interiors','journey','dip','strip','aisle','theatres','concourse','unionWalk','northWalk','northShops','rootesWalk','unionSteps','grocerWalk','lakewalk','cabDesk','rail','houseCheck','orders','photo','after'].some(k=>game.query.has(k))&&!result&&!['view','lake'].includes(game.query.get('after')))throw Error('No test result');"
         @"if(game.test&&!check.frame)throw Error('No test frame');"
