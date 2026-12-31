@@ -202,6 +202,16 @@ function journey(){
         notes.push('House hunt in '+Math.round(S.time-started)+' simulated seconds');
         key('Escape');resume();
         check(hunt().result==='dusk'&&S.nearDoor?.name===home,'Outcome survives reload at front door');
+        key('KeyE');step(2);
+        const beforeWalk={room:S.room,gate:S.gate,p:{...S.p},time:S.time,stage:S.stage,goal:S.goal};
+        key('KeyB');click('One year later',actions);click('Go to Sherbourne',actions);step(45);
+        check(S.episode&&!S.room&&!S.save(),'Leave the house for the separate Sherbourne episode');
+        key('KeyM');click('Return to 2018',actions);step(2);
+        check(!S.episode&&S.room===beforeWalk.room&&S.gate===beforeWalk.gate&&
+          world.dist(S.p,beforeWalk.p)<.01&&Math.abs(S.time-beforeWalk.time)<.1&&S.stage===beforeWalk.stage&&
+          S.goal===beforeWalk.goal&&hunt().result==='dusk','Return to the same room and clock after interruption');
+        key('KeyE');step(2);
+        check(S.nearDoor?.name===home&&!S.room,'Leave the restored room');
       }
       if(S.query.has('story')){
         for(let chapter=2;chapter<=9;chapter++){

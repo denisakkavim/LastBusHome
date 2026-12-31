@@ -4,7 +4,7 @@
 const S=game,{$}=S,U=S.ui,{dist}=world,{abs,min,max,hypot,PI,round,atan2}=Math;
 const key=p=>p===world.parked[0]?'My red Pixo':p.name;
 const district=p=>p.lines?'Bus stop · '+p.lines.join(' / '):p.area||S.area(p);
-const districts=[['All',120,-2950,7200],['Leamington',-60,-60,1180],['Kenilworth',-923,-2480,1110],['Warwick',-1020,-4420,1140],['Coventry',1370,-5900,1470]];
+const districts=[['All',120,-2880,7770],['Leamington',-60,120,1560],['Kenilworth',-923,-2480,1110],['Warwick',-1020,-4420,1140],['Coventry',1370,-5900,1470]];
 // Local shorthand should put a useful arrival point ahead of a district-wide match.
 const aliases={
   'The Piazza':['university of warwick','warwick uni','warwick university','central campus','campus','warwick campus','main campus','uni of warwick'],
@@ -29,9 +29,9 @@ function distance(path){let l=0;for(let i=1;i<path.length;i++)l+=dist(path[i-1],
 // The last few steps to a door need no detour to the nearest road junction.
 // Still follow the graph around walls and water, even on opposite riverbanks.
 function finalWalk(a,q){
-  if(S.car||S.passenger)return false;
+  if(S.car||S.passenger||S.hire?.riding)return false;
   const d=dist(a,q);
-  if(d>30)return false;
+  if(d>68)return false;
   const steps=Math.ceil(d/.4);
   for(let i=1;i<=steps;i++){
     const t=i/steps;
@@ -40,6 +40,10 @@ function finalWalk(a,q){
   return true
 }
 function directions(){
+  if(S.hire?.riding){
+    const t=S.hire.trip;
+    return '<span>'+t.drop.street+' · '+U.fmt(t.remaining)+'</span><br><b>'+U.fmt(t.walk)+' on foot</b>'
+  }
   if(S.passenger)return 'Next · '+S.passenger.nextStop+'<br><b>'+U.fmt(S.passenger.remaining)+' left</b>';
   if(S.busGoal&&S.nearStop&&!S.car&&!S.room){
     const leg=trip(S.busGoal);
@@ -105,14 +109,19 @@ function map(){
   function choose(o,centre=true,scroll=false){
     selected=o;
     if(centre){view={x:o.x,z:o.z};px=max(px,1.51)}
-    const el=$('pin'),walk=finalWalk(a,o)?[]:world.route(a,o,!!S.car),tr=trip(o);
-    routePreview=[a,...walk,o];
+    const cab=S.hire?.riding&&S.hire.trip,aboard=cab&&cab.goal===o;
+    const el=$('pin'),tr=aboard?null:trip(o);
+    routePreview=aboard?[a,...cab.path.points.filter(p=>p.s>cab.s),cab.drop]:
+      [a,...(finalWalk(a,o)?[]:world.route(a,o,!!S.car)),o];
     el.hidden=false;
-    el.innerHTML='<div><small>'+district(o)+'  /  '+U.fmt(distance(routePreview))+(S.car?' by road':' on foot')+(o.entry?'  /  Open door':'')+'</small><h2>'+key(o)+'</h2>'+
-      (tr&&dist(a,o)>400?'<p>From '+tr.start.name+' · '+tr.title+' · walk '+U.fmt(dist(tr.end,o))+'</p>':'')+'</div><div class="directions"></div>';
+    el.innerHTML='<div><small>'+district(o)+'  /  '+U.fmt(distance(routePreview))+(aboard?' by cab':S.car?' by road':' on foot')+(o.entry?'  /  Open door':'')+'</small><h2>'+key(o)+'</h2>'+
+      (aboard?'<p>Leave the car on '+cab.drop.street+' · walk '+U.fmt(cab.walk)+'</p>':
+        tr&&dist(a,o)>400?'<p>From '+tr.start.name+' · '+tr.title+' · walk '+U.fmt(dist(tr.end,o))+'</p>':'')+'</div><div class="directions"></div>';
     let controls=el.lastChild;
     button(controls,'Set route',()=>route(o),'setRoute');
     if(tr&&dist(a,o)>400)button(controls,'Find bus',()=>route(tr.start,o));
+    if(S.cab&&S.hire&&!S.jobs.run&&!S.car&&!S.passenger&&!S.room&&!S.episode)
+      button(controls,S.hire.trip?'My cab':'Book cab',()=>S.cab.book(o),'callCab');
     if(!S.jobs.run)button(controls,'Fast travel',travel,'travel');
     else button(controls,'Finish shift first',()=>{U.close();S.say('Finish the delivery to fast travel')});
     highlight(scroll);draw()
@@ -209,8 +218,15 @@ function map(){
     }
     if(routePreview.length){
       trace(routePreview,'#14272e95',6);
-      if(!S.car)ctx.setLineDash([5,5]);
+      if(!S.car&&(!S.hire?.riding||selected!==S.hire.trip.goal))ctx.setLineDash([5,5]);
       trace(routePreview,'#ffd377',3.1);ctx.setLineDash([])
+    }
+    if(S.hire?.trip&&!S.hire.riding&&px>.3){
+      // A hired car can be moving into the pickup from out of shot.
+      const [x,y]=xy(S.hire.trip.car);
+      ctx.fillStyle='#102127';ctx.beginPath();ctx.arc(x,y,11,0,2*PI);ctx.fill();
+      ctx.strokeStyle='#87f2cb';ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle='#87f2cb';ctx.font='bold 12px Menlo, monospace';ctx.textBaseline='middle';ctx.fillText('H',x-3.5,y)
     }
     if(selected&&px>=.26)label(selected,key(selected),'#ffd377',true);
     if(px<.26){
@@ -258,6 +274,7 @@ function map(){
         search.blur();if(rows.length)choose(rows.find(r=>r.p===selected)?.p||rows[0].p,true,true)
       }else return false
     }else if(k==='Slash'){search.focus();search.select()}
+    else if(k==='KeyH'&&selected&&$('pin').querySelector('.callCab')){if(!e.repeat)S.cab.book(selected)}
     else if(k==='KeyF'){if(!e.repeat)travel()}
     else if((k==='Enter'||k==='NumpadEnter')&&e.target?.tagName!=='BUTTON'){route(selected)}
     else if(['Equal','Minus','NumpadAdd','NumpadSubtract'].includes(k)){scale(['Equal','NumpadAdd'].includes(k)?1.25:.8)}

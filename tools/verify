@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p .work/qa
-for check in atlas atlas-world rooms buildings figures nameplates pond piazza south leam cast driving bus tour; do
+for check in atlas atlas-world rooms buildings figures nameplates pond piazza south leam cast driving bus tour hire; do
   echo "Testing $check"
   if ! node "tools/check-$check.js" --commute --bays >".work/qa/$check.txt" 2>&1; then
     tail -50 ".work/qa/$check.txt"; exit 1
@@ -26,7 +26,7 @@ browser)
   for test in pool journey interiors smoke story save after houseCheck rail orders photo; do
     tools/shoot "qa-$test" "$test"
   done
-  for check in civic supper jet kenilworth experience; do
+  for check in civic supper jet kenilworth cab experience; do
     echo "Testing $check"
     if ! node "tools/check-$check.js" --all --south --story >".work/qa/browser-$check.txt" 2>&1; then
       tail -25 ".work/qa/browser-$check.txt"; exit 1

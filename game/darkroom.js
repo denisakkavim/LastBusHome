@@ -312,6 +312,7 @@ function key(e){
     if(!e.repeat)S.photo?close():open()
     return true
   }
+  if(!S.photo&&k==='KeyX'){if(!e.repeat)album();return true}
   if(!S.photo)return false
   if(/^(Key[WASDZVRT]|Arrow\w+|Shift\w+)$/.test(k)||S.car&&(k==='Space'||k==='KeyI'))return false
   e.preventDefault()

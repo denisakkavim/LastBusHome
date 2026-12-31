@@ -1,0 +1,55 @@
+/* The station account. One perforated trip slip, one small dispatch strip. */
+.mmMark{display:inline-flex;width:46px;flex-shrink:0;line-height:1;color:var(--gold)}
+.mmMark svg{width:100%}
+#sheet[data-kind=cab] .paper{width:min(548px,80vw)}
+#sheet[data-kind=cab] h1{font-size:clamp(32px,5vh,53px);margin:.2em 0 .4em}
+.mmSlip{position:relative;color:var(--ink);background:var(--paper);padding:16px 20px;text-shadow:none;font-size:15px;margin:7px 0 13px}
+.mmPlate{font:bold 16px/1.18 "Helvetica Neue",Arial,sans-serif;letter-spacing:.032em;display:inline-block;white-space:nowrap;padding:4px 8px;background:#ffd749;color:#101b1f;border-radius:3px;box-shadow:inset 0 0 0 1px #16272788;text-shadow:none}
+.mmDriver,.mmAccount,.mmTail,.mmHead{display:flex;align-items:center;gap:10px}
+.mmDriver strong{font-weight:800;font-size:19px;letter-spacing:-.03em}
+.mmDriver span:last-child,.mmTail span:last-child{margin-left:auto}
+.mmDriver span:last-child{color:#37535a;font-weight:700}
+.mmItinerary{position:relative;padding-left:22px;margin:17px 0 15px}
+.mmItinerary:before{content:"";position:absolute;top:16px;bottom:14px;left:4px;border-left:2px solid #235451}
+.mmItinerary div{display:grid;grid-template-columns:1fr auto;align-items:end;position:relative;column-gap:6px}
+.mmItinerary div+div{margin-top:14px}
+.mmItinerary div:before{content:"";position:absolute;left:-22px;top:calc(50% - 4px);border:2px solid #235451;background:var(--paper);border-radius:50%;width:7px;height:7px}
+.mmItinerary div+div:before{border-radius:0;transform:rotate(45deg);background:#235451}
+#sheet .mmSlip small{grid-column:1/3;color:#34615c;letter-spacing:.12em}
+#sheet .paper .mmSlip b{font-size:18px;color:var(--ink);line-height:1.12;letter-spacing:-.03em}
+.mmItinerary span{font-weight:600;font-size:13px;color:#3c5353}
+.mmAccount{gap:5px;justify-content:space-between;border-top:1px dashed #54605c;padding-top:10px;flex-wrap:wrap;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.mmAccount strong{font-size:17px}
+.mmAccount:before,.mmAccount:after{content:"";position:absolute;width:9px;height:12px;border-radius:50%;left:-5px;background:#0e2028;transform:translateY(-21px)}
+.mmAccount:after{left:auto;right:-5px}
+#sheet p.mmLine{font-size:14px;margin:0}
+#sheet[data-kind=cab] .actions{margin:12px 0}
+#dispatch{left:var(--edge);top:calc(var(--top) + 65px);width:clamp(195px,22vw,288px);padding:9px 11px;color:var(--paper);font-size:13px;background:linear-gradient(105deg,#102127f2,#102127b8);border-left:3px solid var(--mint);font-variant-numeric:tabular-nums}
+.mmHead,.mmTail{gap:7px}
+.mmHead .mmMark{width:31px}
+.mmHead kbd{margin-left:auto}
+#hud .mmHead small{font-size:10px;letter-spacing:.08em}
+.mmFocus{font-weight:750;font-size:17px;line-height:1.14;margin:7px 0;letter-spacing:-.02em}
+.mmTail{font-size:12px;font-weight:600}
+.mmTail .mmPlate{font-size:13px;padding:2px 5px}
+.mmSays{margin:8px 0 0;color:#ffeabb;font-weight:550}
+.mmProgress{flex:1;position:relative;background:#fff5dd3d;height:4px}
+.mmProgress i{display:block;background:var(--gold);height:100%}
+#pin button.callCab{color:var(--mint)}
+#pin button.callCab:hover{color:var(--ink)}
+#pin button.callCab:before{content:"H";font:700 12px var(--mono);display:inline-block;padding:2px 5px;border:1px solid currentColor;border-radius:2px;margin-right:8px}
+@media(min-width:1171px){
+ #pin .directions:has(.callCab){display:grid;grid-template-columns:repeat(2,auto);min-width:max-content}
+}
+@media(max-width:970px){
+ .mmTail,.mmHead{flex-wrap:wrap;font-size:11px}
+ #pin button{padding:8px 9px}
+}
+@media(max-height:580px){
+ .mmSays{display:none}
+ #dispatch{top:calc(var(--top) + 57px)}
+ .mmSlip{padding:10px 13px;font-size:13px;margin-bottom:7px}
+ .mmItinerary{margin-block:9px}
+ .mmItinerary div+div{margin-top:9px}
+ .mmDriver strong,.mmPlate,#sheet .paper .mmSlip b{font-size:15px}
+}

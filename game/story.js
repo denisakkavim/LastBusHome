@@ -94,7 +94,7 @@ const notes={
 const name=s=>typeof s.name==='function'?s.name():s.name;
 function current(){return S.free?null:story[S.stage]}
 function dest(){let scene=current();return scene&&place(name(scene))}
-function here(){return dest()&&world.dist(S.p,dest())<11&&!S.car&&!S.passenger}
+function here(){return !S.hire?.riding&&dest()&&world.dist(S.p,dest())<11&&!S.car&&!S.passenger}
 const takes=()=>S.journal.filter(o=>o.clip);
 function resume(){
   S.free=false;S.navigate(place(S.jobs.run)||dest());S.save?.()
@@ -103,7 +103,7 @@ function free(){
   S.free=true;S.navigate(place(S.jobs.run)||null);S.say('Free roam  ·  Press J to return to the story');S.save?.()
 }
 function interaction(){
-  if(S.car||S.passenger)return;
+  if(S.car||S.passenger||S.hire?.riding)return;
   if(here()){
     const s=current();
     if(s.clip&&!S.recorded){
@@ -231,7 +231,7 @@ function paint(){
   if(S.room){t.innerHTML='';mark.hidden=true;return}
   if(here()){
     press.innerHTML=S.canRecord?'<b>Hold Space</b> &nbsp; Record here'+(S.take?' &nbsp; '+Math.round(S.take/1.9*100)+'%':''):'<b>F</b> &nbsp; '+(s.who?'Talk to '+s.who:'Listen')
-  }else if(S.near&&!S.car&&!S.passenger&&!press.innerHTML)press.innerHTML='<b>F</b> &nbsp; '+S.near.name;
+  }else if(S.near&&!S.car&&!S.passenger&&!S.hire?.riding&&!press.innerHTML)press.innerHTML='<b>F</b> &nbsp; '+S.near.name;
   if(!S.episode)window.housing?.paint(t,press);
   mark.hidden=true;
   let target=S.goal||q;

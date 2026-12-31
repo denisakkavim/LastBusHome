@@ -1048,7 +1048,7 @@ function car(car,lod=0) {
   else if(van)vanBody(car,lod,paint,head,tail,hm,tm,medical);
   else saloon(car,lod,paint,head,tail,hm,tm);
   if(!lod){
-    const plate=plates[n%plates.length];
+    const plate=car.plate||(pixo?plates[3]:plates[(n%11+(n%11>=3?1:0))]);
     S(0,bus?.612:van?.463:.43,-L-.056,.513,.116,plate,0xf2f0df,tyre);
     S(0,bus?.55:van?.471:.43,L+.048,.52,.116,plate,0xffc52e,ink,pi);
   }

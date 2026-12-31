@@ -56,11 +56,12 @@ function help(){
     ['Space','Jump or hold to record'],['I  /  L  /  G','Ignition, lights, horn'],
     ['M','Map and fast travel'],['J','Field book and free roam'],
     ['C  /  B','Camera and activities'],['T  /  R','Time and rain'],
+    ['H','Book or check a minicab'],['X','Photo album'],
     ['P','Hide instruments'],['Esc','Release mouse or pause']
   ];
   const controls=pairs.map(([key,text])=>'<li><strong>'+key+'</strong>'+text+'</li>').join('');
   card('help','Mill Weir Studio   /   October 2018','Last Bus Home',
-  '<ul class="bindings">'+controls+'</ul><p class="briefing">Move to look freely. Walk through a mint door to go inside. Gold dots mark things to inspect. On a bus, E skips ahead. In a car, S brakes then reverses. Space is the handbrake.</p>',
+  '<ul class="bindings">'+controls+'</ul><p class="briefing">Move to look freely. Walk through a mint door to go inside. Gold dots mark things to inspect. In a cab or bus, E skips ahead. In a car, S brakes then reverses. Space is the handbrake.</p>',
   [['Resume'],['Open map',map],['Field book',()=>S.story.journal()],['After hours',()=>S.activities.open()],['Options',()=>settings()],['Save journey',()=>{if(S.save())S.say('Journey saved')}],['Return to the Parade',()=>S.warp(atlas.start)],['Title screen',()=>S.title.back()],['Start again',S.restart]])
 }
 function settings(selected=0){
@@ -112,7 +113,12 @@ function plot(ctx,o,k,rot,mini){
     line([[s.a.x,s.a.z],[s.b.x,s.b.z]],s.rail?'#816c61':s.path?mini?'#587073':'#465c60':mini?'#91a0a0':'#657d80',max(1.1/k,s.w*.74))
   }
   const a=S.focus();
-  if(mini&&S.goal)line([a,...S.path,S.goal].map(p=>[p.x,p.z]),'#ffd377',7/k);
+  if(mini&&S.goal){
+    const t=S.hire?.riding&&S.hire.trip;
+    // The hire route follows the car's lane, including roundabout arcs.
+    const pts=t?[a,...t.path.points.filter(p=>p.s>t.s&&p.s<t.s+300)]:[a,...S.path,S.goal];
+    if(pts.length>1)line(pts.map(p=>[p.x,p.z]),'#ffd377',7/k)
+  }
   function dot(p,r,c){
     ctx.fillStyle=c;ctx.beginPath();ctx.arc(p.x,p.z,r/k,0,2*PI);ctx.fill()
   }
@@ -204,7 +210,7 @@ function paint(){
     const north=$('bearing');north.hidden=!!S.room;
     const angle=-S.yaw+'rad';north.style.transform='translate(-50%,-50%) rotate('+angle+') translateY(calc(-.5 * var(--radar))) rotate('+S.yaw+'rad)'
   }
-  const tips=S.episode?key('Shift','Run')+key('F','Talk')+key('Esc','Leave'):S.room?key('B','Activities')+key('V','View')+key('M','Map'):car?key('L','Lights')+key('V','View')+key('M','Map'):bus?key('V','Deck')+key('M','Map'):
+  const tips=S.hire?.riding?key('V','View')+key('H','Trip')+key('E','Skip'):S.episode?key('Shift','Run')+key('F','Talk')+key('Esc','Leave'):S.room?key('B','Activities')+key('V','View')+key('M','Map'):car?key('L','Lights')+key('V','View')+key('M','Map'):bus?key('V','Deck')+key('M','Map'):
     S.time<14?key('WASD','Move')+key('Shift','Run')+key('M','Map')+key('?','Controls'):key('B','Activities')+key('C','Camera')+key('M','Map');
   html('tips',tips);
   S.redraw=false;S.story?.paint();
