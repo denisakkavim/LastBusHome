@@ -10,7 +10,7 @@ const exe='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const stem='LBH_TRACK';
 const presets=['Economy','Balanced','Fine'];
 const mode=process.argv[2]||'parade';
-const modes=['parade','wet','campus','drive','tour','memory','union','gallery','mall','vialli','letters'];
+const modes=['parade','wet','campus','drive','tour','memory','union','gallery','mall','vialli','letters','arts','broadgate'];
 if(!modes.includes(mode))throw Error('Choose one of '+modes.join(', ')+'.');
 const single=mode==='tour'||mode==='memory'||mode==='letters';
 fs.mkdirSync(work,{recursive:true});
@@ -32,6 +32,14 @@ function measure(){
   const mb=n=>n?+(n/1048576).toFixed(2):0;
   const start=performance.now();
   if(mode==='campus')S.warp(atlas.pois.find(p=>p.name==='The Piazza'),1.38);
+  // Walk north through the rain towards the Arts Centre or Broadgate.
+  const night={arts:['Warwick Arts Centre',2,24,.115,19,.24],broadgate:['Broadgate',0,29,.12,19.2,.55]}[mode];
+  if(night){
+    const [name,dx,dz,pitch,hour,rain]=night,p=atlas.pois.find(p=>p.name===name);
+    if(!p)throw Error('Missing landmark '+name);
+    S.warp({x:Math.round(p.x)+dx,z:Math.round(p.z)+dz},0);
+    S.first=true;S.pitch=pitch;S.hour=hour;S.rain=S.rainTarget=rain
+  }
   // Walk in through the same public door used by the player. The upper
   // route starts at the lift on the first floor and follows the gallery.
   const roomName={union:'Students’ Union',gallery:'Students’ Union',mall:'Cannon Park Shopping Centre',vialli:"Vialli's"}[mode];
@@ -103,7 +111,7 @@ function measure(){
     if(now-start<550){requestAnimationFrame(observe);return}
     if(!epoch){
       epoch=then=now; previous=S.frames;origin={x:S.focus().x,z:S.focus().z};
-      S.keys.add('KeyW');if(!roomName)S.keys.add('ShiftLeft');
+      S.keys.add('KeyW');if(!roomName&&!night)S.keys.add('ShiftLeft');
     }else{
       if(S.frames!==previous+1)return send({failure:'Expected one game frame per animation callback'});
       result.intervals.push(+(now-then).toFixed(3)); then=now;previous=S.frames;
@@ -134,6 +142,11 @@ function measure(){
     result.distance=+Math.hypot(S.focus().x-origin.x,S.focus().z-origin.z).toFixed(2);
     if(mode==='tour')delete result.distance;
     if(roomName&&result.distance<(mode==='vialli'?3.2:7))return send({failure:'Interior route blocked after '+result.distance+' m'});
+    if(night){
+      if(!S.first||S.room||result.distance<7)return send({failure:'Interrupted night walk after '+result.distance+' m'});
+      result.lightField=window.evening?.origin(S.view);
+      if(!result.lightField?.[3])return send({failure:'Missing evening light field at '+night[0]})
+    }
     if(mode!=='tour'&&result.distance<1)return send({failure:'No movement detected'});
     const frames=result.intervals.length, sorted=[...result.intervals].sort((a,b)=>a-b);
     const pct=p=>sorted[Math.ceil(p*frames)-1];

@@ -358,7 +358,7 @@ panel(arts,40,near=>{
   for(let k=0;k<8;k++){
     const x=-30.11+6.09*k
     if(x> -11&&x<1)continue
-    B(x,2.07,3.213,5.91,3.851,.162,0x67818a,'display')
+    // evening.js fits the foyer and temporary box office in front of these mullions.
     spandrels(x,2.04,3.06,4,5.964,4.07)
     B(x,4.463,-1.639,2.27,.078,.187,warm,'lamp')
   }

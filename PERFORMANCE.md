@@ -1,5 +1,41 @@
 # A real-time walk
 
+## 31 December 2026 · Evening light on the three towns
+
+Ray · 02:00 GMT · Working tree after 40c52f6, M3, headless Chrome 159 via ANGLE Metal. I repeated the test after Sol spotted an error in the first prototype's reflection flag and Will corrected it. Only the corrected results appear below.
+
+**In motion** I followed two short first-person routes north in the rain. Each walk lasted at least 2.6 seconds after a 550 ms warmup, covered 7.74–7.79 metres and ended in the expected light field. The browser ran the ordinary animation loop at 1,512 × 839 CSS pixels and pixel ratio 2 with audio locked. Each preset column shows game callbacks per second and the p95 interval in milliseconds. All six samples remained under 20 ms at their longest interval. These are short browser observations on a shared Mac.
+
+| Walk | Economy | Balanced | Fine | Worst ms |
+|---|---:|---:|---:|---:|
+| Arts Centre | 60.02 / 17.9 | 60.01 / 17.8 | 59.98 / 18.0 | 18.6 |
+| Broadgate | 60.05 / 18.4 | 60.06 / 18.3 | 59.98 / 18.4 | 19.7 |
+
+**Rendering cost** I compared three shaders on Fine at 2,495 × 1,384. A used the previous shader, B added the local light field with its strength set to zero, C lit the scene. All three got identical input for each frame with the new scenery. I rotated all six possible orders over 36 measured frames per variant after 12 warmups. These were stationary views with the simulation running in 1/24 second steps. A blocking single-pixel read followed each render. These costs cannot predict display frame rates.
+
+| View | A ms | B ms | C ms | Paired C − A ms | Changed pixels |
+|---|---:|---:|---:|---:|---:|
+| Arts Centre, 19:00, rain 0.24 | 12.6 | 12.5 | 12.4 | −0.1 | 2,049,234 |
+| Broadgate, 19:12, rain 0.55 | 15.1 | 15.1 | 15.2 | +0.2 | 897,749 |
+| Parade, 15:21, rain 0.17 | 18.0 | 18.0 | 18.1 | −0.1 | 0 |
+
+Times are upper middle values within each column. The paired difference is calculated before sorting. Changed pixels count any red, green or blue difference between A and C on the first warmup image. B matched A in all three. Generating the 2,488,320 bytes of lighting data and creating its texture took 3.7 ms once, before upload. In the Arts Centre comparison individual differences ranged from −3.1 to +3.9 ms. I would treat these typical differences as small compared to the variability.
+
+<details>
+<summary>Every paired difference in tenths of a millisecond, C minus A</summary>
+
+```
+arts       -2 -12 0 -1 0 3 9 5 -5 -1 0 -4 8 0 0 -7 -1 10 -4 -6 -1 2 1 -4 -1 -14 -5 17 -19 -2 -24 39 24 -16 -20 -31
+broadgate  -8 3 0 -6 2 11 10 1 1 2 -5 8 2 -3 -9 2 4 -11 8 5 -1 13 2 7 -6 -46 -4 -8 1 -2 9 -2 5 5 -5 2
+parade     8 -9 -6 6 -6 5 -6 -1 0 -5 0 -7 4 11 0 -11 5 -3 -5 6 1 -3 -3 -1 -1 3 -3 -2 -7 8 -5 -2 -3 16 7 6
+```
+
+</details>
+
+### Linking the shader programs
+
+At 02:01 I compared two ways of setting up the six shader programs. The original asked for a result after every stage. The revision submits all links before checking them, asking for individual compiler reports only after a failed link. In one WebGL context I alternated the two orders for twelve pairs and discarded the first two pairs. The upper middle time for building the programs, binding their samplers, locating uniforms and waiting for the driver fell from 27.7 to 16.8 ms. An intentionally malformed fragment shader still identified the program, line and offending token. This is a warm test of one part of startup. It gives no timing for first launch or subsequent gameplay.
+
 ## 31 December 2026 · In through the front door
 
 Ray · 01:51–01:55 GMT · M3, headless Chrome 159 via ANGLE Metal, 1,512 × 839 CSS pixels at pixel ratio 2. The Union and Cannon Park walks used the working tree after 25e626d with the lettering changes in d73db14. The Vialli’s walk followed af746e8. Each test used the actual entrance, then held forward for at least 2.6 seconds after 550 ms of warmup. The gallery walk took the lift first and required the player to stay upstairs. Vialli’s starts at 22:00 and the counter stops the player after 4.73 game metres. The others covered 7.74–7.79 metres each.
@@ -173,6 +209,8 @@ node tools/benchmark.js gallery
 node tools/benchmark.js mall
 node tools/benchmark.js vialli
 node tools/benchmark.js letters
+node tools/benchmark.js arts
+node tools/benchmark.js broadgate
 ```
 
 Each command launches its own offline headless browser with an isolated project profile. The script writes the instrumented page, profile and raw JSON in the ignored .work directory. It exits its own browser after the trial. The archive holds the original samples, which remain unchanged on reruns. For a different question, `tools/shoot bench 'bench=48'` times a synchronous render loop with a forced one-pixel readback.

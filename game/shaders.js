@@ -88,6 +88,8 @@ void main(){
 `;
 const common=head+`
 uniform highp sampler2D palette,grain,scene,floorMap;
+uniform highp sampler3D spill;
+uniform vec4 spillOrigin;
 uniform highp sampler2DArray ink,moreInk;
 uniform highp sampler2DShadow depthMap;
 out vec4 frag;
@@ -718,6 +720,17 @@ void main(){
     rgb+=c*pools*mix(night*1.27,.708,inside);
     if(mat==14||mat==15)rgb+=pools*night*(.06+.108*wet)*(1.-inside);
     if(mat==18&&night>.08)rgb+=c*night*.123;
+    if(spillOrigin.w>0.&&night>.02){
+      // Clamp height within this page of the volume. The last layer
+      // and the horizontal perimeter fade to black.
+      float base=10.*floor(spillOrigin.z*.1);
+      float y=clamp(pos.y*spillOrigin.w+spillOrigin.z,base+.5,base+9.5);
+      vec3 point=vec3(pos.xz-spillOrigin.xy,y);
+      vec4 irradiance=texture(spill,point/vec3(textureSize(spill,0)));
+      float diffuse=.761+.239*abs(n.y);
+      float sheen=(mat==14||mat==15)?.041+wet*.133:.0;
+      rgb+=2.*irradiance.rgb*(c*diffuse+sheen*irradiance.a)*smoothstep(.05,.94,night);
+    }
 
  }
  if(beam.w>0.){

@@ -6,19 +6,25 @@ window.createRenderer=canvas=>{
   const g=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});
   if(!g)throw Error('WebGL 2 unavailable. Open this file in Safari or Chrome with hardware acceleration enabled.');
   const tex=g.TEXTURE_2D,fb=g.FRAMEBUFFER,buf=g.ARRAY_BUFFER;
-  const programs={};
+  // Queue all six links before asking the driver for results. Shader
+  // diagnostics are still available on the attached stages if a link fails.
+  const programs={},pending=[];
   for(const [name,[vs,fs]] of Object.entries(shaders)){
     let p=g.createProgram();
     for(let [type,src] of [[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,fs]]){
       let s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);
-      if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(name+' '+g.getShaderInfoLog(s));
       g.attachShader(p,s);g.deleteShader(s)
     }
-    g.linkProgram(p);
-    if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(name+' '+g.getProgramInfoLog(p));
+    g.linkProgram(p);pending.push({name,p})
+  }
+  for(let {name,p} of pending){
+    if(!g.getProgramParameter(p,g.LINK_STATUS)){
+      const logs=g.getAttachedShaders(p).map(s=>g.getShaderInfoLog(s)).filter(Boolean);
+      throw Error(name+' '+[...logs,g.getProgramInfoLog(p)].join(' '))
+    }
     g.useProgram(p);
-    ['ink','depthMap','grain','scene','distanceMap','reflection','unused','effects','palette','floorMap','moreInk'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
-    const uniforms=['eye','rt','up','fw','sun','sx','sy','env','weather','screen','beam','bulbs[0]','room','tileInfo'];
+    ['ink','depthMap','grain','scene','distanceMap','reflection','unused','effects','palette','floorMap','moreInk','spill'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
+    const uniforms=['eye','rt','up','fw','sun','sx','sy','env','weather','screen','beam','bulbs[0]','room','tileInfo','spillOrigin'];
     programs[name]={p,loc:uniforms.map(n=>g.getUniformLocation(p,n))}
   }
   function texture(unit,w,h,depth=false,data=null,repeat=false){
@@ -56,6 +62,14 @@ window.createRenderer=canvas=>{
   for(let i=0;i<noise.length;i++)noise[i]=rand()*256;
   texture(2,256,256,false,noise,true);
   g.generateMipmap(tex);g.texParameteri(tex,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
+  // A trilinear local light field. One texel per metre and ten layers
+  // per area, generated once per renderer from actual fixtures.
+  const spill=g.createTexture(),volume=g.TEXTURE_3D;
+  const {size,layers,data}=window.evening?.bake()||{size:1,layers:1,data:null};
+  g.activeTexture(g.TEXTURE11);g.bindTexture(volume,spill);
+  g.texImage3D(volume,0,g.RGBA8,size,size,layers,0,g.RGBA,g.UNSIGNED_BYTE,data);
+  for(const k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T,g.TEXTURE_WRAP_R])g.texParameteri(volume,k,g.CLAMP_TO_EDGE);
+  for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(volume,k,g.LINEAR);
   function uploadSigns(){
     if(nextLabel===G.labels.length)return;
     const first=nextLabel>>6;
@@ -372,6 +386,7 @@ window.createRenderer=canvas=>{
     const useFloor=floorReady&&detail>0&&!view.indoor;
     const quantise=value=>Math.round(value*gridSize/metres)*metres/gridSize;
     const patch=[quantise(x),quantise(z),1/metres,useFloor?1:0];
+    const room=[view.indoor||0,reflect?1:0,0,count];
     let uni=[
       [x,y,z,far],[cos(yaw),0,sin(yaw),f*h/w],
       [-sin(yaw)*sin(pitch),cos(pitch),cos(yaw)*sin(pitch),f],
@@ -379,7 +394,7 @@ window.createRenderer=canvas=>{
       [sz*r,sy,-cx*r,snap(cx*x+sz*z)],[cx,0,sz,span],[-sz*sy,r,cx*sy,snap(-sz*sy*x+r*y+cx*sy*z)],
       [day,clamp(1.21-Math.abs(day-.52)*2.12)*clamp(1-rain*.46)*clamp(day*5.),rain,time],
       [(2.05+rain*.98)/far,cloud,enable?1:0,detail],[w,h,S,view.interior?1:0],
-      headlights||[0,0,0,0],bulbs,[view.indoor||0,reflect?1:0,0,count],patch
+      headlights||[0,0,0,0],bulbs,room,patch,window.evening?.origin(view)||[0,0,0,0]
     ];
     function use(name){
       let {p,loc}=programs[name];g.useProgram(p);loc.forEach((l,i)=>{if(l)g.uniform4fv(l,uni[i])})
@@ -396,7 +411,7 @@ window.createRenderer=canvas=>{
       use('shadow');for(const e of all)if(e.casts&&e.k!=='shade'&&e.k!=='sign')draw(e)
     }
     if(reflect){
-      uni[uni.length-2][2]=1;
+      room[2]=1;
       g.bindFramebuffer(fb,mirror);g.viewport(0,0,M,N);
       // Only the lower view can contribute to ground reflections. Leave
       // a guard band above the horizon for ripples and crests in roads.
@@ -406,7 +421,7 @@ window.createRenderer=canvas=>{
       g.bindVertexArray(null);use('sky');g.drawArrays(g.TRIANGLES,0,3);
       g.disable(g.SCISSOR_TEST);
       g.invalidateFramebuffer(fb,[g.DEPTH_ATTACHMENT]);
-      uni[uni.length-2][2]=0;
+      room[2]=0;
     }
     g.bindFramebuffer(fb,samples?ms:scene);g.viewport(0,0,w,h);g.clear(g.DEPTH_BUFFER_BIT);
     g.enable(g.DEPTH_TEST);use('main');
