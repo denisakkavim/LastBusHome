@@ -1,12 +1,14 @@
 # Placing Last Bus Home
 
+[Find an open door](VISIT.md) · [How entrance glass works](FOYERS.md) · [Campus overlay](CAMPUS-PLAN.html)
+
 ## District notebooks
 
 Each notebook lists the references and the choices made for play. The town, campus and city share one continuous driving graph. Outer distances are compressed. Some rooms use their own local coordinates behind a real door. The bus routes represent two fictionalised services for this period.
 
-* **Leamington** · [Town Hall and Pump Rooms](PARADE-CIVIC.md) · [restoration on the Linden Walk](LINDEN.md) · [the Parade shops](PARADE-EAST.md) · [Royal Priors](PRIORS.md) · [Jephson Glasshouse](GLASSHOUSE.md) · [trees](CANOPY.md)
+* **Leamington** · [Town Hall and Pump Rooms](PARADE-CIVIC.md) · [restoration on the Linden Walk](LINDEN.md) · [west Parade](PARADE.md) · [east Parade](PARADE-EAST.md) · [Bath Street](BATH.md) · [Royal Priors](PRIORS.md) · [Jephson Glasshouse](GLASSHOUSE.md) · [trees](CANOPY.md)
 * **North on the A452** · [Chesford and Blackdown](CHESFORD.md)
-* **Coventry** · [station](COVENTRY-RAIL.md) · [Butts](BUTTS.md) · [the Albany](ALBANY.md) · [the stage](ALBANY-STAGE.md) · [the Aardvark](AARDVARK.md)
+* **Coventry** · [station](COVENTRY-RAIL.md) · [Butts](BUTTS.md) · [the Albany](ALBANY.md) · [the stage](ALBANY-STAGE.md) · [the Aardvark](AARDVARK.md) · [Croft Road](CROFT.md) · [Spon Street](SPON.md) · [St John’s](STJOHN.md) · [Canley](CHESFORD.md)
 
 ## What I could verify
 

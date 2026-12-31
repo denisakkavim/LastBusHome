@@ -4,7 +4,7 @@
 
 Double-click **Last Bus Home.app** on an Apple silicon Mac. For the portable edition open [Last Bus Home.html](Last%20Bus%20Home.html) in a WebGL 2 browser with the `game` and `tools` folders alongside. Everything plays locally. No installation, account, microphone or network required.
 
-**[Read the illustrated developer’s diary](chronicles/index.html)** · [Text archive](CHRONICLES.md) · [Share a copy](SHARE.md) · [Mac shortcuts](MAC.md) · [Move a saved game](PORTABLE.md)
+**[Read the illustrated developer’s diary](chronicles/index.html)** · [Text archive](CHRONICLES.md) · [Walk-in directory](VISIT.md) · [Share a copy](SHARE.md) · [Mac shortcuts](MAC.md) · [Move a saved game](PORTABLE.md)
 
 ## The first afternoon
 
@@ -16,9 +16,13 @@ Try **M**, then **/**, type a destination and press **Return**. Choose a route, 
 
 At Warwick, search for **Students’ Union** for the Atrium, **Curiositea** for the café, or **The Dirty Duck** for the Whitefields steps. Inside the Union, **E** away from an object gives directions back out. The two staircases lead to different places. Try the 11 to Cannon Park with a shopping list from **B**.
 
-Search for **Maths Pond** and walk towards the water until the jump prompt appears. Hold **W** and tap **Space**, wade with **WASD** or climb out with **E**. A save in the water puts you back on the bank. On the latest browser build, **F** at the lip lets you ask Immy to photograph a jump. Look in **X** afterwards or check the fridge at home. At **Zeeman** you can take a seat in either lecture theatre. Try the fourth row.
+Search for **Maths Pond** and walk towards the water until the jump prompt appears. Hold **W** and tap **Space**, wade with **WASD** or climb out with **E**. A save in the water puts you back on the bank. **F** at the lip lets you ask Immy to photograph a jump. Look in **X** afterwards or check the fridge at home. At **Zeeman** you can take a seat in either lecture theatre. Try the fourth row.
 
-With the red Pixo stationary, press **F** to open the glovebox. Look for the job at IIPSI. Try **B** for a paid delivery, then go back to Lower Avenue for supper. The map recognises “home”, “my car”, “pub”, “takeaways” and “U1” in the latest browser build.
+With the red Pixo stationary, press **F** to open the glovebox. Look for the job at IIPSI. Try **B** for a paid delivery, then go back to Lower Avenue for supper. The map recognises “home”, “my car”, “pub”, “takeaways” and “U1”.
+
+From the bus stop, press **E** and pick a destination. On a bus, **V** takes you upstairs, **F** starts a conversation and **G** rings the bell. If you promise to wake someone, watch the distance and ring in the final 100 metres. **E** skips the favour and the ride. Find your tickets under **B → Upstairs**.
+
+**X** opens the album. Select one and use **P** to make a postcard. **S** saves a JPEG. In the latest source build, use **J** then **K** after the first story recording to keep your own WAV. Select a take with a number, listen with **Space**, or save the whole cut with **S**. Mark up to three favourites in the field book. The transmission becomes available after the ninth scene.
 
 **Journey files** in Settings lets you move a save from the browser to the app or to a different computer. Photos and device preferences stay behind.
 
@@ -47,7 +51,7 @@ Browser and Mac saves are separate. Moving the app or page, private browsing or 
 
 ## About this reconstruction
 
-This is a compressed interpretation, with original procedural artwork and invented characters. Districts and walking routes use published evidence where available. Street lengths, individual buildings, furnishings, services and sightlines have been adapted. The story, letting satire and all conversations are fictional. [Geography and evidence](GEOGRAPHY.md) · [Compare campus with the plan](CAMPUS-PLAN.html#maths) · [Access and interiors](ROOMS.md) · [Sound](SOUND.md) · [Critic’s notebook](BAR.md)
+This is a compressed interpretation, with original procedural artwork and invented characters. Districts and walking routes use published evidence where available. Street lengths, individual buildings, furnishings, services and sightlines have been adapted. The story, letting satire and all conversations are fictional. [Geography and evidence](GEOGRAPHY.md) · [Compare campus with the plan](CAMPUS-PLAN.html#maths) · [Visiting guide](VISIT.md) · [Interior code](ROOMS.md) · [Sound](SOUND.md) · [Critic’s notebook](BAR.md)
 
 ## Continue development
 

@@ -30,3 +30,7 @@ Run these from the repository root.
 The original bay key also describes the car. A journey brought forward across a road rebuild can recreate a vehicle from a removed bay, including its type, colour seed and ignition count. The game first restores cars with existing bays and checks a returning vehicle against the current scenery and parked vehicles. An unsafe return can leave you on foot nearby. Driving progress, the story and the shopping list are independent of whether a vehicle fits.
 
 The Pixo’s glovebox counter starts from a fictional 071628. Per-car trip tracking begins with the version that added the counter. The field book retains your older combined distance. Other cars show session mileage only.
+
+### Moving between releases
+
+Use a player at least as new as the one that wrote the file. For instance, current exports can carry the Pixo driving view, public-transport ticket times and more side activities. An older strict reader may decline an unfamiliar field. The new reader still accepts records without these additions. Jo's radio edit is reconstructed from story decisions and favourites. The field-book WAV and the album JPEGs are independent copies. They do not travel inside the journey file.

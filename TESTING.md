@@ -44,3 +44,22 @@ Frozen native and Chrome suites passed on 31 December. The 33 Mac reports includ
 A comparison with the 1.4 export using (type, seed, original x and z to three decimal places) matched 164 of 1,330 vehicle keys before the correction in dcb3dcc and 1,251 afterwards. I tried each of the other 79 as the active car in a synthetic portable save carrying it to the clear bay on Bishop Street. All 79 loaded and exported under the same key. At the original locations 66 could resume in the vehicle and 13 resumed on foot. Only the play space was simulated. No player profile was opened.
 
 Repeat the permanent cases with `node tools/check-retired.js` and `node tools/check-retail-history.js`. The first one restores cars across a map change, tests an occupied bay and repeats a transfer. The second checks three historic pedestrian starts. The separate `node tools/check-logbook.js` decodes the physical dashboard at the mesh level.
+
+## Release records from the frozen exports
+
+Each row completed the data, Mac and browser runners. The journey column gives checks on launch one and on Continue in the same isolated Chrome profile. It covers the story, housing, bus stops and every marked entrance. The two Satchwell doorways share a destination.
+
+| Tag | Tested source | Journey | Entrance pins | Bus stops |
+| --- | --- | --- | --- | --- |
+| v1.4 | d6f46c9 | 29 + 839 | 73 | 15 |
+| v1.5 | 79d64e6 | 29 + 847 | 74 | 15 |
+| v1.6 | 499ee8f | 29 + 863 | 76 | 15 |
+| v1.7 | 80778fb | 29 + 863 | 76 | 15 |
+
+The rejected 1.6 run lost Railway Station behind a search filter. The second candidate fixed that and Train Station. The 1.6 tag also includes the reader at 99c9362. All runtime files and the native source match the test. The share tool re-extracted all three 1.6 ZIPs and compared their contents with that release.
+
+The 1.7 run included 38 self-test reports in the native runner. The earlier fridge test caught an image on the first visit while missing a transparent print after a WebKit reload. The dedicated four-load check is now available as `node tools/check-contact.js --webkit`. The first run of that check on the old code failed, the fixed version passed 242 assertions. Chrome uses four launches. WebKit shares one temporary store across four page loads. These runs never use a player save.
+
+### Longer optional routes
+
+Run `node tools/check-commute.js --browser --coventry` to operate the red car from the Parade, park on campus, walk to the Piazza, return and continue to Broadgate. Its scripted driver uses the road graph and simulated traffic state. Inspect the sixteen frames and trace under `.work/commute`. This is a reproducible trip, with no implication that traffic can never block a drive. Run `node tools/check-railspan.js --traffic` for extra barrier clearance checks. Use `node tools/visits.js --check` from a full checkout to compare the printed list of entrances with the world.
