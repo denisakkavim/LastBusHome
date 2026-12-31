@@ -399,16 +399,54 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 391 | [A high street where the lawn should be](chronicles/entries/akiv1.md) | Aki V | 2026-12-31 02:40:34 GMT | 1.5 trials | fb5ca45 |
 | 392 | [The metre on a line of its own](chronicles/entries/megi1.md) | Meg I | 2026-12-31 02:42:17 GMT | A proof at chapter 389, after 05a599a | 2fb07b0 |
 | 393 | [A gap in the hedge](chronicles/entries/clemr2.md) | Clem R | 2026-12-31 02:43:53 GMT | The four sides of Clarendon Square | 2fb07b0 |
-| 394 | [After you](chronicles/entries/ines2.md) | Ines | 2026-12-31 02:45:38 GMT | Up the Parade and back | 69cf9af |
-| 395 | [What’s behind the glass](chronicles/entries/denby2.md) | Denby R | 2026-12-31 02:46:36 GMT | Drawing the street twice | 2fb07b0 |
-| 396 | [I found the Town Hall under the pavement](chronicles/entries/tessd1.md) | Tess D | 2026-12-31 02:46:36 GMT | The first five metres | fa2b0ea |
-| 397 | [The view from a very long ladder](chronicles/entries/honorf2.md) | Honor F | 2026-12-31 02:47:43 GMT | Outside the Town Hall | fa2b0ea |
-| 398 | [Please leave room for the van](chronicles/entries/kit25.md) | Kit | 2026-12-31 02:48:31 GMT | 1.5 trials | 2fb07b0 |
-| 399 | [Three identical computers](chronicles/entries/akiv2.md) | Aki V | 2026-12-31 02:49:16 GMT | 1.5 trials | fb5ca45 |
-| 400 | [The last eleven metres](chronicles/entries/morgan14.md) | Morgan | 2026-12-31 02:53:36 GMT | The Parade on foot · after 2e5f63a | 69cf9af |
-| 401 | [The cost of leaving a light on](chronicles/entries/akiv3.md) | Aki V | 2026-12-31 02:54:44 GMT | Lighting trials for the next build | fb5ca45 |
-| 402 | [One for the fridge](chronicles/entries/kit26.md) | Kit | 2026-12-31 02:55:17 GMT | 1.6 · Immy’s phone | fb5ca45 |
-| 403 | [The thickness of glass](chronicles/entries/kit27.md) | Kit | 2026-12-31 02:55:17 GMT | 1.6 · Back at the start | fb5ca45 |
+| 394 | [Looking at the wrong end of the tree](chronicles/entries/rowans1.md) | Rowan S | 2026-12-31 02:44:54 GMT | Eleven cameras | 365d34e |
+| 395 | [After you](chronicles/entries/ines2.md) | Ines | 2026-12-31 02:45:38 GMT | Up the Parade and back | 69cf9af |
+| 396 | [The greenhouse that wasn’t](chronicles/entries/ediem1.md) | Edie M | 2026-12-31 02:45:59 GMT | Jephson Gardens survey | 365d34e |
+| 397 | [What’s behind the glass](chronicles/entries/denby2.md) | Denby R | 2026-12-31 02:46:36 GMT | Drawing the street twice | 2fb07b0 |
+| 398 | [I found the Town Hall under the pavement](chronicles/entries/tessd1.md) | Tess D | 2026-12-31 02:46:36 GMT | The first five metres | fa2b0ea |
+| 399 | [The view from a very long ladder](chronicles/entries/honorf2.md) | Honor F | 2026-12-31 02:47:43 GMT | Outside the Town Hall | fa2b0ea |
+| 400 | [Please leave room for the van](chronicles/entries/kit25.md) | Kit | 2026-12-31 02:48:31 GMT | 1.5 trials | 2fb07b0 |
+| 401 | [The train behind the wall](chronicles/entries/willp3.md) | Will P | 2026-12-31 02:48:57 GMT | Coventry station in rehearsal | 365d34e |
+| 402 | [Three identical computers](chronicles/entries/akiv2.md) | Aki V | 2026-12-31 02:49:16 GMT | 1.5 trials | fb5ca45 |
+| 403 | [A pub quiz with nine questions and six pumps](chronicles/entries/avish3.md) | Avis H | 2026-12-31 02:51:59 GMT | The Aardvark, first measurements | 7ca6ad0 |
+| 404 | [The print I couldn’t take home](chronicles/entries/saffh1.md) | Saff H | 2026-12-31 02:52:52 GMT | Postcards in a private build | 75be25b |
+| 405 | [The last eleven metres](chronicles/entries/morgan14.md) | Morgan | 2026-12-31 02:53:36 GMT | The Parade on foot · after 2e5f63a | 69cf9af |
+| 406 | [The cost of leaving a light on](chronicles/entries/akiv3.md) | Aki V | 2026-12-31 02:54:44 GMT | Lighting trials for the next build | fb5ca45 |
+| 407 | [One for the fridge](chronicles/entries/kit26.md) | Kit | 2026-12-31 02:55:17 GMT | 1.6 · Immy’s phone | fb5ca45 |
+| 408 | [The thickness of glass](chronicles/entries/kit27.md) | Kit | 2026-12-31 02:55:17 GMT | 1.6 · Back at the start | fb5ca45 |
+| 409 | [S for socks](chronicles/entries/orlaj1.md) | Orla J | 2026-12-31 02:55:50 GMT | The postcard desk | 75be25b |
+| 410 | [The fitting room](chronicles/entries/quinnb1.md) | Quinn B | 2026-12-31 02:56:18 GMT | 1.6 studies | 7ca6ad0 |
+| 411 | [A pair of sleeves for trousers](chronicles/entries/elisb1.md) | Elis B | 2026-12-31 02:57:20 GMT | First fitting, after ec165a5 | 7ca6ad0 |
+| 412 | [A car I’d never started](chronicles/entries/finlay1.md) | Finlay | 2026-12-31 02:57:26 GMT | The Cathedral and the Satchwell | 248f894 |
+| 413 | [The wrong river](chronicles/entries/jane1.md) | Jan E | 2026-12-31 02:57:32 GMT | A452 survey | af09719 |
+| 414 | [Who would have caught the bus here?](chronicles/entries/loue2.md) | Lou E | 2026-12-31 02:57:52 GMT | The Butts | 7ca6ad0 |
+| 415 | [A hole in the bank](chronicles/entries/blythem2.md) | Blythe M | 2026-12-31 02:58:07 GMT | Royal Priors, two more ways in | 7ca6ad0 |
+| 416 | [Nine goldfish in the sky](chronicles/entries/ediem2.md) | Edie M | 2026-12-31 02:59:15 GMT | Jephson Glasshouse, interior rehearsal | 365d34e |
+| 417 | [I put the willow on the wrong bank](chronicles/entries/rowans2.md) | Rowan S | 2026-12-31 03:00:00 GMT | The walk to the Glasshouse | 365d34e |
+| 418 | [Between two doors](chronicles/entries/rowans3.md) | Rowan S | 2026-12-31 03:00:00 GMT | The motion trial | 365d34e |
+| 419 | [Which side of the car?](chronicles/entries/morgan15.md) | Morgan | 2026-12-31 03:00:17 GMT | After 84c81c6 | 21a7654 |
+| 420 | [The long way through a row of shops](chronicles/retrospectives/terraces.md) | Kit | 2026-12-31 03:00:32 GMT | 1.5 retrospective | 74212c7 |
+| 421 | [A tape measure for an imaginary room](chronicles/entries/akiv4.md) | Aki V | 2026-12-31 03:00:40 GMT | Integrated optics | 365d34e |
+| 422 | [The return half](chronicles/entries/willp4.md) | Will P | 2026-12-31 03:00:58 GMT | Coventry railway station | 365d34e |
+| 423 | [One last thing before the rain](chronicles/entries/ediem3.md) | Edie M | 2026-12-31 03:01:06 GMT | Glasshouse handover | 365d34e |
+| 424 | [A hundred and three characters over](chronicles/entries/saffh2.md) | Saff H | 2026-12-31 03:03:06 GMT | The stamp and the pond | 206be6d |
+| 425 | [Hotel, partially obscured](chronicles/entries/jane2.md) | Jan E | 2026-12-31 03:03:52 GMT | Avon crossing | af09719 |
+| 426 | [Bringing my own seat](chronicles/entries/elisb2.md) | Elis B | 2026-12-31 03:04:40 GMT | Gait test and first passenger fitting | 7ca6ad0 |
+| 427 | [Somebody left the old light on](chronicles/entries/akiv5.md) | Aki V | 2026-12-31 03:04:59 GMT | Follow-up to the Digital Lab | 206be6d |
+| 428 | [What I could see from table four](chronicles/entries/avish4.md) | Avis H | 2026-12-31 03:05:08 GMT | The Aardvark, a complete visit | 7ca6ad0 |
+| 429 | [The lights nobody took upstairs](chronicles/entries/willp5.md) | Will P | 2026-12-31 03:05:35 GMT | After the Coventry walk | 206be6d |
+| 430 | [A return to chapter nineteen](chronicles/entries/megi2.md) | Meg I | 2026-12-31 03:07:15 GMT | The cover at 403 chapters | 7ca6ad0 |
+| 431 | [Round the railing](chronicles/entries/avish5.md) | Avis H | 2026-12-31 03:07:38 GMT | The Aardvark to the Albany | 7ca6ad0 |
+| 432 | [My bandstand’s in Wigan](chronicles/entries/tessd2.md) | Tess D | 2026-12-31 03:07:41 GMT | Pump Room Gardens | 7ca6ad0 |
+| 433 | [The bloke outside Vialli’s](chronicles/entries/quinnb2.md) | Quinn B | 2026-12-31 03:07:55 GMT | 1.6 studies | 7ca6ad0 |
+| 434 | [Eighteen little squares](chronicles/entries/akiv6.md) | Aki V | 2026-12-31 03:08:15 GMT | Reflection test | af09719 |
+| 435 | [A second pink controller](chronicles/entries/clemr3.md) | Clem R | 2026-12-31 03:08:20 GMT | Royal Priors | 7ca6ad0 |
+| 436 | [The sign somebody pinched](chronicles/entries/jane3.md) | Jan E | 2026-12-31 03:08:24 GMT | A452 drive test | af09719 |
+| 437 | [The reeds have crossed the double yellows](chronicles/entries/tessd3.md) | Tess D | 2026-12-31 03:09:00 GMT | Cost of a garden | 7ca6ad0 |
+| 438 | [The schoolbag test](chronicles/entries/elisb3.md) | Elis B | 2026-12-31 03:09:54 GMT | A second fitting on the Parade | 7ca6ad0 |
+| 439 | [The holes have to go too](chronicles/entries/rowans4.md) | Rowan S | 2026-12-31 03:10:18 GMT | Wind above Jephson Walk | 7ca6ad0 |
+| 440 | [I had put the hotel on the wrong side](chronicles/entries/denby3.md) | Denby R | 2026-12-31 03:10:39 GMT | The Butts | 7ca6ad0 |
+| 441 | [The woman behind the timetable](chronicles/entries/kit28.md) | Kit | 2026-12-31 03:11:18 GMT | 1.6 · Four singles | 7ca6ad0 |
 
 ## Releases
 
@@ -427,6 +465,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - **v1.2** · Last Bus Home 1.2 · A seat in Zeeman, the radio postscript, changing light, the Cathedral tower and portable journeys. Passed the Mac and browser checkpoints. · 1d9c11a
 - **v1.3** · Last Bus Home 1.3 · Cross Westwood, see through the evening light, walk home on the right bank. Mac and browser verified. · 31e4d11
 - **v1.4** · Tea on Lower Avenue. The paid shift, journey home, rainy commute and signposted route to Maths · d6f46c9
+- **v1.5** · A road home. The corrected Cannon Park and Claycroft approach, Albion and Albany, the night card, paid handoffs, the glovebox and the Parade · 79d64e6
 
 ## Contributors
 
@@ -445,6 +484,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Bess R](chronicles/contributors/bessr.md) · Public house interiors
 - [Blythe M](chronicles/contributors/blythem.md) · East Parade, architecture and research
 - [Bo P](chronicles/contributors/bop.md) · Processing hall
+- [Bryn F](chronicles/contributors/brynf.md) · rail interiors
 - [Cal](chronicles/contributors/cal.md) · vehicle and journey testing
 - [Cam](chronicles/contributors/cam.md) · railways
 - [Cass](chronicles/contributors/cass.md) · campus planning
@@ -459,6 +499,8 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Dot](chronicles/contributors/dot.md) · countryside
 - [Dotty](chronicles/contributors/dotty.md) · the dispatch desk
 - [Edie](chronicles/contributors/edie.md) · movement
+- [Edie M](chronicles/contributors/ediem.md) · architectural modelling
+- [Elis B](chronicles/contributors/elisb.md) · costume and movement
 - [Ellis](chronicles/contributors/ellis.md) · shopfronts
 - [Ellis V](chronicles/contributors/ellisv.md) · wet glass
 - [Ellis W](chronicles/contributors/ellisw.md) · WMG architecture
@@ -473,6 +515,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Fin](chronicles/contributors/fin.md) · incidental stories
 - [Finch](chronicles/contributors/finch.md) · Mac application
 - [Finch L](chronicles/contributors/finchl.md) · Gibbet Hill interiors
+- [Finlay](chronicles/contributors/finlay.md) · independent play review
 - [Fran](chronicles/contributors/fran.md) · South Leam surveyor
 - [Frances C](chronicles/contributors/franc.md) · shopping interiors
 - [Giles](chronicles/contributors/giles.md) · comparative cartography
@@ -484,6 +527,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Ines](chronicles/contributors/ines.md) · pedestrian survey
 - [Iona M](chronicles/contributors/ionam.md) · shopping centre approaches
 - [Iris](chronicles/contributors/iris.md) · vegetation
+- [Jan E](chronicles/contributors/jane.md) · Roadside architecture
 - [Jas](chronicles/contributors/jas.md) · planting and ground detail
 - [Jem](chronicles/contributors/jem.md) · Hillfields
 - [Jen U](chronicles/contributors/jenu.md) · movement review
@@ -526,6 +570,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Ollie](chronicles/contributors/ollie.md) · Coventry church exteriors
 - [Oriel](chronicles/contributors/oriel.md) · The old well
 - [Orla H](chronicles/contributors/orla.md) · Upstairs at SUHQ
+- [Orla J](chronicles/contributors/orlaj.md) · print tests
 - [Otis](chronicles/contributors/otis.md) · archive design
 - [Pearl](chronicles/contributors/pearl.md) · Save inventory
 - [Pip](chronicles/contributors/pip.md) · transport and cast
@@ -535,6 +580,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Pip V](chronicles/contributors/pipv.md) · continuity and save transfer
 - [Priya W](chronicles/contributors/priyaw.md) · conference rooms
 - [Quinn V](chronicles/contributors/quinn.md) · portraits and movement
+- [Quinn B](chronicles/contributors/quinnb.md) · character faces
 - [Rae](chronicles/contributors/rae.md) · interface and interaction design
 - [Rae F](chronicles/contributors/raef.md) · Old Town shopfronts
 - [Ray](chronicles/contributors/ray.md) · performance
@@ -543,8 +589,10 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Rowan](chronicles/contributors/rowan.md) · town plan
 - [Rowanette](chronicles/contributors/rowanette.md) · Social Sciences
 - [Rowan M](chronicles/contributors/rowanm.md) · Driving camera
+- [Rowan S](chronicles/contributors/rowans.md) · landscape
 - [Rowan W](chronicles/contributors/rowanw.md) · Academic Square
 - [Roz](chronicles/contributors/roz.md) · Kasbah garden
+- [Saff H](chronicles/contributors/saffh.md) · Print desk
 - [Sal](chronicles/contributors/sal.md) · civic interiors
 - [Sam](chronicles/contributors/sam.md) · directional signs
 - [Samira](chronicles/contributors/samira.md) · South Leam
@@ -648,6 +696,9 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Immy has her reservations](chronicles/screenshots/071-thumb.png)
 - [Taken on Immy’s phone while Jo was doing the driving](chronicles/screenshots/072-three.png)
 - [Back on Lower Avenue. Under the red magnet is the exposure from the pond](chronicles/screenshots/073-magnet.png)
+- [Ruth on the U1. The cuff is a clue.](chronicles/screenshots/074-aisle.png)
+- [The second proof, with the lens angle added instead of subtracted](chronicles/screenshots/075-window-seat.png)
+- [Look beside her elbow. Reproduce this seat with the bell=ask0 check](chronicles/screenshots/076-boar.png)
 
 ## Experiments
 
@@ -657,14 +708,21 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [akiv-lab-before.jpg](chronicles/experiments/akiv-lab-before.jpg)
 - [akiv-light.html](chronicles/experiments/akiv-light.html)
 - [akiv-light.json](chronicles/experiments/akiv-light.json)
+- [akiv-mirror-after.png](chronicles/experiments/akiv-mirror-after.png)
+- [akiv-mirror-before.png](chronicles/experiments/akiv-mirror-before.png)
+- [akiv-motion.json](chronicles/experiments/akiv-motion.json)
+- [akiv-parallax.html](chronicles/experiments/akiv-parallax.html)
 - [akiv-paving-after.jpg](chronicles/experiments/akiv-paving-after.jpg)
 - [akiv-paving-before.jpg](chronicles/experiments/akiv-paving-before.jpg)
 - [akiv-piazza-after.jpg](chronicles/experiments/akiv-piazza-after.jpg)
 - [akiv-piazza-before.jpg](chronicles/experiments/akiv-piazza-before.jpg)
 - [akiv-red-after.jpg](chronicles/experiments/akiv-red-after.jpg)
 - [akiv-red-before.jpg](chronicles/experiments/akiv-red-before.jpg)
+- [akiv-reflect.json](chronicles/experiments/akiv-reflect.json)
 - [akiv-street.jpg](chronicles/experiments/akiv-street.jpg)
 - [akiv-triplets.jpg](chronicles/experiments/akiv-triplets.jpg)
+- [akiv-wetglass-after.jpg](chronicles/experiments/akiv-wetglass-after.jpg)
+- [akiv-wetglass-before.jpg](chronicles/experiments/akiv-wetglass-before.jpg)
 - [akiv-wk.jpg](chronicles/experiments/akiv-wk.jpg)
 - [aoife-bridge-after.png](chronicles/experiments/aoife-bridge-after.png)
 - [aoife-bridge-before.png](chronicles/experiments/aoife-bridge-before.png)
@@ -711,10 +769,16 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [avery-pans.js](chronicles/experiments/avery-pans.js)
 - [avery-run.jpg](chronicles/experiments/avery-run.jpg)
 - [avery-wave.js](chronicles/experiments/avery-wave.js)
+- [avish-billiards.jpg](chronicles/experiments/avish-billiards.jpg)
+- [avish-butts.jpg](chronicles/experiments/avish-butts.jpg)
+- [avish-corner.jpg](chronicles/experiments/avish-corner.jpg)
 - [avish-gap.jpg](chronicles/experiments/avish-gap.jpg)
 - [avish-go.jpg](chronicles/experiments/avish-go.jpg)
+- [avish-pumps.jpg](chronicles/experiments/avish-pumps.jpg)
+- [avish-sheet.jpg](chronicles/experiments/avish-sheet.jpg)
 - [avish-stage.jpg](chronicles/experiments/avish-stage.jpg)
 - [avish-stalls.jpg](chronicles/experiments/avish-stalls.jpg)
+- [avish-window.jpg](chronicles/experiments/avish-window.jpg)
 - [bea-album.png](chronicles/experiments/bea-album.png)
 - [beck-before.jpg](chronicles/experiments/beck-before.jpg)
 - [beck-blur.jpg](chronicles/experiments/beck-blur.jpg)
@@ -742,6 +806,12 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [blythe-dtimpson.jpg](chronicles/experiments/blythe-dtimpson.jpg)
 - [blythe-enight.jpg](chronicles/experiments/blythe-enight.jpg)
 - [blythe-eoriental.jpg](chronicles/experiments/blythe-eoriental.jpg)
+- [blythe-g1lower.jpg](chronicles/experiments/blythe-g1lower.jpg)
+- [blythe-h2go2.jpg](chronicles/experiments/blythe-h2go2.jpg)
+- [blythe-h2lower.jpg](chronicles/experiments/blythe-h2lower.jpg)
+- [blythe-h2night.jpg](chronicles/experiments/blythe-h2night.jpg)
+- [blythe-lodafter.jpg](chronicles/experiments/blythe-lodafter.jpg)
+- [blythe-lodbefore.jpg](chronicles/experiments/blythe-lodbefore.jpg)
 - [blythe-oldcorner.jpg](chronicles/experiments/blythe-oldcorner.jpg)
 - [bop-before.jpg](chronicles/experiments/bop-before.jpg)
 - [bop-desk.jpg](chronicles/experiments/bop-desk.jpg)
@@ -770,23 +840,40 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [cass-samewbs.jpg](chronicles/experiments/cass-samewbs.jpg)
 - [clemr-acourt.jpg](chronicles/experiments/clemr-acourt.jpg)
 - [clemr-aheart.jpg](chronicles/experiments/clemr-aheart.jpg)
+- [clemr-apcentre.jpg](chronicles/experiments/clemr-apcentre.jpg)
+- [clemr-aptunnel.jpg](chronicles/experiments/clemr-aptunnel.jpg)
 - [clemr-asqentry.jpg](chronicles/experiments/clemr-asqentry.jpg)
 - [clemr-awalk.jpg](chronicles/experiments/clemr-awalk.jpg)
 - [clemr-blace.jpg](chronicles/experiments/clemr-blace.jpg)
+- [clemr-bpcar.jpg](chronicles/experiments/clemr-bpcar.jpg)
+- [clemr-bpsteps.jpg](chronicles/experiments/clemr-bpsteps.jpg)
 - [clemr-bsqentry.jpg](chronicles/experiments/clemr-bsqentry.jpg)
+- [clemr-dpbridge.jpg](chronicles/experiments/clemr-dpbridge.jpg)
+- [clemr-dpsteps.jpg](chronicles/experiments/clemr-dpsteps.jpg)
 - [clemr-dsqeast.jpg](chronicles/experiments/clemr-dsqeast.jpg)
 - [clemr-dsqentry.jpg](chronicles/experiments/clemr-dsqentry.jpg)
 - [clemr-dsqglow.jpg](chronicles/experiments/clemr-dsqglow.jpg)
 - [clemr-dsqwest.jpg](chronicles/experiments/clemr-dsqwest.jpg)
+- [clemr-epcentre.jpg](chronicles/experiments/clemr-epcentre.jpg)
+- [clemr-epnight.jpg](chronicles/experiments/clemr-epnight.jpg)
 - [clemr-fcourt.jpg](chronicles/experiments/clemr-fcourt.jpg)
 - [clemr-feven.jpg](chronicles/experiments/clemr-feven.jpg)
 - [clemr-fheart.jpg](chronicles/experiments/clemr-fheart.jpg)
+- [clemr-fpad.jpg](chronicles/experiments/clemr-fpad.jpg)
 - [clemr-frbs.jpg](chronicles/experiments/clemr-frbs.jpg)
+- [clemr-ftunnel.jpg](chronicles/experiments/clemr-ftunnel.jpg)
 - [clemr-fwalk.jpg](chronicles/experiments/clemr-fwalk.jpg)
 - [clemr-garden.json](chronicles/experiments/clemr-garden.json)
+- [clemr-h1bridge.jpg](chronicles/experiments/clemr-h1bridge.jpg)
+- [clemr-h2bridge.jpg](chronicles/experiments/clemr-h2bridge.jpg)
 - [clemr-pairs.json](chronicles/experiments/clemr-pairs.json)
+- [clemr-priors.json](chronicles/experiments/clemr-priors.json)
 - [clemr-sqpark.jpg](chronicles/experiments/clemr-sqpark.jpg)
 - [clemr-sqstable.jpg](chronicles/experiments/clemr-sqstable.jpg)
+- [clemr-trialgallery.jpg](chronicles/experiments/clemr-trialgallery.jpg)
+- [clemr-trialpair.jpg](chronicles/experiments/clemr-trialpair.jpg)
+- [clemr-trialprint.jpg](chronicles/experiments/clemr-trialprint.jpg)
+- [clemr-trialsteps.jpg](chronicles/experiments/clemr-trialsteps.jpg)
 - [context.m](chronicles/experiments/context.m)
 - [cora-nave.png](chronicles/experiments/cora-nave.png)
 - [cora-turn.png](chronicles/experiments/cora-turn.png)
@@ -816,15 +903,24 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [denby-compare.js](chronicles/experiments/denby-compare.js)
 - [denby-doorafter.jpg](chronicles/experiments/denby-doorafter.jpg)
 - [denby-doorbefore.jpg](chronicles/experiments/denby-doorbefore.jpg)
+- [denby-drive.json](chronicles/experiments/denby-drive.json)
+- [denby-dusk.jpg](chronicles/experiments/denby-dusk.jpg)
 - [denby-frames.json](chronicles/experiments/denby-frames.json)
 - [denby-glance.jpg](chronicles/experiments/denby-glance.jpg)
 - [denby-inn.jpg](chronicles/experiments/denby-inn.jpg)
+- [denby-kitchen.jpg](chronicles/experiments/denby-kitchen.jpg)
 - [denby-nexus.jpg](chronicles/experiments/denby-nexus.jpg)
 - [denby-paper.jpg](chronicles/experiments/denby-paper.jpg)
 - [denby-ramp.jpg](chronicles/experiments/denby-ramp.jpg)
+- [denby-shops.jpg](chronicles/experiments/denby-shops.jpg)
+- [denby-skyafter.jpg](chronicles/experiments/denby-skyafter.jpg)
+- [denby-skybefore.jpg](chronicles/experiments/denby-skybefore.jpg)
+- [denby-tables.jpg](chronicles/experiments/denby-tables.jpg)
 - [denby-terrace.jpg](chronicles/experiments/denby-terrace.jpg)
 - [denby-timing.json](chronicles/experiments/denby-timing.json)
 - [denby-tower.jpg](chronicles/experiments/denby-tower.jpg)
+- [denby-westafter.jpg](chronicles/experiments/denby-westafter.jpg)
+- [denby-westbefore.jpg](chronicles/experiments/denby-westbefore.jpg)
 - [dot-check.js](chronicles/experiments/dot-check.js)
 - [dot-gable.jpg](chronicles/experiments/dot-gable.jpg)
 - [dot-lane-after.png](chronicles/experiments/dot-lane-after.png)
@@ -835,7 +931,29 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [dotty-ride.jpg](chronicles/experiments/dotty-ride.jpg)
 - [edie-bank.jpg](chronicles/experiments/edie-bank.jpg)
 - [edie-leap.jpg](chronicles/experiments/edie-leap.jpg)
+- [ediem-after.jpg](chronicles/experiments/ediem-after.jpg)
+- [ediem-bees.wav](chronicles/experiments/ediem-bees.wav)
+- [ediem-before.jpg](chronicles/experiments/ediem-before.jpg)
+- [ediem-door.jpg](chronicles/experiments/ediem-door.jpg)
+- [ediem-fish.jpg](chronicles/experiments/ediem-fish.jpg)
+- [ediem-hive.jpg](chronicles/experiments/ediem-hive.jpg)
+- [ediem-leaves.jpg](chronicles/experiments/ediem-leaves.jpg)
+- [ediem-listen.jpg](chronicles/experiments/ediem-listen.jpg)
+- [ediem-outlook.jpg](chronicles/experiments/ediem-outlook.jpg)
+- [ediem-plain.jpg](chronicles/experiments/ediem-plain.jpg)
+- [ediem-silver.jpg](chronicles/experiments/ediem-silver.jpg)
+- [ediem-sky.jpg](chronicles/experiments/ediem-sky.jpg)
+- [ediem-sun.jpg](chronicles/experiments/ediem-sun.jpg)
+- [ediem-tunnel.jpg](chronicles/experiments/ediem-tunnel.jpg)
+- [ediem-water.wav](chronicles/experiments/ediem-water.wav)
 - [elevation-room.html](chronicles/experiments/elevation-room.html)
+- [elisb-before-run.jpg](chronicles/experiments/elisb-before-run.jpg)
+- [elisb-fixture.jpg](chronicles/experiments/elisb-fixture.jpg)
+- [elisb-joint-pose.jpg](chronicles/experiments/elisb-joint-pose.jpg)
+- [elisb-old-strip.jpg](chronicles/experiments/elisb-old-strip.jpg)
+- [elisb-real-strip.jpg](chronicles/experiments/elisb-real-strip.jpg)
+- [elisb-seat1-run.jpg](chronicles/experiments/elisb-seat1-run.jpg)
+- [elisb-seat2-seat.jpg](chronicles/experiments/elisb-seat2-seat.jpg)
 - [ellis-antlers.png](chronicles/experiments/ellis-antlers.png)
 - [ellis-bank.png](chronicles/experiments/ellis-bank.png)
 - [ellis-rain.png](chronicles/experiments/ellis-rain.png)
@@ -896,6 +1014,10 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [finchl-med-test.jpg](chronicles/experiments/finchl-med-test.jpg)
 - [finchl-med1.jpg](chronicles/experiments/finchl-med1.jpg)
 - [finchl-walk.js](chronicles/experiments/finchl-walk.js)
+- [finlay-pub-after.png](chronicles/experiments/finlay-pub-after.png)
+- [finlay-pub-before.png](chronicles/experiments/finlay-pub-before.png)
+- [finlay-tape-after.png](chronicles/experiments/finlay-tape-after.png)
+- [finlay-tape-before.png](chronicles/experiments/finlay-tape-before.png)
 - [first-frame.html](chronicles/experiments/first-frame.html)
 - [fran-after.png](chronicles/experiments/fran-after.png)
 - [fran-before.png](chronicles/experiments/fran-before.png)
@@ -954,6 +1076,13 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [ionam-northc.jpg](chronicles/experiments/ionam-northc.jpg)
 - [ionam-stop.jpg](chronicles/experiments/ionam-stop.jpg)
 - [ionam-stopd.jpg](chronicles/experiments/ionam-stopd.jpg)
+- [jane-before-bridge.jpg](chronicles/experiments/jane-before-bridge.jpg)
+- [jane-pilot-bank.jpg](chronicles/experiments/jane-pilot-bank.jpg)
+- [jane-pilot-bridge.jpg](chronicles/experiments/jane-pilot-bridge.jpg)
+- [jane-routes-bank.jpg](chronicles/experiments/jane-routes-bank.jpg)
+- [jane-routes-thickclose.jpg](chronicles/experiments/jane-routes-thickclose.jpg)
+- [jane-south-nuff.jpg](chronicles/experiments/jane-south-nuff.jpg)
+- [jane-south-sign.jpg](chronicles/experiments/jane-south-sign.jpg)
 - [jas-canopy.js](chronicles/experiments/jas-canopy.js)
 - [jas-canopy.json](chronicles/experiments/jas-canopy.json)
 - [jas-green-before.jpg](chronicles/experiments/jas-green-before.jpg)
@@ -1042,6 +1171,8 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [loue-after.jpg](chronicles/experiments/loue-after.jpg)
 - [loue-before.jpg](chronicles/experiments/loue-before.jpg)
 - [loue-gable.jpg](chronicles/experiments/loue-gable.jpg)
+- [loue-liberty-corner.jpg](chronicles/experiments/loue-liberty-corner.jpg)
+- [loue-liberty-rain.jpg](chronicles/experiments/loue-liberty-rain.jpg)
 - [loue-library.jpg](chronicles/experiments/loue-library.jpg)
 - [loue-south.jpg](chronicles/experiments/loue-south.jpg)
 - [louisa-grodome.jpg](chronicles/experiments/louisa-grodome.jpg)
@@ -1074,6 +1205,8 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [luc-wet-b.json](chronicles/experiments/luc-wet-b.json)
 - [megi-after.png](chronicles/experiments/megi-after.png)
 - [megi-before.png](chronicles/experiments/megi-before.png)
+- [megi-count-after.png](chronicles/experiments/megi-count-after.png)
+- [megi-count-before.png](chronicles/experiments/megi-count-before.png)
 - [merrin-after.png](chronicles/experiments/merrin-after.png)
 - [merrin-before.png](chronicles/experiments/merrin-before.png)
 - [min-gallery.jpg](chronicles/experiments/min-gallery.jpg)
@@ -1099,8 +1232,10 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [morgan-circle.png](chronicles/experiments/morgan-circle.png)
 - [morgan-interchange-after.png](chronicles/experiments/morgan-interchange-after.png)
 - [morgan-interchange-before.png](chronicles/experiments/morgan-interchange-before.png)
+- [morgan-lane.jpg](chronicles/experiments/morgan-lane.jpg)
 - [morgan-lower.jpg](chronicles/experiments/morgan-lower.jpg)
 - [morgan-oval.png](chronicles/experiments/morgan-oval.png)
+- [morgan-pavement.jpg](chronicles/experiments/morgan-pavement.jpg)
 - [morgan-receipt.jpg](chronicles/experiments/morgan-receipt.jpg)
 - [morgan-routes.json](chronicles/experiments/morgan-routes.json)
 - [morgan-shades.jpg](chronicles/experiments/morgan-shades.jpg)
@@ -1146,6 +1281,11 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [orla-film-final.jpg](chronicles/experiments/orla-film-final.jpg)
 - [orla-grid-final.jpg](chronicles/experiments/orla-grid-final.jpg)
 - [orla-sunrise-final.jpg](chronicles/experiments/orla-sunrise-final.jpg)
+- [orlaj-after.png](chronicles/experiments/orlaj-after.png)
+- [orlaj-before.png](chronicles/experiments/orlaj-before.png)
+- [orlaj-paper.json](chronicles/experiments/orlaj-paper.json)
+- [orlaj-stamp.png](chronicles/experiments/orlaj-stamp.png)
+- [orlaj-zoom.json](chronicles/experiments/orlaj-zoom.json)
 - [otis-new.png](chronicles/experiments/otis-new.png)
 - [otis-old.png](chronicles/experiments/otis-old.png)
 - [pip-first.png](chronicles/experiments/pip-first.png)
@@ -1198,6 +1338,12 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [quinn-scenes-rain.jpg](chronicles/experiments/quinn-scenes-rain.jpg)
 - [quinn-story-after.png](chronicles/experiments/quinn-story-after.png)
 - [quinn-story-before.png](chronicles/experiments/quinn-story-before.png)
+- [quinnb-dev-now.jpg](chronicles/experiments/quinnb-dev-now.jpg)
+- [quinnb-dev-old.jpg](chronicles/experiments/quinnb-dev-old.jpg)
+- [quinnb-first.jpg](chronicles/experiments/quinnb-first.jpg)
+- [quinnb-fitting.js](chronicles/experiments/quinnb-fitting.js)
+- [quinnb-gap.jpg](chronicles/experiments/quinnb-gap.jpg)
+- [quinnb-last.jpg](chronicles/experiments/quinnb-last.jpg)
 - [raef-first-late.jpg](chronicles/experiments/raef-first-late.jpg)
 - [raef-hudBefore.jpg](chronicles/experiments/raef-hudBefore.jpg)
 - [raef-hudFinal.jpg](chronicles/experiments/raef-hudFinal.jpg)
@@ -1232,6 +1378,25 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [rowanm-overhead.jpg](chronicles/experiments/rowanm-overhead.jpg)
 - [rowanm-van-after.jpg](chronicles/experiments/rowanm-van-after.jpg)
 - [rowanm-van-before.jpg](chronicles/experiments/rowanm-van-before.jpg)
+- [rowans-air1.jpg](chronicles/experiments/rowans-air1.jpg)
+- [rowans-air2.jpg](chronicles/experiments/rowans-air2.jpg)
+- [rowans-air3.jpg](chronicles/experiments/rowans-air3.jpg)
+- [rowans-borders.jpg](chronicles/experiments/rowans-borders.jpg)
+- [rowans-collar.jpg](chronicles/experiments/rowans-collar.jpg)
+- [rowans-copper.jpg](chronicles/experiments/rowans-copper.jpg)
+- [rowans-costs.json](chronicles/experiments/rowans-costs.json)
+- [rowans-gate-grown.jpg](chronicles/experiments/rowans-gate-grown.jpg)
+- [rowans-gate.jpg](chronicles/experiments/rowans-gate.jpg)
+- [rowans-north.jpg](chronicles/experiments/rowans-north.jpg)
+- [rowans-pipe.jpg](chronicles/experiments/rowans-pipe.jpg)
+- [rowans-pond.jpg](chronicles/experiments/rowans-pond.jpg)
+- [rowans-tree-grown.jpg](chronicles/experiments/rowans-tree-grown.jpg)
+- [rowans-tree.jpg](chronicles/experiments/rowans-tree.jpg)
+- [rowans-wall.jpg](chronicles/experiments/rowans-wall.jpg)
+- [rowans-willow.jpg](chronicles/experiments/rowans-willow.jpg)
+- [rowans-wind-627.jpg](chronicles/experiments/rowans-wind-627.jpg)
+- [rowans-wind-791.jpg](chronicles/experiments/rowans-wind-791.jpg)
+- [rowans-wind.json](chronicles/experiments/rowans-wind.json)
 - [rowanw-alley.jpg](chronicles/experiments/rowanw-alley.jpg)
 - [rowanw-iinmDoor.jpg](chronicles/experiments/rowanw-iinmDoor.jpg)
 - [rowanw-iinmDoor2.jpg](chronicles/experiments/rowanw-iinmDoor2.jpg)
@@ -1239,6 +1404,16 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [rowanw-revision.jpg](chronicles/experiments/rowanw-revision.jpg)
 - [rowanw-shift.jpg](chronicles/experiments/rowanw-shift.jpg)
 - [rowanw-west.jpg](chronicles/experiments/rowanw-west.jpg)
+- [saffh-aborted.png](chronicles/experiments/saffh-aborted.png)
+- [saffh-coventry.jpg](chronicles/experiments/saffh-coventry.jpg)
+- [saffh-day.jpg](chronicles/experiments/saffh-day.jpg)
+- [saffh-first.png](chronicles/experiments/saffh-first.png)
+- [saffh-full.png](chronicles/experiments/saffh-full.png)
+- [saffh-goose.jpg](chronicles/experiments/saffh-goose.jpg)
+- [saffh-ignition.jpg](chronicles/experiments/saffh-ignition.jpg)
+- [saffh-night.jpg](chronicles/experiments/saffh-night.jpg)
+- [saffh-sizes.json](chronicles/experiments/saffh-sizes.json)
+- [saffh-small.png](chronicles/experiments/saffh-small.png)
 - [sal-assembly-after.png](chronicles/experiments/sal-assembly-after.png)
 - [sal-assembly-before.png](chronicles/experiments/sal-assembly-before.png)
 - [samira-clemens.png](chronicles/experiments/samira-clemens.png)
@@ -1309,8 +1484,21 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [tessd-acouncil.jpg](chronicles/experiments/tessd-acouncil.jpg)
 - [tessd-aentrance.jpg](chronicles/experiments/tessd-aentrance.jpg)
 - [tessd-aopening.jpg](chronicles/experiments/tessd-aopening.jpg)
+- [tessd-bandstandbefore.jpg](chronicles/experiments/tessd-bandstandbefore.jpg)
+- [tessd-barelawn.jpg](chronicles/experiments/tessd-barelawn.jpg)
+- [tessd-cleared.jpg](chronicles/experiments/tessd-cleared.jpg)
+- [tessd-eightlamps.jpg](chronicles/experiments/tessd-eightlamps.jpg)
+- [tessd-firstbench.jpg](chronicles/experiments/tessd-firstbench.jpg)
+- [tessd-gardens.json](chronicles/experiments/tessd-gardens.json)
+- [tessd-handbill.jpg](chronicles/experiments/tessd-handbill.jpg)
+- [tessd-offset.jpg](chronicles/experiments/tessd-offset.jpg)
 - [tessd-oldentrance.jpg](chronicles/experiments/tessd-oldentrance.jpg)
 - [tessd-oldopening.jpg](chronicles/experiments/tessd-oldopening.jpg)
+- [tessd-planted.jpg](chronicles/experiments/tessd-planted.jpg)
+- [tessd-reeds.jpg](chronicles/experiments/tessd-reeds.jpg)
+- [tessd-shortarm.jpg](chronicles/experiments/tessd-shortarm.jpg)
+- [tessd-umbrella.jpg](chronicles/experiments/tessd-umbrella.jpg)
+- [tessd-westarm.jpg](chronicles/experiments/tessd-westarm.jpg)
 - [ty-bluebell.png](chronicles/experiments/ty-bluebell.png)
 - [ty-noticeboard.png](chronicles/experiments/ty-noticeboard.png)
 - [ty-rootes.png](chronicles/experiments/ty-rootes.png)
@@ -1357,12 +1545,28 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [willem-timing.json](chronicles/experiments/willem-timing.json)
 - [willem-west-after.jpg](chronicles/experiments/willem-west-after.jpg)
 - [willem-west-before.jpg](chronicles/experiments/willem-west-before.jpg)
+- [willp-crossing.jpg](chronicles/experiments/willp-crossing.jpg)
 - [willp-first0.jpg](chronicles/experiments/willp-first0.jpg)
+- [willp-flatcar.jpg](chronicles/experiments/willp-flatcar.jpg)
 - [willp-gift0.jpg](chronicles/experiments/willp-gift0.jpg)
 - [willp-gift2.jpg](chronicles/experiments/willp-gift2.jpg)
+- [willp-inwards.jpg](chronicles/experiments/willp-inwards.jpg)
 - [willp-meadow-after.jpg](chronicles/experiments/willp-meadow-after.jpg)
 - [willp-meadow-before.jpg](chronicles/experiments/willp-meadow-before.jpg)
 - [willp-meadow-doors.jpg](chronicles/experiments/willp-meadow-doors.jpg)
+- [willp-night-deck.jpg](chronicles/experiments/willp-night-deck.jpg)
+- [willp-night-rank-after.jpg](chronicles/experiments/willp-night-rank-after.jpg)
+- [willp-night-rank-before.jpg](chronicles/experiments/willp-night-rank-before.jpg)
+- [willp-old-above.jpg](chronicles/experiments/willp-old-above.jpg)
+- [willp-old-back.jpg](chronicles/experiments/willp-old-back.jpg)
+- [willp-old-station.jpg](chronicles/experiments/willp-old-station.jpg)
+- [willp-rail-board.jpg](chronicles/experiments/willp-rail-board.jpg)
+- [willp-rail-clock.jpg](chronicles/experiments/willp-rail-clock.jpg)
+- [willp-rail-doors.jpg](chronicles/experiments/willp-rail-doors.jpg)
+- [willp-rail-island.jpg](chronicles/experiments/willp-rail-island.jpg)
+- [willp-rail-station.jpg](chronicles/experiments/willp-rail-station.jpg)
+- [willp-rain.jpg](chronicles/experiments/willp-rain.jpg)
+- [willp-taxi.jpg](chronicles/experiments/willp-taxi.jpg)
 - [wyn-kelseys.png](chronicles/experiments/wyn-kelseys.png)
 - [wyn-last-orders.png](chronicles/experiments/wyn-last-orders.png)
 - [wynn-west-after.png](chronicles/experiments/wynn-west-after.png)
