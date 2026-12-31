@@ -16,7 +16,9 @@ Try **M**, then **/**, type a destination and press **Return**. Choose a route, 
 
 At Warwick, search for **Students’ Union** for the Atrium, **Curiositea** for the café, or **The Dirty Duck** for the Whitefields steps. Inside the Union, **E** away from an object gives directions back out. The two staircases lead to different places. Try the 11 to Cannon Park with a shopping list from **B**.
 
-Search for **Maths Pond** and walk towards the water until the jump prompt appears. Hold **W** and tap **Space**, wade with **WASD** or climb out with **E**. A save in the water puts you back on the bank. At **Zeeman** you can take a seat in either lecture theatre. Try the fourth row.
+Search for **Maths Pond** and walk towards the water until the jump prompt appears. Hold **W** and tap **Space**, wade with **WASD** or climb out with **E**. A save in the water puts you back on the bank. On the latest browser build, **F** at the lip lets you ask Immy to photograph a jump. Look in **X** afterwards or check the fridge at home. At **Zeeman** you can take a seat in either lecture theatre. Try the fourth row.
+
+With the red Pixo stationary, press **F** to open the glovebox. Look for the job at IIPSI. Try **B** for a paid delivery, then go back to Lower Avenue for supper. The map recognises “home”, “my car”, “pub”, “takeaways” and “U1” in the latest browser build.
 
 **Journey files** in Settings lets you move a save from the browser to the app or to a different computer. Photos and device preferences stay behind.
 
