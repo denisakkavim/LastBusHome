@@ -156,7 +156,7 @@ function plan(S,ctx){
   for(let b of a.solids){ctx.save();ctx.translate(b.x,b.z);ctx.rotate(b.yaw);ctx.fillRect(-b.w,-b.d,2*b.w,2*b.d);ctx.restore()}
   ctx.fillStyle='#6ef5b8';for(let d of a.doors)ctx.fillRect(d-a.door/2,-.34,a.door,.69);
   for(let o of a.spots){
-    if(o.radius&&world.dist(p,o)>=o.radius)continue;
+    if(o.radius&&world.dist(p,o)>=(o.visibleRadius??o.radius))continue;
     ctx.fillStyle=S.finds?.includes(a.name+'/'+o.title)?'#8baeaa':'#ffce72';
     ctx.beginPath();ctx.arc(o.x,o.z,8/k,0,PI*2);ctx.fill()
   }

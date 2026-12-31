@@ -231,6 +231,7 @@ function paint(){
   html('clock',weather[climate]+'<strong>'+time()+'</strong><small>'+(S.episode?'23 OCT 2019':'Oct 2018')+'</small>');
   let car=S.car,bus=S.passenger,pr='',pace=car||bus;
   if(pace)pr=bus?'<b>E</b> Skip to '+bus.target.name:car.crank>0?'Turning over…':!car.running?'<b>I</b> Try ignition':abs(car.speed)<1?'<b>E</b> Get out':'';
+  else if(S.aisle?.active)pr='<b>F</b> Read the note &nbsp; <b>E</b> Stand up &nbsp; <b>V</b> View';
   else if(S.room)pr=(S.nearDoor?'<b>E</b> Leave ':'')+(S.spot?'<b>F</b> '+S.spot.title:'');
   else if(S.nearDoor)pr='<b>E</b> Enter '+S.nearDoor.name;
   else if(S.nearCar)pr='<b>E</b> Drive '+labels[S.nearCar.type];

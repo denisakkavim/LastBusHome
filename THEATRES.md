@@ -32,3 +32,9 @@ sh tools/shoot zeeman-bank 'room=Mathematics&at=-8.46,39,4.712,0.205&clean'
 ```
 
 The first check flood-fills the actual collision plan on a quarter-metre grid. The browser test fast travels to the pin, walks through the main door, records in MS.01, checks persistence across a save and load at MS.02, moves the boards, climbs an inner aisle and walks out. It uses an isolated test save. The camera checks reproduce fixed views independently of the campus's global coordinates.
+
+## Row four
+
+Follow the nearer central aisle from the board. A gold marker appears on the plan within twelve metres and the seat responds to **F** within 1.54 m. Choose **Sit down**, use **V** for the other view, **Q** to face the chalkboard, and **F** to look at the desk. Get up with **E** or move. Each reply is remembered, even if you visit in the opposite order. The pair of notes, the class register and the row number are fiction.
+
+Run `tools/shoot row aisle` to approach both chairs on foot, swap cameras, turn, read, stand up, save and reload. The same `aisle` argument works in the Mac self-test. Frame recipes for chrome include `aisle=third&clean`, `aisle=first&clean` and `aisle=together`.

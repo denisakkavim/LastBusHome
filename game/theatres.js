@@ -369,7 +369,7 @@ function interactions(){
   Object.assign(reel,point(one,0,.68))
   reel.actions.splice(1,0,['Slide the boards',()=>slide(one)])
   maths.spots.push({...point(two,0,.68),title:'Sliding boards',
-    text:'The person before you has left six inches of board within reach. There’s a tiny piece of yellow chalk in the runner.',
+    text:'The person before you has left six inches of board within reach. There’s a tiny piece of yellow chalk in the runner. Somebody’s drawn a little arrow up the aisle and written “Row 4”.',
     actions:[['Slide the boards',()=>slide(two)],['Leave it']]})
   maths.spots.push({...point(door(two,-1),-.59,.965),radius:.892,title:'MS.02',
     get text(){return taken()?'Two rectangles of sticky foam. You can just about pick out the unfaded square between them.':'A small white square, blue lettering. The bottom corner lifts when you brush past it.'},

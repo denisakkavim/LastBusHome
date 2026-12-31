@@ -54,6 +54,7 @@ const activities={
     cart:fields({},{veg:item,dry:item,chill:item})},{tracking:bool,answer:either,mugs:bool}),
   postscript:fields({source:small,start:range(0,30),keys:bool,sent:bool}),
   nightlight:fields({drink:one('tea','coffee'),step:int(1,3)},{recorded:bool}),
+  arden:fields({},{order:bool,amended:bool,tea:bool,alarm:one('06.53')}),relief:phase,
   aisle:fields({},{one:bit,two:bit}),
   vialli:check(fields({orders:count,shared:count},{ticket:small,ready:elapsed,box:small}),
     j=>j.shared<=j.orders&&('ticket' in j)===('ready' in j)&&(!('box' in j)||!('ticket' in j))),

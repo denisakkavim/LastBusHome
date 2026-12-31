@@ -51,7 +51,7 @@ function paint(v){
   const k=min(devicePixelRatio||1,2),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k)
   if(w!==plane.width||h!==plane.height){plane.width=w;plane.height=h;ctx.setTransform(k,0,0,k,0,0)}
   ctx.clearRect(0,0,innerWidth,innerHeight);S.markerCount=0;
-  if(S.episode||S.menu||S.panel||S.portrait||S.photo||S.$('hud').hidden)return;
+  if(S.aisle?.active||S.episode||S.menu||S.panel||S.portrait||S.photo||S.$('hud').hidden)return;
   const a=S.room,list=[];
   function point(p,y,door,name,done=false){
     const d=world.dist(p,v);if(d>(a?32:56)||d<1.12)return;
@@ -70,7 +70,7 @@ function paint(v){
       point(rooms.worldPoint(a,m.x,m.z),a.floor(m.x,m.z)+2.04,true,m.name||'Exit');
     const here=rooms.local(a,S.p);
     for(let spot of a.spots){
-      if(spot.radius&&world.dist(here,spot)>=spot.radius)continue;
+      if(spot.radius&&world.dist(here,spot)>=(spot.visibleRadius??spot.radius))continue;
       point(rooms.worldPoint(a,spot.x,spot.z),a.floor(spot.x,spot.z)+1.57,false,spot.title,S.finds?.includes(a.name+'/'+spot.title))
     }
   }

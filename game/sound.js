@@ -467,6 +467,18 @@ function update(dt){
   if(!ride)steps(a,inside,zone,r)
 }
 S.audio={unlock,update,start,snippet,pulse,
+  // Student radio desk. A generated mono take uses the same master level,
+  // mute, limiter and audio clock as the street. The desk owns transport.
+  listen(samples,rate){
+    if(!ac||!samples.length)return;
+    wake();level();
+    const take=ac.createBuffer(1,samples.length,rate);
+    take.getChannelData(0).set(samples);
+    const source=ac.createBufferSource(),t=ac.currentTime;
+    source.buffer=take;source.connect(out);source.start(t);
+    source.onended=()=>source.disconnect();
+    return {elapsed:()=>ac.currentTime-t,stop:()=>source.stop()}
+  },
   horn(){pulse(371,366,.31,.11,'sawtooth');pulse(477,472,.33,.082,'triangle')},
   bump(){pulse(429,1,.33,.56,'noise');pulse(93,31,.311,.24,'triangle')},
   pause(){if(ac){level();change(street.gain,.13)}},

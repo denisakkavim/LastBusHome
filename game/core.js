@@ -75,8 +75,15 @@ function board(stop,dest){
 // The platform normal points into the road. Look along the kerb to leave
 // the camera clear of the shelter, the bus and the cycle racks behind Jo.
 function stopView(o){
-  if(o.name==='University Interchange')return sin(o.yaw)<0?PI-.106:.75;
-  if(o.name==='Cannon Park')return sin(o.yaw)<0?.89:.1;
+  const west=sin(o.yaw)<0;
+  if(o.name==='University Interchange')return west?.26:.42;
+  if(o.name==='Cannon Park')return west?.89:.1;
+  if(o.name==='Westwood')return -.13;
+  if(o.name==='Pool Meadow')return -.79;
+  if(o.name==='Railway Station'&&!west)return -2.68;
+  // At these two stops look across the road when the bus has moved on.
+  if(o.name==='Gibbet Hill')return west?1.19:bus.cars.some(c=>dist(c,o)<10)?-.25:.74;
+  if(o.name==='University House')return !west&&bus.cars.some(c=>dist(c,o)<10)?1.78:2.34;
   // On the return kerb the shop awnings can overhang most of the pavement.
   return o.yaw+(o.shelter?Math.sign(o.shelter.dx)*1.04:-1.38)
 }
@@ -95,7 +102,7 @@ function arrive(){
   S.yaw=p.yaw;S.first=!!S.walkView;S.pitch=S.first?-.045:-.13;lastRoute=-1;say(c.stopName)
 }
 function warp(o,yaw=PI){
-  window.pond?.reset(S);
+  S.aisle?.stand();window.pond?.reset(S);
   S.hire?.reset();S.p.onBridge=false;
   rooms.reset(S);
   if(S.passenger){Object.assign(S.passenger,{boarded:false,waiting:false,target:null,interior:false});S.passenger=null}
@@ -144,7 +151,7 @@ function use(){
 }
 function key(e){
   if(S.menu||e.metaKey||e.altKey||e.ctrlKey)return;
-  if(S.darkroom?.key(e)||S.after?.key(e)||S.cab?.key(e)||S.orders?.key(e)||S.nightlight?.key(e)||S.activities?.key(e))return;
+  if(S.aisle?.key(e)||S.darkroom?.key(e)||S.after?.key(e)||S.cab?.key(e)||S.orders?.key(e)||S.nightlight?.key(e)||S.activities?.key(e))return;
   if(e.target?.tagName==='INPUT'&&e.code!=='Escape')return;
   if(S.panel&&e.code!=='Escape'){
     if(!e.repeat&&/^Digit[1-9]$/.test(e.code))document.querySelectorAll('#sheet button')[+e.key-1]?.click();
@@ -353,7 +360,7 @@ function camera(){
     }
     v.lights=lights.sort((a,b)=>d(a)-d(b)).slice(0,12)
   }
-  rooms.view(S,v);
+  S.aisle?.view(v);rooms.view(S,v);
   if(S.menu)return S.title.view(v);
   S.after?.view(v);S.darkroom?.view(v);
   return S.portrait?Object.assign(v,S.portrait):v
@@ -377,7 +384,7 @@ function render(){
   bus.draw(S.ctx);cast.draw(S.ctx);S.hire?.draw(S.ctx);life.draw(S);window.leam?.draw(S);window.pond?.draw(S);window.primrose?.draw(S);atlas.cannon?.draw?.(S);window.piazza?.draw(S);S.after?.draw();
   S.story?.draw();county.trains(S);window.details?.tick(S.hour)
   }
-  if(!S.menu&&a===p&&!S.portrait&&!S.first&&dist(p,v)>(S.room ? .275 : .52))cast.person(p,0);
+  if(!S.menu&&a===p&&!S.portrait&&!S.aisle?.active&&!S.first&&dist(p,v)>(S.room ? .275 : .52))cast.person(p,0);
   rooms.actors(S);if(!S.episode){S.orders?.draw();S.nightlight?.draw()}window.kenilworth?.hands(S);
   S.stats=renderer.frame(v,groups,G.end());
   if(!S.menu){S.ui.paint();S.markers.paint(v);if(S.episode)S.after.paint();else {S.orders?.paint();S.nightlight?.paint();S.cab?.paint()}S.darkroom?.paint()}S.frames++

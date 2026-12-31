@@ -3,6 +3,7 @@
 'use strict'
 const S=game,cross=S.query.has('seedJourney')||S.query.has('resumeJourney');
 const id='millweir:lastbus:3'+(cross?':checks:restart':S.test?':checks:'+location.search:'');
+const testReadOnly=S.test&&!cross&&!['vault','save','journey','houseCheck','cabDesk','theatres','concourse','aisle'].some(k=>S.query.has(k));
 const opts=['volume','detail','limit','sensitivity','adaptive'];
 S.options=()=>{try{localStorage.setItem(id+':options',JSON.stringify(Object.fromEntries(opts.map(k=>[k,S[k]]))))}catch{}};
 S.readOptions=()=>{
@@ -73,12 +74,12 @@ function snapshot(){
   return data
 }
 function save(){
-  if(S.menu||S.episode||disabled||S.test&&!S.query.has('vault')&&!S.query.has('save')&&!S.query.has('journey')&&!S.query.has('houseCheck')&&!S.query.has('cabDesk')&&!S.query.has('theatres')&&!S.query.has('concourse')&&!cross)return false;
+  if(S.menu||S.episode||disabled||testReadOnly)return false;
   try{localStorage.setItem(id,JSON.stringify(snapshot()));S.options();last=S.time;return true}
   catch{disabled=true;S.say('Local storage unavailable. This session won’t be saved.',6);return false}
 }
 function load(){
-  if(S.test&&!S.query.has('vault')&&!S.query.has('save')&&!S.query.has('journey')&&!S.query.has('houseCheck')&&!S.query.has('cabDesk')&&!S.query.has('theatres')&&!S.query.has('concourse')&&!cross)return;
+  if(testReadOnly)return;
   if((cross||S.query.has('journey')||S.query.has('vault'))&&!S.frames)return;
   const data=S.readSave();if(!data)return;
   for(let k of keys)if(k in data)S[k]=data[k];

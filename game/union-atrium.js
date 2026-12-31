@@ -174,14 +174,17 @@ function lift(){
     C(18.671,y+1.082,20.926,.102,.065,.102,li,'lamp',0,H)
   }
 }
-function desk(x,z,i){
+function bench(s){
+  B(0,.44,s*.803,2.713,.098,.409,oak,'wood')
+  for(let e of sides)B(e*1.035,.244,s*.815,.127,.44,.353,steel)
+}
+function desk(x,z,i,radio=false){
   T(x,GROUND,z)
   shade(0,.009,0,3.755,2.64)
   for(let s of sides){
     B(s*1.022,.35,0,.097,.697,1.081,steel,'metal')
     B(s*1.022,.045,0,.116,.091,1.966,steel,'metal')
-    B(0,.44,s*.803,2.713,.098,.409,oak,'wood')
-    for(let e of sides)B(e*1.035,.244,s*.815,.127,.44,.353,steel)
+    if(!radio||s<0)bench(s)
   }
   B(0,.728,0,2.76,.09,.811,oak,'wood')
   for(let j=0;j<3;j++)B(.27+j*.026,.776+j*.005,.054,.259,.005,.315,[cloud,brass,chalk][j],'',.14-.09*j)
@@ -256,7 +259,7 @@ function lunch(){
 }
 function leaflets(){
   for(let [x,z,a] of [[22.306,6.181,PI],[22.306,11.181,PI]]){
-    T(x,0,z,a);desk(0,0,7);P()
+    T(x,0,z,a);desk(0,0,7,z===6.181);P()
   }
   const notices=[['RaW 1251 AM','TRAINING  /  10 OCT',0x133253],['THE BOAR','NEWS MEETING',wine],['WARWICK TV','CREW CALL',purple]]
   T(25.801,0,7.224,-H)
@@ -345,6 +348,8 @@ U.add('atrium',({block,wall,spot,zone,lamp,stair,draw,animate})=>{
   zone(0,-14,17.5,24,8.99,'The Atrium','hall')
   for(let p of [[7.2,5.7,9.6,1.63],[14,6.648,16,1.81],[21.522,3.268,7.44,1.24],[-5.4,3.2,18.26,1.36],[-17,7.364,17.641,1.457],[3.817,3.16,16.583,1.29],[20.886,7.451,8.114,1.187],[-6,7.3,15,1.13]])lamp(...p)
   animate(t=>{
+    // Leave standing room at the RaW table when Ruth is covering it.
+    if(!window.game?.postscript?.staffed()){T(22.306,GROUND,6.181);bench(-1);P()}
     const hr=window.game?.hour??13
     if(hr<7||hr>23)return
     function person(x,z,l,a,k){

@@ -16,6 +16,8 @@ Try **M**, then **/**, type a destination and press **Return**. Choose a route, 
 
 At Warwick, search for **Students’ Union** for the Atrium, **Curiositea** for the café, or **The Dirty Duck** for the Whitefields steps. Inside the Union, **E** away from an object gives directions back out. The two staircases lead to different places. Try the 11 to Cannon Park with a shopping list from **B**.
 
+Search for **Maths Pond** and walk towards the water until the jump prompt appears. Hold **W** and tap **Space**, wade with **WASD** or climb out with **E**. A save in the water puts you back on the bank. At **Zeeman** you can take a seat in either lecture theatre. Try the fourth row.
+
 **Journey files** in Settings lets you move a save from the browser to the app or to a different computer. Photos and device preferences stay behind.
 
 | Keys | In the world |

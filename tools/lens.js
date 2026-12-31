@@ -523,7 +523,7 @@ if(game.query.has('cabDesk')){
 }
 // Start from fast travel. All motion after arrival uses ordinary walking,
 // including both doors and the stairs. Test saves are URL-isolated.
-if(game.query.has('theatres')){
+if(game.query.has('theatres')||game.query.has('aisle')){
   const capture=runTests
   window.runTests=()=>{
     const S=game,g=rooms.gates.find(g=>g.name==='Mathematics'),a=g.room,passed=[]
@@ -568,6 +568,47 @@ if(game.query.has('theatres')){
       walk(0,28);walk(-7.56,30.37)
     }
     S.fastTravel(g.pin);tick();entrance()
+    if(S.query.has('aisle')){
+      const stop=S.query.get('aisle')
+      delete S.jobs.aisle
+      function finish(){frame();capture();document.body.dataset.result=passed.join(' / ')}
+      function row(w,r){
+        const b=-w.angle*.35
+        const p=rooms.worldPoint(w,r*Math.sin(b),r*Math.cos(b)-15)
+        walk(p.x,p.z)
+      }
+      function visit(w,n){
+        const clear=rooms.worldPoint(w,0,3.44)
+        walk(clear.x,clear.z);row(w,18.7);row(w,22.55);frame()
+        const before={...S.p},first=S.first
+        inspect(w.name+' · The aisle seat',1)
+        check(S.aisle?.active&&S.first===first,'Sit '+w.name)
+        if(stop==='third')return true
+        tap('KeyV');tick();frame()
+        check(S.first!==first&&S.aisle.active,'Switch seated camera')
+        if(stop==='first')return true
+        const y=S.yaw;S.yaw+=2.1;frame()
+        check(S.yaw-y<1.39&&S.yaw-y>1.3,'Turn in chair')
+        tap('KeyQ');tap('KeyF')
+        check(S.panel==='chapter','Read paper')
+        if(stop==='note')return true
+        tap('Digit'+n);check(S.panel==='chapter','Reply')
+        if(stop==='together'&&n===2)return true
+        tap('Digit1');tap('KeyE');tick();frame()
+        check(!S.aisle.active&&!S.panel&&S.first!==first&&world.dist(S.p,before)<.08,'Back in aisle')
+        row(w,18.7);walk(clear.x,clear.z)
+        return false
+      }
+      walk(0,10.64);walk(-5.53,10.53);walk(-5.88,11.64);walk(-5.44,13.16);walk(-7.81,17.56)
+      if(visit(a.theatres[0],1))return finish()
+      walk(-7.81,17.56);walk(-5.44,13.16);walk(-5.88,11.64);walk(-5.53,10.53);walk(0,10.64);approach()
+      walk(-9.09,29.98);walk(-9.01,31.77);walk(-7.89,33.4);walk(-7.89,39)
+      if(visit(a.theatres[1],2))return finish()
+      const replies=S.readSave()?.jobs.aisle
+      check(replies?.one===0&&replies.two===1,'Saved both answers')
+      S.load();tick();check(!S.room&&!S.aisle.active&&S.jobs.aisle.two===1,'Reload outside')
+      return finish()
+    }
     walk(0,10.64);walk(-5.53,10.53);walk(-5.88,11.64);walk(-5.44,13.16);walk(-7.81,17.56)
     inspect('The squeaky board',1)
     check(S.jobs.campus?.includes('Mathematics'),'Campus reel')
@@ -1069,4 +1110,178 @@ if(game.query.has('vault')){
       document.body.dataset.result=passed.join(' → ')
     }catch(e){window.onerror(e.message,'Journey file',0,0,e)}
   }
+}
+
+// Seven seconds · drive the menu and the nine scenes, then walk back to
+// the table with a cut. Never write a story stage, choice or coordinate.
+// The Mac app uses a disposable data store for the compound query.
+// check-postscript.js also quits Chrome and opens Continue on the same save.
+if(game.test&&game.query.has('seven')&&(game.query.has('seedJourney')||game.query.has('resumeJourney')))window.runTests=()=>{
+ const S=game,g=unionInterior.room,route=S.query.get('path'),stopAt=S.query.get('stop')
+ const $=s=>document.querySelector(s),act='#sheet .actions button',state=()=>S.jobs.postscript
+ const report={n:0,route}
+ function check(ok,msg){
+   if(!ok)throw Error(msg+' '+S.panel+' '+S.spot?.title+' '+JSON.stringify(rooms.local(g,S.p)))
+   report.n++
+ }
+ function step(n=1){for(let i=0;i<n&&!S.panel;i++)S.update(1/60)}
+ function send(type,code){document.dispatchEvent(new KeyboardEvent(type,{code,bubbles:true,key:code.at(-1)}))}
+ function key(code,n){send('keydown',code);step(n);send('keyup',code)}
+ function click(name,selector=act){
+   const b=[...document.querySelectorAll(selector)].find(b=>b.textContent.trim().startsWith(name))
+   check(b,'Button '+name)
+   b.click();step(2)
+ }
+ function shot(stage){
+   S.render();check(!S.renderer.gl.getError()&&S.stats.parts>1000,'Render '+stage)
+   report.stage=stage
+   return stage===stopAt
+ }
+ function turn(angle){
+   for(let i=0;i<7;i++){
+     const d=Math.atan2(Math.sin(angle-S.yaw),Math.cos(angle-S.yaw))
+     if(Math.abs(d)<.002)break
+     $('#screen').dispatchEvent(new PointerEvent('pointermove',{movementX:Math.round(d/.00345)}))
+   }
+ }
+ function walk(...legs){
+   send('keydown','ShiftLeft');send('keydown','KeyW')
+   for(const [x,z] of legs){
+     let n=0
+     for(;;){
+       const q=rooms.local(g,S.p),dx=x-q.x,dz=q.z-z
+       if(Math.hypot(dx,dz)<.118)break
+       if(S.room!==g||S.panel||++n>520)throw Error('Failed walk to '+x+','+z+' from '+q.x+','+q.z)
+       turn(g.yaw+Math.atan2(dx,dz));step()
+     }
+     check(S.room===g,'Inside SU')
+   }
+   send('keyup','KeyW');send('keyup','ShiftLeft');step(6)
+ }
+ function seven(){
+   function portable(){
+     const v=S.vault.check,t=v.read(v.encode(S.journeyStore.current())).jobs.postscript
+     check(['start','source','keys','sent'].every(k=>t[k]===state()[k]),'Portable save')
+   }
+   check(S.menu,'Title')
+   const fresh=S.query.has('seedJourney')
+   click(fresh?'New game':'Continue','#openingList button')
+   if(fresh&&S.menu)click('Replace save','#openingList button')
+   if(!fresh){
+     check(S.stage===9&&S.journal.length===9&&state().sent,'Ending saved')
+     check(S.free===(route==='pixo'),'Free roam saved')
+     check(state().source===(route==='mug'?1:2),'Source saved')
+     check(state().keys===(route!=='mug'),'Keys saved')
+     check(!S.room&&S.nearDoor?.room===g,'Outside the Union')
+     key('KeyJ');click('Seven seconds')
+     check($('#sheet').textContent.includes(route==='pause'?'key in the door':route==='mug'?'lift went ding':'corridor'),'Saved message')
+     click('Play Immy');check($('#sheet canvas'),'Reopen Immy recording')
+     click('Play your reply');check($('#sheet canvas'),'Reopen Jo recording')
+     if(shot('reply'))return
+     key('Escape')
+     check(!S.panel&&!S.portrait,'Close postscript')
+     key('KeyJ');click('5   /   Outside broadcast','.journalRows button')
+     click('Use in edit')
+     check(S.mix.length===1&&S.journal[S.mix[0]].clip==='bus','Keep the Piazza in the public edit')
+     click('Play the edit')
+     check(!S.panel&&S.journal.length===9,'Original edit remains playable')
+     return
+   }
+   check(unionInterior.floors[0].spots.some(o=>o.title==='The RaW sign-up sheet'&&!o.actions.some(([label])=>label==='Talk to Ruth')),'Sign-up before broadcast')
+   key('KeyJ');check(!$('#sheet').textContent.includes('Seven seconds'),'Locked before broadcast')
+   key('Escape')
+   for(let stage=0;stage<9;stage++){
+     const dest=S.story.dest()
+     key('KeyM');click('Story','#shortcuts button')
+     check($('#pin h2').textContent===dest.name,'Stage '+stage+' shortcut')
+     key('KeyF');step(2)
+     check(!S.panel&&!S.room&&S.story.here(),'Reach '+dest.name)
+     if(S.canRecord)key('Space',125);else key('KeyF')
+     check(S.panel==='chapter','Scene '+stage)
+     const second=route==='pixo'||(route==='pause'&&stage===1)
+     if(second&&document.querySelectorAll(act).length>1)key('ArrowDown')
+     key('Enter');step(2)
+     check(S.stage===stage+1&&S.journal.at(-1).name===dest.name,'Log chapter '+stage)
+   }
+   check(S.panel==='final'&&S.journal.length===9,'Complete Side B')
+   if(route==='pixo'){
+     click('Keep exploring');key('KeyJ')
+     check(S.free,'Free roam after Side B')
+   }
+   click('Seven seconds')
+   check($('#sheet').textContent.includes(S.choices.mop?'postcode':'Mop expenses'),'Opening callback')
+   click('Fast travel')
+   check(S.nearDoor?.room===g,'Travel to Union')
+   const first=S.first
+   key('KeyW',48);walk([14,4],[19,4],[20.38,7.12])
+   turn(g.yaw+1.08)
+   check(S.spot?.title==='Ruth  /  RaW 1251 AM','Desk cue')
+   if(shot('desk'))return
+   key('KeyF');click('Read the rota')
+   check($('#sheet').textContent.includes('cereal, yes'),'Original rota preserved')
+   key('Escape');key('KeyF');click('Talk to Ruth')
+   check(S.panel==='chapter'&&S.portrait,'Ruth portrait')
+   check($('#sheet').textContent.includes(route==='mug'?'mug':route==='pixo'?'car':'bell'),'Heard chosen ending')
+   if(shot('ruth'))return
+   click('Play Immy');check($('#sheet canvas'),'Immy recording')
+   if(shot('message'))return
+   click('Make a private')
+   check(!state().sent&&!state().source,'Reply started')
+   portable()
+   walk([19,7.12],[19,18.5],[20,19.95])
+   check(S.spot?.title==='Atrium lift','Reach lift')
+   key('KeyF')
+   if(route==='mug')click('Record the lift')
+   else{
+     click('First floor')
+     walk([4.53,18.55]);check(g.deck===1&&S.spot?.title==='The landing','Gallery')
+     key('KeyF');click('Record the gallery')
+   }
+   const canvas=$('#sheet canvas'),value=()=>Number(canvas.getAttribute('aria-valuenow'))
+   check(canvas&&value()===0,'First cut')
+   key('ArrowRight');check(value()===1,'Move cut with keyboard')
+   key('End');check(value()===30,'End stop')
+   key('Home');check(value()===0,'First stop')
+   const rect=canvas.getBoundingClientRect()
+   canvas.dispatchEvent(new PointerEvent('pointerdown',{clientX:rect.left+.55*rect.width}))
+   check(value()>=19&&value()<=21,'Choose start with pointer')
+   key('Space');key('Space')
+   if(shot('editor'))return
+   if(route==='mug')key('Home')
+   if(route==='pause'){
+     document.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowLeft',shiftKey:true,bubbles:true}))
+     check(value()>=14&&value()<=16,'Trim a partial key jangle')
+   }
+   click('Keep these')
+   check(state().keys===(route!=='mug')&&!state().sent,'Take saved')
+   portable()
+   if(route!=='mug'){
+     key('KeyV')
+     walk([12.5,18.5],[12.5,5.23],[19,5.23])
+     check(g.deck===0,'Return by the public stairs')
+   }
+   else walk([19,18.5])
+   walk([19,7.12],[20.38,7.12])
+   key('KeyF');click('Show Ruth')
+   check($('#sheet canvas')&&S.portrait,'Final listen')
+   check($('#sheet').textContent.includes(S.choices.title?'Bills Extra':'Last Bus Home'),'Programme title')
+   check($('#sheet').textContent.includes(route==='pause'?'headphones giving up':route==='mug'?'managed to keep':'familiar rattle'),'Cut determines line')
+   if(shot('review'))return
+   click('Change the cut');check($('#sheet canvas'),'Reopen editor')
+   key('Escape');check(!S.panel&&!S.portrait&&!state().sent,'Esc leaves take intact')
+   key('KeyF');click('Show Ruth');click('Reply to Immy')
+   check(state().sent&&S.journal.length===9,'Reply sent privately')
+   if(shot('sent'))return
+   click('Keep both');click('Play your reply');key('Escape')
+   check(S.free===(route==='pixo'),'Keep story mode')
+   check(S.first===(route==='mug'?first:!first),'Camera preserved')
+   check(S.save(),'Save on the ground floor')
+   portable();shot('finished')
+ }
+ try{
+   seven()
+   document.body.dataset.check=JSON.stringify({...S.stats,error:S.renderer.gl.getError(),frame:S.frames})
+   document.body.dataset.result=JSON.stringify(report)
+   document.body.dataset.postscript=encodeURIComponent(JSON.stringify(report))
+ }catch(e){window.onerror(e.message,'Seven seconds',0,0,e)}
 }

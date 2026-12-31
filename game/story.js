@@ -101,7 +101,7 @@ function resume(){
   S.free=false;S.navigate(place(S.jobs.run)||dest());S.save?.()
 }
 function free(){
-  S.free=true;S.navigate(place(S.jobs.run)||null);S.say('Free roam  ·  Press J to return to the story');S.save?.()
+  S.free=true;S.navigate(place(S.jobs.run)||null);S.say(S.stage<story.length?'Free roam  ·  Press J to return to the story':'Free roam  ·  J for the tape library');S.save?.()
 }
 function interaction(){
   if(S.car||S.passenger||S.hire?.riding)return;
@@ -118,8 +118,8 @@ function interaction(){
         S.audio?.click();S.stage++;S.recorded=false;S.take=0;
         S.navigate(dest());S.save?.();
         if(!current()){
-          S.ui.card('final',credits,'End of side B',body('Jo, Immy, Dev and Ruth will be at the usual places. There are still streets to explore, a late shift to do and a whole lot of tape to listen to.'),
-            [['Play the edit',play],['Keep exploring',free]])
+          S.ui.card('final',credits,'End of side B',body('The broadcast is over. Your recordings are in the field book. There’s still a shift to do, if you fancy it.'),
+            [['Play the edit',play],['Keep exploring',free],...(S.postscript?.entry()||[])])
         }else S.say('Side '+(S.stage<5?'A':'B')+'  /  '+current().title+'<br>'+current().task,4)
       }])
     );S.render();return
@@ -144,7 +144,9 @@ function interaction(){
 }
 function play(){
   const selections=(S.mix||[]).map(i=>S.journal[i]?.clip).filter(Boolean);
-  let list=[...(selections.length?selections:takes().slice(0,3).map(r=>r.clip)),'bus',S.choices.ending?'car':alt()?'bell':'mug'];
+  const list=selections.length?selections:takes().slice(0,3).map(r=>r.clip);
+  if(!list.includes('bus'))list.push('bus');
+  list.push(S.choices.ending?'car':alt()?'bell':'mug');
   list.forEach((v,i)=>setTimeout(()=>S.audio?.snippet(v),i*1450));
   S.say('On air   /   '+(S.choices.title?'Bills Extra':'Last Bus Home'),9)
 }
@@ -157,7 +159,7 @@ function journal(){
   const actions=[['Close'],['Map',S.ui.map],['Find the Pixo',()=>S.navigate(world.parked[0])]];
   if(scene)actions.push(['Follow story',resume],['Free roam',free]);
   else if(S.stage<story.length)actions.push(['Resume story',resume]);
-  else actions.push(['Play the edit',play]);
+  else actions.push(['Play the edit',play],...(S.postscript?.entry()||[]));
   S.ui.card('journal','JO’S FIELD BOOK   /   OCTOBER 2018',scene?.title||'Tape library',content,actions);
   for(let [i,r] of S.journal.entries()){
     let row=document.createElement('button');row.textContent=((S.mix||[]).includes(i)?'★ ':'')+(i+1)+'   /   '+r.title+'    ·    '+r.name;

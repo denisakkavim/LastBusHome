@@ -76,7 +76,7 @@ function pupil(p,time,d2,ask){
       const lid=abs(t%5-1.8)<.065?.16:1
       E(.036*side,.002,-.103,.031,.013*lid,.012,white)
       E(.036*side,.002,-.109,.015,.013*lid,.007,ink)
-      if(style===6||style===2){
+      if(!p.jo&&(style===6||style===2)){
         const x=.042*side
         B(x,.023,-.119,.076,.006,.005,ink)
         B(x,-.019,-.119,.076,.005,.005,ink)
@@ -87,13 +87,14 @@ function pupil(p,time,d2,ask){
       E(.038*side,.022,-.107,.038,.008,.017,hair)
     }
     E(0,-.065,-.111,.042,.006,.009,0x603632)
-    if(style===6||style===2)B(0,.013,-.12,.023,.006,.007,ink)
+    if(!p.jo&&(style===6||style===2))B(0,.013,-.12,.023,.006,.007,ink)
     if(style===6)E(0,-.099,-.077,.109,.06,.078,hair,cloth)
   }else E(0,0,-.007,.195,.26,.232,skin,flesh)
   if(near)G.fringe(0,0,0,1.04,1,1.04,hair,cloth)
   else E(0,.057,.037,.226,.213,.219,hair,cloth)
   if(!close)for(let k of [-1,1])E(k*.036,0,-.108,.029,.017,.013,ink)
-  if(style===2)G.woolHat(0,0,0,1,1,1,accent,'wool')
+  if(style===2&&!p.jo)G.woolHat(0,0,0,1,1,1,accent,'wool')
+  if(p.jo){G.ribKnit(0,0,0,.98,1,1,accent,'wool');E(.006,.17,.033,.083,.074,.09,accent,'wool')}
   if(style===3||style===5)E(0,-.078,.094,.228,.306,.142,hair,cloth)
   if(style===7)E(0,.102,.106,.135,.127,.123,hair,cloth)
   if(style===1||style===4)E(0,.064,.03,.245,.218,.243,hair,cloth)
@@ -175,5 +176,13 @@ function render(time){
   }
 }
 const doors=m.animate
-m.animate=time=>{doors(time);render(time)}
+m.animate=time=>{
+  doors(time);render(time)
+  const S=window.game
+  if(S?.aisle?.active&&!S.first){
+    const chair=S.aisle.seat
+    pupil({chair,top:0x205c68,hair:0x30201c,skin:0xb87855,accent:0xca4b23,
+      style:2,study:.64,phase:2,h:1,light:false,jo:true},time,0,0)
+  }
+}
 })()
