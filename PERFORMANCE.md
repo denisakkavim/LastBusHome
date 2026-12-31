@@ -1,5 +1,17 @@
 # A real-time walk
 
+## 31 December 2026 · First-frame storage
+
+Ray · 02:05 GMT · M3, headless Chrome 159 via ANGLE Metal, working tree after 5e3fd52. `node tools/benchmark.js storage` loaded a fresh page for each preset at 1,512 × 839 CSS pixels and pixel ratio 2. I counted the nominal size of live WebGL resources on the first gameplay frame on the Parade. All figures are in MiB. The renderbuffer column covers the multisampled colour and depth attachments. Vertex buffers include the changing instances and the reusable meshes.
+
+| Preset | Raster | Textures | Renderbuffers | Vertex | Index | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| Economy | 1,210 × 671 | 53.14 | 0.00 | 5.30 | 0.38 | 58.82 |
+| Balanced | 1,693 × 940 | 67.02 | 21.25 | 5.80 | 0.38 | 94.44 |
+| Fine | 2,495 × 1,384 | 97.80 | 92.21 | 6.05 | 0.38 | 196.44 |
+
+The test page watches the renderer create, replace and delete storage. It queries buffer sizes and renderbuffer samples, counts each texture once and includes mip levels. The method assigns three bytes per depth sample, four per RGBA8 value and one per R8 value. An independent tally from the allocation arguments agreed in all three presets. In a separate lettering stress test, filling the second bank increased the texture count by one and added 42.66 MiB as expected. Neither test measures resident GPU memory. Driver padding, copies, compression, the browser canvas, compiled programs, DOM and JavaScript allocations all fall outside these numbers. The storage test makes synchronous queries and cannot measure game speed.
+
 ## 31 December 2026 · Evening light on the three towns
 
 Ray · 02:00 GMT · Working tree after 40c52f6, M3, headless Chrome 159 via ANGLE Metal. I repeated the test after Sol spotted an error in the first prototype's reflection flag and Will corrected it. Only the corrected results appear below.
@@ -211,6 +223,7 @@ node tools/benchmark.js vialli
 node tools/benchmark.js letters
 node tools/benchmark.js arts
 node tools/benchmark.js broadgate
+node tools/benchmark.js storage
 ```
 
 Each command launches its own offline headless browser with an isolated project profile. The script writes the instrumented page, profile and raw JSON in the ignored .work directory. It exits its own browser after the trial. The archive holds the original samples, which remain unchanged on reruns. For a different question, `tools/shoot bench 'bench=48'` times a synchronous render loop with a forced one-pixel readback.

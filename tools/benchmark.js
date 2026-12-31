@@ -10,7 +10,7 @@ const exe='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const stem='LBH_TRACK';
 const presets=['Economy','Balanced','Fine'];
 const mode=process.argv[2]||'parade';
-const modes=['parade','wet','campus','drive','tour','memory','union','gallery','mall','vialli','letters','arts','broadgate'];
+const modes=['parade','wet','campus','drive','tour','memory','union','gallery','mall','vialli','letters','arts','broadgate','storage'];
 if(!modes.includes(mode))throw Error('Choose one of '+modes.join(', ')+'.');
 const single=mode==='tour'||mode==='memory'||mode==='letters';
 fs.mkdirSync(work,{recursive:true});
@@ -18,13 +18,26 @@ fs.mkdirSync(work,{recursive:true});
 function measure(){
   const S=game, q=S.query, level=Number(q.get('preset')), mode=q.get('walk');
   const send=data=>console.info('LBH_TRACK'+JSON.stringify(data)+'END_TRACK');
+  function advance(){
+    if(level<2&&mode!=='tour'){
+      const u=new URL(location.href);u.searchParams.set('preset',level+1);location.replace(u)
+    }
+  }
   window.addEventListener('error',e=>send({failure:e.message}));
   S.title.open=()=>{}; S.save=()=>false; S.load=()=>{}; S.autosave=()=>{}; S.detail=level;
   S.autoRain=false; S.rain=S.rainTarget=mode==='wet'?.84:.17;
   if(mode==='wet')S.hour=17.4;
-  S.start();
+  let storage;
+  try{
+    if(mode==='storage')storage=window.measureStorage(()=>S.start());
+    else S.start()
+  }catch(e){return send({failure:e.stack||e.message})}
   const gl=S.renderer.gl, ext=gl.getExtension('WEBGL_debug_renderer_info');
   const model=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
+  if(storage){
+    send({level,mode,model,pixels:[gl.drawingBufferWidth,gl.drawingBufferHeight],stats:S.stats,...storage});
+    return advance()
+  }
   if(mode==='letters'){
     try{return send({level,mode,model,...window.probeLettering(S)})}
     catch(e){return send({failure:e.stack||e.message})}
@@ -153,23 +166,21 @@ function measure(){
     Object.assign(result,{count:frames,durationMs:+elapsed.toFixed(1),fps:+(frames*1000/elapsed).toFixed(2),
       medianMs:pct(.5),p95Ms:pct(.95),worstMs:pct(1),over25:sorted.filter(t=>t>25).length,
       over40:sorted.filter(t=>t>40).length,heapEndMiB:mb(performance.memory?.usedJSHeapSize),instanceBufferEndMiB:mb(S.stats.bytes)});
-    send(result);
-    if(level<2&&mode!=='tour'){
-      const u=new URL(location.href);u.searchParams.set('preset',level+1);location.replace(u)
-    }
+    send(result);advance()
   }
   requestAnimationFrame(observe)
 }
 const page=path.join(work,'ray-track.html');
 const original=fs.readFileSync(path.join(root,'Last Bus Home.html'),'utf8');
-const extra=mode==='letters'?'<script src="tools/atlas-probe.js"></script>':'';
+const probe={letters:'atlas',storage:'storage'}[mode];
+const extra=probe?'<script src="tools/'+probe+'-probe.js"></script>':'';
 const html=original.replace('<head>','<head><base href="../">')
   .replace("<script>try{game.start()}catch(e){window.onerror(e.message,'Startup',0,0,e)}</script>",()=>extra+'<script>('+measure.toString()+')()</script>');
 if(!html.includes('LBH_TRACK'))throw Error('Launcher changed. Check insertion point.');
 fs.writeFileSync(page,html);
 const url=pathToFileURL(page);
 url.searchParams.set('walk',mode);url.searchParams.set('preset',single?1:0);
-if(mode==='memory'||mode==='letters')url.searchParams.set('test',mode);
+if(mode==='memory'||probe)url.searchParams.set('test',mode);
 const chrome=spawn(exe,[
   '--headless','--user-data-dir='+path.join(work,'ray-profile'),
   '--host-resolver-rules=MAP * ~NOTFOUND','--disable-background-networking','--disable-component-update',
@@ -188,7 +199,8 @@ function done(message){
   else{
     const file=path.join(work,'ray-'+mode+'.json');
     fs.writeFileSync(file,JSON.stringify(data,null,2)+'\n');
-    console.log((mode==='memory'?'Memory samples in ':mode==='letters'?'Lettering samples in ':'Frame intervals in ')+path.relative(root,file))
+    const note={memory:'Memory samples',letters:'Lettering samples',storage:'Storage inventory'}[mode]||'Frame intervals';
+    console.log(note+' in '+path.relative(root,file))
   }
   if(chrome.exitCode===null)chrome.kill('SIGTERM')
 }
@@ -208,7 +220,7 @@ chrome.stderr.on('data',s=>{
     try{result=JSON.parse(raw)}catch{return done('Unrecognised benchmark log '+raw.slice(0,120))}
     if(result.failure)return done(result.failure);
     data.push(result);
-    const {intervals,...summary}=result;
+    const {intervals,images,...summary}=result;
     console.log(presets[result.level],JSON.stringify(summary));
     if(single||result.level===2)return done();
   }
