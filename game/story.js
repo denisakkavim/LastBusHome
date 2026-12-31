@@ -193,27 +193,72 @@ function update(dt){
 }
 // The map pin is the doorway approach. A friend waits beside it.
 function speaker(q){
+  if(S.portrait?.subject)return S.portrait.subject;
   const base={...q,yaw:q.yaw??0};
-  for(const u of [1.67,-1.67,1.12,-1.12]){
-    const o=rooms.worldPoint(base,u,0);
+  // Leave a strip of daylight between the characters and the entrance.
+  const marks=q.name==='The Piazza'?[[.6,-2.7]]:q.name==='The Library'?[[2.2,1.7]]:q.name==='Royal Leamington Spa station'?[[-1.35,1.73]]:[];
+  for(const [u,v] of [...marks,[1.67,0],[-1.67,0],[1.12,0],[-1.12,0]]){
+    const o=rooms.worldPoint(base,u,v);
     if(!world.blocked(o.x,o.z,.36)&&world.nearestRoad(o.x,o.z,false).gap>.23)return o
   }
   return q
 }
 function portrait(){
-  let q=speaker(dest()),best=atan2(S.p.x-q.x,q.z-S.p.z);
-  for(let turn of [0,.7,-.7,1.5,-1.5,2.2,-2.2,PI]){
-    let a=best+turn,x=q.x+sin(a)*2.14,z=q.z-cos(a)*2.14;
-    if(!world.blocked(x,z,.38)&&!world.blocked((x+q.x)*.5,(z+q.z)*.5,.25)){
-      return {x,z,y:world.surface(q.x,q.z)+1.51,yaw:a+PI+.282,pitch:-.135,fov:.83,facing:a}
+  const target=dest();
+  // Nobody is speaking to camera here. Look along the water from the
+  // eastern parapet of Victoria Bridge, as the bell dies away.
+  if(target.name==='River Leam')return {
+    x:target.x+.85,z:target.z,y:1.87,yaw:1.88,pitch:-.19,fov:.924,
+    lights:[[15,3.1,-3,1.31],[24,3.52,10,1.74],[18,4.16,-13,1.41]]
+  };
+  // Cut past the west tower to the real, open nave mesh. This floor is
+  // part of the exterior model. Jo stays at the threshold in simulation.
+  const nave=target.name==='Cathedral ruins'&&atlas.buildings.find(b=>b.type==='ruins');
+  const q=nave?{...rooms.worldPoint(nave,0,nave.d*.173),y:.53}:speaker(target);
+  // Angle from subject to camera, lens height, distance, vertical angle of view.
+  const shots={
+    'Royal Pump Rooms':[1.86,1.25,2.09,.859],
+    "Vialli's":[.52,.95,2.3,.93],
+    'The Library':[2.29,.82,2.54,.978],
+    "Kelsey's":[2.35,.97,2.24,.955],
+    'The Piazza':[2.21,1.25,2.19,.946],
+    'The Copper Rooms':[5.46,1.06,2.26,.975],
+    'Gourmet Food Kitchen':[3.48,1.14,2.22,.947],
+    'Cathedral ruins':[2.72,.91,2.38,.97],
+    'Royal Leamington Spa station':[.28,.99,2.2,.926]
+  };
+  const [best,height,r,fov]=shots[target.name]||[atan2(S.p.x-q.x,q.z-S.p.z),1.5,2.14,.83];
+  for(const turn of [0,.25,-.25,.68,-.68,1.5,-1.5,2.2,-2.2,PI]){
+    const a=best+turn,x=q.x+sin(a)*r,z=q.z-cos(a)*r;
+    if(!nave){
+      if(world.blocked(x,z,.26)||world.blocked((x+q.x)*.5,(z+q.z)*.5,.15))continue;
+      const inShot=o=>{
+        const dx=o.x-x,dz=o.z-z,t=dz*cos(a)-dx*sin(a);
+        return t>-.1&&t<r&&abs(dx*cos(a)+dz*sin(a))<.44
+      };
+      if(cast.people.some(inShot))continue;
+      if(S.blocked(x,z,.14,true))continue
     }
+    const floor=q.y??world.surface(q.x,q.z);
+    const camera={x,z,y:floor+height,facing:a,yaw:a+PI+Math.atan(.414*innerWidth/innerHeight*Math.tan(fov*.5)),
+      pitch:atan2(1.226-height,r),fov,subject:q};
+    if(S.hour>15.75||S.hour<8.25){
+      // Preserve background lights but avoid doubling the key with a
+      // sodium lamp just above the actor. Two low-power lamps replace it.
+      const lamp=(angle,d,y,power)=>[q.x+sin(angle)*d,floor+y,q.z-cos(angle)*d,power];
+      const dist=l=>(q.x-l[0])**2+(q.z-l[2])**2;
+      camera.lights=[lamp(a+.59,2.3,2.81,.88),lamp(a-2.01,1.6,2.28,.57),
+        ...(nave?[[q.x-2,3.07,q.z-13,1.27],[q.x+11,3.41,q.z-14,1.27]]:[]),
+        ...world.lights.filter(l=>dist(l)>100&&dist(l)<5400).sort((l,r)=>dist(l)-dist(r)).slice(0,10)]
+    }
+    return camera
   }
 }
 function draw(){
   const who=current()?.who,q=who&&speaker(dest());
   if(q&&who&&world.dist(S.focus(),q)<115){
     let yaw=S.portrait?.facing??atan2(S.p.x-q.x,q.z-S.p.z);
-    cast.person({x:q.x,z:q.z,y:world.surface(q.x,q.z),seed:castNames[who],role:who,social:true,rest:2,phase:S.time*1.14,yaw,speed:0,umbrella:S.rain>.45&&!['Immy','Dev'].includes(who)},0)
+    cast.person({x:q.x,z:q.z,y:q.y??world.surface(q.x,q.z),seed:castNames[who],role:who,social:true,rest:2,phase:S.time*1.14,yaw,speed:0,umbrella:S.rain>.45&&!['Immy','Dev'].includes(who)},0)
   }
 }
 function paint(){

@@ -71,3 +71,23 @@ The incident introduction distinguishes the evacuation and the invented cast. I 
 From New game I used M, F, Space for recording or F to talk, and Return for the first answer at each scene. I repeated with alternate answers, rain and a three-hour time advance from the Parade. Both reached stage 9. This is a fast-travel check of shots and interaction continuity. It does not exercise the long roads or verify the sound of the final edit.
 
 The daylight contact sheet shows a clear face for each speaker. The river scene looks down a street, and the cathedral scene looks over to a car park. Aim the camera to show water and stone arches. At night the first and last portraits are very dark while the pub conversation is in a pool of bright orange light. Recheck expression and room for the dialogue panel after the lighting pass.
+
+## 00:45 GMT • 0201d02 and release work in progress
+
+### A ride short enough to walk
+
+From New game use H, Return, wait 900 steps at 60 Hz, E to board. After 126 more steps the original cab appeared to catch the back of the Pixo. I sampled the separating axes of the two vehicle rectangles at every riding step. Worst gap across the valid axes was −1.28 cm on the old departure and +63.03 cm on the revised one. Those are game collision bounds. Mesh contact is untested.
+
+Both a full ride and pressing E to skip placed Jo near (−15, −41). The toast said 36 m to go. The old radar said 185 m, well beyond the marker. Extending the clear walking approach from 30 to 68 m brought the radar into agreement with the drop-off notice. Immy’s own offset accounts for a remaining metre on the marker.
+
+### A ride long enough to get dark
+
+New game, M, slash, Maths, Return, H, Return. After 900 steps use D for 255, then E. V shows the dash from the passenger seat. The booking quoted 9 min 50 s. Sampling Jo’s position every three simulated seconds placed the unskipped arrival between 720 and 723 s. The drop at (−907, −4614) was the same on skipping. The route using E to skip then W for 1,580 steps reached the E prompt to enter Maths. This is a simulation check with individual rendered views. I did not watch twelve minutes of real-time video.
+
+### Release judgement
+
+- The new two-route story check again reached stage 9 under both lights. I could now see Immy at the station and Pump Rooms, Ruth and her umbrella at the pub, the swans on the water and the arches at the cathedral. I reported a remaining overhang across the Arts Centre sign to Asa.
+- I listened to two local offline renders of a Pixo entry, start, short drive and exit in rain. Nia’s second version separates the door latch and the engine catching. This check covers generated sound in a file, without testing Mac speaker playback.
+- Highest visual risk on campus is still the middle distance. From **Maths Pond** at Balanced, Zeeman’s near façade reads as large dark bands with no vertical frame detail or identifiable sign. Walking towards it also has a trap. From M, slash, Maths Pond, Return, F, holding W takes Jo 8 m to the left rail. Try an arrival facing along the deck.
+- On the Parade, pressing E at the original spot while Rook waits opposite offers the unrelated place card with “1 places found so far.” If the goal is to cross the road, a cue to the waiting driver would be more useful.
+- These passes found no blocker to completing either story route or taking the tested cab journeys. Street-level identity remains stronger in foreground details than in distant silhouettes. The square layout is still an interpretation. I would test a reconstructed approach against the player's remembered walk before claiming a match.

@@ -93,12 +93,21 @@ function board(goal,walk=false){
 function ride(goal,walk){
   const t=board(goal,walk);
   let elapsed=0,maxHalt=0;
+  const pixo=world.parked[0],[w,l]=cast.size(t.car.type);
+  let mirror=Infinity;
   while(H.riding&&elapsed++<20*(t.seconds*2+120)){
     const prev=t.remaining;tick();
     assert(t.remaining<=prev+.001&&prev-t.remaining<1.13);
+    // On the southbound Parade the cab passes the Pixo directly after
+    // boarding. Include the extra width of the turning rear quarter.
+    if(goal===pump&&Math.abs(t.car.z-pixo.z)<2.5){
+      const half=(w*Math.abs(Math.cos(t.car.yaw))+l*Math.abs(Math.sin(t.car.yaw)))/2;
+      mirror=Math.min(mirror,Math.abs(t.car.x-pixo.x)-half-cast.size('pixo')[0]/2);
+    }
     maxHalt=Math.max(maxHalt,t.stuck);
     assert(maxHalt<45,'Stopped at '+t.car.x+', '+t.car.z);
   }
+  if(goal===pump)assert(Number.isFinite(mirror)&&mirror>.4,'Pixo mirror clearance '+mirror);
   assert(!H.trip&&S.focus()===S.p&&world.dist(S.p,goal)<t.walk+7,'Missing drop on '+t.drop.street);
   assert(!world.blocked(S.p.x,S.p.z,.3)&&!S.first);
   assert(S.goal===goal||world.dist(S.p,goal)<6);
