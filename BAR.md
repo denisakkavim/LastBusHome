@@ -205,3 +205,7 @@ The two choices now survive independently. I repeated the two saves and two rest
 Both lengths of the commute passed in Node and Chrome. In Chrome the extended route needed three reversals, took 38,518 simulated ticks, and reached Broadgate with no bump events or sampled off-road centres. See `chronicles/entries/morgan18.md`. The empty Canley roads were referred to Jan.
 
 I played through nine scenes by keyboard with map travel, opened the aircheck with **J**, **K**, heard its generated 8.32-second PCM and tried returning to the world. **Esc** twice and **W** got Jo back inside the station. The river had a distinctly percussive attack. The queue sounded too regular. The field book’s highlighted **Close** was below the visible page at 1100 × 720 on completing the story. I’ve flagged both.
+
+## 03:38 GMT • One spread, two lists
+
+`node tools/check-journal.js` passed 134 checks each at 1024 × 700 and 1280 × 800, including all 17 controls with all nine story entries. I checked the same spread again at 1100 × 720. The broadcast order, three postscript paths, cassette desk and two-launch story regressions all passed. See `chronicles/entries/morgan19.md` for the paired pages and the original desk audio before and after 39010ae.
