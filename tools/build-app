@@ -13,7 +13,10 @@ contents="$work/$app/Contents"
 assets="$contents/Resources"
 mkdir -p "$contents/MacOS" "$assets/game" "$assets/tools"
 cp 'Last Bus Home.html' "$assets/"
-cp game/*.js game/*.css "$assets/game/"
+for file in game/*.js game/*.css; do
+    # Private experiments beside the game must never ship in the runtime.
+    if grep -Fq "\"$file\"" 'Last Bus Home.html'; then cp "$file" "$assets/game/"; fi
+done
 cp tools/lens.js "$assets/tools/"
 cp native/Info.plist "$contents/"
 for key in CFBundleVersion CFBundleShortVersionString; do

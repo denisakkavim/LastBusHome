@@ -3,3 +3,11 @@
 - v0.1 — First playable. Three districts, generated streets, crowds, driving, bus rides, basic map and weather.
 - v0.4 — Revised central Leamington and campus, eight named venues, nine story scenes with choices, a field recorder, work and nightlife activities, Web Audio, saved progress and bus traffic improvements.
 - v0.7 — Searchable regional map, bus overlays and route guidance, free-roam visits, conversation camera, selectable field edit, public monuments, civic clock, new foliage and crowds, weather, shading and post-processing.
+- v0.8 — Sculpted red Nissan Pixo, unreliable ignition, working cabin and a second copy of the original street views in the visual archive.
+- v0.9 — Double-click Apple silicon app with an original icon, free mouse look, fast travel, offline integration journeys, updated street and rain materials.
+- v0.93 — Dated side episode at Sherbourne, photographic roll, station and civic interiors, bus and rail travel.
+- v0.95 — Sherbourne courts, transfers, daily life, more travel tests and an app builder that checks the next version before replacing the old one.
+- v0.96 — Minicabs, delivery work, lettings and south Leamington. Saves can recover positions whose pavements have moved.
+- v0.97 — Shared cab test on Mac and browser, improved indoor focus and short-range interactions.
+- v0.99 — Campus rebuilt against a common plan. New MS.01 and MS.02 interiors, hall courts, Library crossing, Kasbah, lake walk, cast, materials and indexed rendering.
+- 1.0 candidate — Maths Pond jumping, wading and dry-bank recovery, junction and cab fixes, clearer WMG, improved wet-weather camera, adaptive resolution and tighter control over shared runtime files.

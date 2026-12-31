@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p .work/qa
-for check in atlas atlas-world rooms theatres primrose colly buildings figures nameplates pond central north medical hallmap lakes piazza piazza-plan resolution south leam cast driving bus priority tour hire; do
+for check in atlas atlas-world rooms theatres primrose colly buildings figures lettering nameplates pond central north medical hallmap lakes piazza piazza-plan resolution south leam cast driving bus priority tour hire; do
   echo "Testing $check"
   if ! node "tools/check-$check.js" --commute --bays >".work/qa/$check.txt" 2>&1; then
     tail -50 ".work/qa/$check.txt"; exit 1
@@ -16,6 +16,7 @@ mac)
   app='Last Bus Home.app/Contents/MacOS/LastBusHome'
   codesign --verify --strict --deep 'Last Bus Home.app'
   for file in 'Last Bus Home.html' game/*.js game/*.css tools/lens.js; do
+    case "$file" in game/*) grep -Fq "\"$file\"" 'Last Bus Home.html' || continue;; esac
     cmp "$file" "Last Bus Home.app/Contents/Resources/$file" || { echo 'App differs from source. Build it again.'; exit 1; }
   done
   for test in live title seedJourney resumeJourney look pool journey interiors smoke story save audio cabDesk theatres concourse lakewalk after houseCheck rail orders photo; do

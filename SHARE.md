@@ -22,7 +22,7 @@ node tools/press.js
 tools/package
 ```
 
-The tool takes the root Markdown guides, launcher, .gitignore, game, native, tools and chronicles from `git archive` at HEAD. It checks the app signature and compares the paths and bytes of the runtime files with that snapshot. A missing, changed or extra script stops the handoff. Rebuild the app and check that the matching source is committed. The signature alone cannot establish which revision produced the native executable.
+The tool takes the root Markdown guides, campus comparison, launcher, .gitignore, game, native, tools and chronicles from `git archive` at HEAD. It checks the app signature and compares the paths and bytes of the runtime files with that snapshot. A missing, changed or extra script stops the handoff. Rebuild the app and check that the matching source is committed. The signature alone cannot establish which revision produced the native executable.
 
 Every ZIP is unpacked into a separate scratch directory inside `.work/`. Only after the extracted inventories, file checksums, executable bits and app signatures pass does the tool place the archives in `dist/`. Repeating a version refreshes that version’s outputs. The checksums are for detecting transfer errors. To compare all three downloaded archives against their list, run this in the folder that contains them, substituting the version you received.
 

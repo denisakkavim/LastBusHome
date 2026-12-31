@@ -48,15 +48,15 @@ function assemble(root,work,revision){
       (/\.(md|m|plist|js|css|html|json|png|jpe?g|wav|txt|svg)$/i.test(file)||/^tools\/[\w-]+$/.test(file))),
       'Review unexpected file before distributing: '+file)
   }
-  const runtime=new Map([...src].filter(([f])=>f===html||f===lens||f.startsWith('game/')))
+  const markup=fs.readFileSync(path.join(source,html),'utf8')
+  const refs=[...markup.matchAll(/<(?:script|link)\s+[^>]*?(?:src|href)=["']([^"']+)["']/gi)].map(m=>m[1])
+  const runtime=new Map([...src].filter(([f])=>f===html||f===lens||f.startsWith('game/')&&refs.includes(f)))
   const expected=new Map([...runtime].map(([f,sha])=>['Contents/Resources/'+f,sha]))
   for(const f of ['Info.plist','_CodeSignature/CodeResources','MacOS/LastBusHome','Resources/Bus.icns']){
     const k='Contents/'+f
     expected.set(k,signed.get(k))
   }
   match(expected,signed,'Mac app compared with '+revision.slice(0,12))
-  const markup=fs.readFileSync(path.join(source,html),'utf8')
-  const refs=[...markup.matchAll(/<(?:script|link)\s+[^>]*?(?:src|href)=["']([^"']+)["']/gi)].map(m=>m[1])
   for(const f of refs)requireOK(runtime.has(f),'Launch page requires missing file '+f)
   const unused=[...runtime.keys()].filter(f=>f!==html&&!refs.includes(f))
   if(unused.length)console.warn('Packaged support files outside direct launcher references:',unused.join(', '))
@@ -111,7 +111,7 @@ function main(){
   try{
     fs.mkdirSync(path.join(work,'source'))
     run(root,'git','archive','--format=tar','--output='+path.join(work,'source.tar'),revision,'--',
-      '.gitignore',':(top,glob)*.md',html,'game','native','tools','chronicles')
+      '.gitignore',':(top,glob)*.md',html,'CAMPUS-PLAN.html','game','native','tools','chronicles')
     run(work,'tar','-xf','source.tar','-C','source')
     assemble(root,work,revision)
   }finally{

@@ -1,0 +1,41 @@
+// Run the whole walk on one atlas. Checking buildings and rooms in separate
+// processes can miss a shop losing its name late in an exploration session.
+'use strict';
+const assert=require('node:assert/strict');
+require('./test-world');
+global.location={search:'?test'};
+require('../game/core');
+cast.init(atlas,world.nodes);
+bus.init(world.nodes,world.route);
+life.init();
+
+let signs=0;
+function check(where,draw){
+  G.begin();draw();
+  const {sign}=G.end();
+  if(!sign)return;
+  for(let i=15;i<sign.length;i+=16){
+    // G.sign records a plain panel if it cannot allocate a lettering slot.
+    const packed=sign[i],index=Math.floor(packed/32);
+    assert.equal(packed%32,18,where+' has a blank sign after '+G.labels.length+' labels');
+    assert(G.labels[index]&&index<2048,where+' has an invalid lettering index '+index);
+    signs++
+  }
+}
+for(const level of [0,1,2])for(const cell of world.cells.values()){
+  check('Cell '+cell.x+', '+cell.z,()=>{for(const draw of cell.models)draw(level)})
+}
+const outdoors=G.labels.length;
+for(const room of rooms.all){
+  check(room.name,()=>{room.draw(0);room.animate?.(18)})
+}
+const indoors=G.labels.length-outdoors;
+for(const vehicle of [...world.parked,...bus.cars]){
+  check(vehicle.type+' at '+vehicle.x+', '+vehicle.z,()=>cast.car(vehicle,0))
+}
+const view=rooms.worldPoint(atlas.piazzaArt.rootes,0,-19.5),before=signs;
+for(let i=0;i<112;i++)check('Big Screen',()=>piazza.draw({view,time:i/4}));
+assert(signs>before,'Missing Big Screen lettering');
+assert(signs>0&&outdoors>0&&indoors>0,'Missing outdoor or interior lettering');
+console.log(signs+' labelled surfaces, '+outdoors+' outdoor and '+indoors+' additional indoor labels.');
+console.log(G.labels.length+' of 2048 slots used including vehicles and the Big Screen.');

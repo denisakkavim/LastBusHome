@@ -1,5 +1,5 @@
 # Verification log
-Local probe in chronicles/experiments/context.m returned Metal null, Apple Software Renderer 4.1 via CGL. Headless Chrome exited 134 here. Browser-host verification and hardware timing remain open.
+Local probe in chronicles/experiments/context.m returned Metal null, Apple Software Renderer 4.1 via CGL. Headless Chrome exited 134 here. That was the first probe, before the local browser and Mac harness became available.
 
 A subsequent permission change enabled Chrome 159 headless with its own profile. Run `tools/shoot smoke smoke` to assemble the launcher offline and exercise movement, ignition, braking, getting out, campus and city rendering, bus boarding, arrival and map opening. Tests passed at v0.1. See tools/lens.js. Use `tools/shoot parade` for the opening composition or `tools/shoot view 'view=6.7,-132,3.32159,-0.12,15.35,0.17,0,1&clean'` for x,z,yaw,pitch,hour,rain,first-person,detail. Output appears in .work. No FPS result from these single-frame captures.
 
@@ -7,8 +7,16 @@ v0.4 passed the merged atlas checks, 134,882 static path samples, the closed-roa
 
 ## Integrated Mac and browser runner
 
-From the project root, run `tools/build-app 0.9` then `tools/verify` to test the installed toolchain and app, or `tools/verify data` for Node-only tests. `tools/verify browser` substitutes installed Chrome for Mac tests. The script stops on failure. Logs stay under .work/qa. Node tests read script order from the real launcher via tools/test-world.js. No package installation. The Mac runner checks the code signature, compares every packaged game source to its working copy and uses non-persistent WebKit test storage.
+From the project root, run `tools/build-app 1.0` then `tools/verify` to test the installed toolchain and app, or `tools/verify data` for Node-only tests. `tools/verify browser` substitutes installed Chrome for Mac tests. The script stops on failure. Logs stay under .work/qa. Node tests read script order from the real launcher via tools/test-world.js. No package installation. The Mac runner checks the code signature, compares every packaged game source to its working copy and uses non-persistent WebKit test storage.
 
 - `tools/lens.js` journey uses keyboard, unbuttoned pointer and DOM events. Passes in Chrome and WebKit at v0.9, 27 rendered frames. It walks to the car, starts twice, drives and brakes, records a scene and replies, walks into Wetherspoons, takes a U1 with ride skip, visits the Union, changes weather and time, saves inside, travels to Coventry, loads the save outside the Union and returns to the moved car. Save/load is in one session. The test selects the bus stop explicitly.
 - `tools/check-rooms.js` floods a 25 cm navigation lattice with a player-sized collider and tests the nearest inspectable object rule. `interiors` in tools/lens.js crosses every threshold both ways with W input and checks rain and GL. Test places the player at each approach. Neither verifies an entire unaided walk from town.
 - v0.9 data run passed the merged map, 134,882 path samples, 847 building models, 15 interaction points, vehicle and bus tests, and the 8,142 m Pixo trip. First headless Chrome audio re-run gave an empty result before asynchronous rendering finished. Native WebKit test waits for a sample result.
+
+## 1.0 · 31 December
+
+The local arm64 build passed signature checks and its staging drive, then the integrated runner completed all 21 Mac launches. The zero-query load rendered in WebGL 2. The controller tests include a new start and Continue across separate launches, free look, a Pixo → pub → U1 → Union → Coventry session, both nine-scene choice extremes, 69 door passages, deliveries, pool, the cab, lectures, Library bridge, western lake walk, the dated episode, rail and photo storage. The native audio check rendered 144,000 samples with peak 0.0810 and RMS 0.00699. This checks digital audio, without measuring speakers.
+
+Data checks on that build covered 158,220 route samples, 295,888 interior floor samples, 16 moving-traffic bus runs, a 9,176.4 m game-world drive to Coventry, 460 cab routes and 2,339 candidate saves in Maths Pond. The test of all levels of detail and lettered surfaces used 1,625 of 2,048 available labels. Logs in .work/qa are local and can be regenerated. See [Performance](PERFORMANCE.md) for the hardware and measurement limits. The short simulated timesteps in the journey tests do not measure display cadence.
+
+The separate offline Chrome journey passed 29 startup assertions and 799 after restart with `node tools/check-experience.js --all --south --story`. The footprint check passed 52. The original cab harness could inherit its own timed delivery in a second run. A fresh test key now isolates the two trips, and two consecutive checks passed. `node tools/check-splash.js` checks the pond in two browser launches with an independent polygon test.
