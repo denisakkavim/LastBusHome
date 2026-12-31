@@ -502,3 +502,76 @@ if(game.query.has('cabDesk')){
     tap('Escape');done()
   }
 }
+// Start from fast travel. All motion after arrival uses ordinary walking,
+// including both doors and the stairs. Test saves are URL-isolated.
+if(game.query.has('theatres')){
+  const capture=runTests
+  window.runTests=()=>{
+    const S=game,g=rooms.gates.find(g=>g.name==='Mathematics'),a=g.room,passed=[]
+    function check(ok,what){
+      if(!ok)throw Error(what+' after '+passed.join(' / ')+' at '+JSON.stringify(rooms.local(a,S.p)))
+      passed.push(what)
+    }
+    function tick(n=1){for(let i=0;i<n;i++)S.update(1/30)}
+    function frame(){
+      S.render()
+      if(S.renderer.gl.getError())throw Error('Theatre rendering failed')
+    }
+    function tap(code){
+      for(let type of ['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(type,{code,key:code.slice(-1),bubbles:true}))
+    }
+    function walk(x,z){
+      const to=rooms.worldPoint(a,x,z)
+      S.keys.add('KeyW')
+      for(let i=0;i<380&&world.dist(to,S.p)>.093;i++){
+        S.yaw=Math.atan2(to.x-S.p.x,S.p.z-to.z)
+        tick()
+      }
+      S.keys.clear()
+      if(world.dist(to,S.p)>.1)throw Error('No route to '+[x,z]+' from '+JSON.stringify(rooms.local(a,S.p)))
+    }
+    function inspect(title,n){
+      frame()
+      check(S.spot?.title===title,title)
+      tap('KeyF')
+      check(S.panel==='souvenir','Inspect')
+      tap('Digit'+n)
+      check(!S.panel,'Choose')
+      tick();frame()
+    }
+    function entrance(){
+      check(S.nearDoor===g,'At gate')
+      walk(0,1.5);frame()
+      check(S.room===a&&S.first&&!S.view.rain,'Walk inside')
+    }
+    function approach(){
+      walk(0,28);walk(-7.56,30.37)
+    }
+    S.fastTravel(g.pin);tick();entrance()
+    walk(0,10.64);walk(-5.32,10.64);walk(-5.66,13.1);walk(-8,17.25)
+    inspect('The squeaky board',1)
+    check(S.jobs.campus?.includes('Mathematics'),'Campus reel')
+    walk(-5.66,13.1);walk(-5.32,10.64);walk(0,10.64);approach()
+    // Restore the initial state if a previous interrupted test left a mark.
+    if(S.jobs.ms02)inspect('MS.02',2)
+    inspect('MS.02',2)
+    check(S.readSave()?.jobs.ms02,'Stored')
+    S.load();tick()
+    check(!S.room&&S.jobs.ms02,'Load outside')
+    entrance();approach()
+    inspect('MS.02',2)
+    check(S.readSave()?.jobs.ms02===false,'Replaced')
+    walk(-9.09,29.98);walk(-9.01,31.77);walk(-8.14,33.4);walk(-8.14,39)
+    inspect('Sliding boards',1)
+    for(let i=0;i<8;i++){tick(3);frame()}
+    check(a.theatres[1].slide>.95,'Counterweight')
+    walk(-10.03,41.86);walk(-24.6,44.17);tick(6);frame()
+    check(S.p.y>4,'Back row')
+    walk(-10.03,41.86);walk(-8.14,39);walk(-8.14,33.4);walk(-9.01,31.77);walk(-9.09,29.98)
+    walk(-7.56,30.37);walk(0,28);walk(0,1.2)
+    tap('KeyE');tick();frame()
+    check(!S.room&&S.nearDoor===g,'Back outside')
+    capture()
+    document.body.dataset.result=passed.join(' / ')
+  }
+}

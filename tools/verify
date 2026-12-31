@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p .work/qa
-for check in atlas atlas-world rooms buildings figures nameplates pond piazza south leam cast driving bus tour hire; do
+for check in atlas atlas-world rooms theatres buildings figures nameplates pond piazza south leam cast driving bus tour hire; do
   echo "Testing $check"
   if ! node "tools/check-$check.js" --commute --bays >".work/qa/$check.txt" 2>&1; then
     tail -50 ".work/qa/$check.txt"; exit 1
@@ -18,12 +18,12 @@ mac)
   for file in 'Last Bus Home.html' game/*.js game/*.css tools/lens.js; do
     cmp "$file" "Last Bus Home.app/Contents/Resources/$file" || { echo 'App differs from source. Build it again.'; exit 1; }
   done
-  for test in live title seedJourney resumeJourney look pool journey interiors smoke story save audio cabDesk after houseCheck rail orders photo; do
+  for test in live title seedJourney resumeJourney look pool journey interiors smoke story save audio cabDesk theatres after houseCheck rail orders photo; do
     "$app" --self-test "$test" >".work/qa/mac-$test.json"
     cat ".work/qa/mac-$test.json"
   done ;;
 browser)
-  for test in pool journey interiors smoke story save after houseCheck rail orders photo; do
+  for test in pool journey interiors smoke story save theatres after houseCheck rail orders photo; do
     tools/shoot "qa-$test" "$test"
   done
   for check in civic supper jet kenilworth cab experience; do

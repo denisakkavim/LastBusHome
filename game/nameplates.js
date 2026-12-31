@@ -14,6 +14,7 @@ const styles={
 }
 const {cast,enamel,city,campus}=styles
 G.labelTypeface=(text,bg,fg)=>{
+  if(bg===0x1b6153&&fg===0xe1dfc1)return '42px "Chalkboard SE", "Comic Sans MS", cursive'
   if(bg===cast.face&&fg===cast.ink)return 'bold 47px Georgia, serif'
   if(bg===campus.face&&fg===campus.ink)return '600 45px "Helvetica Neue", Arial, sans-serif'
   if(bg===enamel.face&&fg===enamel.ink)return 'bold 47px "Arial Narrow", Arial, sans-serif'
