@@ -22,3 +22,9 @@ Data checks on that build covered 158,220 route samples, 295,888 interior floor 
 The separate offline Chrome journey passed 29 startup assertions and 799 after restart with `node tools/check-experience.js --all --south --story`. The footprint check passed 52. The original cab harness could inherit its own timed delivery in a second run. A fresh test key now isolates the two trips, and two consecutive checks passed. `node tools/check-splash.js` checks the pond in two browser launches with an independent polygon test.
 
 The new splash script initially read the shared browser runner’s first flag as a file name. I moved it to its own invocation. All preceding cases completed, then I reran the corrected tail through the footprint check. The results above come from these two segments.
+
+## 1.1 · 6d48bb2
+
+`tools/checkpoint 1.1` completed on an isolated export of this commit. Both editions passed. The Mac runner completed 27 launches, including six dedicated Union and Rootes checks. The browser runner exercised the same 72 door passages, then specialist scenarios. The restart journey reported 29 and 823 checks in two processes with 71 named map entrances and 15 bus stops. The Satchwell has two doors. The integrated university trip included a 47,732-position two-floor flood, 16,473 exterior probes, 27 routes across the Piazza, a 475-check lab tour, the complete 11 from campus and a six-node walk into Tesco. Both original cross-storey visual failures and tested camera fixes are in [the journal](chronicles/index.html).
+
+Newer source has additional checks. Run `node tools/check-vault.js --browser` for malformed journey files, recovery and restarts. The browser simulates a chosen file in memory. The native self-test suppresses the open and save panels. A human accepting a real OS picker has not been tested. Run `node tools/check-cathedral.js` for the viewing gallery and `node tools/check-vialli.js` for two linked late-night locations.

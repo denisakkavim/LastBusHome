@@ -26,7 +26,7 @@ Rae F and Della revisited the shop in af746e8. The map pin and doorway retain th
 
 ### Reproduction
 
-`node tools/check-vialli.js` walks through the street door, tests the counter collision, orders, closes Chrome with the ticket held and resumes the order in a fresh process. It also tries premature collection and follows one answer at the bin. The tool uses the installed Mac Chrome executable, its own offline profile and the game’s separate test save. Reproduce the camera views with the following commands.
+`node tools/check-vialli.js` walks through the street door, tests the counter collision, orders, closes Chrome with the ticket held and resumes the order in a fresh process. It also tries premature collection, follows one answer at the bin, walks the marked crossing to NightLight and saves the cup of tea alongside the shared chips. The tool uses the installed Mac Chrome executable, its own offline profile and the game’s separate test save. Reproduce the camera views with the following commands.
 
 ```sh
 tools/shoot corner 'view=6.5,97,-.98,.125,22,.27,1,2&clean'
