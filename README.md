@@ -1,9 +1,48 @@
 # Last Bus Home
-Double-click **Last Bus Home.html**. Use Safari or Chrome with WebGL 2 enabled. No server, connection, build step or installation. The separate illustrated [studio journal](chronicles/index.html) works the same way.
 
-Walk with WASD and drag to look. Shift sprints, Z strolls, arrow keys look, Q centres the camera. E gets into a nearby parked car, out at rest, or opens a bus timetable at a shelter. The red Pixo is ahead on the Parade. I retries the ignition. Drive with WASD, brake then reverse with S and use Space for the handbrake. V changes view, including the top deck. E skips the rest of a bus ride. M opens the map. Use Esc for controls and graphics.
+**Mill Weir Studio · Warwickshire, October 2018**
 
-**F** talks or inspects a place. Follow the gold marker on foot and hold **Space** to record a scene. **J** opens Jo’s field book, lets you review recordings or enter free roam. **Esc** includes volume, manual save and restart controls. Sound begins on a click or keypress. Progress autosaves locally in the same browser when storage is available. Keep the launcher at the same file path. Browser privacy settings can clear or block these saves.
+Double-click **Last Bus Home.app** on an Apple silicon Mac. For the portable edition open [Last Bus Home.html](Last%20Bus%20Home.html) in a WebGL 2 browser with the `game` and `tools` folders alongside. Everything plays locally. No installation, account, microphone or network required.
 
-## Research
-[Geography](GEOGRAPHY.md) · [Leamington](TOWN.md) · [Warwick](CAMPUS.md) · [Eight venues](VENUES.md). A compressed, hand-drawn interpretation of autumn 2018. Doors, locations, dialogue and events have been adapted for play.
+**[Read the illustrated developer’s diary](chronicles/index.html)** · [Text archive](CHRONICLES.md) · [Share a copy](SHARE.md) · [Mac shortcuts](MAC.md)
+
+## The first afternoon
+
+Choose **New game** to play Jo’s nine-part student radio story. Head down the Parade towards the river. Gold guides the story. Stand near the subject and hold **Space** when Jo gets a recording cue. Mark favourite takes in the field book. The voices are written dialogue. All the sounds you can collect are made in the game.
+
+**Free roam** leaves the story on hold. Look for the mint door symbol to find places you can enter. Walk up to the threshold and follow the prompt. Inside, look for gold dots. Open **B** for a game of pool, deliveries, campus recordings, a tea round and other diversions. You can switch back to the story through **J**.
+
+Try **M**, then **/**, type a destination and press **Return**. Choose a route, hit **F** to fast travel or **H** to call a car. Try “The Satchwell”, “Zeeman” or “Broadgate”. For the slow route get on a U1 or try the little red Nissan parked near the start. If it clicks, give **I** another go.
+
+| Keys | In the world |
+| --- | --- |
+| WASD · Shift · Z | Move, sprint, stroll |
+| Mouse or trackpad · arrows | Look freely. Click in the game for relative mouse look where available. No dragging needed. |
+| V · Q | Change perspective or bus deck, centre view |
+| E | Enter or leave a vehicle or door, read timetable, board cab, skip ride |
+| F · Space | Talk or inspect, jump or hold to record |
+| WASD · Space | Drive, brake with S then reverse, handbrake |
+| I · G · L | Retry ignition, horn, cycle lamps |
+| M · H | Map and travel, cab desk |
+| J · B | Field book and story mode, activities |
+| C · X | Camera and album |
+| P · R · T | Hide HUD, switch rain, advance one hour |
+| Esc | Release mouse capture, dismiss an overlay or open settings |
+
+Sound starts after a key or click and mutes when the window loses focus. Settings offer three graphics levels, an optional 30 fps cap, volume and look sensitivity. [Measured performance](PERFORMANCE.md) varies by view and load.
+
+## Coming back
+
+There is one local journey per player environment. **Continue** appears on the title screen with a usable save. The game saves about every 12 seconds of play and at key events. You can also save from settings. A room resumes outside its entrance, a bus or cab at a stop or kerb. The separate Sherbourne episode has its own clock and leaves the main story intact. New game asks before replacing an existing save.
+
+Browser and Mac saves are separate. Moving the app or page, private browsing or clearing website storage can change what you see. A shared copy contains no personal saves. The Mac build is locally signed for Apple silicon, macOS 13+, and lacks Apple notarisation. If another Mac declines it, the portable edition is included in the Studio archive.
+
+## About this reconstruction
+
+This is a compressed interpretation, with original procedural artwork and invented characters. Districts and walking routes use published evidence where available. Street lengths, individual buildings, furnishings, services and sightlines have been adapted. The story, letting satire and all conversations are fictional. [Geography and evidence](GEOGRAPHY.md) · [Access and interiors](ROOMS.md) · [Sound](SOUND.md) · [Critic’s notebook](BAR.md)
+
+## Continue development
+
+[Current checkpoint](PROGRESS.md) · [Architecture](ARCHITECTURE.md) · [Testing](TESTING.md) · [Next work](ROADMAP.md) · [Changes](CHANGELOG.md)
+
+Edit the classic scripts in `game/` and reopen the HTML. Run `tools/verify data` with the existing Node installation. The Mac bundle is a separate snapshot. Rebuild it with `tools/build-app VERSION` using a numeric version, then run `tools/verify` and `tools/verify browser`. Rebuild both diary indexes with `node tools/press.js` after committing manuscripts. Run `tools/package` from a committed, tested revision to make the three offline archives. Only the build and test tools use developer software.

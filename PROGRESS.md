@@ -1,9 +1,11 @@
 # Integration checkpoint · 31 December 2026
 
-Double-click **Last Bus Home.app** for the local Apple silicon 0.93 snapshot. Native live, title, paired save and Continue, look, pool, journey, 56 passages, driving, both story branches, save, audio and photo checks passed. The browser launcher follows development sources directly. The app is a separately built checkpoint. Read BAR.md and TESTING.md before a release.
+The Apple silicon app and annotated tag **v0.96** mark the last tested snapshot. Browser development runs directly from the source tree. The two editions share a game and have separate save stores.
 
-## Resume here
+South Leamington, the lettings story, cab journeys, local audio and the separate dated Sherbourne episode are integrated. Both story paths, 61 passages, save and Continue, a cab journey, boarding and changing trains, the side episode, photographs and the opening drive ran in the Mac harness. New map edits can move a wall onto an old save. Commit 847ca7e recovers the player on a nearby clear footpath in that case.
 
-- Integrate the South Leamington survey, Jet, Charlotte Street and both takeaways, the letting storyline and hidden night out. Test door and kerb reachability again.
-- Build the separate dated Sherbourne episode. Link B, test return and preserve the ordinary save.
-- Build the next app from verified scripts, test it against the same files and check offline sharing. Include the reader via node tools/press.js, journal, release retrospective, accurate geography and technical handoff. No external dependencies or Git remotes.
+## In the cutting room
+
+1. Measure the wider campus against the supplied plan. Finish the rotated Academic Square, both theatres, Library Road and western lake. Recheck stops and old destinations.
+2. Run all geometry, input, visual and Mac tests after coordinating the new scripts. Record results and open limitations in TESTING.md and BAR.md.
+3. Publish the dated chapter manuscripts with `node tools/press.js`, rebuild the local app, then verify and package from a matching commit. See SHARE.md for transfer instructions.

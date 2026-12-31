@@ -214,10 +214,27 @@ window.createRenderer=canvas=>{
     }
     g.bindVertexArray(null);g.blendEquation(g.FUNC_ADD);g.disable(g.BLEND)
   }
-  const meshes={};
+  const meshes={},indices={},reach={};
   for(const [name,data] of Object.entries(G.meshes)){
-    const b=g.createBuffer();g.bindBuffer(buf,b);g.bufferData(buf,data,g.STATIC_DRAW);meshes[name]=b
+    const b=g.createBuffer();g.bindBuffer(buf,b);g.bufferData(buf,data,g.STATIC_DRAW);meshes[name]=b;
+    // Preserve the exact triangle order and every crease in the normals.
+    // One index table per mesh serves all instances, including the shadows.
+    const n=data.length/6,words=new Uint32Array(data.buffer,data.byteOffset,data.length);
+    let m=.53;
+    for(let j=0;j<data.length;j+=6)m=Math.max(m,Math.abs(data[j]),Math.abs(data[j+1]),Math.abs(data[j+2]));
+    reach[name]=m;
+    if(n>65535)continue; // 0xffff is a primitive restart in WebGL 2
+    const map=new Map(),refs=new Uint16Array(n);
+    for(let j=0;j<n;j++){
+      const key=words.subarray(j*6,j*6+6).join(',');
+      if(!map.has(key))map.set(key,j);
+      refs[j]=map.get(key)
+    }
+    if(map.size===n)continue;
+    indices[name]=g.createBuffer();
+    g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,indices[name]);g.bufferData(g.ELEMENT_ARRAY_BUFFER,refs,g.STATIC_DRAW)
   }
+  g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,null);
   let serial=0,calls=0,parts=0,bytes=0;
   const records=new Map();
   function batch(data,dynamic=false){
@@ -226,6 +243,7 @@ window.createRenderer=canvas=>{
       let ar=data[k];if(!ar.length)continue;
       const vao=g.createVertexArray(),b=g.createBuffer();
       g.bindVertexArray(vao);g.bindBuffer(buf,meshes[k]);
+      if(indices[k])g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,indices[k]);
       for(let i=0;i<2;i++){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,3,g.FLOAT,false,24,i*12)}
       g.bindBuffer(buf,b);g.bufferData(buf,ar,dynamic?g.STREAM_DRAW:g.STATIC_DRAW);
       for(let i=2;i<6;i++){
@@ -247,7 +265,7 @@ window.createRenderer=canvas=>{
             let sx=ar[i+8],sz=ar[i+10],step=1.22/(Math.hypot(sx,sz)||1);
             (shops||(shops=[])).push([ar[i+12]-sx*step,1.95,ar[i+14]-sz*step,.94])
           }
-          let cx=ar[i+12],cz=ar[i+14],m=k==='tri'?1:.53;
+          let cx=ar[i+12],cz=ar[i+14],m=reach[k];
           let rx=m*(a(ar[i])+a(ar[i+4])+a(ar[i+8])),rz=m*(a(ar[i+2])+a(ar[i+6])+a(ar[i+10]));
           x0=Math.min(x0,cx-rx);x1=Math.max(x1,cx+rx);
           z0=Math.min(z0,cz-rz);z1=Math.max(z1,cz+rz);
@@ -292,16 +310,19 @@ window.createRenderer=canvas=>{
     // polyline of tarmac may be much larger than its containing cell.
     const dx=sin(yaw),dz=-cos(yaw),tanW=w/(f*h),tanH=1/f;
     const side=cos(pitch)-tanH*Math.abs(sin(pitch));
-    const limit=Math.hypot(tanW,side);
+    const limit=Math.hypot(tanW,side),span=54;
     let nearWater=false;
     for(const e of all){
       const b=e.bounds;
-      if(!b){e.visible=e.shadow=e.mirror=true;continue}
+      if(!b){e.visible=e.shadow=e.casts=e.mirror=true;continue}
       const u=b.x-x,v=b.z-z;
       const ahead=u*dx+v*dz,across=Math.abs(u*dz-v*dx);
       const dist=Math.hypot(u,v)-b.r;
       e.visible=side<=0||ahead>-b.r&&across*side<ahead*tanW+b.r*limit;
       e.shadow=dist<158;
+      // Project into the horizontal axis of the sun map. Allow for texel
+      // snapping and leave the ground contact pass independent of the sun.
+      e.casts=e.shadow&&Math.abs(u*cx+v*sz)<=span+.2+b.r;
       e.mirror=e.visible&&b.top>.12&&dist<204;
       if(e.k==='tri'&&dist<120&&e.visible&&e.water)nearWater=true
     }
@@ -322,7 +343,7 @@ window.createRenderer=canvas=>{
       if(chosen.length)count=12+chosen.length
     }
     const reflect=detail>0&&!view.indoor&&y>.19&&(rain>.18||nearWater);
-    const span=54, texelSize=2*span/S;
+    const texelSize=2*span/S;
     // Quantise the sunlight origin on its own texel grid, otherwise
     // detailed shadows shimmer while the player moves past a railing.
     let snap=t=>t-Math.round(t/texelSize)*texelSize;
@@ -342,12 +363,15 @@ window.createRenderer=canvas=>{
       let {p,loc}=programs[name];g.useProgram(p);loc.forEach((l,i)=>{if(l)g.uniform4fv(l,uni[i])})
     }
     function draw(e){
-      g.bindVertexArray(e.vao);g.drawArraysInstanced(g.TRIANGLES,0,e.verts,e.n);calls++;parts+=e.n
+      g.bindVertexArray(e.vao);
+      if(indices[e.k])g.drawElementsInstanced(g.TRIANGLES,e.verts,g.UNSIGNED_SHORT,0,e.n);
+      else g.drawArraysInstanced(g.TRIANGLES,0,e.verts,e.n);
+      calls++;parts+=e.n
     }
     if(useFloor){use('floorTile');drawFloor(all,patch)}
     if(enable){
       g.bindFramebuffer(fb,light);g.viewport(0,0,S,S);g.enable(g.DEPTH_TEST);g.clear(g.DEPTH_BUFFER_BIT);
-      use('shadow');for(const e of all)if(e.shadow&&e.k!=='shade'&&e.k!=='sign')draw(e)
+      use('shadow');for(const e of all)if(e.casts&&e.k!=='shade'&&e.k!=='sign')draw(e)
     }
     if(reflect){
       uni[uni.length-2][2]=1;
