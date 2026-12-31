@@ -78,7 +78,7 @@ function enter(S,g,auto=false){
   if(!(a.seamless&&auto)){
     const door=a.arrival?.(g)||{x:g.u,z:1.35,yaw:PI};
     S.yaw=a.yaw+door.yaw;
-    Object.assign(S.p,worldPoint(a,door.x,door.z),{yaw:S.yaw,y:a.floor(door.x,door.z),umbrella:false})
+    Object.assign(S.p,worldPoint(a,door.x,door.z),{yaw:S.yaw,bearing:S.yaw,y:a.floor(door.x,door.z),umbrella:false})
   }
   S.say(a.name+'  ·  V changes view',2.3);
   S.audio?.pulse(362,153,.25,.098,'noise');

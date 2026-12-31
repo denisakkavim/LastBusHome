@@ -178,11 +178,54 @@ function key(e){
   if(k==='KeyT')S.hour=(S.hour+1)%24;
   if(k==='KeyQ'){S.yaw=focus().yaw;S.pitch=S.first?-.04:-.15;S.look=0}
 }
+// Carry the last *unblocked* stride through a jump. A turn on foot can
+// brake much harder than a turn in the air. Let go to plant at a door.
+function stride(dt,target,aim){
+  const ox=p.x,oz=p.z,from=p.bearing??p.yaw;
+  const dx=sin(aim),dz=-cos(aim),tx=dx*target,tz=dz*target;
+  let vx=sin(from)*p.speed,vz=-cos(from)*p.speed;
+  if(p.air||p.jump){
+    // A standing take-off needs a push even when running into the bank.
+    if(!p.air&&p.speed<.65&&target){
+      vx=.8*tx;vz=.8*tz
+    }else if(target){
+      const control=min(1,dt*2.5/(hypot(tx-vx,tz-vz)||1));
+      vx+=(tx-vx)*control;vz+=(tz-vz)*control
+    }else{
+      const drag=Math.exp(-.18*dt);
+      vx*=drag;vz*=drag
+    }
+  }else if(target){
+    // Plant a walking turn precisely in a narrow aisle. Sprinting or
+    // doubling back retains more of the previous direction.
+    const dot=cos(from-aim),fast=max(0,p.speed-3.04);
+    const plant=max(0,min(1-fast,1.5*(1+dot)));
+    vx+=(dx*p.speed-vx)*plant;vz+=(dz*p.speed-vz)*plant;
+    const braking=max(0,-dot)*fast;
+    const gain=1-Math.exp(-dt*max(8,16-2*braking));
+    vx+=(tx-vx)*gain;vz+=(tz-vz)*gain
+  }else{
+    p.speed=0;return 0
+  }
+  if(vx||vz){
+    const face=p.air||p.jump?atan2(vx,-vz):aim;
+    p.yaw+=angle(face-p.yaw)*min(1,dt*18);
+    const x=p.x+vx*dt,z=p.z+vz*dt;
+    if(!S.bridge?.move(x,z)){
+      if(!blocked(x,p.z,.25,true))p.x=x;
+      if(!blocked(p.x,z,.25,true))p.z=z
+    }
+  }
+  const moved=hypot(p.x-ox,p.z-oz);
+  if(moved)p.bearing=atan2(p.x-ox,oz-p.z);
+  if(dt>0)p.speed=moved/dt;
+  return moved
+}
 function update(dt){
   S.time+=dt;S.hour=(S.hour+dt/360)%24;
   if(S.autoRain)S.rainTarget=max(0,min(1,.32-.68*cos(S.time/73)));
   S.rain+=((S.rainTarget??.17)-S.rain)*min(1,dt*.29);
-  const a=focus(),c=S.car;
+  const a=focus(),c=S.car,heading=a.yaw;
   if(a!==p){p.jump=0;p.air=0}
   S.local=world.parked.filter(o=>abs(a.x-o.x)<233&&abs(a.z-o.z)<233);
   const ctx={x:a.x,z:a.z,hour:S.hour,rain:S.rain,player:a===p&&!S.p.onBridge?p:null,nearby:S.local,blocked:world.blocked};
@@ -197,7 +240,7 @@ function update(dt){
       if(c.fail)say('Just a click. Try the ignition again.  [I]',3);
       else if(c.type==='pixo')say('There we go.',1.3)
     }
-    if(gas&&!c.running&&c.crank<=0)startEngine();
+    if(gas&&!c.fail&&!c.running&&c.crank<=0)startEngine();
     c.offroad=world.nearestRoad(c.x,c.z,false).gap>1.6;
     c.wet=S.rain;c.lights=S.headlights===1||!S.headlights&&(S.hour>16.35||S.hour<7.2||S.rain>.56);
     cast.drive(c,{gas:gas&&c.running,brake:reverse&&c.running,left,right,handbrake:!c.running||down('Space')},dt,blocked);
@@ -207,22 +250,12 @@ function update(dt){
   } else if(a===p){
     let u=+right-left,v=+gas-reverse;
     let shift=down('ShiftLeft','ShiftRight'),walking=down('KeyZ');
-    const ox=p.x,oz=p.z;
     const out=S.wading?.out;
-    let target=out?2.1:(u||v)?S.wading?(shift?1.85:1.26):(walking?1.55:shift?6.45:3.04):0;
-    p.speed+=(target-p.speed)*min(1,dt*14);
-    if(target){
-      let aim=out?atan2(out.x-p.x,p.z-out.z):S.yaw+atan2(u,v);
-      p.yaw+=angle(aim-p.yaw)*min(1,dt*18);
-      let x=p.x+sin(aim)*p.speed*dt,z=p.z-cos(aim)*p.speed*dt;
-      if(!S.bridge?.move(x,z)){
-        if(!blocked(x,p.z,.25,true))p.x=x;
-        if(!blocked(p.x,z,.25,true))p.z=z
-      }
-    }
-    const moved=hypot(p.x-ox,p.z-oz);
-    if(target&&dt>0)p.speed=min(p.speed,moved/dt);
-    p.phase+=2*PI*moved/(1.55+.25*max(0,p.speed-2));
+    const target=out?2.1:(u||v)?S.wading?(shift?1.85:1.26):(walking?1.55:shift?6.45:3.04):0;
+    const aim=out?atan2(out.x-p.x,p.z-out.z):S.yaw+atan2(u,v);
+    const moved=stride(dt,target,aim);
+    // One slow airborne stride, instead of cycling the legs over the gap.
+    p.phase+=(p.jump||p.air ? .5 : 2)*PI*moved/(1.55+.25*max(0,p.speed-2));
     const floor=S.episode?null:S.p.onBridge?S.bridge.walk(gas):rooms.walk(S,gas);
     const wet=window.pond?.step(S,dt,moved);
     p.y+=((wet??floor??world.surface(p.x,p.z))-p.y)*min(1,dt*19);
@@ -238,10 +271,15 @@ function update(dt){
   cast.update(dt,{...ctx,nearby:ctx.nearby.concat(bus.cars.filter(o=>dist(o,a)<250))});
   S.ctx=ctx;
   if(S.passenger?.arrived)arrive();
-  else if(a!==p&&!S.look){
-    S.yaw+=angle(a.yaw-S.yaw)*min(1,dt*(S.first?18:5.8));
-    if(S.first)S.yaw=a.yaw
-  }
+  else if(a!==p&&S.first){
+    // Steering carries the driver's head with the cabin. After a glance,
+    // ease only the remaining neck angle, limiting a long turn to 4 rad/s.
+    S.yaw+=angle(a.yaw-heading);
+    if(!S.look){
+      const delta=angle(a.yaw-S.yaw);
+      S.yaw+=Math.sign(delta)*min(dt*4,abs(delta)*(1-Math.exp(-dt*9)))
+    }
+  }else if(a!==p&&!S.look)S.yaw+=angle(a.yaw-S.yaw)*min(1,dt*5.8);
   S.nearCar=null;S.nearStop=null;
   if(a===p&&!S.room&&!S.p.onBridge){
     let d=3.9;
