@@ -1,0 +1,89 @@
+{
+  "hz": 48000,
+  "sec": 1.25,
+  "result": {
+    "muted": {
+      "peak": 0.35016,
+      "left": 0.000028,
+      "right": 0.000028,
+      "difference": 0
+    },
+    "parade": {
+      "peak": 0.012084,
+      "left": 0.003164,
+      "right": 0.003164,
+      "difference": 0
+    },
+    "river": {
+      "peak": 0.046967,
+      "left": 0.012743,
+      "right": 0.012743,
+      "difference": 0
+    },
+    "lakeside": {
+      "peak": 0.046967,
+      "left": 0.012743,
+      "right": 0.012743,
+      "difference": 0
+    },
+    "rain": {
+      "peak": 0.082434,
+      "left": 0.024355,
+      "right": 0.024355,
+      "difference": 0
+    },
+    "reading": {
+      "peak": 0.006028,
+      "left": 0.001624,
+      "right": 0.001624,
+      "difference": 0
+    },
+    "pub": {
+      "peak": 0.048706,
+      "left": 0.012636,
+      "right": 0.012636,
+      "difference": 0
+    },
+    "left": {
+      "peak": 0.050209,
+      "left": 0.018112,
+      "right": 0.018112,
+      "difference": 0
+    },
+    "right": {
+      "peak": 0.050209,
+      "left": 0.018112,
+      "right": 0.018112,
+      "difference": 0
+    },
+    "pixo": {
+      "peak": 0.069621,
+      "left": 0.024842,
+      "right": 0.024842,
+      "difference": 0
+    },
+    "bus": {
+      "peak": 0.057441,
+      "left": 0.021233,
+      "right": 0.021233,
+      "difference": 0
+    },
+    "starter": {
+      "peak": 0.113263,
+      "left": 0.003165,
+      "right": 0.003165,
+      "difference": 0
+    },
+    "stress": {
+      "peak": 0.413227,
+      "left": 0.075939,
+      "right": 0.075939,
+      "difference": 0
+    }
+  },
+  "failures": [
+    "mute leaked",
+    "traffic direction",
+    "river width"
+  ]
+}

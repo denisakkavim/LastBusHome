@@ -1,0 +1,165 @@
+{
+  "hz": 48000,
+  "sec": 1.25,
+  "result": {
+    "muted": {
+      "peak": 0,
+      "left": 0,
+      "right": 0,
+      "difference": 0
+    },
+    "parade": {
+      "peak": 0.02071,
+      "left": 0.005341,
+      "right": 0.005371,
+      "difference": 0.007576
+    },
+    "river": {
+      "peak": 0.048221,
+      "left": 0.011655,
+      "right": 0.011654,
+      "difference": 0.016371
+    },
+    "lakeside": {
+      "peak": 0.030055,
+      "left": 0.007085,
+      "right": 0.006483,
+      "difference": 0.008517
+    },
+    "rain": {
+      "peak": 0.082553,
+      "left": 0.021096,
+      "right": 0.021384,
+      "difference": 0.030056
+    },
+    "reading": {
+      "peak": 0.032052,
+      "left": 0.002924,
+      "right": 0.002985,
+      "difference": 0.004138
+    },
+    "pub": {
+      "peak": 0.050588,
+      "left": 0.011159,
+      "right": 0.010965,
+      "difference": 0.015701
+    },
+    "left": {
+      "peak": 0.046115,
+      "left": 0.014675,
+      "right": 0.005493,
+      "difference": 0.014615
+    },
+    "right": {
+      "peak": 0.046879,
+      "left": 0.005413,
+      "right": 0.014948,
+      "difference": 0.0151
+    },
+    "pixo": {
+      "peak": 0.071378,
+      "left": 0.024583,
+      "right": 0.025179,
+      "difference": 0.012809
+    },
+    "bus": {
+      "peak": 0.069034,
+      "left": 0.025225,
+      "right": 0.025292,
+      "difference": 0.010197
+    },
+    "starter": {
+      "peak": 0.079965,
+      "left": 0.00537,
+      "right": 0.005437,
+      "difference": 0.007576
+    },
+    "stress": {
+      "peak": 0.37558,
+      "left": 0.071054,
+      "right": 0.066359,
+      "difference": 0.069444
+    },
+    "titleMute": {
+      "peak": 0,
+      "left": 0,
+      "right": 0,
+      "difference": 0
+    },
+    "titleUnmute": {
+      "peak": 0.003096,
+      "left": 0,
+      "right": 0,
+      "difference": 0
+    },
+    "pileup": {
+      "peak": 0.874535,
+      "left": 0.00971,
+      "right": 0.009765,
+      "difference": 0.013774
+    }
+  },
+  "trip": {
+    "approach": {
+      "peak": 0.043457,
+      "left": 0.0134,
+      "right": 0.005872,
+      "difference": 0.0124
+    },
+    "pass": {
+      "peak": 0.041545,
+      "left": 0.006605,
+      "right": 0.014957,
+      "difference": 0.012828
+    },
+    "turn": {
+      "peak": 0.027749,
+      "left": 0.009811,
+      "right": 0.005146,
+      "difference": 0.010369
+    },
+    "downpour": {
+      "peak": 0.07406,
+      "left": 0.021449,
+      "right": 0.021242,
+      "difference": 0.030104
+    },
+    "shelter": {
+      "peak": 0.015087,
+      "left": 0.003431,
+      "right": 0.003525,
+      "difference": 0.00491
+    },
+    "hall": {
+      "peak": 0.032444,
+      "left": 0.005022,
+      "right": 0.004337,
+      "difference": 0.004913
+    },
+    "start": {
+      "peak": 0.110376,
+      "left": 0.022873,
+      "right": 0.022967,
+      "difference": 0.028104
+    },
+    "drive": {
+      "peak": 0.066008,
+      "left": 0.021476,
+      "right": 0.021557,
+      "difference": 0.012156
+    },
+    "muted": {
+      "peak": 0,
+      "left": 0,
+      "right": 0,
+      "difference": 0
+    },
+    "resume": {
+      "peak": 0.075336,
+      "left": 0.022461,
+      "right": 0.022076,
+      "difference": 0.013941
+    }
+  },
+  "failures": []
+}

@@ -1,5 +1,5 @@
-/* Mill Weir • shared GLSL ES 3.00. Render sequence: sun depth, horizon,
-   surfaces & transparent foot shadows, wet-road lookup and film response. */
+/* Mill Weir • shared GLSL ES 3.00. Sun depth, reflected view, world,
+   contact occlusion and scattering, then water and lens response. */
 (() => {
 'use strict';
 const head=`#version 300 es
@@ -73,7 +73,8 @@ void main(){
 }
 `;
 const common=head+`
-uniform highp sampler2D ink,grain,scene;
+uniform highp sampler2D palette,grain,scene;
+uniform highp sampler2DArray ink;
 uniform highp sampler2DShadow depthMap;
 out vec4 frag;
 float noise(vec2 p){return texture(grain,p/256.).r;}
@@ -250,8 +251,10 @@ void main(){
  if(mat==20 && abs(fract(local.x*span.x/.14)-.5)>.094) discard;
  if(mat==18){
    if(dot(N,d)>.0 || dist<.21)discard;
-   vec2 tex=(vec2(mod(label,16.),floor(label/16.))+vec2(.5-local.x,.5-local.y)*vec2(.992,.967)+vec2(.004,.0165))/vec2(16.,64.);
-   c=texture(ink,tex,-.69).rgb;
+   vec2 tex=(vec2(mod(label,16.),mod(floor(label/16.),64.))+vec2(.5-local.x,.5-local.y)*vec2(.992,.967)+vec2(.004,.0165))/vec2(16.,64.);
+   vec3 fg=texelFetch(palette,ivec2(int(label)%64,int(label)/64),0).rgb;
+   float inked=texture(ink,vec3(tex,floor(label/1024.)),-.69).r;
+   c=mix(c,fg,inked);
  }
  if(mat==1||mat==3){
    vec2 p=uv*(mat==1?vec2(4.5,13.):vec2(3.6,5.5));
@@ -394,13 +397,13 @@ void main(){
      refl=mix(refl,vec3(.119,.141,.168)+.18*outdoors,.47);
      refl=mix(refl,outdoors,smoothstep(-.024,.56,ray.y)*.89);
    }
-   float f=pow(1.-abs(dot(n,d)),3.);
+   float f=pow(max(.0,1.-abs(dot(n,d))),3.);
    float skyEdge=smoothstep(-.036,.391,ray.y);
    if(mat==23){
      bool side=span.y>.5;
      vec3 behind=cabin(vec3(local,span.x),unitRay,side);
-     c=mix(behind*.67,refl,.238+.44*f+.11*skyEdge);
-     c+=vec3(.028,.053,.076);
+     c=mix(behind*.654,refl,.227+.44*f+.092*skyEdge);
+     c=c*vec3(.995,1.,.912)+vec3(.023,.047,.054);
      if(!side&&span.x>0.){
        float row=local.y*24.;
        float line=(1.-smoothstep(.032,.073,abs(fract(row)-.5)))*(1.-smoothstep(.22,.6,fwidth(row)));
@@ -488,24 +491,18 @@ void main(){
  }
  if(mat==10||mat==25)rgb+=vec3(.117,.081,.048)*sunlit*daylight*pow(max(0.,dot(d,sun.xyz)),4.)*pow(1.-abs(dot(n,d)),1.31);
 
- vec3 haze=vec3(0.);
+
  if(night>.02||inside>0.){
     vec3 pools=vec3(0.);
     for(int i=0;i<16;i++){
       if(float(i)>=room.w)break;
       vec3 b=bulbs[i].xyz-pos;
+      float sq=dot(b,b);
+      if(sq>729.||bulbs[i].w==0.)continue;
+      float localFade=1.-smoothstep(361.,729.,sq);
       vec3 tint=mix(vec3(1.,.606,.257),vec3(.98,.75,.51),inside);
-      vec3 ldir=b*inversesqrt(max(.0001,dot(b,b)));
-      float fall=bulbs[i].w/(1.+dot(b,b)*(i>=12?.376:mix(.076,.165,inside)));
-      // In mist, every view ray collects a little scattered light near a
-      // lantern. Stop at the visible surface so walls still hide the halo.
-      if(i<12&&inside<.01&&bulbs[i].y>4.4){
-        float along=dot(b,d);
-        float lateral=max(.0,dot(b,b)-along*along);
-        float visibility=smoothstep(-.3,.54,-along)*smoothstep(0.,1.,along+dist);
-        float bloom=.183/(1.+lateral*1.78)+.6/(1.+91.*lateral);
-        haze+=tint*bloom*visibility*night*(.46+.58*wet);
-      }
+      vec3 ldir=b*inversesqrt(max(.0001,sq));
+      float fall=localFade*bulbs[i].w/(1.+sq*(i>=12?.376:mix(.076,.165,inside)));
       float shade=mix(.421+.579*smoothstep(.0,.8,ldir.y),1.,inside);
       pools+=tint*fall*shade*max(0.,dot(ldir,n));
       if(mat==22||mat==23||mat==6||mat==14||mat==15){
@@ -536,7 +533,7 @@ void main(){
    rgb=min(rgb,vec3(.738))+peak/(1.+3.46*peak);
  }
  float fog=1.-exp(-pow(dist*weather.x,1.43)*(.83+.33*wet));
- rgb+=haze;
+
  vec3 air=horizon();
  air+=vec3(.48,.229,.085)*daylight*pow(max(0.,dot(d,sun.xyz)),7.)*(1.-wet*.65);
 
@@ -577,6 +574,43 @@ float occlusion(vec2 p){
  }
  return min(.48,sum*.145)*(1.-smoothstep(27.,71.,c.z));
 }
+// Integrate scattering along a visible sight line in the same reduced
+// buffer as the contact shadows. Stop at opaque surfaces on both paths.
+vec3 airLight(vec2 p){
+ if(room.x>.01)return vec3(0.);
+ vec3 local=unproject(p);
+ float dist=length(local);
+ vec3 ray=(rt.xyz*local.x+up.xyz*local.y+fw.xyz*local.z)/dist;
+ vec3 fog=vec3(0.);
+ if(env.x<.93){
+   for(int i=0;i<12;i++){
+     if(float(i)>=room.w)break;
+     if(abs(bulbs[i].y-5.61)>.02||bulbs[i].w==0.)continue;
+     vec3 delta=bulbs[i].xyz-eye.xyz;
+     float t=dot(delta,ray);
+     if(t<0.||t>dist+.36)continue;
+     vec3 diff=delta-t*ray;
+     float r2=dot(diff,diff);
+     float power=.344/(1.+r2*1.97)+1.81/(1.+80.*r2);
+     power*=1.-smoothstep(11.,43.,t);
+     fog+=vec3(1.,.658,.275)*power*(1.-env.x)*(.62+.72*env.z);
+   }
+ }
+ float sunward=dot(ray,sun.xyz);
+ if(sunward>.44&&weather.z>.5&&env.z<.78&&dist>2.){
+   vec3 stepRay=vec3(dot(ray,sx.xyz),dot(ray,sy.xyz),-.42*sunward);
+   float reach=min(43.,dist);
+   vec3 delta=stepRay*(.5*reach/sx.w);
+   vec3 origin=vec3(.5)+vec3(sun.w,sy.w,0.)*(.5/sx.w);
+   float offset=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+   float sum=0.;
+   for(int i=0;i<11;i++)
+     sum+=texture(depthMap,origin+delta*((float(i)+offset)/11.));
+   float shafts=smoothstep(.44,1.,sunward)*sum*reach/473.;
+   fog+=vec3(.93,.594,.35)*shafts*env.x*(1.-smoothstep(.0,.78,env.z));
+ }
+ return fog;
+}
 void main(){
  vec2 p=(floor(uv*screen.xy)+.5)/screen.xy;
  float a=occlusion(p);
@@ -586,7 +620,7 @@ void main(){
     vec3 c=texture(scene,st).rgb;
     glow+=c*smoothstep(.64,.945,max(c.r,max(c.g,c.b)));
  }
- frag=vec4(glow/9.,a);
+ frag=vec4(glow/9.+airLight(p),a);
 }
 `;
 const post=common+`

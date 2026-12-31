@@ -17,7 +17,7 @@ window.createRenderer=canvas=>{
     g.linkProgram(p);
     if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(name+' '+g.getProgramInfoLog(p));
     g.useProgram(p);
-    ['ink','depthMap','grain','scene','distanceMap','reflection','unused','effects'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
+    ['ink','depthMap','grain','scene','distanceMap','reflection','unused','effects','palette'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
     const uniforms=['eye','rt','up','fw','sun','sx','sy','env','weather','screen','beam','bulbs[0]','room'];
     programs[name]={p,loc:uniforms.map(n=>g.getUniformLocation(p,n))}
   }
@@ -29,42 +29,54 @@ window.createRenderer=canvas=>{
     if(!repeat)for(let k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(tex,k,g.CLAMP_TO_EDGE);
     return t
   }
-  // Mip the sign atlas one label at a time. Rebuilding all 16 million
-  // texels when a new number plate comes into view causes a hitch.
-  let ink=g.createTexture(),nextLabel=0;
-  g.activeTexture(g.TEXTURE0);g.bindTexture(tex,ink);
-  g.texStorage2D(tex,6,g.RGBA8,4096,4096);
-  g.texParameteri(tex,g.TEXTURE_MAX_LEVEL,5);
-  g.texParameteri(tex,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
-  g.texParameteri(tex,g.TEXTURE_MAG_FILTER,g.LINEAR);
-  for(let k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(tex,k,g.CLAMP_TO_EDGE);
+  // Each sign uses only two inks. Store coverage in two 4096-square
+  // R8 layers, background in the instance, foreground in a tiny palette.
+  // This doubles capacity but halves the memory of one RGBA mip atlas.
+  const atlas=g.TEXTURE_2D_ARRAY,ink=g.createTexture(),pigment=new Uint8Array(2048*4);
+  let nextLabel=0;
+  g.activeTexture(g.TEXTURE0);g.bindTexture(atlas,ink);
+  g.texStorage3D(atlas,6,g.R8,4096,4096,2);
+  g.texParameteri(atlas,g.TEXTURE_MAX_LEVEL,5);
+  g.texParameteri(atlas,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
+  g.texParameteri(atlas,g.TEXTURE_MAG_FILTER,g.LINEAR);
+  for(let k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(atlas,k,g.CLAMP_TO_EDGE);
   const anisotropic=g.getExtension('EXT_texture_filter_anisotropic');
-  if(anisotropic)g.texParameterf(tex,anisotropic.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,g.getParameter(anisotropic.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
-  const mips=Array.from({length:6},(_,i)=>{
-    let c=document.createElement('canvas');c.width=256>>i;c.height=64>>i;
-    return c
-  });
+  if(anisotropic)g.texParameterf(atlas,anisotropic.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,g.getParameter(anisotropic.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  const label=document.createElement('canvas');label.width=256;label.height=64;
+  const ctx=label.getContext('2d',{willReadFrequently:true});
+  const mip=new Uint8Array(256*64),palette=texture(8,64,32);
   const noise=new Uint8Array(256*256*4),rand=G.rand(182018);
   for(let i=0;i<noise.length;i++)noise[i]=rand()*256;
   texture(2,256,256,false,noise,true);
   g.generateMipmap(tex);g.texParameteri(tex,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
-  const label=mips[0];
-  const ctx=label.getContext('2d'),hex=n=>'#'+n.toString(16).padStart(6,'0');
   function uploadSigns(){
     if(nextLabel===G.labels.length)return;
-    g.activeTexture(g.TEXTURE0);g.bindTexture(tex,ink);
+    g.activeTexture(g.TEXTURE0);g.bindTexture(atlas,ink);
     for(;nextLabel<G.labels.length;nextLabel++){
       let [s,bg,fg]=G.labels[nextLabel];
-      ctx.fillStyle=hex(bg);ctx.fillRect(0,0,256,64);
-      ctx.font=(s.length>11?'600 43px ':'bold 47px ')+'Arial, sans-serif';
-      ctx.fillStyle=hex(fg);ctx.textAlign='center';ctx.textBaseline='middle';
+      pigment.set([fg>>16,(fg>>8)&255,fg&255,255],nextLabel*4);
+      ctx.clearRect(0,0,256,64);
+      ctx.font=G.labelTypeface?.(s,bg,fg)||(s.length>11?'600 43px ':'bold 47px ')+'Arial, sans-serif';
+      ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.fillText(s,128,34,239);
-      for(let i=0;i<mips.length;i++){
-        const m=mips[i];
-        if(i)m.getContext('2d').drawImage(mips[i-1],0,0,m.width,m.height);
-        g.texSubImage2D(tex,i,(nextLabel%16)*m.width,(nextLabel>>4)*m.height,g.RGBA,g.UNSIGNED_BYTE,m)
+      const src=ctx.getImageData(0,0,256,64).data;
+      for(let i=0;i<mip.length;i++)mip[i]=src[4*i+3];
+      // Reduce only the new sign, in-place, so a passing number plate
+      // doesn't trigger a rebuild of the whole atlas.
+      for(let level=0;level<6;level++){
+        const w=256>>level,h=64>>level;
+        if(level){
+          let i=0;
+          for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+            const t=y*4*w+2*x;
+            mip[i++]=(mip[t]+mip[t+1]+mip[t+2*w]+mip[t+2*w+1]+2)>>2
+          }
+        }
+        g.texSubImage3D(atlas,level,(nextLabel%16)*w,((nextLabel>>4)%64)*h,nextLabel>>10,w,h,1,g.RED,g.UNSIGNED_BYTE,mip)
       }
     }
+    g.activeTexture(g.TEXTURE8);g.bindTexture(tex,palette);
+    g.texSubImage2D(tex,0,0,0,64,32,g.RGBA,g.UNSIGNED_BYTE,pigment)
   }
   let fx=g.createFramebuffer(),fxColour,fxW,fxH;
   let W=0,H=0,S=0,M=0,N=0,mirrorColour,mirrorDepth,mirror=g.createFramebuffer(),color,depth,shadow,scene=g.createFramebuffer(),light=g.createFramebuffer();
@@ -144,12 +156,14 @@ window.createRenderer=canvas=>{
       }
       // A conservative box for every static mesh batch. Used to avoid
       // drawing the back of the street in both the direct and reflected view.
-      let bounds,water=false,shops;
+      let bounds,water=false,shops,lanterns;
       if(!dynamic){
         let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity,top=-Infinity;
         for(let i=0;i<ar.length;i+=16){
           const a=Math.abs;
           if(ar[i+15]===16)water=true;
+          if(ar[i+15]===8&&Math.abs(ar[i+13]-5.61)<.025)
+            (lanterns||(lanterns=[])).push([ar[i+12],ar[i+13],ar[i+14],1.8]);
           if(ar[i+15]===21){
             // Exitant light from a lit display, just outside the glass.
             // Keep the data on the static batch, never scan it per pixel.
@@ -164,7 +178,7 @@ window.createRenderer=canvas=>{
         }
         bounds={x:(x0+x1)*.5,z:(z0+z1)*.5,r:Math.hypot(x1-x0,z1-z0)*.5,top}
       }
-      bytes+=ar.byteLength;list.push({k,vao,b,n:ar.length/16,verts:G.meshes[k].length/6,bounds,water,shops})
+      bytes+=ar.byteLength;list.push({k,vao,b,n:ar.length/16,verts:G.meshes[k].length/6,bounds,water,shops,lanterns})
     }
     return {list,last:serial}
   }
@@ -189,7 +203,13 @@ window.createRenderer=canvas=>{
     let az=PI/2+PI*clamp((hour-7)/10),cx=cos(az),sz=sin(az),r=Math.sqrt(1-sy*sy);
     let f=1/Math.tan((view.fov||1.04)/2);
     let bulbs=new Float32Array(64);
-    lights.slice(0,12).forEach((v,i)=>bulbs.set(v,i*4));
+    // Place the halo on the lantern head, offset from its pavement pole.
+    const lanterns=[];
+    if(!view.indoor&&lights.length)for(let e of all)if(e.lanterns)lanterns.push(...e.lanterns);
+    lights.slice(0,12).forEach((v,i)=>{
+      const head=v[1]===5.5&&lanterns.find(o=>(o[0]-v[0])**2+(o[2]-v[2])**2<1);
+      bulbs.set(head||v,i*4)
+    });
     let cloud=clamp(.17+rain*.79),enable=detail&&day>.06&&view.indoor!==1;
     // Horizontal culling remains conservative with pitch. A single
     // polyline of tarmac may be much larger than its containing cell.
@@ -250,16 +270,22 @@ window.createRenderer=canvas=>{
     }
     if(reflect){
       uni[uni.length-1][2]=1;
-      g.bindFramebuffer(fb,mirror);g.viewport(0,0,M,N);g.clear(g.DEPTH_BUFFER_BIT);
-      g.disable(g.DEPTH_TEST);g.bindVertexArray(null);use('sky');g.drawArrays(g.TRIANGLES,0,3);
-      g.enable(g.DEPTH_TEST);use('main');
+      g.bindFramebuffer(fb,mirror);g.viewport(0,0,M,N);
+      // Only the lower view can contribute to ground reflections. Leave
+      // a guard band above the horizon for ripples and crests in roads.
+      g.enable(g.SCISSOR_TEST);g.scissor(0,0,M,Math.ceil(N*clamp(.647-Math.tan(pitch)*f*.5)));
+      g.clear(g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);use('main');
       for(const e of all)if(e.mirror&&e.k!=='shade')draw(e);
+      g.bindVertexArray(null);use('sky');g.drawArrays(g.TRIANGLES,0,3);
+      g.disable(g.SCISSOR_TEST);
+      g.invalidateFramebuffer(fb,[g.DEPTH_ATTACHMENT]);
       uni[uni.length-1][2]=0;
     }
     g.bindFramebuffer(fb,samples?ms:scene);g.viewport(0,0,w,h);g.clear(g.DEPTH_BUFFER_BIT);
-    g.disable(g.DEPTH_TEST);g.bindVertexArray(null);use('sky');g.drawArrays(g.TRIANGLES,0,3);
     g.enable(g.DEPTH_TEST);use('main');
     for(const e of all)if(e.visible&&e.k!=='shade')draw(e);
+    // Shade clouds only where opaque geometry left a gap.
+    g.bindVertexArray(null);use('sky');g.drawArrays(g.TRIANGLES,0,3);use('main');
     g.enable(g.BLEND);g.depthMask(false);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ZERO,g.ONE);
     for(const e of all)if(e.visible&&e.k==='shade')draw(e);
     g.depthMask(true);g.disable(g.BLEND);g.disable(g.DEPTH_TEST);g.bindVertexArray(null);

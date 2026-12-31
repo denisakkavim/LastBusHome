@@ -90,7 +90,7 @@ const G=window.G={
   },
   sign(x,y,z,w,h,text,bg,fg,yaw=0){
     const key=text+'|'+bg+'|'+fg;
-    if(!keys.has(key)&&labels.length<1024){
+    if(!keys.has(key)&&labels.length<2048){
       keys.set(key,labels.length);labels.push([String(text),rgb(bg),rgb(fg)])
     }
     const id=keys.get(key);
