@@ -218,7 +218,7 @@ const spots=[
      return h.food&&!h.ready?[...recipes[h.food-1].options.map((s,i)=>[s,()=>set({side:i,ready:true},'Ready  ·  Serve at the table','mug')]),['Wait']]:
        [['Make a brew',()=>{game.audio?.pulse(1902,3377,1.74,.17,'noise');set({teas:(h.teas||0)+1},'Three in the pot. Milk in last.','mug')}],['Leave']]
    }},
-  {x:.42,z:9.3,title:'Kitchen table',
+  {x:.142,z:9.204,title:'Kitchen table',
    get text(){
      const h=kitchen();
      const line=h.ready?'There’s enough '+recipes[h.food-1].dish[h.side]+' for three. Eat together or put a portion by for whoever gets in last?':
@@ -514,10 +514,11 @@ function cookery(){
 function animate(t){
   const s=window.game;
   if(!s)return;
-  const h=s.jobs.house||{},immy=(h.plates||0)%3===1;
-  if(h.food||s.hour>=7&&s.hour<23){
-    cast.person({x:2.187,z:8.177,y:.12,seed:immy?24:31,role:immy?'Immy':'Dev',yaw:-1.953,speed:0,phase:t,rest:1,social:true},0)
-  }
+  const h=s.jobs.house||{},supper=h.takeaway===1||s.portrait?.atHome
+  if(supper||h.food||s.hour>=7&&s.hour<23)
+    cast.person({x:2.187,z:8.177,y:.12,seed:31,role:'Dev',yaw:-1.953,speed:0,phase:t,rest:1,social:true},0)
+  if(supper||h.food||s.hour>=12&&s.hour<23)
+    cast.person({x:1.742,z:10.526,y:.12,seed:24,role:'Immy',prop:'home',yaw:-.98,speed:0,phase:t+.43,rest:1,social:true},0)
   if(h.food){
     const col=[cream,0xe47e2a,0xefd488][h.food-1];
     if(!h.ready)B(-2.296,1.133,6.496,.272,.173,.28,col);
@@ -823,7 +824,7 @@ rooms.add({name,...front,yaw:lot.yaw,w:5.64,d:11.8,door:1.28,doors:[door],sound:
     [-1.784,5.657,2.086,.214],[1.784,5.657,2.086,.214],[2.655,1.738,.2,1.317],
     [-2.39,8.136,.714,4.678],[0,11.37,5.064,.753],[2.356,6.709,.848,.792],
     [.436,9.284,1.609,1.01],[.211,8.519,.47,.484],[.716,10.061,.484,.461],[1.564,9.284,.494,.45],
-    [2.187,8.177,.477,.481]],
+    [2.187,8.177,.477,.481],[1.742,10.526,.455,.451]],
   lights:[[-.32,2.437,3.113,1.018],[.433,2.426,9.249,1.163],[-2.19,1.876,7.671,.56],
     [-.771,1.895,.598,.635],[.094,2.126,11.36,.655]],
   draw(){

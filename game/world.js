@@ -309,7 +309,14 @@ function visible(view){
   }
   return result
 }
-window.world={furniture,fittings,addBlock,feature,nodes,route,nearest,nearestRoad,segments,surface,blocked,lights,trees,parked,fixtures,visible,cells,point,dist};
+// Broad-phase query for an exterior camera. Repeated records at cell
+// boundaries are harmless because each ray selects the nearest contact.
+function cameraSolids(x,z,r,visit){
+  for(let i=floor((x-r)/24);i<=floor((x+r)/24);i++)
+    for(let j=floor((z-r)/24);j<=floor((z+r)/24);j++)
+      for(const o of obstacles.get(i*10000+j)||[])visit(o)
+}
+window.world={cameraSolids,furniture,fittings,addBlock,feature,nodes,route,nearest,nearestRoad,segments,surface,blocked,lights,trees,parked,fixtures,visible,cells,point,dist};
 if(window.worldArt)worldArt.decorate?.();
 A.lakes?.();
 A.northGrounds?.();

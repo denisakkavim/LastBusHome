@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p .work/qa
-for check in atlas atlas-world rooms theatres primrose colly buildings figures lettering nameplates pond onfoot central north medical hallmap westwood arden lakes piazza horizon evening piazza-plan union union-life union-approach rootes labs materials cannon mall basket cannon-bus resolution south leam cast driving guidance motion broadcast bus priority tour hire vault; do
+for check in atlas atlas-world rooms theatres primrose colly buildings saints figures lettering nameplates pond onfoot central north medical hallmap westwood arden lakes piazza horizon evening piazza-plan union union-life union-approach rootes labs materials cannon mall basket cannon-bus resolution south leam cast driving guidance chase pedestrians motion broadcast bus priority tour hire vault; do
   echo "Testing $check"
   if ! node "tools/check-$check.js" --commute --bays >".work/qa/$check.txt" 2>&1; then
     tail -50 ".work/qa/$check.txt"; exit 1
@@ -19,7 +19,7 @@ mac)
     case "$file" in game/*) grep -Fq "\"$file\"" 'Last Bus Home.html' || continue;; esac
     cmp "$file" "Last Bus Home.app/Contents/Resources/$file" || { echo 'App differs from source. Build it again.'; exit 1; }
   done
-  for test in live title seedJourney resumeJourney look pool vault journey interiors smoke story save audio cabDesk dip aisle theatres concourse unionWalk northWalk northShops rootesWalk unionSteps grocerWalk lakewalk after houseCheck rail orders photo 'seedJourney&seven&path=mug' 'seedJourney&seven&path=pixo' 'seedJourney&seven&path=pause'; do
+  for test in live title seedJourney resumeJourney look pool vault journey interiors smoke story save audio cabDesk dip aisle theatres concourse unionWalk northWalk northShops rootesWalk unionSteps grocerWalk lakewalk after houseCheck 'houseCheck&payday' rail orders photo 'seedJourney&seven&path=mug' 'seedJourney&seven&path=pixo' 'seedJourney&seven&path=pause'; do
     "$app" --self-test "$test" >".work/qa/mac-$test.json"
     cat ".work/qa/mac-$test.json"
   done ;;
@@ -27,7 +27,10 @@ browser)
   for test in pool vault journey interiors smoke story save dip aisle theatres concourse unionWalk northWalk northShops rootesWalk unionSteps grocerWalk lakewalk after houseCheck rail orders photo; do
     tools/shoot "qa-$test" "$test"
   done
+  tools/shoot qa-payday 'houseCheck&payday'
   node tools/check-guidance.js --browser
+  node tools/check-chase.js --browser
+  node tools/check-cartography.js
   node tools/check-turf.js
   node tools/check-westwood.js --browser --ride
   node tools/campus-plan.js --check

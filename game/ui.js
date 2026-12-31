@@ -121,7 +121,7 @@ function insideLot(ctx,b,q){
   const c=Math.cos(b.yaw),s=Math.sin(b.yaw),x=q.x-b.x,z=q.z-b.z;
   return abs(x*c+z*s)<b.w/2&&abs(z*c-x*s)<b.d/2
 }
-function plot(ctx,o,k,rot,mini){
+function plot(ctx,o,k,rot,mini,pixel=1){
   const w=ctx.canvas.width,h=ctx.canvas.height,span=hypot(w,h)/(2*k);
   const ok=(p,r)=>abs(p.x-o.x)<span+r&&abs(p.z-o.z)<span+r;
   ctx.fillStyle=mini?'#102127':'#122429';ctx.fillRect(0,0,w,h);
@@ -162,13 +162,13 @@ function plot(ctx,o,k,rot,mini){
     }
   }
   function dot(p,r,c){
-    ctx.fillStyle=c;ctx.beginPath();ctx.arc(p.x,p.z,r/k,0,2*PI);ctx.fill()
+    ctx.fillStyle=c;ctx.beginPath();ctx.arc(p.x,p.z,r*pixel/k,0,2*PI);ctx.fill()
   }
-  if(mini||k>.35){
+  if(mini||k/pixel>.68){
     for(let p of atlas.pois)if(ok(p,0)){
       if(p.entry){
         // Keep door symbols upright under heading rotation.
-        ctx.save();ctx.translate(p.x,p.z);ctx.rotate(rot);ctx.scale((mini?1.7:1)/k,(mini?1.7:1)/k);
+        ctx.save();ctx.translate(p.x,p.z);ctx.rotate(rot);ctx.scale((mini?1.7:pixel)/k,(mini?1.7:pixel)/k);
         ctx.fillStyle='#112329';ctx.fillRect(-6,-7,12,14);
         ctx.fillStyle='#87f2cb';ctx.fillRect(-5,-6,10,12);
         ctx.fillStyle='#174d4a';ctx.fillRect(-3,-4,6,10);
@@ -179,7 +179,7 @@ function plot(ctx,o,k,rot,mini){
   }
   if(mini&&S.goal){dot(S.goal,13,'#ffd377');dot(S.goal,6,'#14222c')}
   if(S.car!==world.parked[0]){dot(world.parked[0],mini?11:7,'#192633');dot(world.parked[0],mini?8:5,'#ff735e')}
-  ctx.translate(a.x,a.z);ctx.rotate(S.yaw);ctx.scale((mini?1.7:1)/k,(mini?1.7:1)/k);
+  ctx.translate(a.x,a.z);ctx.rotate(S.yaw);ctx.scale((mini?1.7:pixel)/k,(mini?1.7:pixel)/k);
   line([[0,-18],[-14,13],[0,9],[14,13]],'#102329');
   line([[0,-14],[-10,10],[0,6],[10,10]],'#fffef2');
   ctx.restore()

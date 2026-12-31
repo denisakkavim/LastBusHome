@@ -27,8 +27,9 @@ const aliases={
   'The Library':['library','warwick library'],
   'Maths Pond':['maths pond','zeeman pond','academic square pond'],
   'Royal Leamington Spa station':['leamington station','leam station','train station','leamington train station','leamington spa train station','royal leamington spa railway station'],
-  'The Parade':['leamington spa','royal leamington spa','leamington town centre','town centre'],
-  'Broadgate':['city centre','coventry city centre','coventry centre'],
+  'The Parade':['leamington','leamington spa','royal leamington spa','leamington town centre','town centre'],
+  'Cannon Park Shopping Centre':['cannon park'],
+  'Broadgate':['coventry','city centre','coventry city centre','coventry centre'],
   'Coventry railway station':['coventry train station'],
   'Kenilworth railway station':['kenilworth train station']
 };
@@ -233,13 +234,15 @@ function map(){
   U.panel('map',`<div class="mapbook">
     <aside><header><small>West Midlands &nbsp; / &nbsp; ${U.time()}</small><h1>Route book</h1>
       <div class="find"><input id="search" type="search" placeholder="Find a street, place or stop" aria-label="Find a place" autocomplete="off" spellcheck="false"><kbd>/</kbd></div>
-      <div id="shortcuts"></div><div id="regions"></div></header>
+      <div id="shortcuts"></div><div id="regions"></div>
+      <div class="indexNote"><span id="matches"></span><span>Straight line</span></div></header>
       <div id="results"></div>
       <footer class="shellHint"><span><kbd>↑ ↓</kbd>Place</span><span><kbd>WASD</kbd>Pan</span><span><kbd>Esc</kbd>Back</span></footer>
     </aside>
     <main><canvas id="plan"></canvas><div id="tools"></div><div id="key"><b>N ↑</b><span>━ U1</span> <em>━ 11</em> <span class="open"><i class="doorIcon"></i> Enter</span></div>
     <div id="pin"></div></main></div>`);
-  let view={x:a.x,z:a.z},px=1.05,region='All',selected=S.goal||shift||top||pixo,drag,zoom=1,rows=[],routePreview=[],activeButton,labels=[];
+  const book=S.cartography,runs=book.roads();
+  let preset=null,view={x:a.x,z:a.z},px=1.05,region='All',selected=S.goal||shift||top||pixo,drag,zoom=1,rows=[],routePreview=[],activeButton,labels=[];
   const canvas=$('plan'),ctx=canvas.getContext('2d'),search=$('search'),links=campusLinks();
   function button(el,text,click,cls=''){
     let b=document.createElement('button');b.textContent=text;b.onclick=click;b.className=cls;el.append(b);return b
@@ -256,12 +259,20 @@ function map(){
     activeButton?.classList.remove('active');
     activeButton=rows.find(row=>row.p===selected)?.button;
     activeButton?.classList.add('active');
-    if(scroll)activeButton?.scrollIntoView({block:'nearest'})
+    if(!scroll||!activeButton)return
+    const list=$('results')
+    // Snap to whole rows after a district change, not half a title.
+    const row=activeButton.getBoundingClientRect(),clip=list.getBoundingClientRect()
+    if(row.top>=clip.top&&row.bottom<=clip.bottom)return
+    let first=activeButton
+    while(first.previousElementSibling&&row.bottom-first.previousElementSibling.getBoundingClientRect().top<=clip.height)
+      first=first.previousElementSibling
+    list.scrollTop+=first.getBoundingClientRect().top-clip.top
   }
   let previewWalk;
   function choose(o,centre=true,scroll=false){
     selected=o;
-    if(centre){view={x:o.x,z:o.z};px=max(px,1.51)}
+    if(centre){preset=null;view={x:o.x,z:o.z};px=max(px,1.51)}
     const cab=S.hire?.riding&&S.hire.trip,aboard=cab&&cab.goal===o;
     const el=$('pin'),tr=aboard?null:trip(o);
     const drive=S.car&&carRoute(a,o);
@@ -283,7 +294,7 @@ function map(){
   }
   const controls=$('tools');
   button(controls,'＋',()=>scale(1.7));button(controls,'−',()=>scale(1/1.7));
-  button(controls,'Centre',()=>{view={x:a.x,z:a.z};px=1.48;draw()});
+  button(controls,'Centre',()=>{preset=null;view={x:a.x,z:a.z};px=1.48;draw()});
   button(controls,'Clear',()=>{U.close();S.navigate(null);S.busGoal=null});
   button(controls,'Close ×',U.close);
   if(shift)button($('shortcuts'),'Delivery',()=>choose(shift,true,true),'hot');
@@ -313,7 +324,7 @@ function map(){
       // Several SU venues share a building and therefore share every alias.
       // Prefer the requested door to a closer sibling. Keep distance order on ties.
       const exact=!query||name===query||short===query||nicknames.includes(query);
-      const rank=exact?0:short.startsWith(query)?1:name.includes(query)?2:3;
+      const rank=nicknames.includes(query)?-1:exact?0:short.startsWith(query)?1:name.includes(query)?2:3;
       matches.push({p,label,rank})
     }
     matches.sort((a,b)=>a.rank-b.rank);
@@ -323,6 +334,7 @@ function map(){
       b.innerHTML='<span>'+label+'<small>'+district(p)+(p.entry?' · Walk in':'')+'</small></span><span>'+U.fmt(dist(a,p))+'</span>';
       rows.push({p,button:b})
     }
+    $('matches').textContent=rows.length+(rows.length===1?' place':' places');
     if(!rows.length){
       $('results').textContent='No matches. Try All or another street.';
       selected=null;routePreview=[];$('pin').replaceChildren();$('pin').hidden=true;draw()
@@ -330,13 +342,9 @@ function map(){
     else if(select)choose(rows[0].p,true,false);
     highlight()
   }
-  function chooseRegion([name,x,z,range]){
-    view={x,z};px=min(canvas.clientWidth,canvas.clientHeight)/range;
-    if(atlas.fit&&name==='Warwick'){
-      const inset=min(92,canvas.clientHeight*.13);
-      px=min(canvas.clientWidth/range,(canvas.clientHeight-inset)/range);
-      view.z+=inset/(2*px)
-    }
+  function chooseRegion(section){
+    preset=section;
+    const name=section[0];
     region=name;search.value='';
     for(let b of $('regions').children)b.classList.toggle('hot',b.textContent===name);
     refresh();
@@ -349,26 +357,20 @@ function map(){
   }
   for(let r of districts)button($('regions'),r[0],()=>chooseRegion(r),r[0]===region?'hot':'');
   search.oninput=()=>refresh(true);
-  function scale(value){px=min(6,max(.065,px*value));draw()}
+  function scale(value){
+    const {h,top,bottom}=book.sheet(canvas);
+    const offset=(h-top-bottom)/2,old=px;
+    preset=null;px=min(6,max(.032,px*value));
+    view.z+=offset*(1/px-1/old);draw()
+  }
   function draw(){
-    let w=canvas.clientWidth,h=canvas.clientHeight;
+    const page=book.sheet(canvas),{w,h}=page;
+    if(preset)({px,view}=book.fit(page,preset));
     if(!w||!h)return;
     zoom=min(2,devicePixelRatio||1);canvas.width=w*zoom;canvas.height=h*zoom;
-    U.plot(ctx,view,px*zoom,0,false);
+    U.plot(ctx,view,px*zoom,0,false,zoom);
     ctx.scale(zoom,zoom);
     const xy=o=>[(o.x-view.x)*px+w/2,(o.z-view.z)*px+h/2];
-    const drawn=labels=[];
-    function label(p,t,colour,important=false){
-      let [x,y]=xy(p);if(x<0||y<0||y>h||x>w)return;
-      ctx.font=(important?'bold 14px ':'600 11px ')+'"Helvetica Neue",Arial';
-      const width=ctx.measureText(t).width+12;
-      let left=min(w-width-4,max(4,x+10)),top=y-10;
-      if(!important&&(top<49||top>h-126||drawn.some(b=>b.x<left+width&&b.x+b.w>left&&abs(b.y-top)<22)))return;
-      drawn.push({x:left,y:top,w:width,p});ctx.fillStyle=colour;
-      if(!p.entry||important){ctx.beginPath();ctx.arc(x,y,important?6:3,0,PI*2);ctx.fill()}
-      ctx.fillStyle=important?colour:'#102127eb';ctx.fillRect(left,top,width,20);
-      ctx.fillStyle=important?'#102127':colour;ctx.textBaseline='middle';ctx.fillText(t,left+6,y+.5)
-    }
     ctx.lineJoin='round';ctx.lineCap='round';
     const trace=(points,c,r)=>{
       ctx.strokeStyle=c;ctx.lineWidth=r;ctx.beginPath();for(let p of points)ctx.lineTo(...xy(p));ctx.stroke()
@@ -392,31 +394,23 @@ function map(){
       ctx.strokeStyle='#87f2cb';ctx.lineWidth=2;ctx.stroke();
       ctx.fillStyle='#87f2cb';ctx.font='bold 12px Menlo, monospace';ctx.textBaseline='middle';ctx.fillText('H',x-3.5,y)
     }
-    const overview=px<.26&&!(region==='Warwick'&&px>.14);
-    if(selected&&!overview)label(selected,key(selected),'#ffd377',true);
-    if(overview){
-      for(let [name,x,z] of districts.slice(1))label({x,z},name,'#87f2cb',true)
-    }else{
-      for(let p of bus.platforms)label(p,p.lines.join('·')+' '+p.name,'#86cfff');
-      for(let p of atlas.pois)label(p,p.name,p.entry?'#87f2cb':'#f4ecd9');
-      if(px>1.84)for(let p of streets)label(p,p.name,'#babfbb')
-    }
-    if(overview){const [x,y]=xy(a);ctx.fillStyle='#fff5dd';ctx.beginPath();ctx.arc(x,y,5,0,2*PI);ctx.fill()}
+    const overview=preset?preset[0]==='All':px<.19;
+    labels=book.ink(ctx,{page,xy,px,overview,selected,title:selected&&key(selected),route:routePreview.length&&previewWalk?routePreview.concat(previewWalk):routePreview,districts,streets:runs})
   }
   canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(max(-.35,min(.35,-e.deltaY*.005))))};
   canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,ox:view.x,oz:view.z};canvas.setPointerCapture(e.pointerId)};
   canvas.onpointermove=e=>{
-    if(!drag)return;view.x=drag.ox-(e.clientX-drag.x)/px;view.z=drag.oz-(e.clientY-drag.y)/px;draw()
+    if(!drag)return;preset=null;view.x=drag.ox-(e.clientX-drag.x)/px;view.z=drag.oz-(e.clientY-drag.y)/px;draw()
   };
   canvas.onpointerup=e=>{
     if(!drag)return;
     let click=hypot(e.clientX-drag.x,e.clientY-drag.y)<6;drag=null;
     if(!click)return;
-    const hit=labels.find(o=>e.offsetX>=o.x&&e.offsetX<=o.x+o.w&&e.offsetY>=o.y&&e.offsetY<=o.y+20);
+    const hit=book.pick(labels,e.offsetX,e.offsetY);
     if(hit){
       const section=districts.find(r=>r[0]===hit.p.name&&r[1]===hit.p.x&&r[2]===hit.p.z);
       if(section)chooseRegion(section);
-      else if(hit.p===a&&!items.includes(a)){view={x:a.x,z:a.z};px=1.5;draw()}
+      else if(hit.p===a&&!items.includes(a)){preset=null;view={x:a.x,z:a.z};px=1.5;draw()}
       else choose(hit.p,true,true);
       return
     }
@@ -449,7 +443,7 @@ function map(){
     else if((k==='Enter'||k==='NumpadEnter')&&e.target?.tagName!=='BUTTON'){route(selected)}
     else if(['Equal','Minus','NumpadAdd','NumpadSubtract'].includes(k)){scale(['Equal','NumpadAdd'].includes(k)?1.25:.8)}
     else if(['KeyA','KeyD','KeyW','KeyS'].includes(k)){
-      view.x+=((k==='KeyD')-(k==='KeyA'))*55/px;view.z+=((k==='KeyS')-(k==='KeyW'))*55/px;draw()
+      preset=null;view.x+=((k==='KeyD')-(k==='KeyA'))*55/px;view.z+=((k==='KeyS')-(k==='KeyW'))*55/px;draw()
     }else return false;
     return true
   };

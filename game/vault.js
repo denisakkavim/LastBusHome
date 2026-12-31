@@ -37,7 +37,7 @@ const activities={
   kenilworth:set(one('Echo','Spoon','Water'),3),
   jet:check(fields({bits:int(0,7)},{ending:int(1,3)}),j=>!j.ending||j.bits===7),
   house:check(fields({plates:count,saved:count,recipes:int(0,7)},
-    {food:phase,ready:bool,side:bit,last:bool,teas:count}),
+    {food:phase,ready:bool,side:bit,last:bool,teas:count,takeaway:int(1,4)}),
     j=>j.saved<=j.plates&&(!j.ready||j.food>0&&bit(j.side))),
   letting:check(fields({scene:phase,attempts:count,route:one(null,'four','two'),choice:nil(lettingChoice),
     result:v=>v===null||v==='late'||lettingChoice(v)},{end:elapsed}),
@@ -62,7 +62,7 @@ const activities={
   waveStart:elapsed,waveFreeze:bool,mtcStory:either,idlWave:one(0,20,30),idlWhen:elapsed,
   idlPass:bool,ammcLevel:either,ammcStart:elapsed,mecAcross:bool,pixoClip:int(0,4),iinmScale:int(1,3),gibbetCup:either,tocilPrint:either
 }
-const jobs=check(fields({},activities),j=>!j.run||j.left>0&&atlas.pois.some(p=>p.name===j.run))
+const jobs=check(fields({},activities),j=>(!j.house?.takeaway||j.pay>=9)&&(!j.run||j.left>0&&atlas.pois.some(p=>p.name===j.run)))
 
 const east=range(-1950,2600),south=range(-6740,900)
 const point=fields({x:east,z:south,yaw:angle})

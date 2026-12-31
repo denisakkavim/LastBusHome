@@ -328,7 +328,49 @@ if(game.test&&game.query.has('houseCheck')){
     function fridge(){at(1.465,6.785,'Fridge')}
     function hob(){at(-1.42,7.704,'Hob')}
     function table(){at(-1.118,9.52,'Kitchen')}
-    S.jobs={};key('M');
+    S.jobs={};
+    if(S.query.has('payday')){
+      const phase=S.query.get('payday')
+      const finish=()=>{S.render();ok(S.renderer.gl.getError()===0,'Draw');initial();document.body.dataset.result=pass.join(' / ')}
+      key('J');click('Home  ·');click('Route home')
+      ok(S.goal?.name===home,'Find Lower Avenue')
+      key('B');click('Home  ·');click('Fast travel');step()
+      enter();through();walk(-1.42,7.704);table()
+      ok(!S.$('sheet').textContent.includes('Spend £9'),'No unearned spend')
+      click('Get up')
+      visit("Vialli's");key('F');click('Take a delivery')
+      ok(S.jobs.run==='Victoria Park','Take paid shift')
+      for(const p of [...S.path,S.goal]){
+        let i=0
+        while(S.jobs.run&&world.dist(S.p,p)>.15&&i++<2800){
+          S.yaw=Math.atan2(p.x-S.p.x,S.p.z-p.z)
+          S.keys.add('KeyW');S.update(1/30)
+        }
+        S.keys.clear();step()
+        if(i>=2800)throw Error('Food stuck at '+JSON.stringify([S.p.x,S.p.z,p.x,p.z]))
+        if(!S.jobs.run)break
+      }
+      ok(S.jobs.pay===9&&!S.jobs.run,'Paid on foot')
+      key('B');click('Home  ·');click('Fast travel');step()
+      enter();through();walk(-1.42,7.704);table()
+      if(phase==='offer')return finish()
+      click('Spend £9');ok(S.jobs.house.takeaway===1,'Buy once')
+      if(phase==='meal')return finish()
+      click('Let me think');ok(S.save(),'Save receipt')
+      S.load();step();ok(S.jobs.house.takeaway===1&&S.jobs.pay===9&&!S.room,'Restore order')
+      enter();through();walk(-1.42,7.704);table()
+      click('Finish the note');click('Look for the Pixo')
+      ok(S.jobs.house.takeaway===4,'Leave directions')
+      if(phase==='reply')return finish()
+      click('Leave it under');table()
+      ok(!S.$('sheet').textContent.includes('Spend £9'),'No second charge')
+      click('Read the receipt');click('Leave it under')
+      walk(-1.42,7.704);walk(.133,6.816);fridge();click('Bread');hob();click('Toasties');table()
+      click('Pass the pan');click('Wash up')
+      ok(S.readSave()?.jobs.house.takeaway===4&&S.jobs.house.recipes===1,'Kept family recipe')
+      return finish()
+    }
+    key('M');
     const field=S.$('search');
     for(const [query,label] of [['21 Clemens Street','Tara & Co StudentHomes'],['StudentHomes','Tara & Co StudentHomes'],['Lower Avenue',home]]){
       field.value=query;field.dispatchEvent(new Event('input'));
@@ -463,6 +505,9 @@ if(game.query.has('cabDesk')){
       check(S.renderer.gl.getError()===0,'WebGL error')
       document.body.dataset.dispatch=n
     }
+    // The previous dispatch exercise ends on a simulated paid shift.
+    // It must not disable the quote controls on the next isolated run.
+    if(S.jobs.run){S.jobs.run=null;S.jobs.left=0;S.navigate(S.story.dest())}
     const original=S.goal,stop='The Piazza'
     tap('KeyM');search(stop)
     check(S.panel==='map'&&$('#pin h2').textContent===stop&&$('#pin .callCab'),'Meter & Meteor appears on a selected map pin')

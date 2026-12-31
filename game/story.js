@@ -177,6 +177,7 @@ function journal(){
   if(scene)actions.push(['Follow story',resume],['Free roam',free]);
   else if(S.stage<story.length)actions.push(['Resume story',resume]);
   else actions.push(['Play the edit',play],...(S.postscript?.entry()||[]));
+  if(window.homeTable)actions.push(['Home  ·  Lower Avenue',homeTable.findHome]);
   S.ui.card('journal','JO’S FIELD BOOK   /   OCTOBER 2018',scene?.title||'Tape library',content,actions);
   for(let [i,r] of S.journal.entries()){
     let row=document.createElement('button');row.textContent=((S.mix||[]).includes(i)?'★ ':'')+(i+1)+'   /   '+r.title+'    ·    '+r.name;
@@ -202,7 +203,7 @@ function update(dt){
     S.jobs.left-=dt;
     if(!S.p.onBridge&&!S.room&&world.dist(a,place(S.jobs.run))<14||S.jobs.left<=0){
       const won=S.jobs.left>0;if(won)S.jobs.pay=(S.jobs.pay||0)+9;
-      S.say(won?'Still hot. You earned £9.':'Missed the delivery. Try another shift.',4);
+      S.say(won?(!window.homeTable?.paid()?'£9 earned  ·  B for supper at home':'Still hot. You earned £9.'):'Missed the delivery. Try another shift.',4);
       S.jobs.run=null;S.navigate(dest());S.save?.()
     }
   }

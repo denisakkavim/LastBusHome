@@ -353,7 +353,7 @@ function clearBuses(yaw,reach){
 function camera(){
   let a=focus(),c=S.car||S.hire?.riding,Y=S.yaw,F=S.first;
   let pitch=S.pitch,x=a.x,z=a.z,y=c?1.23:S.passenger?3.05:p.y+1.43;
-  let distance=F?0:c?7.85:S.passenger?13:4.48,widen=0;
+  let distance=F?0:S.passenger?13:4.48,widen=0;
   if(F){
     if(c){
       let [w,l,h]=cast.size(c.type);
@@ -362,6 +362,8 @@ function camera(){
     }else if(S.passenger){
       x+=-.56*cos(a.yaw)+3.93*sin(a.yaw);z+=-.56*sin(a.yaw)-3.93*cos(a.yaw);y=3.48
     }else y=p.y+1.58+.026*sin(2*p.phase)*min(1,p.speed)
+  }else if(c){
+    ({x,y,z,pitch,widen}=chaseCamera(S,c,Y,pitch))
   }else if(S.room){
     ({x,y,z,widen}=roomCamera(S.room,Y,S.pitch))
   }else{
@@ -376,7 +378,7 @@ function camera(){
     }
     if(a===p&&!p.onBridge)distance=clearBuses(Y,distance);
     let back=distance*cos(S.pitch);
-    x-=sin(Y)*back;z+=cos(Y)*back;y=max(S.p.onBridge?p.y+.4:.46,y-sin(S.pitch)*distance+(c?.78:S.passenger?.91:.34))
+    x-=sin(Y)*back;z+=cos(Y)*back;y=max(S.p.onBridge?p.y+.4:.46,y-sin(S.pitch)*distance+(S.passenger?.91:.34))
     // The higher end of a stair can occlude the third-person camera on
     // descent. Raise the eye above the tread and keep Jo in the frame.
     if(a===p&&!p.onBridge){

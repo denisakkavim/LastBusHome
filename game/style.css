@@ -171,7 +171,8 @@ button{border:0;background:transparent;color:inherit;cursor:pointer;text-align:l
 #shortcuts button{padding:6px 9px;background:#234049}
 #shortcuts .doors{color:var(--mint)}
 #shortcuts .hot,.mapbook button.hot{color:var(--gold)}
-#results{overflow:auto;flex:1;margin-top:13px;scrollbar-width:thin;scrollbar-color:#85b2a880 transparent}
+.indexNote{display:flex;justify-content:space-between;color:#94afae;text-transform:uppercase;font-size:9px;font-weight:700;letter-spacing:.11em;margin:13px -9px 6px 4px}
+#results{overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#85b2a880 transparent}
 #results button{
   display:flex;justify-content:space-between;width:100%;border-top:1px solid #fff5dd21;
   padding:11px 14px 11px 4px;align-items:center;gap:10px;font-size:14px;font-weight:700
@@ -213,6 +214,7 @@ button{border:0;background:transparent;color:inherit;cursor:pointer;text-align:l
   #pin{display:block}#pin .directions{margin-top:9px;justify-content:flex-start}
   #pin p{font-size:11px}#tools{right:20px}#key{left:14px}
 }
+@media(max-width:1120px){#regions{gap:0 7px}#regions button{font-size:10.5px}}
 @media(max-width:970px){
   #key{display:none}#tips{max-width:28vw}
   #sheet[data-kind=chapter] .paper{width:48vw}
