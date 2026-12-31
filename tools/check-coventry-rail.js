@@ -33,6 +33,22 @@ for(const [x,z] of [[-11.199,-6.587],[10.994,-6.417],[-14.39,-8.652],[17.39,-7.6
   assert(world.blocked(p.x,p.z,.25),'No collision at '+[x,z])
 }
 console.log(count+' walkable samples, ticket hall to Platform 4')
+// Check the full night walk with the renderer’s twelve lamp budget.
+let prior,changes=0,samples=0
+for(const [[a,b],[x,z]] of [[[0,12],[0,56.11]],[[0,56.11],[13.6,56.11]],[[13.6,56.11],[13.6,52.9]],[[13.6,52.9],[9.415,52.9]]]){
+  for(let i=0;i<=200;i++){
+    const u=a+(x-a)*i/200,v=b+(z-b)*i/200
+    const eye={...pos(u,v),y:station.floor(u,v)+1.67}
+    const set=station.lighting(eye)
+    assert(set.length===12&&set.every(a=>a.every(Number.isFinite)),'Indoor light count')
+    const nearest=Math.min(...set.map(p=>Math.hypot(p[0]-eye.x,p[1]-eye.y,p[2]-eye.z)))
+    assert(nearest<5,'Unlit location '+[u,v,nearest])
+    if(set!==prior)changes++
+    prior=set;samples++
+  }
+}
+assert(changes<samples/3,'Repeated full lamp sort')
+console.log(samples+' lit positions, '+changes+' lamp selections')
 if(!process.argv.includes('--browser'))process.exit(0)
 function tour(){
   const S=game,report={n:0,steps:0},$=id=>document.getElementById(id)

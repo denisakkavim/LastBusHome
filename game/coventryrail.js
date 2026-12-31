@@ -28,6 +28,26 @@ room.directions=q=>q.z>43?'Local train by the yellow line. Back up the stairs fo
   q.z>31?'Up to the bridge. Platform 4 is furthest from the ticket hall.':
   q.z>14?'Follow the bridge to the end for the Leamington train.':'F by the blue ticket machines, or up to the footbridge.'
 
+// Select fixtures near the camera. Otherwise the booking hall keeps all
+// the available lights when Jo is sixty metres away on the far platform.
+for(let j=0;j<10;j++)room.lights.push([0,7.894,21.824+j*3.82,.89])
+for(const z of banks){
+  room.lights.push([5.34,6.928,z,1.034],[9.683,4.813,z,1.231])
+  for(const x of [-9.61,-2.36,6.94,13.43])
+    room.lights.push([x,3.417,z-3.193,1.32])
+}
+let selection
+room.lighting=v=>{
+  const d=v.z-room.z
+  if(d<12)return [...room.lamps.slice(0,6),...(v.lights||[])].slice(0,12)
+  // Reusing a selection across small turns avoids sorting on every frame.
+  if(selection&&selection.source===room.lamps&&
+    abs(selection.x-v.x)+abs(selection.y-v.y)+abs(selection.z-v.z)<.72)return selection.set
+  const cost=l=>(l[0]-v.x)**2+(l[2]-v.z)**2+2*(l[1]-v.y)**2
+  const set=[...room.lamps].sort((a,b)=>cost(a)-cost(b)).slice(0,12)
+  selection={source:room.lamps,set,x:v.x,y:v.y,z:v.z}
+  return set
+}
 const rect=(a,b,c,d)=>room.blocks.push([(a+b)*.5,(c+d)*.5,b-a,d-c])
 for(let s of both)rect(s<0?-15.6:13,s<0?-13:15.6,0,20)
 rect(-15.6,-2.46,20,60)
@@ -113,6 +133,15 @@ function bridge(){
   B(0,6.466,58.185,5.04,.104,.172,wood,'wood')
   for(const z of banks){
     const island=z<45
+    for(const x of [5.358,9.671]){
+      const y=deck-slope(x-2.52)+3.149
+      for(const s of both){
+        B(x,y,z+s*1.632,1.776,.133,.12,steel,'metal')
+        B(x,y,z+s*1.577,1.664,.087,.062,0xffedd0,'lamp')
+      }
+    }
+    for(const x of [-9.61,-2.36,6.94,13.43])
+      B(x,3.782,z-3.193,1.912,.086,.184,0xffead3,'lamp')
     stairs(landing,z,H,3.411)
     for(const s of both){
       const v=z+s*1.729
@@ -316,7 +345,7 @@ function hall(){
     B(s*2.61,5.823,19.829,.206,5.39,.261,steel,'metal')
     B(s*2.531,6.43,18.415,.119,.095,3.127,wood,'wood')
   }
-  windows();title()
+  windows();title(true)
   // Housing once occupied the upper floor of the ticket office.
   B(10.47,5.891,3.623,1.387,3.666,6.834,0xe3e2cd,'stone')
   for(let j=0;j<5;j++){
@@ -489,10 +518,10 @@ function arrow(x,y,z,w,col){
     seg(-.319*s,.149*s,.319*s,-.149*s)
   }
 }
-function title(){
+function title(inside=false){
   arrow(9.248,6.53,-.221,2.44,red)
   const scale=17.388/lineWidth
-  G.stationLetters(7.16,5.894,-.139,scale,.125,.172,blue,'metal')
+  if(!inside)G.stationLetters(7.16,5.894,-.139,scale,.125,.172,blue,'metal')
   G.stationLetters(7.193,5.952,-.264,scale,.125,.184,pale,'lamp')
 }
 const station=atlas.buildings.find(b=>b.type==='covstation')
@@ -635,7 +664,7 @@ room.outlook=()=>{
 }
 room.outsideActors=S=>{
   if(!outward())return
-  for(const list of [cast.people,cast.traffic,bus.cars,world.parked])for(const o of list){
+  for(const list of [cast.people,cast.traffic,bus.cars,S.local||world.parked])for(const o of list){
     if(o.z>room.z-.7||o.z<room.z-78||abs(o.x-room.x)>61)continue
     const lod=world.dist(o,S.view)<39?1:2
     if(list===cast.people)cast.person(o,lod);else cast.car(o,lod)
@@ -707,5 +736,38 @@ function streetClock(S){
   E(0,0,-.174,.113,.116,.041,red)
   P()
 }
-window.coventryRail={hall,people,front,diesel,streetClock}
+// The nearest passengers sit in the glass strip above the waistline.
+// Keep their sleeves inside the carriage and vary what they are doing.
+function reader(x,k,j,dx){
+  const eye=window.game?.view
+  const near=eye&&abs(eye.x-room.x+x+dx)<9&&abs(eye.z-room.z-49.6)<9
+  const hue=abs(j+k*3)%4
+  const skin=[0xd49575,0x8c523b,0xc98961,0xe3af8d][hue]
+  const coat=[blue,0x31515a,0x704550,0x73492d][hue]
+  const hair=[0x343131,0x30211f,0x84553e,0x684638][hue]
+  T(x,2.17,-1.501)
+  const face=j%2===0?k:-k
+  E(-.027*face,-.198,-.001,.363,.318,.078,coat,'cloth',0,0,.172*face)
+  E(0,.002,-.017,.193,.249,.09,skin,'skin')
+  E(-.006*face,.086,-.021,.214,.134,.105,hair,'wool',0,0,-.186*face)
+  if(near){
+    E(-.081*face,.01,-.036,.069,.172,.087,hair,'wool')
+    E(.037*face,-.027,-.065,.042,.055,.039,skin)
+    for(const side of both)B(.028*face+side*.037,-.006,-.067,.024,.014,.017,ink)
+    B(.035*face,-.071,-.066,.043,.009,.011,0x65352f)
+    E(-.002,-.106,-.057,.184,.069,.063,hue===1?red:blue,'wool')
+    E(-.095*face,-.201,-.068,.113,.229,.063,coat,'cloth',0,0,.564*face)
+    if(j%2){
+      E(.11*face,-.146,-.071,.071,.14,.062,skin)
+      E(.116*face,-.262,-.056,.081,.164,.056,coat,'cloth')
+      B(.109*face,-.02,-.071,.058,.135,.033,ink,'metal',0,0,.1*face)
+    }else{
+      B(.02,-.183,-.072,.156,.11,.023,0xc8bba5,'plain',0,0,-.188)
+      B(.035,-.167,-.087,.105,.023,.016,0x964c37,'plain',0,0,-.188)
+      E(-.039,-.189,-.09,.058,.094,.032,skin)
+    }
+  }
+  P()
+}
+window.coventryRail={hall,people,front,diesel,streetClock,reader}
 })()

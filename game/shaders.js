@@ -93,7 +93,7 @@ void main(){
      // when the architect assigned each a separate draw instance.
      vec3 along=normalize(flatAxis);
      local=vec2(dot(pos,along),pt.y);
-     unitRay=vec3(dot(d,along),d.y,dot(d,normalize(depthAxis)));
+     unitRay=vec3(dot(d,along),room.z>.5?-d.y:d.y,dot(d,normalize(depthAxis)));
    }
  }
  else if(mat==14){
@@ -813,7 +813,7 @@ void main(){
      reflectedLight+=reflection*(.272+.291*mirror+.206*upper)*(.52+.48*daylight);
    }
    float clear=0.;
-   if(room.x<.5&&mat!=17&&abs(unitRay.z)>.05&&dist<43.&&room.z<.5&&weather.w>.5){
+   if(room.x<.5&&mat!=17&&abs(unitRay.z)>.05&&dist<43.&&weather.w>.5){
      clear=(1.-smoothstep(21.,43.,dist))*(1.-mirror);
      vec3 lab=workroom(night,dist);
      c=mix(c,lab,.823*clear);
