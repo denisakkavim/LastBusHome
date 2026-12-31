@@ -333,8 +333,25 @@ function clock(lod){
 }
 register(clx,clz,0,35,clock,[[0,5,9.77,11.42],[0,-.97,6.83,3.691],[-36.31,-4.332,7.12,29.46]]);
 place('Godiva Clock',1403,-5904,'Coventry');
+// Independent of the Broadgate mechanism. The clock on the smaller
+// north-east steeple faces Priory Terrace. Its hands share Jo's clock.
+const church=atlas.buildings.find(b=>b.type==='saints')
+function allSaintsHands(hour,a){
+  if(!church||!a||hypot(a.x-church.x,a.z-church.z)>156)return
+  T(church.x,0,church.z,church.yaw)
+  const dial=atlas.saintsClock
+  T(dial.north,dial.height,dial.east(church.d)-church.d*.5,H)
+  for(const [period,length,depth,width] of [[1,1.27,-2.789,.087],[12,.826,-2.741,.141]]){
+    // East is screen-left when looking south from Priory Terrace.
+    const angle=-hour*2*PI/period
+    B(.405*length*sin(angle),.405*length*cos(angle),depth,width,1.19*length,.057,0xdeae68,'lamp',0,0,-angle)
+  }
+  C(0,0,-2.825,.229,.085,.229,0xdeae68,'lamp',0,H)
+  P();P()
+}
 function tick(hour){
   const a=window.game?.focus?.();
+  allSaintsHands(hour,a)
   if(a&&hypot(a.x-clx,a.z-clz)>146)return;
   T(clx,0,clz);
   for(const [scale,length,depth] of [[1,1.97,-1.203],[12,1.356,-1.287]]){

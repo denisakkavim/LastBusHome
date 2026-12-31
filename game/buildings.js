@@ -61,6 +61,71 @@ function cutStone(low,n=7){
   if(!low)G.define('towerPane',pane)
 }
 cutStone(false);cutStone(true);cutStone(false,3)
+// Wall coordinates are measured from the west face. The dial and the
+// hands in details.js must agree at all three drawing distances.
+const dial=atlas.saintsClock={north:14.34,east:d=>d*.55+14.07,height:19.118}
+// All Saints, Priory Terrace. Reuse the same leaded-light profile in
+// both tiers, even when the columns project to less than one pixel.
+// This saves a separate set of boxes for each little piece of tracery.
+;(()=>{
+  const aperture=[],frame=[],rose=[],disc=[],{cos,sin,abs,sqrt}=Math
+  function face(m,a,b,c){
+    m.push(...a,0,0,0,-1,...b,0,0,0,-1,...c,0,0,0,-1)
+  }
+  function quad(m,a,b,c,d){face(m,a,b,c);face(m,a,c,d)}
+  const point=(k,s)=>{
+    const a=k*pi/3
+    return [s*(cos(a)-.5),.685+.315*sin(a)/sqrt(.75)]
+  }
+  quad(aperture,[-.5,0],[.5,0],[.5,.685],[-.5,.685])
+  for(const s of sides){
+    for(let i=0;i<6;i++)face(aperture,[0,.685],point(i/6,s),point((i+1)/6,s))
+  }
+  function strip(m,a,b,h){
+    const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)
+    const pt=(p,s)=>[p[0]+s*dy/l*h,p[1]-s*dx/l*h]
+    quad(m,pt(a,-1),pt(b,-1),pt(b,1),pt(a,1))
+  }
+  // The verticals and paired curved heads divide one large opening into five.
+  for(let j=-2;j<=2;j++){
+    const u=j*.2,base=.613-.048*abs(j)
+    for(let s of sides){
+      let p=[u+s*.098,base]
+      if(s>0||j===-2)strip(frame,[p[0],0],p,.018)
+      for(let i=1;i<=4;i++){
+        const a=point(i/4,s),q=[u+a[0]*.196,base+(a[1]-.685)*.392]
+        strip(frame,p,q,.012);p=q
+      }
+    }
+
+  }
+  const radial=(t,r)=>[sin(t)*r,cos(t)*r]
+  function ring(x,y,r,k,n,m=rose){
+    const p=(i,d)=>[x+sin(i*2*pi/n)*d,y+cos(i*2*pi/n)*d]
+    for(let i=0;i<n;i++)quad(m,p(i,r),p(i+1,r),p(i+1,r-k),p(i,r-k))
+  }
+  for(const s of sides){
+    ring(.199*s,.741,.072,.02,10,frame)
+    ring(.351*s,.667,.058,.018,10,frame)
+    strip(frame,[s*.101,.637],[s*.127,.783],.012)
+    strip(frame,[s*.127,.783],[s*.191,.837],.012)
+  }
+  ring(0,.816,.099,.019,14,frame)
+  for(let i=0;i<40;i++)face(disc,[0,0],radial(i*pi/20,.5),radial((i+1)*pi/20,.5))
+  G.define('parishDial',disc)
+  ring(0,0,.5,.025,48);ring(0,0,.185,.019,24)
+  for(let i=0;i<12;i++){
+    let t=i*pi/6,[x,y]=radial(t,.363)
+    ring(x,y,.099,.019,12)
+    strip(rose,radial(t,.176),radial(t,.27),.011)
+    for(const k of sides){
+      strip(rose,radial(t,.22),radial(t+k*.26,.338),.012)
+      strip(rose,radial(t+k*.26,.338),radial(t+k*.26,.49),.009)
+    }
+  }
+  for(let j=0;j<6;j++)ring(...radial(j*pi/3,.11),.057,.017,8)
+  G.define('parishLight',aperture);G.define('parishBars',frame);G.define('parishRose',rose)
+})()
 // Register fixed light sources once. Re-recording a cell must never add bulbs.
 for(const b of atlas.buildings)if(b.type==='ruins'||b.type==='cathedral'){
   const lamps=b.type==='ruins'
@@ -582,7 +647,9 @@ window.building = function (b,lod) {
     for(let j=0;j<4;j++){
       T(0,0,0,j*pi/2)
       const z=j%2?-3.942:-4.815
-      if(far)B(0,31.61,z,4.4,9.036,.132,black,'stone')
+      if(far){
+        for(const s of sides)G.parishLight(s*1.32,26.17,z-.071,2.13,10.093,.098,black,'plain')
+      }
       else{
         for(const s of sides){
           archway(s*1.32,z-.058,26.17,1.108,8.176,black,'plain',.194,arris)
@@ -599,18 +666,196 @@ window.building = function (b,lod) {
       P()
     }
     P()
-    if(far)return
-    for(const s of sides){
-      T(s*W,0,D+4.94,s*pi/2)
-      for(let j=0;j<6;j++){
-        const xx=X(j,6,d-9)
-        B(xx-2.45,5.95,-.18,.75,11.91,1.27,detail,'stone')
-        K(xx-2.45,12.92,-.18,1.11,1.71,1.11,c,'stone')
-        arch(xx,-.083,2.44,2.38,7.33,glass,'darkglass',detail)
-        // Clerestory glass belongs to the set-back wall of the nave.
-        if(j!==3&&j!==4)arch(xx,9.12,13.14,1.84,4.49,glass,'darkglass',detail)
+    const crossing=d*.55+5.85, start=d*.55
+    const ash=0x957660, honey=0xc19877, cold=0x23313e, ochre=0xad8564
+    const arr=0xcaa78b, cap=0x76584c
+    const stoneBox=(x,y,z,w,h,t,col=ash,r=0)=>B(x,y,z,w,h,t,col,'stone',0,0,r)
+    function verge(x,y,z,w,rise){
+      G.tri([x-w/2,y,z],[x,y+rise,z],[x+w/2,y,z],ash,'stone')
+      for(const s of sides){
+        const a=Math.atan2(rise,w/2)*-s
+        stoneBox(x+w*.25*s,y+rise*.5,z-.058,Math.hypot(w/2,rise)+.32,far?.348:.233,.379,honey,a)
+        if(near)stoneBox(x+w*.25*s,y+rise*.5-.38,z-.073,Math.hypot(w/2,rise)-.313,.098,.321,cap,a)
+      }
+    }
+    function light(x,y,z,width,height,panes=5,candle=false){
+      G.parishLight(x,y,z,width,height,.1,far?black:0x263741,'plain')
+      if(candle){
+        // This narrow strip survives both detail changes. The exterior
+        // lights in evening.js pick out the coping and buttresses.
+        B(x,y+.282*height,z-.042,width*.173,height*.545,.016,0x8e5e3e,'lamp')
+      }
+      if(far){
+        if(height>4.9&&!candle)stoneBox(x,y+height*.38,z-.07,.227,height*.75,.106,ochre)
+        return
+      }
+      const spring=y+.685*height
+      G.towerFoil(x,spring,z-.063,width,height*.315,.205,ochre,'stone')
+      for(const k of sides)stoneBox(x+k*width*.528,(y+spring)/2,z-.059,width*.056,.685*height,.2,ochre)
+      if(panes===5){
+        G.parishBars(x,y,z-.089,width,height,.1,honey,'stone')
+      }else for(let i=1;i<panes;i++){
+        const h=height*(panes===2?.95:.864)
+        stoneBox(x+(i/panes-.5)*width,y+h*.5,z-.083,.118,h,.166,honey)
+      }
+      stoneBox(x,y-.074,z-.043,width*1.17,.162,.344,arr)
+      if(!near)return
+      const span=width/panes
+      for(let j=0;j<panes;j++){
+        const u=x+X(j,panes,width)
+        const spanY=height*(panes===5?.61-.048*Math.abs(j-2):.661)
+        const candles=candle&&j===1
+        if(!candle||j!==(panes-1)/2)
+          B(u,y+spanY*.5+.02,z-.048,span*.816,spanY-.025,.04,candles?0x935e37:cold,candles?'lamp':'darkglass')
+      }
+      for(let i=1;i<=3;i++)B(x,y+i*height*.12,z-.119,width,.055,.063,iron,'metal')
+    }
+    function buttress(x,z,y){
+      if(far){stoneBox(x,y*.5,z-.131,.918,y,.571,honey);return}
+      const h=y/3
+      for(let i=0;i<3;i++){
+        const w=1.011-.138*i,k=z-.334+.104*i
+        stoneBox(x,(i+.5)*h,k,w,h,.958-i*.167,i===2?honey:ochre)
+        B(x,(i+1)*h,k-.092,w+.082,.331,1.092-i*.171,arr,'stone',0,-.186)
+        if(near)stoneBox(x,(i+1)*h-.206,k,w+.05,.078,1.001-i*.169,cap)
+      }
+      K(x,y+.968,z-.133,.982,1.765,.982,ash,'stone')
+    }
+    function roseWindow(x,y,z,r){
+      // The rose is clear glass. The blue is borrowed from the sky.
+      G.parishDial(x,y,z-.072,2.197*r,2.197*r,.1,honey,'stone')
+      G.parishDial(x,y,z-.121,2.069*r,2.069*r,.1,recess,'stone')
+      G.parishDial(x,y,z-.181,1.979*r,1.979*r,.1,cold,'plain')
+      if(far)return
+      G.parishRose(x,y,z-.312,r*1.96,r*1.96,.1,arr,'stone')
+      if(!near)return
+      for(let i=0;i<12;i++){
+        const a=i*pi/6,s=r*Math.sin(a),t=r*Math.cos(a)
+        C(x+s*.715,y+t*.715,z-.275,.291*r,.047,.292*r,0x375163,'darkglass',0,pi/2)
+        stoneBox(x+s*1.03,y+t*1.03,z-.155,.31,.421,.289,arris,-a)
+      }
+      C(x,y,z-.328,r*.209,.124,r*.209,honey,'stone',0,pi/2)
+    }
+    function transept(){
+      // The steep triangular wall belongs to the gable, not the slate.
+      stoneBox(0,8.335,-.117,11.69,16.65,.362,ash)
+      verge(0,16.563,-.322,11.986,5.277)
+      roseWindow(0,12.15,-.354,3.937)
+      for(const s of sides)buttress(s*5.164,-.214,16.45)
+      stoneBox(0,7.481,-.352,10.326,.331,.6,honey)
+      G.parishLight(0,.1,-.385,4.717,6.454,.11,recess,'plain')
+      if(far)return
+      G.towerRib(0,4.523,-.572,4.712,2.029,.529,ochre,'stone')
+      G.parishLight(0,.27,-.435,3.062,5.319,.14,oak,'wood')
+      G.towerRib(0,3.903,-.621,3.052,1.727,.424,arr,'stone')
+      for(let k of sides){
+        stoneBox(k*2.491,2.371,-.559,.371,4.38,.581,ochre)
+        stoneBox(k*1.621,2.031,-.571,.213,3.839,.472,arr)
+        light(3.621*k,1.77,-.427,1.183,4.102,2)
+      }
+      stoneBox(0,.141,-.581,5.234,.288,.884)
+      stoneBox(0,21.95,-.398,.172,1.97,.213,honey)
+      stoneBox(0,22.339,-.398,1.115,.179,.213,honey)
+      if(near){
+        for(const j of [-1,0,1])G.parishLight(j*.938,17.308,-.384,.631,j===0?2.89:1.996,.1,cap,'plain')
+        for(let i=-3;i<=3;i++){
+          const x=i*.853
+          G.parishLight(x,6.77,-.626,.583,.522,.07,cap,'plain')
+        }
+        for(const k of sides){
+          C(k*2.124,2.24,-.611,.321,4.381,.321,honey,'stone')
+          for(let y of [.571,1.561,2.629])
+            B(k*.822,y,-.53,1.297,.112,.153,cast,'metal')
+        }
+        B(0,2.037,-.536,.048,3.661,.126,iron,'metal')
+      }
+    }
+    // The clock stands east of the north transept. The separate bell
+    // chamber is almost diagonally opposite at the west end of the nave.
+    function steeple(){
+      T(dial.north,0,dial.east(d),pi/2)
+      stoneBox(0,10.85,0,4.489,21.7,4.672,ash)
+      stoneBox(0,21.63,0,4.756,.283,4.942,honey)
+      K(0,26.506,0,5.704,9.745,5.704,slate,'slate')
+      C(0,31.399,0,.173,1.18,.173,ochre,'stone')
+      G.parishLight(0,1.725,-2.369,1.67,14.687,.122,far?black:cold,'plain')
+      C(0,dial.height,-2.447,3.666,.3,3.666,honey,'stone',0,pi/2)
+      G.parishDial(0,dial.height,-2.632,3.206,3.206,.1,brass,'metal')
+      G.parishDial(0,dial.height,-2.668,3.064,3.064,.1,iron,'metal')
+      if(!far){
+        for(let y of [1.394,16.968,17.297,21.211])
+          stoneBox(0,y,0,4.668,.215,4.889,y===17.297?cap:ochre)
+        for(let k of sides){
+          stoneBox(k*1.954,10.601,-2.256,.352,21.19,.454,honey)
+          stoneBox(k*.895,6.81,-2.367,.169,10.112,.231,ochre)
+          T(k*2.259,0,0,k*pi/2)
+          light(0,12.65,-.055,1.167,3.566,2)
+          stoneBox(0,19.064,-.076,.472,2.783,.084,recess)
+          P()
+        }
+        G.towerRib(0,11.806,-2.391,1.662,4.603,.285,honey,'stone')
+        G.parishLight(0,12.64,2.384,1.418,3.633,.095,cold,'plain',pi)
+        for(let j=0;j<12;j++){
+          const a=j*pi/6
+          B(1.33*Math.sin(a),dial.height+1.33*Math.cos(a),-2.707,j%3?.107:.158,j%3?.235:.286,.056,brass,'lamp',0,0,-a)
+        }
+        if(near){
+          for(let i=0;i<7;i++)B(0,2.959+i*1.254,-2.401,1.648,.091,.091,honey,'stone')
+          for(let i=0;i<2;i++){
+            T(0,0,0,i*pi)
+            for(let k of sides)K(k*1.942,22.679,-1.995,.723,2.098,.723,ash,'stone')
+            P()
+          }
+        }
       }
       P()
+    }
+    for(const s of sides){
+      T(s*W,0,0,s*pi/2)
+      // Along both sides of the nave. The first two faces of the
+      // southern aisle are inside the south-west bell tower.
+      const bay=(start-.61)/6
+      for(let i=0;i<6;i++){
+        const u=.61+bay*(i+.5),x=u*s
+        if(s===1||i>1){
+          buttress(s*(u-.5*bay),0,11.91)
+          if(s!==1||i!==0)light(x,2.196,-.051,3.169,7.871,5,i%3===1)
+          else light(x,3.149,-.054,1.031,4.114,2)
+        }
+        light(x,12.977,9.097,3.15,4.373)
+      }
+      const a=(start+.65)*s*.5
+      stoneBox(a,1.65,-.105,start-.65,.31,.44,ochre)
+      stoneBox(a,.496,-.079,start-.65,.955,.251,cap)
+      stoneBox(a,18.153,9.033,start-.65,.296,.481,detail)
+      if(!far)for(let i=0;i<24;i++)stoneBox(s*(.93+i*1.21),11.928,-.046,.555,.738,.461,ochre)
+      T(s*crossing,0,0);transept();P()
+      if(s===-1)light(-44.031,2.073,-.067,2.947,7.65,3,true)
+      light(s*49.873,2.061,-.067,3.368,7.65,3)
+      buttress(s*(d-.618),0,11.91)
+      P()
+    }
+    steeple()
+    // East: five tall lights in the chancel, lower chapels either side.
+    // The return walls stay within the rectangular collision outline.
+    T(0,0,d,pi)
+    for(let j=-2;j<=2;j++)light(j*2.469,3.008,-.09,1.831,12.521,3,j===0)
+    verge(0,18.308,-.102,14.353,5.567)
+    for(const k of sides){
+      buttress(k*6.674,-.016,17.881)
+      light(k*11.41,1.878,-.093,4.079,7.855,3)
+      stoneBox(k*11.199,.409,-.084,9.183,.887,.364,cap)
+      stoneBox(k*11.199,1.458,-.118,9.183,.227,.538,honey)
+    }
+    P()
+    verge(0,18.273,-.148,14.417,5.59)
+    if(far){
+      light(0,3.628,.451,9.246,13.464)
+      light(8.25,1.896,.418,1.984,6.574,2)
+      light(14.28,1.896,.418,1.984,6.574,2)
+      light(centre,.141,-.082,4.433,6.37,2)
+      light(centre,7.312,-.098,4.071,3.804,3)
+      return
     }
     // Set five individual lights, mullions and an upper fan into one deep arch.
     B(0,9.21,.567,13.67,18.37,.262,c,'stone')
