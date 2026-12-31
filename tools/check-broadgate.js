@@ -78,7 +78,9 @@ function visit(){
       tick()
     }
     S.keys.clear();tick(3)
-    check(d()<.085,'walk to '+x+','+z)
+    check(d()<.085,'walk to '+x+','+z+' stopped at '+S.p.x+','+S.p.z+
+      ' · gap '+d()+' · nearest '+[...cast.traffic,...world.parked,...bus.cars]
+       .filter(o=>world.dist(S.p,o)<6).map(o=>o.type+' '+[o.x.toFixed(2),o.z.toFixed(2),o.speed.toFixed(1)]).join(' / '))
   }
   try{
     S.keys.add('KeyW');tick(58);S.keys.clear()

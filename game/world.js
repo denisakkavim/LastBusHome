@@ -126,7 +126,10 @@ for(let road of A.roads){
     let s={a,b,x:(a.x+b.x)/2,z:(a.z+b.z)/2,l,w:road.width,yaw,sin:sin(yaw),cos:cos(yaw),road,
       paved:['street','bridge'].includes(road.kind),path:road.kind==='path',rail};
     if(!rail){
-      a.edges.push({to:b,len:l,road});if(road.kind!=='roundabout')b.edges.push({to:a,len:l,road});
+      // Destinations remain reachable by private car, on foot and by cab.
+      // Through traffic has no turning space at this final short-stay bay.
+      const access=s.access=!!road.dropOffEnd&&i===road.points.length-1;
+      a.edges.push({to:b,len:l,road,access});if(road.kind!=='roundabout')b.edges.push({to:a,len:l,road,access});
       index(grid,50,s.x,s.z,abs(a.x-b.x)/2+38,abs(a.z-b.z)/2+38,s)
     }
     segments.push(s)
@@ -254,7 +257,12 @@ for(const s of segments){
           lights.push([p.x,5.5,p.z,1.8]);
           feature(p.x,p.z,6,lod=>worldArt.lamp(p.x,p.z,yaw+side*PI/2,lod))
         }
-        if(rng()<.17){let q=point(s,side*(r+.89),v+1.54);if(furniture('postbox',q.x,q.z,.59,.59))feature(q.x,q.z,2,lod=>worldArt.postbox(q.x,q.z,lod))}
+        if(rng()<.17){
+          const q=point(s,side*(r+.89),v+1.54);
+          // Leave the initial line of travel clear on the Town Hall side.
+          if(road.name==='The Parade'&&hypot(q.x+65.81,q.z+143.54)<.02)q.x-=.27;
+          if(furniture('postbox',q.x,q.z,.59,.59))feature(q.x,q.z,2,lod=>worldArt.postbox(q.x,q.z,lod))
+        }
       }
       if(w>=7.8)for(let v=15-l/2;v<l/2-12;v+=9+rng()*11){
         if(rng()>.58||road.name==='The Parade'&&abs(z+139)<30)continue;
@@ -263,7 +271,7 @@ for(const s of segments){
         const seed=floor(rng()*1e8);
         // At a fork a bay along one road can stick into the next. Reserve
         // the largest van's horizontal half diagonal, after seeding.
-        if(road.noParking||road.name==='Bishop Street'&&b.z===-6012||at(grid,50,p.x,p.z).some(q=>q!==s&&roadGap(q,p.x,p.z)<2.9))continue;
+        if(road.noParking||s.access||at(grid,50,p.x,p.z).some(q=>q!==s&&roadGap(q,p.x,p.z)<2.9))continue;
         parked.push({...p,parked:true,type,seed,speed:0,yaw:yaw+(side>0?PI:0)})
       }
     }

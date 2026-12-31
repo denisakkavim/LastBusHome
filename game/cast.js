@@ -1642,11 +1642,11 @@ function init(atlas,graph) {
     const path=kind==='path', walk=path||kind==='street'||kind==='bridge';
     const lane=ring?0:kind==='motorway'?road.width*.363:clamp(road.width*.217,1.46,2.05);
     const speed=ring?6.9:kind==='motorway'?26:kind==='rural'?18:kind==='bridge'?10:road.width>8?11.7:8.8;
-    const q={a:v,b:u,len:e.len,road,dx,dz,lane,yaw:Math.atan2(dx,-dz),path,walk,ring,speed};
+    const q={a:v,b:u,len:e.len,road,dx,dz,lane,access:e.access,yaw:Math.atan2(dx,-dz),path,walk,ring,speed};
     const key=v.n.id<u.n.id?v.n.id+','+u.n.id:u.n.id+','+v.n.id;
     if(!gates.has(key))gates.set(key,{until:0});
     q.pass=gates.get(key);
-    if(!path)v.cars.push(q);
+    if(!path&&!e.access)v.cars.push(q);
     if(road.width>=12)v.wide=u.wide=true;
     if(walk)v.walk.push(q);
     if(path&&road.width>17&&v.n.id<u.n.id)plazas.push(q);
@@ -2091,7 +2091,7 @@ function nearbyLinks(ctx,radius,fresh){
       weight+=metres*(1+near);
       walk.push({e,a,b,sum:weight});
     }
-    if(!e.path&&!e.ring&&e.len>21){
+    if(!e.path&&!e.ring&&!e.access&&e.len>21){
       const factor=e.road.kind==='motorway'?2.6:e.road.kind==='rural'?1.88:e.road.width>8?1.65:1;
       carMetres+=len*factor;
       cars.push({e,a,b,sum:carMetres});

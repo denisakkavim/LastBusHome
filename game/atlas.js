@@ -7,7 +7,7 @@ const N=0,E=Math.PI/2,S=Math.PI,W=-E;
 let area='Leamington', state=182018;
 function rand() {state=(Math.imul(1664525,state)+1013904223)>>>0; return state/4294967296}
 function road(name,points,width=8,kind='street'){
-  A.roads.push({name,points,width,kind});
+  const segment={name,points,width,kind};A.roads.push(segment);return segment;
 }
 function ns(name,x,zs,width,kind){road(name,zs.map(z=>[x,z]),width,kind)}
 function ew(name,z,xs,width,kind){road(name,xs.map(x=>[x,z]),width,kind)}
@@ -429,7 +429,7 @@ along('industrial',[-212,-5118],[-115,-5235],-1,16,22);
 road('A4053 • Ring Road',[[1400,-6320],[1580,-6289],[1717,-6217],[1813,-6107],[1854,-5997],[1845,-5875],[1769,-5731],[1644,-5627],[1496,-5586],[1374,-5583],[1310,-5580],[1135,-5667],[986,-5800],[956,-5940],[980,-6065],[1055,-6176],[1171,-6264],[1278,-6304],[1400,-6320]],14,'motorway');
 ew('Corporation Street',-6065,[980,1094,1205,1310,1400,1497],9);
 road('Fairfax Street',[[1497,-6065],[1545,-6065],[1596,-6065],[1686,-6065],[1813,-6107]],9);
-road('Bishop Street',[[1400,-6320],[1400,-6209],[1400,-6143],[1400,-6065],[1400,-6012]],8);
+road('Bishop Street',[[1400,-6320],[1400,-6209],[1400,-6143],[1400,-6065],[1400,-6012]],8).dropOffEnd=true;
 ew('Hales Street',-6143,[1094,1205,1310,1400,1497,1596,1686],8);
 ns('Tower Street',1205,[-6143,-6065],7);
 ns('Trinity Street',1497,[-6143,-6065,-6012],8);
