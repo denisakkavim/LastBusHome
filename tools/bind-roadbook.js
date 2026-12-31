@@ -1,0 +1,12 @@
+'use strict'
+const fs=require('node:fs'),path=require('node:path')
+const job=path.resolve(__dirname,'../.work/longway')
+const {result,steps,roads,frames}=JSON.parse(fs.readFileSync(path.join(job,'trip.json')))
+const template=fs.readFileSync(path.join(__dirname,'roadbook.html'),'utf8')
+if(result.bumps||result.offroad||frames.length!==68||!frames.every((f,i)=>f.image.startsWith('data:image/jpeg;base64,')&&(!i||f.ticks>frames[i-1].ticks)))throw Error('Check the new contact sheet')
+for(const [i,key] of [[0,'start'],[6,'waiting'],[13,'Chesford Bridge'],[32,'park'],[36,'finish'],[39,'return'],[60,'waiting'],[67,'Broadgate']])
+  if(frames[i].name!==key)throw Error('Check caption for '+i)
+const data=JSON.stringify({frames,roads,steps,result}).replaceAll('<','\\u003c')
+const html=template.replace('/*EXPOSURES*/null',()=>data)
+if(html===template)throw Error('Missing insert')
+fs.writeFileSync(path.join(job,'kit-roadbook.html'),html)

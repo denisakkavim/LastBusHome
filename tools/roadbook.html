@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The long way home · Last Bus Home</title>
+<style>
+:root{--ink:#102f2a;--gold:#ffc964;--pine:#154840;--brick:#a53920;--paper:#faf4e7;--faint:#d1cebd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+header{background:var(--ink);color:var(--paper);padding:16px 0}
+header div,main,footer{margin:auto;width:min(94vw,1440px)}
+header div,.row,.item,.control,.tags,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header svg{color:var(--gold);width:40px;height:27px}
+a,button{color:inherit;font:inherit;cursor:pointer;text-underline-offset:.2em}
+a:hover{color:var(--brick)}header a:hover{color:var(--gold)}
+.kicker,button,output,small,header a,footer{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:730}
+header a,footer a{font-size:12px}
+h1,h2,blockquote{font:normal 58px/1.05 Georgia,serif;letter-spacing:-.044em;margin:0}
+h1 i{color:var(--brick)}
+h2{font-size:clamp(25px,2.6vw,43px);margin:6px 0;letter-spacing:-.035em}
+.lead{margin:22px 0 18px;align-items:end}
+.lead strong{font:italic 27px Georgia,serif;letter-spacing:-.02em}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,23%);gap:26px}
+figure{margin:0;position:relative;background:var(--ink)}
+#picture{width:100%;height:auto;aspect-ratio:1344/697;display:block}
+output{position:absolute;top:14px;right:14px;padding:6px 11px;background:#102f2aef;color:var(--paper);font-variant-numeric:tabular-nums}
+.control{background:var(--ink);color:var(--paper);padding:10px 14px;flex-wrap:nowrap;gap:10px}
+button{border:1px solid #ffffff47;background:none;padding:9px 12px;border-radius:3px}
+.control button:first-child{width:100px;background:var(--gold);color:var(--ink)}
+button:hover,.control button:first-child:hover{background:white;color:var(--ink)}
+button:disabled{opacity:.44;cursor:default}
+:focus-visible{outline:3px solid #ff8049;outline-offset:2px}
+input{cursor:pointer;min-width:60px;flex:1;accent-color:var(--gold)}
+.stats{border-bottom:1px solid var(--faint);padding:17px 0 12px}
+#mode{font:italic 19px Georgia,serif}
+small{color:var(--brick)}
+.tags{font-variant-numeric:tabular-nums;font-size:14px;gap:18px;font-weight:640}
+#note{margin:11px 0 20px;font:19px/1.4 Georgia,serif;max-width:68ch}
+aside{display:flex;flex-direction:column;gap:8px;background:#eae8d9;border:1px solid var(--faint);padding:15px}
+#atlas{position:relative;flex:1;min-height:330px}
+#atlas svg{position:absolute;inset:0;width:100%;height:100%}
+#atlas text{font:bold 223px system-ui,sans-serif;paint-order:stroke;stroke:#eae8d9;stroke-width:68px;fill:var(--ink)}
+#atlas text.active{fill:var(--brick)}
+aside nav{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+nav button{border-color:#bcbba9;font-size:11px;text-transform:none;letter-spacing:0;padding:8px 2px}
+nav [aria-current]{color:var(--paper);background:var(--pine)}
+.hint{font-size:13px;margin:8px 0;color:#475e55}
+details{margin-top:19px;padding:18px 0;border-top:1px solid var(--faint)}
+summary{cursor:pointer;font:italic 22px Georgia,serif}
+.methods{display:grid;grid-template-columns:1.25fr 1fr;gap:30px;max-width:1000px;font-size:15px}
+footer{border-top:2px solid var(--ink);padding:22px 0 40px}
+@media(max-width:940px){.split{gap:14px;grid-template-columns:minmax(0,1fr) 207px}aside{padding:10px}.tags{gap:8px;font-size:12px}h1{font-size:44px}.lead strong{font-size:20px}}
+@media(max-width:750px){.split,.methods{display:block}.lead{gap:4px}.lead strong{font-size:19px}.lead{margin:15px 0}h1{font-size:clamp(34px,8vw,46px)}.control{gap:6px;padding:7px}.control button{padding:9px}.control button:first-child{width:77px}output{top:6px;right:6px;font-size:10px;padding:3px 6px}aside{display:grid;grid-template-columns:1fr 1fr;align-items:center}aside .row{grid-column:1/3}aside nav{display:flex;flex-direction:column}nav button{font-size:13px}#atlas{min-height:315px}.tags{gap:14px}.stats{gap:6px}header div{gap:5px}header .kicker,header a{font-size:10px}#mode{font-size:16px}#note{font-size:17px}}
+
+#bigger{display:block;width:100%;border:0;padding:0;cursor:zoom-in}
+#bigger:focus-visible{outline-offset:2px}output{pointer-events:none}
+dialog{max-width:99vw;width:100%;max-height:99vh;background:var(--ink);color:white;border:0;padding:0}
+dialog::backdrop{background:#06110fd9}
+dialog img{width:100%;max-height:calc(99vh - 62px);display:block;object-fit:contain;cursor:zoom-out}
+dialog .row{padding:10px;flex-wrap:nowrap}
+dialog small{color:var(--gold);text-align:center}
+dialog button{padding:8px}
+</style>
+</head>
+<body>
+<header><div><span class="item"><svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 44 30" aria-hidden="true">
+<rect x="2" y="2" width="40" height="26" rx="5"/><circle cx="22" cy="15" r="8"/><path d="M8 7v4M8 19v4M36 7v4M36 19v4"/><circle cx="22" cy="15" r="3"/></svg>
+<b class="kicker">Mill Weir · Road book</b></span><a href="../index.html#kit32">← Back to the diary</a></div></header>
+<main>
+<div class="row lead"><h1>The long way <i>home.</i></h1><strong>One Pixo, three stops, 6.09 miles</strong></div>
+<div class="split">
+<section aria-label="Journey photographs">
+<figure><button id="bigger" aria-label="Enlarge photograph"><img width="1344" height="697" id="picture" alt=""></button><output id="count" for="scrub"></output></figure>
+<div class="control">
+<button id="play">▶ Play</button>
+<input type="range" id="scrub" min="0" value="0" max="67" aria-label="Journey frame">
+<button aria-label="Previous photograph" id="prev">←</button>
+<button aria-label="Next photograph" id="next">→</button>
+</div>
+<div class="row stats"><div aria-live="polite"><small id="place"></small><h2 id="title"></h2></div>
+<div class="tags"><span id="mode"></span><span id="miles"></span><span id="speed"></span><span id="rain"></span></div></div>
+<p id="note"></p>
+<p class="hint">Select a photograph to enlarge it. Use the arrows, Home and End to travel.</p>
+</section>
+<aside>
+<div class="row kicker"><span>Track log</span><span>N ↑</span></div>
+<div id="atlas"><svg viewBox="-1900 -6420 3940 6650" role="img" aria-label="The full route north, from Leamington through Warwick campus and on to Coventry">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g id="streets" stroke="#bdbdac" stroke-width="13"></g>
+<path id="route" stroke="#36655c" stroke-width="38"/><path id="travelled" stroke="#cb4525" stroke-width="58"/></g>
+<g id="stops"></g><circle id="ring" r="129" stroke="#a53920" stroke-width="27" fill="#fffcf5"/><circle id="pin" r="63" fill="#cb4525"/>
+</svg></div>
+<nav id="jump" aria-label="Skip to a place"></nav>
+</aside>
+</div>
+<details><summary>How I made these photographs</summary>
+<div class="methods">
+<p>I ran Morgan’s test driver in the local browser game at revision <b>061a36d</b>. It worked the steering, brakes, ignition and map through the game controls. I added a camera that pressed V eight times and read the canvas before the interface was drawn. The two stretches on foot are part of the same run. These are individual photographs, spaced by distance and events. Play advances one frame every two seconds.</p>
+<p>Jo travelled 6.09 game miles by car and 257.9 metres on foot. The clock ran from 15:21 to 18:57 over 39,002 simulation steps at 30 steps per simulated second. The route line samples the player every 24 steps. The roads, weather and times belong to our compressed 2018 world. This run measures neither real journey lengths nor display performance.</p></div>
+</details>
+</main>
+<dialog id="screen" aria-label="Full photograph"><img id="photo" alt="">
+<div class="row"><span class="item"><button aria-label="Earlier frame" id="back">←</button><button aria-label="Later frame" id="forward">→</button></span><small id="caption"></small><button id="close">Close</button></div></dialog>
+<footer><span>Last Bus Home · October 2018</span><a href="../index.html#kit32">Read the field notes ↗</a></footer>
+<script>
+'use strict'
+const {frames,roads,steps}=/*EXPOSURES*/null
+const $=id=>document.getElementById(id),end=frames.length-1
+const stops=[[0,'The Parade',140,-270],[13,'Chesford',-220,-1310],[19,'A46',147,-2375],[36,'Piazza',-912,-3920],[44,'MSB',-940,-4540],[49,'Canley',-850,-5150],[59,'Albany Rd',-100,-5690],[67,'Broadgate',350,-6145]]
+const svg=(parent,tag,props,text)=>{
+ const el=document.createElementNS('http://www.w3.org/2000/svg',tag)
+ for(const [k,v] of Object.entries(props))el.setAttribute(k,v)
+ if(text)el.textContent=text
+ $(parent).appendChild(el)
+ return el
+}
+for(const [kind,points] of roads)if(kind!=='path'&&kind!=='rail')svg('streets','path',{d:'M'+points.join('L'),'stroke-width':kind==='motorway'?23:11})
+function line(tick,point){
+ const sofar=steps.filter(([t])=>t<tick).map(([,x,z])=>[x,z])
+ return 'M'+[...sofar,[point.x,point.z]].join('L')
+}
+$('route').setAttribute('d',line(Infinity,frames[end]))
+const markers=stops.map(([n,label,x,z])=>{
+ const btn=document.createElement('button')
+ btn.textContent=label
+ btn.onclick=()=>select(n)
+ $('jump').appendChild(btn)
+ const spot=frames[n]
+ svg('stops','circle',{cx:spot.x,cy:spot.z,r:65,fill:'#154840',stroke:'#faf4e7','stroke-width':20})
+ const text=svg('stops','text',{x,y:z},label)
+ return {text,btn}
+})
+const notes=[
+ [0,'There’s a red car on the double yellows. The first job is getting it to start.'],
+ [1,'The starter has its own ideas about the journey.'],
+ [2,'A tight turn on the Parade gets the car pointing north.'],
+ [5,'North to the end of the Parade, with a university bus for company.'],
+ [6,'Our first reversal. The driver has caught up with the back of a U1.'],
+ [7,'Watch the road darken as Leamington gives way to the fields.'],
+ [12,'Through the windscreen. The first shower is reaching its peak at Chesford.'],
+ [14,'On the way to Thickthorn, the rain has a head start on the wipers.'],
+ [16,'The bypass is the longest unbroken stretch at speed. Look for the break in the clouds.'],
+ [24,'Off the bypass. The next turn brings us up towards Gibbet Hill.'],
+ [26,'The trees close in again on the way to the university.'],
+ [29,'Three miles in, the first campus stop is almost within walking distance.'],
+ [32,'The car stays here. For the last few yards to the Piazza, Jo takes over.'],
+ [33,'There’s a much shorter way across the square on foot than there is by car.'],
+ [36,'The first pin. The SU is straight ahead, just as the next shower arrives.'],
+ [37,'Time to retrace those steps and find the car.'],
+ [40,'Back on the road. This time the pin is in Broadgate.'],
+ [42,'The second shower catches us along the north side of campus, by the new Mathematical Sciences Building.'],
+ [46,'Heading out past Westwood, the wipers get a rest.'],
+ [49,'The lamps are on in Canley. Watch for the letter boxes and the light behind the curtains.'],
+ [53,'Through the windscreen again as daylight goes for good.'],
+ [57,'At the roundabout it’s time to slow down and swing into Earlsdon.'],
+ [59,'There’s one last downpour on the approach to the Ring Road.'],
+ [60,'Our second reversal. Look for two tiny yellow signs at the corners of IKEA, high above the vans.'],
+ [61,'Across the Ring Road and into the centre, with one more parking space to find.'],
+ [64,'End of the line for the Pixo. There’s a short walk left to Broadgate.'],
+ [65,'The odometer stays on 6.09. The last stretch belongs to Jo.'],
+ [67,'Broadgate. Three hours and thirty-six minutes have slipped past since we left the Parade.']
+]
+let current=0,timer
+function render(n){
+ current=Math.max(0,Math.min(n,end))
+ const f=frames[current]
+ const stage=current>=65?'Broadgate':current===36?'The Piazza':!f.drive&&current>32?'Piazza approach':f.road
+ $('picture').alt=f.hour+' · '+stage+' · '+(f.drive?f.first?'From the driver’s seat':'Behind the red Pixo':'On foot with Jo')
+ $('picture').src=f.image
+ $('count').textContent=String(current+1).padStart(2,'0')+' / '+frames.length
+ $('title').textContent=stage
+ $('place').textContent=f.hour+'   /   '+f.area
+ $('mode').textContent=f.drive?f.first?'Driver’s seat':'Pixo':'On foot'
+ $('miles').textContent=f.distance.toFixed(2)+' mi'
+ $('speed').textContent=f.drive?Math.abs(f.speed)+' mph':''
+ $('rain').textContent=f.rain>65?'Heavy rain':f.rain>15?'Drizzle':'Dry'
+ $('note').textContent=notes.filter(([i])=>i<=current).at(-1)[1]
+ $('scrub').value=current
+ $('scrub').setAttribute('aria-valuetext',(current+1)+' of '+frames.length+', '+stage+', '+f.hour)
+ $('prev').disabled=!current
+ $('next').disabled=current===end
+ $('travelled').setAttribute('d',line(f.ticks,f))
+ for(const node of ['pin','ring']){$(node).setAttribute('cx',f.x);$(node).setAttribute('cy',f.z)}
+ markers.forEach(({btn,text},i)=>{
+  const live=current>=stops[i][0]&&current<(stops[i+1]?.[0]??end+1)
+  if(live)btn.setAttribute('aria-current','location')
+  else btn.removeAttribute('aria-current')
+  text.classList.toggle('active',live)
+ })
+ if($('screen').open)enlarge()
+ if(current===end)pause()
+}
+function pause(){clearInterval(timer);timer=null;$('play').textContent=current===end?'↺ Again':'▶ Play'}
+function select(n){render(n);pause()}
+$('play').onclick=()=>{
+ if(timer)return pause()
+ if(current===end)render(0)
+ $('play').textContent='Ⅱ Pause'
+ timer=setInterval(()=>render(current+1),2000)
+}
+$('scrub').oninput=e=>select(+e.target.value)
+$('prev').onclick=()=>select(current-1)
+$('next').onclick=()=>select(current+1)
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return
+ const value={ArrowLeft:current-1,ArrowRight:current+1,Home:0,End:end}[e.key]
+ if(typeof value==='number'){e.preventDefault();select(value)}
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+function enlarge(){
+ $('caption').textContent=$('count').textContent+' · '+$('picture').alt
+ $('photo').src=$('picture').src
+ $('photo').alt=$('picture').alt
+ $('forward').disabled=current===end
+ $('back').disabled=current===0
+}
+$('bigger').onclick=()=>{pause();enlarge();$('screen').showModal()}
+$('close').onclick=$('photo').onclick=()=>$('screen').close()
+$('forward').onclick=()=>select(current+1)
+$('back').onclick=()=>select(current-1)
+const initial=location.hash.match(/^#(\d{1,2})$/)
+select(initial?+initial[1]-1:0)
+</script>
+</body></html>
