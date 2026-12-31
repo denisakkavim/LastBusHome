@@ -6,17 +6,22 @@ The [University’s June 2024 plan](https://warwick.ac.uk/about/campus-journey/i
 
 [Speller Metcalfe’s project record](https://spellermetcalfe.com/project/university-of-warwick-conference-centre/) describes the conference building’s single storey, extensive glazing and exposed timber lattice. A [2017 venue presentation, page 36](https://www.venuesofexcellence.co.uk/wp-content/uploads/2019/02/Members-Meeting-Hinckley-Island-September-2017.pdf#page=36) shows its projecting roof and a fountain in the lake. This establishes The Slate for autumn 2018 despite the newer date on the plan.
 
-## What I changed for the game
+[Warwick’s 2018/19 accounts](https://warwick.ac.uk/services/finance/resources/accounts/50years/accounts1819_-_with_cover.pdf#page=16) date the opening of the Sports and Wellness Hub to April 2019. [Willmott Dixon](https://www.willmottdixon.co.uk/projects/university-of-warwick-sports-hub) describes the construction project. The building south of the lake is shown as a worksite. Its exact state during October 2018 is unknown.
 
-The lake has a rounded head directly north of the conference centre, then narrows down to the southwest. I left the road layout and the walk from Sherbourne to Lakeside reception intact for the story. The playable Lakeside flat is further northeast than the residential group on the map. Additional wings spread down the northwest bank. Only the first named block in each group has a playable flat. Scarman, Radcliffe and The Slate are exteriors. Their dimensions, glazing, lights and the shape of the footpath are interpretations. I did not attempt surveyed distances or an exact inventory of blocks.
+## The current layout
 
-Search the map for **Campus lakes**. Facing across the fountain towards The Slate, take the path to the right for the long walk round or the path to the left to pass behind The Slate. Both reach Heronbank.
+The first hand-drawn oval has become a long, irregular lake. Two broad basins connect through a narrow passage. The Slate looks northwest across the fountain near the top. Lakeside extends down the western side. Heronbank occupies the other shore, with the main block looking back over the water. The small footbridge and broad timber overlook are separate structures.
+
+Search the map for **Campus lakes**. Cross the footbridge and keep right for Heronbank. For the overlook, stay on the Lakeside bank and follow the path southwest. The map pin marks the west end of the crossing.
+
+The layout uses visual readings of the printed plan. The game uses one playable flat per named group. Other wings, conference centres and the Hub site are exteriors. Rails, lights, bench positions, the lifebuoy and wall patterns are artistic interpretations. The later date of the reference plans limits confidence in minor paths, tree belts and court boundaries.
 
 ## Maintenance
 
-Load `game/lakes.js` after the campus plots and before hall registration. Its `atlas.lakes` hook runs when the world has built collision cells. The map, route graph, shoreline rendering and collision share one polygon and one set of paths. `node tools/check-lakes.js` verifies directional relationships, navigable hall approaches, the actual water polygon under the path and clearances either side of the path centre. Rerun `check-atlas.js`, `check-atlas-world.js`, `check-rooms.js` and the `after` walk after moving an entrance.
+The base plots in `game/lakes.js` move with the rest of Warwick via `game/fit-west.js` before hall registration. The `atlas.lakes` hook runs after the world has built collision cells. The bridge and jetty read their dimensions directly from the path graph. Keep their north ends first. Rerun `node tools/check-lakes.js`, `check-atlas.js`, `check-atlas-world.js`, `check-rooms.js` and the Sherbourne walk after moving doors, paths or trees.
 
-Two repeatable camera queries follow.
+Repeatable camera queries for the revised layout follow.
 
-- Across the fountain, `view=-1394,-4452,2.43,.03,15,0,1,2&clean`
-- Across the lake towards Heronbank, `view=-1459,-4420,2.68,-.02,15.1,.21,1,2&clean`
+- Across the footbridge, `view=-1554.582,-4284.158,2.32,.04,15.8,.14,1,2&clean`
+- On the viewing platform, `view=-1596.119,-4264.105,2.87,.09,16.4,.2,1,2&clean`
+- The Slate, `view=-1444.2956,-4424.522,1.95,.02,15.8,.14,1,2&clean`

@@ -5,92 +5,125 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 require('./test-world.js')
 const root=path.resolve(__dirname,'..'),target=path.join(root,'CAMPUS-PLAN.html')
 const round=n=>Math.round(n*10)/10,pair=p=>[round(p[0]),round(p[1])]
-const inside=([x,z])=>x>-1690&&x< -470&&z>-5080&&z< -3740
+// Plan units match the 0.64x north-up full sheet including Westwood,
+// the westernmost Sherbourne block and the A429 approach beyond Gibbet Hill.
+const scale=2.75/1.92
+const fixed=atlas.fit?.p||((x,y)=>[-995+(x-753.69)*scale,-4680+(y-646.63)*scale])
+const [west,north]=fixed(74,108),[east,south]=fixed(1230,1610)
+const inside=([x,z])=>x>west&&x<east&&z>north&&z<south
 const mean=pts=>pair([0,1].map(i=>pts.reduce((sum,p)=>sum+p[i],0)/pts.length))
 const xy=o=>[o.x,o.z]
 const buildings=atlas.buildings.filter(b=>inside(xy(b)))
 const water=atlas.water.filter(o=>o.points.some(inside))
 const places=[]
-const centre=name=>buildings.filter(b=>b.name===name).map(xy)
+const centre=(...names)=>buildings.filter(b=>names.includes(b.name)).map(xy)
 const point=name=>atlas.pois.filter(p=>p.name===name).map(xy)
 const edges=pts=>[0,1].map(i=>{const a=pts.map(p=>p[i]);return (Math.min(...a)+Math.max(...a))/2})
 const pond=name=>[edges(water.find(o=>o.name===name).points)]
-const circle=name=>[edges(atlas.roads.find(r=>r.name===name+' roundabout').points)]
+const circle=(...names)=>{
+  const r=atlas.roads.find(r=>names.some(name=>r.name===name+' roundabout'))
+  return r?[edges(r.points)]:[]
+}
 const groups=['Academic Square','Library Road','The Piazza','Halls','West & north','Approaches']
 // Visual observations of Warwick's June 2024 PDF p1. A common frame in screen
-// units, .94 per PDF point relative to (470,810) from the top left, north up.
-// Whole-page readings additionally used the .55 view, (0,60) from top left.
+// units. Origin (0,60) in PDF points from top left, 0.64 units per point.
 // Halls identified with Warwick Accommodation's 2023 diagram spread, pp4–5.
-const wide=(x,y)=>[(x/.55-470)*.94,(y/.55-750)*.94].map(n=>5*Math.round(n/5))
 let group=0
 function add(name,x,y,from,note='',pts=centre(name),kind='block'){
-  places.push({name,group,plan:[x,y],from,note,game:pts.length?mean(pts):null,kind})
+  places.push({name,group,plan:[x,y],fixed:pair(fixed(x,y)),from,note,game:pts.length?mean(pts):null,kind})
 }
-add('Zeeman Building',665,241,'Computer Science','The big lecture theatres are in Zeeman. Mathematical Sciences is the separate Statistics block.')
-add('Mathematical Sciences',605,264,'Computer Science','Look for MSB across the narrow gap behind Computing.')
-add('Computer Science',635,298,'IMC','Follow the front row from Manufacturing towards Zeeman.')
-add('Maths Pond',686,322,'Computer Science','Water between the lawn and the long face of the Digital Laboratory.',pond('Maths Pond'),'water')
-add('International Digital Laboratory',699,335,'Maths Pond','Look along the narrow pool from the Digital Laboratory.')
-add('IMC',590,338,'Library','International Manufacturing Centre, on the approach from Library Road.')
-add('IIPSI',734,261,'Zeeman Building','The compact partner building by the east end of Zeeman.')
-add('MEC',775,285,'IIPSI','Mechanical Engineering Centre by the curve of the perimeter road.')
-add('Phytobiology',763,336,'International Digital Laboratory')
-add('AMMC',747,368,'International Digital Laboratory','Advanced Manufacturing and Materials Centre.')
+add('Zeeman Building',754,646,'Computer Science','The big lecture theatres are in Zeeman. Mathematical Sciences is the separate Statistics block.')
+add('Mathematical Sciences',712,659,'Computer Science','Look for MSB across the narrow gap behind Computing.')
+add('Computer Science',731,679,'IMC','Follow the front row from Manufacturing towards Zeeman.')
+add('Maths Pond',769,697,'Computer Science','Water between the lawn and the long face of the Digital Laboratory.',pond('Maths Pond'),'water')
+add('International Digital Laboratory',778,709,'Maths Pond','Look along the narrow pool from the Digital Laboratory.')
+add('IMC',703,709,'Library','International Manufacturing Centre, on the approach from Library Road.')
+add('IIPSI',790,660,'Zeeman Building','The compact partner building by the east end of Zeeman.')
+add('MEC',829,674,'IIPSI','Materials Engineering Centre by the curve of the perimeter road.')
+add('IINM',812,649,'IIPSI','International Institute for Nanocomposites Manufacturing.')
+add('Phytobiology Facility',829,708,'International Digital Laboratory')
+add('AMMC',810,729,'International Digital Laboratory','Advanced Materials Manufacturing Centre.')
 group++
-add('Library',546,505,'Warwick Arts Centre','Compare both sides of Library Road as it runs northeast.')
-add('Humanities',616,477,'Library')
-add('Sciences',476,460,'Library','One sample inside the combined science complex. The plan groups several departments here.')
-add('Physics',428,452,'Sciences','Approximate western part of the science complex.',centre('Physics'),'area')
-add('Engineering',531,423,'Sciences')
-add('Ramphal',421,516,'Social Sciences')
-add('Social Sciences',480,597,'Library','A single sample stands for the courts.')
+add('Library',672,830,'Warwick Arts Centre','Main block and lobby on the east side of Library Road.',centre('Library','Library main block'))
+add('Humanities',722,805,'Library','Includes the seminar wings.',centre('Humanities','Humanities wing','Humanities seminar rooms','Humanities seminars'))
+add('Sciences',633,792,'Library','One sample inside the combined science complex. The plan groups several departments here.')
+add('Physics',595,790,'Sciences','Approximate western part of the science complex.',centre('Physics'),'area')
+add('Engineering',666,765,'Sciences')
+add('Ramphal',587,831,'Social Sciences')
+add('Social Sciences',632,886,'Library','A single sample stands for the courts.')
 // Endpoints of a playable street are easy to mistake for building doors.
 // Compare only the extremes along the northeast axis.
 const roadEnds=atlas.roads.filter(r=>r.name==='Library Road'&&r.kind!=='path').flatMap(r=>r.points).filter(inside).sort(([a,b],[c,d])=>(a-b)-(c-d))
 assert(roadEnds.length>=2,'Check the playable limits of Library Road')
-add('Library Road south',413,575,'Library Road north','The plan reaches Gibbet Hill Road at the southwest end. The marks compare the main road axis and omit footpath spurs.',[roadEnds[0]],'road end')
-add('Library Road north',585,425,'Library Road south','The northern sample sits between Engineering and the Humanities approach.',[roadEnds.at(-1)],'road end')
-add('Warwick Business School',345,495,'Ramphal','The plan puts WBS on the other side of Gibbet Hill Road.')
+add('Library Road south',581,870,'Library Road north','The plan reaches Gibbet Hill Road at the southwest end. The marks compare the main road axis and omit footpath spurs.',[roadEnds[0]],'road end')
+add('Library Road north',699,770,'Library Road south','The northern sample sits between Engineering and the Humanities approach.',[roadEnds.at(-1)],'road end')
+add('Warwick Business School',525,809,'Ramphal','The plan puts WBS on the other side of Gibbet Hill Road.')
 group++
-add('Warwick Arts Centre',568,687,'University Interchange','A useful fixed point for comparing walks around the Piazza.')
-add('Senate House',610,621,'Warwick Arts Centre')
-add('The Oculus',740,660,'Warwick Arts Centre','Check how far east the roof appears from the main square.')
-add('The Piazza',580,751,'Warwick Arts Centre','Open space between the Arts Centre and Union. The game marker is a meeting point.',point('The Piazza'),'area')
-add('Students’ Union',627,794,'Warwick Arts Centre','One footprint stands for several venues.')
-add('Rootes Building',584,835,'Students’ Union','This is the building on the square. See Halls for the residences.')
-add('Health Centre',805,786,'Students’ Union')
-add('Sports Centre',755,522,'Humanities','Approximate site comparison with the Junction on the later plan. The 2018 game keeps the earlier use.',centre('Sports Centre'),'area')
+add('Warwick Arts Centre',686,948,'University Interchange','The lot centres include Butterworth Hall and the eastern studio.',centre('Warwick Arts Centre','Butterworth Hall','Arts Centre East'))
+add('Senate House',711,904,'Warwick Arts Centre','A connected group with offices facing the square.',centre('Senate House','Student services','Senate offices'))
+add('The Oculus',804,930,'Warwick Arts Centre','Check how far east the roof appears from the main square.')
+// A closer inset separates the former bus lane, the triangular canopy,
+// the player's meeting point and the screen on the Rootes frontage.
+const piazza=atlas.roads.find(r=>r.name==='The Piazza')
+add('Piazza approach',695,991,'Warwick Arts Centre','The northern pedestrian lane where the path to the screen begins.',[piazza.points[0]],'path')
+add('The Piazza',679,1017,'Piazza approach','Canopy area outside Rootes. The game marker is a meeting point partway to the big screen.',point('The Piazza'),'area')
+add('Piazza screen',687,1040,'The Piazza','Estimated frontage of Rootes facing the canopy. The game marker uses the screen itself.',[xy(atlas.piazzaArt.screen)],'screen')
+add('Students’ Union',736,982,'Warwick Arts Centre','Northern wing by the former bus lane. The Dirty Duck and Copper Rooms have separate access points.')
+add('Union South',731,1018,'Students’ Union','South wing by the Rootes steps.')
+add('Rootes Building',697,1048,'Students’ Union','This is the building on the square. See Halls for the residences.')
+add('Health Centre',850,1011,'Students’ Union')
+add('Sports Centre',817,837,'Humanities','Approximate site comparison with the Junction on the later plan. The 2018 game keeps the earlier use.',centre('Sports Centre'),'area')
 group++
 for(const [name,x,y,from,note] of [
-  ['Rootes',617,940,'Rootes Building','The long runs south and east of Rootes Building.'],
-  ['Whitefields',670,851,'Students’ Union'],['Bluebell',680,962,'Rootes'],
-  ['Jack Martin',757,839,'Whitefields'],['Arthur Vick',795,772,'Jack Martin'],
-  ['Tocil',753,721,'Arthur Vick'],['Claycroft',792,608,'Tocil'],
-  ['Cryfield',473,968,'Rootes','Broad area only. Both reference guides postdate the setting.'],
-  ['Sherbourne',182,710,'Lakeside','Northwest of the other two groups.'],
-  ['Lakeside',261,766,'Western lake','The residences on the west side of the long lake.'],
-  ['Heronbank',308,856,'Lakeside','The long arm of residences running up the southeast shore.'],
-  ['Westwood',542,273,'University House','Several distinct courts on the full plan.']
-])add(name,...wide(x,y),from,note,centre(name),'hall')
+  ['Rootes',720,1091,'Rootes Building','The long runs south and east of Rootes Building.'],
+  ['Whitefields',778,996,'Students’ Union'],['Bluebell',799,1110,'Rootes'],
+  ['Jack Martin',876,968,'Whitefields'],['Arthur Vick',924,892,'Jack Martin'],
+  ['Tocil',885,835,'Arthur Vick'],['Claycroft',916,704,'Tocil'],
+  ['Cryfield',555,1126,'Rootes','Broad area only. Three earlier blocks represent Cryfield. The game omits the later townhouses.'],
+  ['Sherbourne',204,847,'Lakeside','Northwest of the other two groups.'],
+  ['Lakeside',303,900,'Western lake','The residences on the west side of the long lake.'],
+  ['Heronbank',354,995,'Lakeside','The long arm of residences running up the southeast shore.'],
+  ['Westwood',636,319,'University House','Several distinct courts on the full plan.']
+])add(name,x,y,from,note,centre(name),'hall')
 group++
-add('Scarman',202,415,'Warwick Business School')
-add('The Slate',247,535,'Scarman')
-add('Radcliffe',333,615,'The Slate')
-add('Western lake',...wide(325,795),'The Slate','A single point stands for a long lake with a pronounced bend.',pond('Lakeside'),'water')
-add('University House',370,111,'Zeeman Building')
-add('Millburn House',...wide(574,401),'University House')
-add('Riley Court',670,158,'Zeeman Building')
-add('DAC',762,175,'Riley Court','Design Analysis Centre on the outside of the loop.')
+add('Scarman',436,756,'Warwick Business School','The centre of five game lots, compared with the main court on the plan.')
+add('The Slate',469,851,'Scarman')
+add('Radcliffe',521,909,'The Slate','The game marker averages five lots around the court.')
+add('Western lake',378,932,'The Slate','A single point stands for a long lake with a pronounced bend.',pond('Lakeside'),'water')
+add('University House',550,554,'Zeeman Building')
+add('Millburn House',662,463,'University House')
+add('National Automotive Innovation Centre',622,606,'University House','Site of the Prof. Lord Bhattacharyya Building on the later plan.')
+add('Sports and Wellness Hub works',283,1111,'Heronbank','Shown as a building site in October 2018.')
+add('Riley Court',756,589,'Zeeman Building')
+add('DAC site',819,598,'Riley Court','Site of the later Degree Apprenticeship Centre. The game shows construction hoardings.')
+add('Westwood House',636,381,'Westwood')
+add('Centre for Lifelong Learning',674,212,'Westwood House')
+add('Westwood Music Centre',800,276,'Westwood Teaching Centre')
+add('Tennis Centre',507,364,'Westwood House')
+add('Westwood Teaching Centre',770,250,'Westwood')
+add('EMB',630,395,'Westwood House','Engineering Management Building.')
+add('Argent Court',867,395,'Millburn House')
+add('Avon',749,293,'Westwood Teaching Centre')
+add('Arden',806,287,'Avon')
 group++
-add('University Interchange',476,733,'Warwick Arts Centre','One playable bus stop stands for the interchange.',atlas.stops.filter(s=>s.name==='University Interchange').map(xy),'stop')
-add('Westwood Heath Road',164,184,'University House','Roundabout at the northwest approach.',circle('Westwood Heath'),'junction')
-add('Scarman Road',321,384,'Westwood Heath Road','Gibbet Hill Road junction near WBS.',circle('Scarman'),'junction')
-add('Kirby Corner Road',868,72,'Zeeman Building','Roundabout by the Science Park.',circle('Kirby Corner'),'junction')
-add('Gibbet Hill',...wide(956,1102),'University Interchange','One game building represents the whole medical and life sciences campus.',centre('Gibbet Hill'),'area')
-add('Kenilworth Road',...wide(1013,1351),'Gibbet Hill','A429 roundabout beyond the medical campus.',circle('Gibbet Hill'),'junction')
+add('University Interchange',634,974,'Warwick Arts Centre','One playable bus stop stands for the interchange.',atlas.stops.filter(s=>s.name==='University Interchange').map(xy),'stop')
+add('Westwood Heath Road',413,604,'University House','Roundabout at the northwest approach.',circle('Westwood Heath'),'junction')
+add('Scarman Road',520,742,'Westwood Heath Road','Gibbet Hill Road junction near WBS.',circle('Scarman'),'junction')
+add('Kirby Corner Road',893,530,'Zeeman Building','Roundabout by the Science Park.',circle('Kirby Corner','Science Park','Lynchgate','Sir William Lyons'),'junction')
+add('Gibbet Hill',1111,1281,'University Interchange','Life Sciences around the main court. The game marker picks out its entrance wing.',centre('Gibbet Hill'),'area')
+add('Medical Teaching Centre',1063,1312,'Gibbet Hill')
+add('Warwick Medical School',1150,1304,'Gibbet Hill')
+add('Clinical Trials Unit',1082,1354,'Medical Teaching Centre')
+add('Kenilworth Road',1179,1572,'Gibbet Hill','A429 roundabout beyond the medical campus.',circle('Gibbet Hill'),'junction')
 const model={
   places,groups,
-  lots:buildings.map(o=>[...pair(xy(o)),round(o.w),round(o.d),round(o.yaw*180/Math.PI),o.name||'']),
+  lots:buildings.map(o=>{
+    const c=Math.cos(o.yaw),s=Math.sin(o.yaw)
+    const corners=([[-1,-1],[1,-1],[1,1],[-1,1]]).map(([i,j])=>[o.x+(i*o.w*c-j*o.d*s)/2,o.z+(i*o.w*s+j*o.d*c)/2])
+    const footprint=o.outline||corners
+    assert(footprint.length>=3&&footprint.every(pt=>pt.length===2&&pt.every(Number.isFinite)),o.name+' outline')
+    return [o.name||'',footprint.map(pair),o.outline?1:0]
+  }),
   roads:atlas.roads.filter(r=>r.points.some(inside)).map(r=>[r.name,r.kind==='path',r.width,r.points.map(pair)]),
   gates:rooms.gates.filter(g=>inside(xy(g))).map(g=>[...pair(xy(g)),g.name]),
   water:water.map(w=>w.points.map(pair))
@@ -147,7 +180,7 @@ summary{cursor:pointer}details p{margin:.8em 0;max-width:95ch}
 <main>
 <nav>
 <label>Show <select id="area" aria-label="Area"><option value="-1">All campus</option></select></label>
-<label>Set scale by <select id="scale"><option>Arts Centre to Zeeman</option><option>Computing to Zeeman</option><option>Arts Centre to Westwood</option><option>Arts Centre to Sherbourne</option></select></label>
+<label>Scale <select id="scale"><option>Fixed campus grid</option><option>Arts Centre to Zeeman</option><option>Computing to Zeeman</option><option>Arts Centre to Westwood</option><option>Arts Centre to Sherbourne</option></select></label>
 <label>Layers <select id="mode"><option>Compare</option><option>Game</option><option>Plan points</option></select></label>
 <button id="focus">Zoom to pair</button>
 </nav>
@@ -171,10 +204,10 @@ summary{cursor:pointer}details p{margin:.8em 0;max-width:95ch}
 </main>
 <footer>
 <details><summary>How to read this sheet &nbsp;·&nbsp; evidence and limits</summary>
-<p>Giles, comparative cartography. I estimated individual points by eye on the University’s <a href="https://warwick.ac.uk/about/campus-journey/interactive-map/mastercampusmap_brandcolours_jun24_webv1.pdf#page=1">June 2024 campus plan</a>. I checked the purple residential groups against the labels in its <a href="https://warwick.ac.uk/services/accommodation/students/uow_accommodation_brochure_2023_digital.pdf#page=3">2023 accommodation guide</a>. Those two links are optional online references. The drawings here are generated locally. The sheet contains no source artwork.</p>
-<p>The game layer comes from the launcher. Outlines show rectangular lots, paths, roads, water and active entry points. Fine architecture and collisions are omitted. A group of lots shares one marker at its average centre. A water body uses the midpoint of its bounding box. Neither point necessarily lands on a usable surface. “Plan only” means this comparison did not find a matching named lot.</p>
-<p>North stays at the top. The first place in the scale menu pins both sheets together. The straight line to the second sets a uniform scale. I leave their angles alone. The second pair can therefore still miss. Switch baselines to see where local stretching or compression changes the comparison. The bearing readout is independent of that scale. A large gap may follow from distant districts being compressed for play.</p>
-<p>The dates differ. This sample excludes later construction such as the Faculty of Arts. The eyes of a person arriving by bus, the bearing to the next building and the side of a lake matter more than a numerical score. The plan marks are rough, especially for large groups, and unsuitable for navigation on the real campus.</p>
+<p>Giles, comparative cartography. I estimated individual points by eye on the University’s <a href="https://warwick.ac.uk/about/campus-journey/interactive-map/mastercampusmap_brandcolours_jun24_webv1.pdf#page=1">June 2024 campus plan</a>. I checked the purple residential groups against the labels in its <a href="https://warwick.ac.uk/services/accommodation/students/uow_accommodation_brochure_2023_digital.pdf#page=3">2023 accommodation guide</a>. The online references are optional. The drawings here are generated locally. The sheet contains no source artwork.</p>
+<p>The game layer comes from the launcher. Dark edges are custom building outlines. Other lots use their oriented rectangles. The sheet also shows paths, roads, water and active entry points. Fine architecture and collisions are omitted. A group of lots shares one marker at its average centre. A water body uses the midpoint of its bounding box. Neither point necessarily lands on a usable surface. “Plan only” means this comparison did not find a matching named lot.</p>
+<p>North stays at the top. The fixed campus grid applies one scale across all districts with its origin near Zeeman. The other options are experiments. The first place in each pair pins both sheets together. The straight line to the second sets a uniform scale. I leave their angles alone. The second pair can therefore still miss. Switch baselines to see where local stretching or compression changes the comparison. The bearing readout is independent of that scale. A large gap may follow from distant districts being compressed for play.</p>
+<p>I checked local building initials against <a href="https://warwick.ac.uk/fac/sci/wmg/about/location-facilities/">WMG’s facilities directory</a>. The Piazza and Benefactors Place sit by the Union and Rootes, as described in <a href="https://warwick.ac.uk/services/foodgroup/about/spaces/">Warwick’s outdoor bookings guide</a>. The screen mark is an interpretation of the Rootes frontage. The dates differ. This sample excludes later construction such as the Faculty of Arts. The eyes of a person arriving by bus, the bearing to the next building and the side of a lake matter more than a numerical score. The plan marks are rough, especially for large groups, and unsuitable for navigation on the real campus.</p>
 <p>Regenerate with <code>node tools/campus-plan.js</code>. Check against the present world with <code>node tools/campus-plan.js --check</code>. For the local Chrome controls test on a Mac with Chrome already installed, run <code>node tools/campus-plan.js --browser</code> after regeneration.</p>
 </details>
 <div id="byline"><small id="totals"></small><small>Last Bus Home &nbsp; / &nbsp; Warwick field sheet</small></div>
@@ -195,9 +228,17 @@ places.forEach((p,i)=>{p.id=i})
 let chosen=places[0],scale,ref,closeUp=false
 const subset=()=>places.filter(p=>+$('area').value<0||p.group===+$('area').value)
 const gapLabel=p=>!p.game?'Plan only':p===ref?'Anchor':p.gap<2.5?'< 5':String(Math.round(p.gap/5)*5)
-$('totals').textContent=places.length+' places sampled · '+places.filter(p=>p.game).length+' paired · '+gates.length+' doors shown'
+$('totals').textContent=places.length+' places sampled · '+places.filter(p=>p.game).length+' paired · '+lots.filter(b=>b[2]).length+' custom outlines · '+gates.length+' doors shown'
 function project(){
-  const mode=$('scale').selectedIndex
+  const mode=$('scale').selectedIndex-1
+  if(mode<0){
+    ref=null
+    for(const p of places){
+      p.at=p.fixed
+      p.gap=p.game?distance(p.at,p.game):Infinity
+    }
+    return
+  }
   ref=lookup(mode===1?'Computer Science':'Warwick Arts Centre')
   const second=lookup(['Zeeman Building','Zeeman Building','Westwood','Sherbourne'][mode])
   scale=distance(ref.game,second.game)/distance(ref.plan,second.plan)
@@ -252,9 +293,9 @@ function draw(){
       html+='<g><title>'+escape(name)+'</title>'+poly('polyline',points,'stroke="'+color+'" stroke-width="'+Math.max(1,w*k)+'"')+'</g>'
     }
     html+='</g>'
-    for(const [x,z,w,d,yaw,n] of lots){
-      const [a,b]=pos([x,z])
-      html+='<rect x="'+(-w*k/2)+'" y="'+(-d*k/2)+'" width="'+w*k+'" height="'+d*k+'" transform="translate('+a+' '+b+') rotate('+yaw+')" fill="'+(n===p.name?'#84bbae':'#c0ccc3')+'" stroke="#839d94" stroke-width=".7"><title>'+escape(n)+'</title></rect>'
+    for(const [n,coords,custom] of lots){
+      const style='fill="'+(n===p.name?'#84bbae':'#c0ccc3')+'" stroke="'+(custom?'#54796e':'#93a49f')+'" stroke-width="'+(custom?'1.15':'.65')+'"'
+      html+='<g><title>'+escape(n)+'</title>'+poly('polygon',coords,style)+'</g>'
     }
     for(const [x,z,n] of gates){
       const [a,b]=pos([x,z]),size=Math.min(8,Math.max(3,k*2.8))
@@ -313,7 +354,7 @@ $('search').oninput=fillList
 $('search').onkeydown=e=>{if(e.key==='Enter')$('list').firstElementChild?.click()}
 $('sort').onchange=fillList
 if(location.hash==='#maths'){
-  $('area').value=0;$('scale').selectedIndex=1;chosen=lookup('Computer Science')
+  $('area').value=0;chosen=lookup('Computer Science')
 }
 project();fillList();draw()
 new ResizeObserver(draw).observe(svg)
@@ -323,7 +364,7 @@ new ResizeObserver(draw).observe(svg)
 new Function(page.split('<script>')[1].split('</script>')[0])
 if(process.argv.includes('--check')||process.argv.includes('--browser'))assert(fs.readFileSync(target,'utf8')===page,'Campus changed. Run node tools/campus-plan.js')
 else fs.writeFileSync(target,page)
-console.log(places.length+' locations, '+places.filter(p=>p.game).length+' paired, '+model.lots.length+' lots, '+model.gates.length+' gates')
+console.log(places.length+' locations, '+places.filter(p=>p.game).length+' paired, '+model.lots.length+' lots, '+model.lots.filter(b=>b[2]).length+' custom outlines, '+model.gates.length+' gates')
 for(const p of places.filter(p=>!p.game))console.log('Plan only · '+p.name)
 
 // Inert copy inside .work. Exercise the emitted document, not a mock DOM.
@@ -344,7 +385,7 @@ function test(){
         check($('place').textContent===p.name,p.name)
         $('focus').click()
         check(svg.querySelectorAll('.spot').length===2,'pair')
-        for(let i=0;i<4;i++){
+        for(let i=0;i<$('scale').length;i++){
           $('scale').selectedIndex=i;$('scale').onchange()
           check(!svg.innerHTML.includes('NaN'),'non-finite')
         }
@@ -356,9 +397,11 @@ function test(){
       $('search').value=query;$('search').oninput();check($('list').childElementCount===(query==='Unknown'?0:1),'query '+query)
     }
     $('area').value=0;$('area').onchange()
-    $('scale').selectedIndex=1;$('scale').onchange()
+    $('scale').selectedIndex=0;$('scale').onchange()
     svg.querySelector('[data-id="2"] circle').dispatchEvent(new MouseEvent('click',{bubbles:true}))
     check(chosen.name==='Computer Science','click map')
+    check(places.every(p=>p.at===p.fixed),'fixed grid')
+    check(svg.querySelectorAll('polygon').length===lots.length+water.length,'polygons drawn')
     for(const i of [1,2,0]){
       $('mode').selectedIndex=i;$('mode').onchange()
       check(svg.querySelectorAll('.dot').length>0,'mode')

@@ -2,7 +2,7 @@
 
 Vera · Mill Weir Studio
 
-The ten buildings in `game/scholars.js` are original exterior interpretations of the campus in autumn 2018. I used public architectural accounts, period photographs described in indexed documents, university histories and student directions. No web images go into the build. Where a source supplies a visual description, I used it to decide how to model the building. The archive contains only the game's own renders.
+The building models in `game/scholars.js` are original exterior interpretations of the campus in autumn 2018. I used public architectural accounts, period photographs described in indexed documents, university histories and student directions. No web images go into the build. Where a source supplies a visual description, I used it to decide how to model the building. The archive contains only the game's own renders.
 
 ## What guided each model
 
@@ -15,6 +15,10 @@ The ten buildings in `game/scholars.js` are original exterior interpretations of
 **Warwick Manufacturing Group.** [WMG's history](https://warwick.ac.uk/fac/sci/wmg/about/our-journey/) establishes the International Manufacturing Centre as the headquarters and the Digital Lab as an early enough neighbour. The [IMC project description](https://manchesterhistory.net/architecture/2000/warwickmanu.html) informed the two wings flanking a tall engineering hall. The [April 2012 CIBSE Journal account, pages 24–25](https://www.cibsejournal.com/archive/PDFs/CIBSE-Journal-2012-04.pdf#page=25) identifies a long east–west atrium, north-facing rooflights and deep shading over the Digital Lab's south glazing. Orange details echo the warm accent visible in the atrium. The lettering and placement of signs are interpretations.
 
 **IIPSI.** Ellis W added the dark glazed frontage and cylindrical stair at the end of the lawn. [Associated Architects](https://associatedarchitects.wordpress.com/tag/built/page/2/) describe the flush brick base and increasingly irregular projections higher up. The [planning drawings, p. 8](https://edemocracy.coventry.gov.uk/documents/s18085/Item%208%20-%20Application%20FUL%202014%201161%20-%20Addendum.pdf#page=8) suggest a tower top 3.13 m above the main roof. The seeded relief, uplights, WMG badge and entrance position are interpretations.
+
+**The eastern workshops.** [Warwick’s Senate minutes, 17 October 2018, p. 7](https://warwick.ac.uk/services/gov/committees/senate/minutes/senate_1_-_17_10_2018.pdf#page=7) confirm completion of the Materials Engineering Centre. [A 2019 account](https://www.ukspa.org.uk/innovation-through-collaboration-propelling-warwick-to-the-forefront-of-advanced-manufacturing/) describes the industrial hall at MEC and dates the Advanced Materials Manufacturing Centre to September 2018. [WMG’s chronology](https://warwick.ac.uk/fac/sci/wmg/about/our-journey/) places AMMC earlier. Both accounts support its presence in the game. [IINM opened in 2014](https://warwick.ac.uk/fac/sci/wmg/news-and-events/news/nanocomposite_research_institute/). Theo and Ellis W adapted the envelope, materials and glazing of these three buildings. Their entrances lead to fictional teaching spaces.
+
+**Closed sites.** Louisa modelled the [Phytobiology Facility](https://www.unigro.co.uk/_uploads/Case_Study_Images/The-University-of-Warwick-Unigro-Case-Study.pdf#page=3) as an exterior with a curved roof over dark brick. Felix modelled [Riley Court](https://www.warwicksciencepark.co.uk/wp-content/uploads/2020/06/uwsp0083_riley_court.pdf#page=2) as Science Park offices. The [Degree Apprenticeship Centre opened in September 2019](https://warwick.ac.uk/study/apprenticeships/). [A report from November 2018](https://www.theconstructionindex.co.uk/news/view/third-warwick-uni-project-for-kier) establishes that construction was then under way. Hoarding, clearance and a digger are our October interpretation.
 
 ## What remains approximate
 
