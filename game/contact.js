@@ -121,8 +121,10 @@ function fridge(){
     seen=latest
     source=null
     const copy=new Image()
-    copy.onload=()=>{if(seen===latest)develop(copy)}
+    const ready=()=>{if(seen===latest)develop(copy)}
+    if(!copy.decode)copy.onload=ready
     copy.src=latest.img
+    copy.decode?.().then(ready,()=>{if(copy.naturalWidth)ready()})
   }
   if(!source)return
   G.push(2.356,0,6.709,-Math.PI/2)

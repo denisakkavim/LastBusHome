@@ -83,3 +83,38 @@ for(const [seed,role] of [[65,'Ruth'],[31,'Dev'],[24,'Immy'],[57,'Mal'],
   }
 }
 console.log(riders+' passenger poses matched floor, knees, head turn and budgets')
+
+// A prop should inherit both rotations of a wave before the model
+// recorder unwinds them. A callback in the wrong place still runs once,
+// but the object stays down by the pocket while the hand moves away.
+for(const hail of [.2,.54,1]){
+  let count=0
+  const b=pose({...at,hail,staff:true,seed:25,grip(x,y,z){
+    count++
+    G.panel(x,y,z,.11,.09,0xfffcee,'plain')
+  }})
+  assert.equal(count,1,'Expected one attachment to the right hand')
+  assert.deepEqual(b.sign.slice(12,15),b.palm.slice(-4,-1),'Lost the prop under a raised hand')
+}
+
+// Count labels and held objects independently of part totals. The first
+// wet rota weighed the same as ten missing umbrella tips.
+for(const [role,seed,prop,label] of [
+  ['Dev',31,null],['Dev',31,'cups'],['Ruth',65,'notice','ROOM TO LET'],
+  ['Ruth',65,'rota','STAFF ROTA'],['Mal',57,'flask','LOWER AVE'],['Immy',24,'ticket','COVENTRY']
+]){
+  for(const umbrella of role==='Ruth'?[false,true]:[false]){
+    const lens={x:.4,y:1.46,z:-1.53}
+    const b=pose({...at,role,seed,social:true,rest:1,lens,prop,umbrella})
+    if(label){
+      const signs=b.sign||[],names=[]
+      for(let i=15;i<signs.length;i+=16)names.push(G.labels[Math.floor(signs[i]/32)][0])
+      assert(names.includes(label),'Missing '+label+' in '+role+' close-up')
+    }
+    if(prop==='cups')assert.equal(b.cupGrip.length,8*16,'Both hands around their own cup')
+    if(!prop)assert.equal(b.chippy.length,16,'One bag at the chip shop')
+    if(umbrella)assert(b.canopy&&b.canopy[13]>2.04,'Lift umbrella to meet Jo')
+    for(const m of Object.values(b))assert(m.every(Number.isFinite),'Invalid '+role+' portrait transform')
+  }
+}
+console.log('3 raised hands and 8 story portraits checked')

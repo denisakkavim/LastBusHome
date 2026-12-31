@@ -143,7 +143,7 @@ tailor('webbing',8,strap.map(([y])=>[y,.026,-.011,.011]),.51,(p,c,s,j)=>{
   p[2]=strap[j][1]+p[2]*(d-a)/length
 });
 tailor('palm',8,[
-  [-.086,.012,-.019,.016],[-.072,.023,-.037,.039],[-.048,.03,-.042,.035],
+  [-.09,.001,-.002,.001],[-.086,.012,-.019,.016],[-.072,.023,-.037,.039],[-.048,.03,-.042,.035],
   [-.022,.029,-.037,.031],[.003,.022,-.029,.024],[.024,.012,-.018,.017]
 ],.77);
 // A relaxed fingertip tends to curl into the palm. Turning the whole mesh
@@ -728,6 +728,81 @@ function shoe(phase,stride,drive,amt,k,idle,bound,wade,frame,leadLeg){
   return {y,z,x:outside,hipZ,pitch,toeY:y-.033*cp,toeZ:z-.033*sp}
 }
 
+// A paper bag narrows under a folded top. Pull the two gussets in as
+// they reach the fold. The bottom corners spread under the weight of chips.
+tailor('chippy',16,[
+  [-.207,.006,-.007,.006],[-.206,.063,-.042,.046],[-.201,.074,-.049,.051],
+  [-.18,.081,-.055,.058],[-.151,.079,-.057,.059],[-.134,.076,-.053,.058],
+  [-.088,.081,-.055,.054],[-.065,.084,-.048,.051],[-.049,.081,-.047,.04],
+  [-.029,.081,-.034,.028],[-.02,.081,-.021,.024],[-.006,.079,-.016,.016],
+  [.012,.079,-.012,.011],[.018,.078,-.01,.01]
+],.35,(p,c,s,j)=>{
+  const a=Math.atan2(s,c)
+  p[0]+=s*(.0015*sin(5*a+j*3)+.0024*cos(4*a-j*3)-.014*(1-abs(c))**4*clamp(j/7))
+  p[2]+=c*(.003*sin(4*a+j*2)+.003*sin(11*a-j))
+  p[1]+=.004*sin(a*3+j*.327)+.002*sin(a+j*2.4)
+})
+function chips(){
+  const {box:B,cyl:C}=G
+  G.chippy(0,0,0,1,1,1,0xc9935a,'cloth')
+  B(0,.015,0,.165,.026,.031,0xe1b778,'cloth',0,.17,-.037)
+  B(0,.003,-.018,.161,.005,.006,0xb9824e,'cloth',0,.081,-.031)
+  // A little red V printed on a round label.
+  C(.009,-.105,-.054,.071,.014,.071,0xf1dfb6,'plain',0,1.565)
+  for(const k of side)B(.009+k*.009,-.105,-.062,.01,.042,.002,0xa63323,'plain',0,0,-.382*k)
+}
+// Curl fingers around a takeaway cup. Build the arc once with the
+// inside surface just touching the sleeve on a 92 mm diameter cup.
+tailor('cupGrip',6,[
+  [-.44,.005,-.005,.005],[-.38,.01,-.009,.009],[-.13,.011,-.009,.009],
+  [.16,.01,-.008,.008],[.36,.01,-.009,.009],[.48,.009,-.009,.009],
+  [.83,.009,-.009,.009],[1.05,.009,-.008,.008],[1.16,.009,-.009,.009],
+  [1.33,.008,-.008,.008],[1.44,.005,-.006,.006],[1.48,.001,-.002,.002]
+],1,p=>{
+  const a=p[1],r=.05+p[0]
+  p[0]=cos(a)*r;p[1]=p[2];p[2]=-sin(a)*r
+})
+function hold(k,skin,fold,pole){
+  if(fold){
+    // Knuckles over the paper fold. The thumb goes behind it.
+    G.palm(-.009,.014,-.039,1,1,1.091,skin,'skin',0,1.966,.04)
+    G.ball(-.028,.02,-.049,.082,.033,.032,skin,'skin',.45,.1,-.23)
+    for(let i=0;i<4;i++){
+      const x=.013-.018*i,y=.056-.002*(i-2)**2
+      G.ball(x,y,-.118,.02,.021,.064,skin,'skin',0,.185)
+      const l=[.546,.704,.748,.655][i]
+      G.digit(x,y,-.143,.94,l,1,skin,'skin',-pi*.5+.023*i,0,.23)
+      G.ball(x,y-.058*l,-.152,.011,.014,.005,tintCloth(skin,1.078),'skin')
+    }
+    return
+  }
+  if(pole){
+    G.palm(.004,.012,-.002,.886,.951,1.018,skin,'skin',0,1.687,.049)
+    G.ball(-.018,.044,-.043,.055,.028,.032,skin,'skin',.58,.1,.1)
+    for(let i=0;i<4;i++)G.cupGrip(-.021,.042-.017*i,-.071,.568,.922,.548,
+      skin,'skin',-.471+.037*(i-1.5)**2,0)
+    return
+  }
+  G.palm(.003*k,.012,0,.911,1.011,1,skin,'skin',0,1.737,.117*k)
+  G.ball(-.031*k,.028,-.05,.075,.033,.032,skin,'skin',k*.495,.1,-k*.25)
+  for(let i=0;i<4;i++){
+    const f=i-1.5
+    const twist=k*(.081*f*f+.031*f-.05)
+    G.cupGrip(-.043*k,.018-.017*f,-.085,1,.926,1,skin,'skin',(k>0?0:pi)+twist,k>0?0:pi)
+    G.ball(-.031*k+twist*.053,.018-.017*f,-.142,.015,.01,.005,tintCloth(skin,1.078),'skin',-.231*k-twist)
+  }
+}
+
+// Mal's mug has been dropped. A sharp dent sits below the label,
+// inside the rolled steel foot. Keep the shoulder clear for the hand.
+tailor('flaskWall',18,[-.092,-.079,-.072,-.065,-.058,-.052,-.045,-.034,-.021,.024,.072,.09]
+  .map(y=>[y,.0435,-.0435,.0435]),1,(p,c,s)=>{
+    const x=(s+.43)*4,y=(p[1]+.056)*132-.32*x
+    if(c<0)return
+    const dent=.007*Math.exp(-.47*(x*x+y*y))-.0011*Math.exp(-.11*(x*x+y*y))
+    p[0]-=s*dent;p[2]+=c*dent
+  })
+
 function person(p,lod=0){
   const {push,pop,box:B,cyl:C,cone:K}=G;
   const n=(p.seed||0)>>>0, hero=p.player, named=!!p.role;
@@ -909,7 +984,7 @@ function person(p,lod=0){
     B(0,(zipTo+zipFrom)*h/2,-.144,.011,(zipTo-zipFrom)*h,.012,trim,chrome);
     B(0,(close?.412:.434)*h,-.154,.018,.047,.01,hero?cream:0xd2b886,chrome);
     if(hero||dev){
-      for(let j=0;j<4;j++)C(0,(.117+.087*j)*h,0,(.406+.018*abs(j-1))*frame,.007,.282,trim,fleece)
+      for(let j=0;j<4;j++)C(0,(.117+.087*j)*h,0,(.411+.014*abs(j-1))*frame,.0046,.301,trim,fleece)
     }
     if(long){
       for(const k of side){
@@ -931,9 +1006,13 @@ function person(p,lod=0){
     }
   }
   const umbrella=p.umbrella;
+  // Ruth lifts the canopy to talk in the rain. Move the elbow and
+  // handle together, leaving the fingers wrapped around the shaft.
+  const raise=umbrella&&ruth&&p.lens ? .294 : 0
   const coffee=!seated&&!close&&n%7===0&&!umbrella&&!phone;
   const pole=radio&&!prop,cups=prop==='cups';
   const order=!seated&&!lod&&(p.customer||hero&&window.game?.delivery?.carrying());
+  const bagged=dev&&!seated&&!cups&&!umbrella
   const paper=prop==='notice'||prop==='rota'||prop==='ticket';
   for(const k of side){
     const arm=order&&k===(hero?-1:1),parcel=arm&&(hero||order.parcel);
@@ -966,7 +1045,10 @@ function person(p,lod=0){
     if(fitted){
       const shoulder=.181*frame*k,elbow=.223*frame*k
       elbowX=x+.016*k
-      if(seated){
+      if(raise&&k>0){
+        elbowY=.365;elbowZ=-.185
+        wristX=x+.025;wristY=.318+raise;wristZ=-.224
+      }else if(seated){
         elbowX=.219*k*frame
         elbowY=.169+.009*breath
         elbowZ=-.101
@@ -1001,19 +1083,29 @@ function person(p,lod=0){
     if(lod)continue;
     if(!fitted)E(x,elbowY*h,elbowZ*h,.13,.131,.139,coat,fleece);
     const glove=hero?boots:skin,mat=hero?fleece:'skin';
-    push(wristX,wristY*h,wristZ*h,seated?-.112*k:-k*(.093+.47*wave),seated?1.432:held?1.33:Math.atan2(elbowZ-wristZ,elbowY-wristY)*.73,seated?0:-k*.118);
+    const carrying=cups||k>0&&(bagged||prop==='flask'||raise)
+    const curl=seated?1.432:carrying?1.912:held?1.33:Math.atan2(elbowZ-wristZ,elbowY-wristY)*.73
+    push(wristX,wristY*h,wristZ*h,seated?-.112*k:-k*(.093+.47*wave),curl,seated?0:-k*.118)
     if(seated)push(0,0,0,-k*1.181)
     C(0,.026,0,.108*frame,.048,.115,trim,'wool');
-    if(close||hail)hand(k,held||parcel||run>.62,hail||wave,hero,glove,mat);
-    else{
-      E(0,-.035,0,.075,.13,.085,glove,mat);
-      E(-.025*k,-.032,-.038,.039,.078,.037,glove,mat,0,.203,-k*.31)
+    if(!carrying){
+      if(close||hail)hand(k,held||parcel||run>.62,hail||wave,hero,glove,mat);
+      else{
+        E(0,-.035,0,.075,.13,.085,glove,mat);
+        E(-.025*k,-.032,-.038,.039,.078,.037,glove,mat,0,.203,-k*.31)
+      }
     }
     if(seated)pop()
     pop();
+    if(carrying){
+      push(wristX,wristY*h,wristZ*h)
+      hold(k,skin,bagged,raise)
+      pop()
+    }
+    // Attach before unwinding the shoulder and elbow of a wave.
+    if(k>0&&p.grip)p.grip(wristX,wristY*h,wristZ*h);
     if(hail){pop();pop();pop();pop()}
     if(parcel)game.delivery.bag(order,x,wristY*h,wristZ*h,swing,k);
-    if(k>0&&p.grip)p.grip(wristX,wristY*h,wristZ*h);
     if(brace){pop();pop()}
     if(k>0&&pole){
       push(x,.34*h,-.242*h,0,-.27);
@@ -1030,7 +1122,7 @@ function person(p,lod=0){
     if(cups){
       // One each at FarGo. Stagger the hands and distinguish the sleeves.
       const colour=k>0?0xab4124:0x236b65;
-      push(x-.021*k,wristY*h+.02,wristZ*h-.087);
+      push(x-.043*k,wristY*h+.02,wristZ*h-.085);
       C(0,0,0,.088,.145,.088,cream);
       C(0,.002,0,.092,.081,.092,colour);
       C(0,.065,0,.094,.015,.094,cream);
@@ -1039,20 +1131,19 @@ function person(p,lod=0){
       B(-.011,.093,-.029,.019,.007,.018,0xcbb286);
       C(0,.01,-.047,.028,.005,.028,cream,'plain',0,pi/2);
       pop()
-    }else if(k>0&&dev&&!seated){
-      B(x,.232*h,-.331*h,.207,.258,.132,0xb89563,'cloth',0,.102);
-      B(x,.341*h,-.346*h,.211,.05,.143,0xddb87c,'cloth',0,.18,.095);
-      B(x,.22*h,-.404*h,.103,.074,.011,0xc5513e)
+    }else if(k>0&&bagged){
+      push(x-.049,wristY*h+.024,wristZ*h-.108,.15,-.121,.057)
+      chips();pop()
     }
     if(k>0&&prop==='flask'){
-      push(x-.022,.339*h,-.312,.12,-.094);
-      C(0,0,0,.087,.198,.087,0x369893,chrome);
+      push(x-.043,wristY*h+.02,wristZ*h-.085,.12,-.094);
+      G.flaskWall(0,0,0,1,1,1,0x369893,chrome)
       C(0,-.091,0,.09,.022,.09,aluminiumCoat,chrome);
       C(0,.09,0,.091,.022,.091,aluminiumCoat,chrome);
       C(0,.109,0,.095,.022,.095,ink);
       C(-.012,.125,-.013,.054,.019,.046,ink);
-      B(0,.037,-.043,.071,.032,.008,cream);
-      B(.003,.038,-.048,.05,.005,.003,ink);
+      B(0,.055,-.043,.078,.028,.008,cream);
+      G.sign(0,.055,-.0475,.076,.024,'LOWER AVE',cream,ink)
       pop()
     }
     if(k<0&&paper){
@@ -1061,15 +1152,20 @@ function person(p,lod=0){
         // The orange bands of the old paper single.
         B(0,0,0,.103,.069,.006,cream);
         for(const j of side)B(0,j*.027,-.004,.102,.011,.004,0xf8842b);
-        B(0,.008,-.004,.072,.005,.003,ink);
+        G.sign(0,.007,-.004,.091,.018,'COVENTRY',cream,ink)
         B(-.016,-.007,-.004,.038,.005,.003,ink)
       }else if(prop==='rota'){
         B(0,0,0,.114,.114,.009,0xeacb87);
-        for(let j=-1;j<=1;j++)B(.005,j*.014,-.006,.061,.004,.003,ink);
-        B(-.029,-.029,-.006,.018,.019,.004,0xb03d27,'plain',0,0,.785)
+        G.sign(0,.033,-.006,.105,.025,'STAFF ROTA',0xeacb87,ink)
+        for(let j=-1;j<=1;j++)B(.005,j*.012,-.006,.061,.004,.003,ink);
+        // Five chords in red biro on the back of the beer mat.
+        for(let i=0;i<5;i++){
+          const a=i*tau/5
+          B(-.029+.0045*sin(a),-.032+.0045*cos(a),-.006,.027,.003,.002,0xad3826,'plain',0,0,-a)
+        }
       }else{
         B(.038,.016,0,.173,.201,.006,cream);
-        B(.038,.079,-.004,.129,.025,.004,0x2b606a);
+        G.sign(.038,.079,-.004,.134,.028,'ROOM TO LET',0x2b606a,cream)
         for(let j=0;j<4;j++)B(.049,.051-j*.016,-.004,.096+.029*sin(j*4),.006,.003,ink);
         for(let j=0;j<7;j++)B(-.033+j*.022,-.084,-.001,.017,.063,.005,cream,'plain',0,.213*sin(j))
       }
@@ -1155,13 +1251,21 @@ function person(p,lod=0){
   }
   // Tip the chin towards the listener when offering the flask, keeping
   // the eyes on Jo above the rim rather than following the hand.
-  const offering=prop==='flask';
-  push(0,(close?.69:.668)*h,-.027,(seated?turn+.218*glance:.122*walk+.054*sin(.5*t+n)+(offering?.12:named?.25:1)*glance)-slant,
-    (seated?.063-.427*doze:.036)+.23*run+nod-(offering?.137:phone?.372:0),-.022*walk-.035*weight+.071*gesture+.153*doze);
-  portraitHead(p,n,hero,coat,accent,skin,locks,cap,hood,lod,now,glance*(offering?.004:.016),gesture);
+  const offering=prop==='flask',lens=p.lens
+  // A camera low enough to see a shop sign should catch the speaker's
+  // eye. Follow the listener partly with the chin and partly with the gaze.
+  const tilt=lens?clamp(Math.atan2(lens.y-y-(hip+.69)*h,Math.hypot(x-lens.x,z-lens.z)),-.47,.27):0
+  const look=lens?delta(p.yaw,Math.atan2(lens.x-x,z-lens.z)):0
+  const yaw=seated?turn+.218*glance:lens?.57*look+.036*glance:
+    .122*walk+.054*sin(.5*t+n)+(offering?.12:named?.25:1)*glance
+  const pitchHead=lens?.024+.605*tilt+nod*.34:
+    (seated?.063-.427*doze:.036)+.23*run+nod-(offering?.137:phone?.372:0)
+  push(0,(close?.69:.668)*h,-.027,yaw-slant,pitchHead,
+    -.022*walk-.035*weight+.071*gesture+.153*doze)
+  portraitHead(p,n,hero,coat,accent,skin,locks,cap,hood,lod,now,lens?look*.009:glance*(offering?.004:.016),gesture)
   pop();
   if(umbrella){
-    push(.219*frame+.011+.027*amt,.31*h,-.292*h,0,.212+.162*run,-.047*walk+.141);
+    push(.219*frame+.011+.027*amt,(.31+raise)*h,-.292*h,0,.212+.162*run,-.047*walk+.141);
     C(0,.409,0,.016,1.106,.016,ink,chrome);
     if(lod)K(0,.827,0,1.175,.291,1.175,hero?0x364254:accent,fleece);
     else G.canopy(0,.824,0,1,1,1,hero?0x283e51:accent,fleece);
@@ -1173,8 +1277,7 @@ function person(p,lod=0){
       if(close)for(let i=0;i<10;i++){
         push(0,.668,0,i*tau/10-pi*.5);
         B(.15,.131,0,.35,.008,.008,aluminiumCoat,chrome,0,0,.543);
-        // Trade the tiny end caps for Ruth's tear-off slips in the rain.
-        if(!paper)G.purl(.612,-.021,0,.026,.031,.025,ink,chrome);
+        G.purl(.612,-.021,0,.026,.031,.025,ink,chrome);
         pop()
       }
     }

@@ -1,0 +1,666 @@
+{
+  "preparedGMT": "2026-12-31T03:22:13+00:00",
+  "source": "Two private 03:19:53 copies, differing only in game/scholars.js. Chrome, offline local files, 1280 × 800, test profile. Synthetic key events, direct simulation stepping, WebGL render. Each arm uses M → / → Maths Pond → F, W ×84 at 60 Hz, F and first offer.",
+  "steps": "walk follows with S ×85 and S ×130. wallpass then holds W ×132 steps, F and first offer, jumps W + Space with 85 ms simulation steps and returns via E.",
+  "regression": "Pre-fix walk is an intentional negative control. Counts include WebGL checks. Simulation intervals are deliberately staged and give no performance measurement.",
+  "shots": {
+    "orlaj-wall.png": {
+      "pngSha256": "345f1316450750ca0ff2af63f029bfc9e90a911d72b945734bd2617f98099be4",
+      "sourceScholarsSha256": "a448e2934904da746e3b37525e9329fc7b9aa995c943be3ae4ebdfcd7156e048",
+      "trace": {
+        "mode": "walk",
+        "view": [
+          1280,
+          800
+        ],
+        "passed": 12,
+        "phases": [
+          {
+            "label": "armed",
+            "at": 1.468,
+            "xz": [
+              -42.875,
+              71.408
+            ],
+            "air": 0,
+            "yaw": -0.304,
+            "focus": false,
+            "view": [
+              -979.185,
+              2.266,
+              -4593.734
+            ],
+            "watch": true,
+            "wet": false,
+            "panel": null,
+            "prompt": "W + Space Jump in Maths Pond   F Cancel photo",
+            "notice": "Immy’s ready"
+          },
+          {
+            "label": "pavement",
+            "at": 2.884,
+            "xz": [
+              -44.533,
+              75.202
+            ],
+            "air": 0,
+            "yaw": -0.304,
+            "focus": false,
+            "view": [
+              -978.496,
+              2.12,
+              -4591.535
+            ],
+            "watch": false,
+            "wet": false,
+            "panel": null,
+            "prompt": "F   Maths Pond",
+            "notice": "Immy puts her phone away."
+          },
+          {
+            "label": "away",
+            "at": 5.051,
+            "xz": [
+              -45.616,
+              77.75
+            ],
+            "air": 0,
+            "yaw": -0.304,
+            "focus": false,
+            "view": [
+              -978.392,
+              1.742,
+              -4591.299
+            ],
+            "watch": false,
+            "wet": false,
+            "panel": null,
+            "prompt": "F   Maths Pond",
+            "notice": "Immy puts her phone away."
+          },
+          {
+            "label": "failure",
+            "at": 5.051,
+            "xz": [
+              -45.616,
+              77.75
+            ],
+            "air": 0,
+            "yaw": -0.304,
+            "focus": false,
+            "view": [
+              -978.392,
+              1.742,
+              -4591.299
+            ],
+            "watch": false,
+            "wet": false,
+            "panel": null,
+            "prompt": "F   Maths Pond",
+            "notice": "Immy puts her phone away."
+          }
+        ],
+        "labClearance": 0.15910757458878777,
+        "error": "camera inside sill"
+      }
+    },
+    "orlaj-clear.png": {
+      "pngSha256": "825fd19e758b960438f5789364592b992a9610f2cac2e61c846a8577a5f7c150",
+      "sourceScholarsSha256": "0b11a7bc0129a41b7a00b83a5e2f14ab9d4169a33c35c9e865cd092f64e21043",
+      "trace": {
+        "mode": "walk",
+        "view": [
+          1280,
+          800
+        ],
+        "passed": 15,
+        "phases": [
+          {
+            "label": "armed",
+            "at": 1.468,
+            "xz": [
+              -42.875,
+              71.408
+            ],
+            "air": 0,
+            "yaw": -0.304,
+            "focus": false,
+            "view": [
+              -979.185,
+              2.266,
+              -4593.734
+            ],
+            "watch": true,
+            "wet": false,
+            "panel": null,
+            "prompt": "W + Space Jump in Maths Pond   F Cancel photo",
+            "notice": "Immy’s ready"
+          },
+          {
+            "label": "pavement",
+            "at": 2.884,
+            "xz": [
+              -44.533,
+              75.202
+            ],
+            "air": 0,
+            "yaw": -0.304,
+            "focus": false,
+            "view": [
+              -978.709,
+              2.034,
+              -4592.218
+            ],
+            "watch": false,
+            "wet": false,
+            "panel": null,
+            "prompt": "F   Maths Pond",
+            "notice": "Immy puts her phone away."
+          },
+          {
+            "label": "away",
+            "at": 5.051,
+            "xz": [
+              -45.351,
+              77.182
+            ],
+            "air": 0,
+            "yaw": -0.304,
+            "focus": false,
+            "view": [
+              -978.565,
+              1.742,
+              -4591.902
+            ],
+            "watch": false,
+            "wet": false,
+            "panel": null,
+            "prompt": "F   Maths Pond",
+            "notice": "Immy puts her phone away."
+          },
+          {
+            "label": "done",
+            "at": 5.051,
+            "xz": [
+              -45.351,
+              77.182
+            ],
+            "air": 0,
+            "yaw": -0.304,
+            "focus": false,
+            "view": [
+              -978.565,
+              1.742,
+              -4591.902
+            ],
+            "watch": false,
+            "wet": false,
+            "panel": null,
+            "prompt": "F   Maths Pond",
+            "notice": "Immy puts her phone away."
+          }
+        ],
+        "labClearance": 0.7270904873563211,
+        "count": 0,
+        "size": 0
+      }
+    }
+  },
+  "runs": [
+    {
+      "mode": "wallpass",
+      "passed": 44,
+      "count": 1
+    },
+    {
+      "mode": "walk",
+      "passed": 15,
+      "count": 0
+    },
+    {
+      "mode": "turn",
+      "passed": 15,
+      "count": 0
+    },
+    {
+      "mode": "finder",
+      "passed": 15,
+      "count": 0
+    },
+    {
+      "mode": "rapid",
+      "passed": 12,
+      "count": 0
+    },
+    {
+      "mode": "first",
+      "passed": 31,
+      "count": 1
+    },
+    {
+      "mode": "third",
+      "passed": 31,
+      "count": 1
+    },
+    {
+      "mode": "freeze",
+      "passed": 42,
+      "count": 1
+    },
+    {
+      "mode": "change",
+      "passed": 31,
+      "count": 1
+    },
+    {
+      "mode": "camera",
+      "passed": 34,
+      "count": 0
+    },
+    {
+      "mode": "pixo",
+      "passed": 16,
+      "count": 0
+    },
+    {
+      "mode": "askback",
+      "passed": 23,
+      "count": 0
+    },
+    {
+      "mode": "retake",
+      "passed": 47,
+      "count": 1
+    },
+    {
+      "mode": "menu",
+      "passed": 44,
+      "count": 1
+    },
+    {
+      "mode": "rain",
+      "passed": 31,
+      "count": 1
+    },
+    {
+      "mode": "facing",
+      "passed": 13,
+      "count": 0
+    }
+  ],
+  "earlierUnpatchedPrompts": {
+    "mode": "turn",
+    "view": [
+      1280,
+      800
+    ],
+    "passed": 12,
+    "phases": [
+      {
+        "label": "armed",
+        "at": 1.468,
+        "xz": [
+          -42.875,
+          71.408
+        ],
+        "air": 0,
+        "yaw": -0.304,
+        "focus": false,
+        "watch": true,
+        "wet": false,
+        "panel": null,
+        "prompt": "W + Space Jump in Maths Pond   F Cancel photo",
+        "notice": "Immy’s ready  ·  Hold W and tap Space"
+      },
+      {
+        "label": "facing away",
+        "at": 3.101,
+        "xz": [
+          -42.875,
+          71.408
+        ],
+        "air": 0,
+        "yaw": 2.832,
+        "focus": false,
+        "watch": true,
+        "wet": false,
+        "panel": null,
+        "prompt": "F   Maths Pond",
+        "notice": "Immy’s ready  ·  Hold W and tap Space"
+      },
+      {
+        "label": "F away",
+        "at": 3.101,
+        "xz": [
+          -42.875,
+          71.408
+        ],
+        "air": 0,
+        "yaw": 2.832,
+        "focus": false,
+        "watch": true,
+        "wet": false,
+        "panel": "place",
+        "prompt": "F   Maths Pond",
+        "notice": "Immy’s ready  ·  Hold W and tap Space"
+      },
+      {
+        "label": "done",
+        "at": 3.101,
+        "xz": [
+          -42.875,
+          71.408
+        ],
+        "air": 0,
+        "yaw": 2.832,
+        "focus": false,
+        "watch": true,
+        "wet": false,
+        "panel": "place",
+        "prompt": "F   Maths Pond",
+        "notice": "Immy’s ready  ·  Hold W and tap Space"
+      }
+    ],
+    "count": 0,
+    "size": 0
+  },
+  "correctedPrompts": {
+    "mode": "turn",
+    "view": [
+      1280,
+      800
+    ],
+    "passed": 15,
+    "phases": [
+      {
+        "label": "armed",
+        "at": 1.468,
+        "xz": [
+          -42.875,
+          71.408
+        ],
+        "air": 0,
+        "yaw": -0.304,
+        "focus": false,
+        "view": [
+          -979.185,
+          2.266,
+          -4593.734
+        ],
+        "watch": true,
+        "wet": false,
+        "panel": null,
+        "prompt": "W + Space Jump in Maths Pond   F Cancel photo",
+        "notice": "Immy’s ready"
+      },
+      {
+        "label": "facing away",
+        "at": 3.101,
+        "xz": [
+          -42.875,
+          71.408
+        ],
+        "air": 0,
+        "yaw": 2.832,
+        "focus": false,
+        "view": [
+          -981.867,
+          2.266,
+          -4602.216
+        ],
+        "watch": true,
+        "wet": false,
+        "panel": null,
+        "prompt": "Face the pond at the edge   F Cancel photo",
+        "notice": "Immy’s ready"
+      },
+      {
+        "label": "F away",
+        "at": 3.151,
+        "xz": [
+          -42.875,
+          71.408
+        ],
+        "air": 0,
+        "yaw": 2.832,
+        "focus": false,
+        "view": [
+          -981.867,
+          2.266,
+          -4602.216
+        ],
+        "watch": false,
+        "wet": false,
+        "panel": null,
+        "prompt": "F   Maths Pond",
+        "notice": "Immy puts her phone away."
+      },
+      {
+        "label": "done",
+        "at": 3.151,
+        "xz": [
+          -42.875,
+          71.408
+        ],
+        "air": 0,
+        "yaw": 2.832,
+        "focus": false,
+        "view": [
+          -981.867,
+          2.266,
+          -4602.216
+        ],
+        "watch": false,
+        "wet": false,
+        "panel": null,
+        "prompt": "F   Maths Pond",
+        "notice": "Immy puts her phone away."
+      }
+    ],
+    "count": 0,
+    "size": 0
+  },
+  "returnToWater": {
+    "mode": "wallpass",
+    "view": [
+      1280,
+      800
+    ],
+    "passed": 44,
+    "phases": [
+      {
+        "label": "armed",
+        "at": 1.468,
+        "xz": [
+          -42.875,
+          71.408
+        ],
+        "air": 0,
+        "yaw": -0.304,
+        "focus": false,
+        "view": [
+          -979.185,
+          2.266,
+          -4593.734
+        ],
+        "watch": true,
+        "wet": false,
+        "panel": null,
+        "prompt": "W + Space Jump in Maths Pond   F Cancel photo",
+        "notice": "Immy’s ready"
+      },
+      {
+        "label": "pavement",
+        "at": 2.884,
+        "xz": [
+          -44.533,
+          75.202
+        ],
+        "air": 0,
+        "yaw": -0.304,
+        "focus": false,
+        "view": [
+          -978.709,
+          2.034,
+          -4592.218
+        ],
+        "watch": false,
+        "wet": false,
+        "panel": null,
+        "prompt": "F   Maths Pond",
+        "notice": "Immy puts her phone away."
+      },
+      {
+        "label": "away",
+        "at": 5.051,
+        "xz": [
+          -45.351,
+          77.182
+        ],
+        "air": 0,
+        "yaw": -0.304,
+        "focus": false,
+        "view": [
+          -978.565,
+          1.742,
+          -4591.902
+        ],
+        "watch": false,
+        "wet": false,
+        "panel": null,
+        "prompt": "F   Maths Pond",
+        "notice": "Immy puts her phone away."
+      },
+      {
+        "label": "back to water",
+        "at": 7.251,
+        "xz": [
+          -42.843,
+          71.406
+        ],
+        "air": 0,
+        "yaw": -0.304,
+        "focus": false,
+        "view": [
+          -979.161,
+          2.266,
+          -4593.757
+        ],
+        "watch": false,
+        "wet": false,
+        "panel": null,
+        "prompt": "W + Space Jump in Maths Pond   F Ask Immy for a photo",
+        "notice": ""
+      },
+      {
+        "label": "jump 1",
+        "at": 7.438,
+        "xz": [
+          -42.67,
+          71.011
+        ],
+        "air": 0.446,
+        "yaw": -0.304,
+        "focus": false,
+        "view": [
+          -979.29,
+          2.712,
+          -4594.168
+        ],
+        "watch": true,
+        "wet": false,
+        "panel": null,
+        "prompt": "F   Maths Pond",
+        "notice": "Immy’s ready"
+      },
+      {
+        "label": "jump 5",
+        "at": 7.778,
+        "xz": [
+          -42.262,
+          70.078
+        ],
+        "air": 0.437,
+        "yaw": -0.304,
+        "focus": false,
+        "view": [
+          -979.594,
+          2.703,
+          -4595.14
+        ],
+        "watch": true,
+        "wet": false,
+        "panel": null,
+        "prompt": "F   Maths Pond",
+        "notice": "Immy’s ready"
+      },
+      {
+        "label": "jump 16",
+        "at": 8.713,
+        "xz": [
+          -42.055,
+          69.604
+        ],
+        "air": 0,
+        "yaw": -0.304,
+        "focus": false,
+        "view": [
+          -979.749,
+          1.586,
+          -4595.633
+        ],
+        "watch": false,
+        "wet": true,
+        "panel": null,
+        "prompt": "E Climb out   WASD Wade",
+        "notice": "“That last one’s going on the fridge.”   ·   X to see the photo strip"
+      },
+      {
+        "label": "out",
+        "at": 11.713,
+        "xz": [
+          -42,
+          71.869
+        ],
+        "air": 0,
+        "yaw": -0.304,
+        "focus": false,
+        "view": [
+          -978.221,
+          2.266,
+          -4593.96
+        ],
+        "watch": false,
+        "wet": false,
+        "panel": null,
+        "prompt": "W + Space Jump in Maths Pond   F Ask Immy for a photo",
+        "notice": "Both socks. Right through."
+      },
+      {
+        "label": "done",
+        "at": 11.713,
+        "xz": [
+          -42,
+          71.869
+        ],
+        "air": 0,
+        "yaw": -0.304,
+        "focus": false,
+        "view": [
+          -978.221,
+          2.266,
+          -4593.96
+        ],
+        "watch": false,
+        "wet": false,
+        "panel": null,
+        "prompt": "W + Space Jump in Maths Pond   F Ask Immy for a photo",
+        "notice": "Both socks. Right through."
+      }
+    ],
+    "labClearance": 0.7270904873563211,
+    "duration": 1.445,
+    "count": 1,
+    "size": 156835
+  }
+}

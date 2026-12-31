@@ -349,6 +349,151 @@ function campus(){
     benches.push([x,z,.47+.45*row,rootes.yaw+PI+angle,from,to,id])
   }
 }
+// A last throw before lectures. Keep the approaches clear. Everyone on the
+// grass lives in the same coordinate system as the pond and the two doors.
+const square=(()=>{
+  const {point}=atlas.academic;
+  const at=(u,v)=>{const [x,z]=point(u,v);return {x,z}};
+  const benches=[],centre=at(-33,53);
+  const team=[{...at(-40.76,52.33),seed:174},{...at(-24.94,54.23),seed:549}];
+  const face=(p,q)=>atan2(q.x-p.x,p.z-q.z);
+  const angle=(a,b,t)=>a+t*atan2(sin(b-a),cos(b-a));
+  const ease=x=>{const t=min(1,max(0,x));return t*t*(3-2*t)};
+  function init(){
+    // Behind the paving at Zeeman, beside the Computer Science planter,
+    // beneath the link on Statistics Walk and by the Library approach.
+    for(const [u,v,x,z,start,end] of [
+      [-7.49,33.04,-6.74,34.21,8.12,19.66],[-49.32,34.68,-48.36,33.83,9.12,18.85],
+      [-78.01,30.66,-78.45,29.35,9.64,16.88],[-72.01,40.21,-73.26,40.59,10.53,17.26]
+    ]){
+      const a=at(u,v),b=at(x,z);
+      // scholars.js lays a 25 mm entrance apron above the terrain.
+      const base=v<36&&u>-70?{y:.025}:{};
+      actor(a,face(a,b),start,end,{cup:true,...base});
+      actor(b,face(b,a),start+.13,end-.15,base)
+    }
+    for(const p of world.fittings)if(p.kind==='waterside seat'&&world.dist(p,centre)<28)benches.push(p)
+  }
+  function books(b,side,close){
+    T(b.x,.417,b.z,b.yaw);
+    const x=.46*side;
+    G.shadow(x,.004,0,.458,.31);
+    B(x,.036,0,.362,.066,.228,navy,'cloth',.067);
+    B(x,.081,.003,.321,.03,.218,ivory,'plain',-.039);
+    if(close){
+      B(x,.043,-.009,.358,.049,.225,0xc8bd97,'plain',.067);
+      B(x,.094,.003,.327,.008,.224,cherry,'cloth',-.039);
+      B(x,.107,-.036,.172,.015,.013,amber,'plain',.183)
+    }
+    if(side<0)takeawayCup(-.023,0,.006,pine);
+    else{
+      G.ruck(.024,.22,.027,.913,.967,.901,plum,'cloth');
+      G.ruck(.023,.185,-.059,.772,.494,.651,navy,'cloth');
+      B(.031,.209,-.121,.209,.011,.01,amber,'cloth')
+    }
+    if(side<0){
+      // A stickered laptop over the knees with a few lines of code.
+      T(.44,.16,-.346);
+      B(0,0,0,.379,.019,.228,steel,'metal');
+      B(0,.012,.014,.332,.012,.132,iron);
+      T(0,.119,-.157,0,-.35);
+      B(0,0,0,.385,.237,.021,steel,'metal');
+      B(0,0,.011,.36,.213,.013,ink);
+      C(.031,.005,-.016,.056,.009,.056,ivory,'plain',0,PI/2);
+      if(close){
+        B(-.116,-.067,-.014,.098,.04,.007,pine,'plain',0,0,.143);
+        B(.119,.059,-.014,.108,.056,.007,plum,'plain',0,0,-.258);
+        B(.119,.059,-.019,.071,.011,.007,ivory,'plain',0,0,-.258);
+        for(let i=0;i<6;i++)B(-.084,.077-i*.013,.019,.133-.012*(i%3),.004,.004,i%2?0x61b5c2:0xe9b866,'lamp')
+      }
+      P();P()
+    }
+    P()
+  }
+  function seated(S,focus,view){
+    for(const [i,b] of benches.entries()){
+      const d=world.dist(b,focus);
+      if(d>42||d<.61||S.hour<8.8+2.6*i||S.hour>16.65+i)continue;
+      const side=i?1:-1,a=local(b,-.44*side,0),seed=i?711:29;
+      const age=S.time-(S.p?.pondKit?.in??-Infinity)-.18-i*.34;
+      const lean=ease(age/.37)*ease((4.78-age)/.82);
+      const watching=face(a,S.p||focus)-b.yaw;
+      const turn=angle(.18*sin(S.time*.92+seed)-.31*side,watching,lean);
+      if(world.dist(a,view)>.68){
+        cast.person({...a,y:-.034,seed,yaw:b.yaw,seated:true,turn},d<13?0:d<24?1:2);
+        books(b,side,d<16)
+      }
+    }
+  }
+  function rim(x,y,z,spin,tilt){
+    T(x,y,z,0,0,tilt);
+    C(0,0,0,.289,.034,.289,0xea4a16);
+    C(0,.018,0,.228,.009,.228,ivory);
+    B(0,.024,0,.144,.004,.039,cherry,'plain',spin);
+    P()
+  }
+  // Pause after a catch, never in flight. Store only the preceding pause
+  // and its endpoint. Repeated renders for a photo cannot add extra time.
+  let last,delay=0,until=0;
+  const period=3.59,flight=1.83;
+  function moment(S){
+    const t=S.time+.93,k=S.p?.pondKit;
+    if(k&&last!==k){
+      last=k;
+      const start=k.in+.93;
+      if(start>until){
+        const phase=(start-delay)%period;
+        const wait=phase>period-.38?period+flight+.41-phase:max(0,flight+.41-phase);
+        until=start+wait+3.05;
+        delay+=3.05
+      }
+    }
+    const left=until-t;
+    return [t-delay+max(0,min(3.05,left)),ease((3.05-left)/.45)*ease(left/.55)]
+  }
+  function play(S,focus,view){
+    const [time,turn]=moment(S);
+    // The right arm reaches out to meet the rim, drops it to the hip,
+    // then extends again with the shoulder as the throw leaves the hand.
+    const n=Math.floor(time/period),t=time-n*period;
+    const launch=n%2,catcher=1-launch;
+    const fly=t<flight,u=t/flight;
+    const hands=[];
+    for(const [i,base] of team.entries()){
+      const holding=!fly&&i===catcher;
+      const reach=i===launch?ease((.31-t)/.31):ease((t-flight+.41)/.31)*ease((flight+.42-t)/.33)+ease((t-period+.29)/.24);
+      const lean=ease((t-flight)/.33)*ease((period-t)/.18);
+      const bearing=face(base,team[1-i]);
+      const ready=holding?-.61*lean:.21*lean;
+      let p={...base,y:-.041,speed:0,rest:0,yaw:angle(bearing+ready,face(base,S.p||focus),turn),
+        customer:{reach},hail:!holding?turn*.98:0};
+      if(world.dist(p,focus)<6)p=makeRoom(p,focus);
+      const h=.91+p.seed%18*.009;
+      const d=world.dist(p,view),detail=d<22||turn>0&&d<33;
+      // At close range use the actual moving wrist. Aim the free flight
+      // at its fully extended position. The middle model has no hands.
+      const grip=local(p,detail?.276:.243,detail?-.52:-.19);
+      hands.push({...grip,y:p.y+h*(detail?1.04:.9)});
+      if(d<.55)continue;
+      if(holding&&detail)p.grip=(x,y,z)=>rim(x,y-.032,z-.134,0,.096+.28*(1-reach));
+      cast.person(p,detail?0:d<47?1:2);
+      if(holding&&!detail)rim(grip.x,p.y+.9*h,grip.z,0,.241)
+    }
+    if(fly){
+      const a=hands[launch],b=hands[catcher],lift=4*u*(1-u);
+      const x=a.x+(b.x-a.x)*u,y=a.y+(b.y-a.y)*u+lift*(1.24+.321*sin(1.51*n));
+      const z=a.z+(b.z-a.z)*u+lift*.867;
+      rim(x,y,z,32*t,.167*cos(t*1.15));
+      G.shadow(x,-.043,z,.292,.244)
+    }
+  }
+  function draw(S,focus,view){
+    if(S.rain>.49||world.dist(centre,focus)>65)return;
+    seated(S,focus,view);
+    if(S.hour>10.39&&S.hour<17.31)play(S,focus,view)
+  }
+  return {init,draw}
+})();
 function city(){
   const y=.06;
   warm(2085,3,-5849,2.55);
@@ -443,7 +588,7 @@ function init(){
     if(b.venue)nightlife(b);
     if(['covstation','station','pool'].includes(b.type))station(b)
   }
-  leam();campus();city();
+  leam();campus();city();square.init();
   world.lights.push(...sockets)
 }
 function attire(p,lod){
@@ -569,6 +714,7 @@ function draw(S,balcony=false){
     cast.person(p,lod);attire(p,lod)
   }
   if(balcony)return;
+  square.draw(S,focus,view);
   coventryRail.streetClock(S);
   for(const [x,z,y,yaw,from,to,id] of benches){
     if(h<from||h>to||S.rain>.51)continue;

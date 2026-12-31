@@ -1,0 +1,117 @@
+{
+  "captured": "31 December 2026 GMT",
+  "tool": "Offline Chrome at 1280 × 800, launcher test camera. Draw calls and submitted parts for the selected frame. No frame timing or memory estimate.",
+  "series": [
+    {
+      "view": "-365,-1524,-.23,-.04,15.35,.03,1,1",
+      "runs": {
+        "balusters": {
+          "drawCalls": 284,
+          "parts": 36926,
+          "bytes": 3572496,
+          "webglError": 0
+        },
+        "ashlar": {
+          "drawCalls": 312,
+          "parts": 40716,
+          "bytes": 3691040,
+          "webglError": 0
+        }
+      }
+    },
+    {
+      "view": "-577.593,-1822.511,1.538,-.04,15.35,.03,1,1",
+      "runs": {
+        "uncapped": {
+          "drawCalls": 375,
+          "parts": 39844,
+          "bytes": 3812304,
+          "webglError": 0
+        },
+        "pilot": {
+          "drawCalls": 378,
+          "parts": 40128,
+          "bytes": 3823888,
+          "webglError": 0
+        },
+        "integrated": {
+          "drawCalls": 367,
+          "parts": 40124,
+          "bytes": 3918752,
+          "webglError": 0
+        }
+      }
+    },
+    {
+      "view": "-296.8,-2072,.405,-.04,15.35,.03,1,1",
+      "runs": {
+        "early": {
+          "drawCalls": 321,
+          "parts": 34434,
+          "bytes": 3466704,
+          "webglError": 0
+        },
+        "integrated": {
+          "drawCalls": 300,
+          "parts": 39178,
+          "bytes": 3660832,
+          "webglError": 0
+        }
+      }
+    },
+    {
+      "view": "-278,-2116,.43,-.04,15.35,.03,1,1",
+      "runs": {
+        "firstWoodland": {
+          "drawCalls": 286,
+          "parts": 47019,
+          "bytes": 3815152,
+          "webglError": 0
+        },
+        "lighterWoodland": {
+          "drawCalls": 267,
+          "parts": 36328,
+          "bytes": 3586224,
+          "webglError": 0
+        },
+        "integrated": {
+          "drawCalls": 267,
+          "parts": 36723,
+          "bytes": 3615968,
+          "webglError": 0
+        }
+      }
+    }
+  ],
+  "caveat": "Other studio changes were included between private camera checks and the integrated project copy. The two private woodland runs use the same baseline.",
+  "chromeCommute": {
+    "script": "node tools/check-commute.js --browser",
+    "units": "Scripted input at 30 steps per simulated second. Not elapsed wall time.",
+    "result": {
+      "ticks": 17460,
+      "seconds": 582,
+      "miles": 3.25,
+      "walk": 108,
+      "gap": 2.099,
+      "indoors": false,
+      "bumps": 0,
+      "offroad": 0,
+      "nonGreenSignals": 2,
+      "reversals": 1
+    }
+  },
+  "roadChecks": {
+    "script": "node tools/check-chesford.js",
+    "report": [
+      "{",
+      "  lots: 5,",
+      "  boards: 15,",
+      "  lanes: 68060,",
+      "  walk: 1140,",
+      "  counts: [ 2457, 1448, 352 ]",
+      "}",
+      "{ contacts: 108, passes: 108, bends: 14 }",
+      "{ noses: 44, steel: [ 17822, 7142, 0 ], peaks: [ 778, 315, 0 ] }"
+    ]
+  }
+}
