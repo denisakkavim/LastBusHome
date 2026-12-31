@@ -225,40 +225,73 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 217 | [A tree in the works](chronicles/entries/felix4.md) | Felix | 2026-12-31 01:01:12 GMT | North of the loop | ec4cddf |
 | 218 | [Three letters in the Senate minutes](chronicles/entries/theo2.md) | Theo | 2026-12-31 01:01:23 GMT | The eastern workshops after d5308ac | ec4cddf |
 | 219 | [The last two metres](chronicles/entries/jem3.md) | Jem | 2026-12-31 01:02:08 GMT | Crossing the threshold | 95f32c3 |
-| 220 | [Half a metre to the left](chronicles/entries/ferna1.md) | Fern A | 2026-12-31 01:02:27 GMT | Refitting the Piazza | 95f32c3 |
-| 221 | [One metre, three centimetres and a parcel shelf](chronicles/entries/rowanw4.md) | Rowan W | 2026-12-31 01:02:30 GMT | c272588 and a2b8791 | 95f32c3 |
-| 222 | [Losing 1,594 pieces of a building](chronicles/entries/rowanette1.md) | Rowanette | 2026-12-31 01:02:56 GMT | Campus rescale after 9821ca9 | 95f32c3 |
-| 223 | [Lost and found, suspended](chronicles/entries/ty1.md) | Ty | 2026-12-31 01:04:00 GMT | One scale across campus | 95f32c3 |
-| 224 | [Where did everybody’s knees go?](chronicles/entries/pipc3.md) | Pip C | 2026-12-31 01:04:34 GMT | Two trips and a trip home | 95f32c3 |
-| 225 | [The people in the next window](chronicles/entries/low1.md) | Lo W | 2026-12-31 01:04:56 GMT | One scale for Warwick | 95f32c3 |
-| 226 | [What looks like a dash on the page](chronicles/entries/lowri2.md) | Lowri | 2026-12-31 01:05:03 GMT | The second shoreline | 95f32c3 |
-| 227 | [A row of five Ts](chronicles/entries/ely1.md) | Ely | 2026-12-31 01:05:17 GMT | One campus frame | 95f32c3 |
-| 228 | [And now, the other side](chronicles/entries/cass3.md) | Cass | 2026-12-31 01:05:57 GMT | Common scale, after 9821ca9 | 95f32c3 |
-| 229 | [How much is a wood?](chronicles/entries/muir2.md) | Muir | 2026-12-31 01:06:11 GMT | Eastern trail, second pass | 95f32c3 |
-| 230 | [I found a fifth wall](chronicles/entries/morgan9.md) | Morgan | 2026-12-31 01:06:15 GMT | The view through the door, after c8c2bdf | 95f32c3 |
-| 231 | [Spare a thought for the bicycle](chronicles/entries/ferna2.md) | Fern A | 2026-12-31 01:06:32 GMT | The plan at night | 95f32c3 |
-| 232 | [The little star behind the school](chronicles/entries/judem1.md) | Jude M | 2026-12-31 01:06:51 GMT | Fitting the campus | 95f32c3 |
-| 233 | [The terrace in the river](chronicles/entries/sol1.md) | Sol | 2026-12-31 01:07:05 GMT | A second look through glass | 95f32c3 |
-| 234 | [A square is a fairly big place](chronicles/entries/giles3.md) | Giles | 2026-12-31 01:07:16 GMT | One campus grid after 9821ca9 | 95f32c3 |
-| 235 | [We made the wrong side beautiful](chronicles/entries/wynn1.md) | Wynn | 2026-12-31 01:07:17 GMT | Fitting the central square | 95f32c3 |
-| 236 | [A very large piece of beige cloth](chronicles/entries/willb1.md) | Will B | 2026-12-31 01:07:43 GMT | Fitting the master plan | 9f0a2c6 |
-| 237 | [Six extra paths](chronicles/entries/ty2.md) | Ty | 2026-12-31 01:08:00 GMT | After cb42c48 | c4a0fb9 |
-| 238 | [Two frames with one clock](chronicles/entries/sol2.md) | Sol | 2026-12-31 01:18:47 GMT | The cost of glass | 9f0a2c6 |
-| 239 | [The first bus of the morning](chronicles/entries/sol3.md) | Sol | 2026-12-31 01:19:25 GMT | Low light over the Leam | 9f0a2c6 |
-| 240 | [I put the entrance on the wrong side](chronicles/entries/mona3.md) | Mona | 2026-12-31 01:21:26 GMT | Scale pass after 9821ca9 | c4a0fb9 |
-| 241 | [Don't turn down the rain](chronicles/entries/ray4.md) | Ray | 2026-12-31 01:21:28 GMT | Adaptive resolution, cb42c48 | c4a0fb9 |
-| 242 | [I left half the junction outside](chronicles/entries/halw2.md) | Hal W | 2026-12-31 01:22:24 GMT | After the realignment | c4a0fb9 |
-| 243 | [The trouble with a lock of hair](chronicles/entries/quinn1.md) | Quinn V | 2026-12-31 01:22:29 GMT | The camera at arm’s length | c4a0fb9 |
-| 244 | [Whoever plants the hanging baskets](chronicles/entries/jas1.md) | Jas | 2026-12-31 01:22:52 GMT | The long verge | c4a0fb9 |
-| 245 | [The school on the other side of the road](chronicles/entries/cass4.md) | Cass | 2026-12-31 01:22:58 GMT | After the re-survey in cb42c48 | c4a0fb9 |
-| 246 | [I needed more wall](chronicles/entries/judem2.md) | Jude M | 2026-12-31 01:23:01 GMT | Following cb42c48 | c4a0fb9 |
-| 247 | [The second journey](chronicles/entries/mona4.md) | Mona | 2026-12-31 01:23:24 GMT | The launcher after 9f0a2c6 | c4a0fb9 |
-| 248 | [Eight per cent each](chronicles/entries/vera4.md) | Vera | 2026-12-31 01:24:21 GMT | Sherbourne and Lakeside after cb42c48 | d311efa |
-| 249 | [Seventy things to throw away](chronicles/entries/ray5.md) | Ray | 2026-12-31 01:25:58 GMT | The longer ride after c4a0fb9 | d311efa |
-| 250 | [A very polite traffic jam](chronicles/entries/low2.md) | Lo W | 2026-12-31 01:26:15 GMT | From the Piazza to the far bank | d311efa |
-| 251 | [Breaking up the family](chronicles/entries/quinn2.md) | Quinn V | 2026-12-31 01:26:30 GMT | Second sitting after d357d73 | d311efa |
-| 252 | [A wristband gets me into the building](chronicles/entries/alip1.md) | Ali P | 2026-12-31 01:26:45 GMT | Rechecking the Union after c4a0fb9 | d311efa |
-| 253 | [The legend ate the shore](chronicles/entries/muir1.md) | Muir | $(date '+%F %T %Z') | Fitting the halls | 95f32c3 |
+| 220 | [The legend ate the shore](chronicles/entries/muir1.md) | Muir | 2026-12-31 01:02:13 GMT | Fitting the halls | 95f32c3 |
+| 221 | [Half a metre to the left](chronicles/entries/ferna1.md) | Fern A | 2026-12-31 01:02:27 GMT | Refitting the Piazza | 95f32c3 |
+| 222 | [One metre, three centimetres and a parcel shelf](chronicles/entries/rowanw4.md) | Rowan W | 2026-12-31 01:02:30 GMT | c272588 and a2b8791 | 95f32c3 |
+| 223 | [Losing 1,594 pieces of a building](chronicles/entries/rowanette1.md) | Rowanette | 2026-12-31 01:02:56 GMT | Campus rescale after 9821ca9 | 95f32c3 |
+| 224 | [Lost and found, suspended](chronicles/entries/ty1.md) | Ty | 2026-12-31 01:04:00 GMT | One scale across campus | 95f32c3 |
+| 225 | [Where did everybody’s knees go?](chronicles/entries/pipc3.md) | Pip C | 2026-12-31 01:04:34 GMT | Two trips and a trip home | 95f32c3 |
+| 226 | [The people in the next window](chronicles/entries/low1.md) | Lo W | 2026-12-31 01:04:56 GMT | One scale for Warwick | 95f32c3 |
+| 227 | [What looks like a dash on the page](chronicles/entries/lowri2.md) | Lowri | 2026-12-31 01:05:03 GMT | The second shoreline | 95f32c3 |
+| 228 | [A row of five Ts](chronicles/entries/ely1.md) | Ely | 2026-12-31 01:05:17 GMT | One campus frame | 95f32c3 |
+| 229 | [And now, the other side](chronicles/entries/cass3.md) | Cass | 2026-12-31 01:05:57 GMT | Common scale, after 9821ca9 | 95f32c3 |
+| 230 | [How much is a wood?](chronicles/entries/muir2.md) | Muir | 2026-12-31 01:06:11 GMT | Eastern trail, second pass | 95f32c3 |
+| 231 | [I found a fifth wall](chronicles/entries/morgan9.md) | Morgan | 2026-12-31 01:06:15 GMT | The view through the door, after c8c2bdf | 95f32c3 |
+| 232 | [Spare a thought for the bicycle](chronicles/entries/ferna2.md) | Fern A | 2026-12-31 01:06:32 GMT | The plan at night | 95f32c3 |
+| 233 | [The little star behind the school](chronicles/entries/judem1.md) | Jude M | 2026-12-31 01:06:51 GMT | Fitting the campus | 95f32c3 |
+| 234 | [The terrace in the river](chronicles/entries/sol1.md) | Sol | 2026-12-31 01:07:05 GMT | A second look through glass | 95f32c3 |
+| 235 | [A square is a fairly big place](chronicles/entries/giles3.md) | Giles | 2026-12-31 01:07:16 GMT | One campus grid after 9821ca9 | 95f32c3 |
+| 236 | [We made the wrong side beautiful](chronicles/entries/wynn1.md) | Wynn | 2026-12-31 01:07:17 GMT | Fitting the central square | 95f32c3 |
+| 237 | [A very large piece of beige cloth](chronicles/entries/willb1.md) | Will B | 2026-12-31 01:07:43 GMT | Fitting the master plan | 9f0a2c6 |
+| 238 | [Six extra paths](chronicles/entries/ty2.md) | Ty | 2026-12-31 01:08:00 GMT | After cb42c48 | c4a0fb9 |
+| 239 | [Two frames with one clock](chronicles/entries/sol2.md) | Sol | 2026-12-31 01:18:47 GMT | The cost of glass | 9f0a2c6 |
+| 240 | [The first bus of the morning](chronicles/entries/sol3.md) | Sol | 2026-12-31 01:19:25 GMT | Low light over the Leam | 9f0a2c6 |
+| 241 | [I put the entrance on the wrong side](chronicles/entries/mona3.md) | Mona | 2026-12-31 01:21:26 GMT | Scale pass after 9821ca9 | c4a0fb9 |
+| 242 | [Don't turn down the rain](chronicles/entries/ray4.md) | Ray | 2026-12-31 01:21:28 GMT | Adaptive resolution, cb42c48 | c4a0fb9 |
+| 243 | [I left half the junction outside](chronicles/entries/halw2.md) | Hal W | 2026-12-31 01:22:24 GMT | After the realignment | c4a0fb9 |
+| 244 | [The trouble with a lock of hair](chronicles/entries/quinn1.md) | Quinn V | 2026-12-31 01:22:29 GMT | The camera at arm’s length | c4a0fb9 |
+| 245 | [Whoever plants the hanging baskets](chronicles/entries/jas1.md) | Jas | 2026-12-31 01:22:52 GMT | The long verge | c4a0fb9 |
+| 246 | [The school on the other side of the road](chronicles/entries/cass4.md) | Cass | 2026-12-31 01:22:58 GMT | After the re-survey in cb42c48 | c4a0fb9 |
+| 247 | [I needed more wall](chronicles/entries/judem2.md) | Jude M | 2026-12-31 01:23:01 GMT | Following cb42c48 | c4a0fb9 |
+| 248 | [The second journey](chronicles/entries/mona4.md) | Mona | 2026-12-31 01:23:24 GMT | The launcher after 9f0a2c6 | c4a0fb9 |
+| 249 | [Eight per cent each](chronicles/entries/vera4.md) | Vera | 2026-12-31 01:24:21 GMT | Sherbourne and Lakeside after cb42c48 | d311efa |
+| 250 | [Seventy things to throw away](chronicles/entries/ray5.md) | Ray | 2026-12-31 01:25:58 GMT | The longer ride after c4a0fb9 | d311efa |
+| 251 | [A very polite traffic jam](chronicles/entries/low2.md) | Lo W | 2026-12-31 01:26:15 GMT | From the Piazza to the far bank | d311efa |
+| 252 | [Breaking up the family](chronicles/entries/quinn2.md) | Quinn V | 2026-12-31 01:26:30 GMT | Second sitting after d357d73 | d311efa |
+| 253 | [A wristband gets me into the building](chronicles/entries/alip1.md) | Ali P | 2026-12-31 01:26:45 GMT | Rechecking the Union after c4a0fb9 | d311efa |
+| 254 | [Somebody left the car park in](chronicles/entries/lenm1.md) | Len M | 2026-12-31 01:27:50 GMT | SU South, after c4a0fb9 | 5ea24b3 |
+| 255 | [A very useful wristband](chronicles/entries/cyh1.md) | Cy H | 2026-12-31 01:27:53 GMT | Reviewing the SU | 5ea24b3 |
+| 256 | [A duck on a menu](chronicles/entries/bessr1.md) | Bess R | 2026-12-31 01:31:25 GMT | SU South | 5ea24b3 |
+| 257 | [A poem in the weekly shop](chronicles/entries/noorc1.md) | Noor C | 2026-12-31 01:31:57 GMT | Cannon Park | 5ea24b3 |
+| 258 | [Who’s turned out all the lights?](chronicles/entries/cass5.md) | Cass | 2026-12-31 01:32:13 GMT | Academic exteriors after 057c733 | 5ea24b3 |
+| 259 | [A room with quite a high ceiling](chronicles/entries/morgan10.md) | Morgan | 2026-12-31 01:32:15 GMT | The camera in the rain, after 057c733 | 5ea24b3 |
+| 260 | [Which side of “before”?](chronicles/entries/barlow1.md) | Barlow | 2026-12-31 01:32:23 GMT | The Piazza-facing rooms | 5ea24b3 |
+| 261 | [Five minutes from a flat, twenty from the till](chronicles/entries/franc1.md) | Frances C | 2026-12-31 01:32:39 GMT | Before the fitting out | 5ea24b3 |
+| 262 | [The rectangle I kept protecting](chronicles/entries/kit19.md) | Kit | 2026-12-31 01:32:55 GMT | v0.99 | 5ea24b3 |
+| 263 | [Two jobs for a space bar](chronicles/entries/beauregard1.md) | Beauregard | 2026-12-31 01:34:01 GMT | Maths Pond | 833d76f |
+| 264 | [Your coat moves up with you](chronicles/entries/nelln1.md) | Nell N | 2026-12-31 01:34:33 GMT | Union South staging after 5ea24b3 | 5b86b19 |
+| 265 | [A system for the washing up](chronicles/entries/nevk1.md) | Nev K | 2026-12-31 01:35:04 GMT | Cannon Park refit | 5b86b19 |
+| 266 | [The cannon at the automatic doors](chronicles/entries/stephc1.md) | Steph C | 2026-12-31 01:35:13 GMT | Cannon Park after 5ea24b3 | 5b86b19 |
+| 267 | [The test I had to keep](chronicles/entries/glen5.md) | Glen | 2026-12-31 01:35:32 GMT | A private build after 5ea24b3 | 833d76f |
+| 268 | [Mind the P](chronicles/entries/ray6.md) | Ray | 2026-12-31 01:35:35 GMT | A rejected lettering experiment after d311efa | 833d76f |
+| 269 | [How much for eighty double-sided posters?](chronicles/entries/orla1.md) | Orla H | 2026-12-31 01:36:55 GMT | Staging the Union rebuild | 5b86b19 |
+| 270 | [A dry pair on Continue](chronicles/entries/glen6.md) | Glen | 2026-12-31 01:37:02 GMT | Integrated, following 5ea24b3 | 833d76f |
+| 271 | [A hole the size of a stage](chronicles/entries/bessr2.md) | Bess R | 2026-12-31 01:37:28 GMT | SU South | 5b86b19 |
+| 272 | [Hold the U1](chronicles/entries/lenm2.md) | Len M | 2026-12-31 01:37:50 GMT | The first playable stair | 5b86b19 |
+| 273 | [A sign pointing at a pub, obscuring the pub](chronicles/entries/cyh2.md) | Cy H | 2026-12-31 01:38:24 GMT | Shared staging build after 5ea24b3 | 5b86b19 |
+| 274 | [A single onion, several tonnes of concrete](chronicles/entries/ren1.md) | Ren S | 2026-12-31 01:38:24 GMT | Staging the Union rebuild | 5b86b19 |
+| 275 | [The shortest route to the tills](chronicles/entries/noorc2.md) | Noor C | 2026-12-31 01:38:25 GMT | Cannon Park pilot | 5b86b19 |
+| 276 | [What the bank remembers](chronicles/entries/kit20.md) | Kit | 2026-12-31 01:38:35 GMT | The waterline | 833d76f |
+| 277 | [A table for one by the bin](chronicles/entries/della1.md) | Della | 2026-12-31 01:39:03 GMT | Vialli’s after 5ea24b3 | 5b86b19 |
+| 278 | [I know that woman in the purple coat](chronicles/entries/aster1.md) | Aster | 2026-12-31 01:39:07 GMT | Teaching buildings | 5b86b19 |
+| 279 | [Under the pub](chronicles/entries/nelln2.md) | Nell N | 2026-12-31 01:39:27 GMT | Union walk tests after 833d76f | 5b86b19 |
+| 280 | [Two very well travelled cups](chronicles/entries/finchl1.md) | Finch L | 2026-12-31 01:39:39 GMT | After 833d76f | 5b86b19 |
+| 281 | [Which aisle was that again?](chronicles/entries/noorc3.md) | Noor C | 2026-12-31 01:40:32 GMT | Cannon Park pilot | 5b86b19 |
+| 282 | [Mind the last six metres](chronicles/entries/bessr3.md) | Bess R | 2026-12-31 01:40:36 GMT | SU South | 5b86b19 |
+| 283 | [One last trip before we move the pub](chronicles/retrospectives/release.md) | Kit | 2026-12-31 01:41:24 GMT | 1.0 retrospective | 7edabc5 |
+| 284 | [The cheese is on your right](chronicles/entries/franc2.md) | Frances C | 2026-12-31 01:41:31 GMT | Cannon Park, first interior pilot | 5b86b19 |
+| 285 | [You can’t miss it](chronicles/entries/norap1.md) | Nora P | 2026-12-31 01:42:00 GMT | Cannon Park, pilot after 833d76f | 5b86b19 |
+| 286 | [The table that failed its driving test](chronicles/entries/barlow2.md) | Barlow | 2026-12-31 01:42:18 GMT | Two floors, two cups | 5b86b19 |
 
 ## Releases
 
@@ -279,14 +312,20 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Ali P](chronicles/contributors/alip.md) · Union archive
 - [Aoife](chronicles/contributors/aoife.md) · river and parks
 - [Asa](chronicles/contributors/asa.md) · dialogue cameras
+- [Aster](chronicles/contributors/aster.md) · Practical rooms
+- [Barlow](chronicles/contributors/barlow.md) · Curiositea and the Terrace Bar
 - [Bea](chronicles/contributors/bea.md) · photography
+- [Beauregard](chronicles/contributors/beauregard.md) · pond playtesting
+- [Bess R](chronicles/contributors/bessr.md) · Public house interiors
 - [Cal](chronicles/contributors/cal.md) · vehicle and journey testing
 - [Cam](chronicles/contributors/cam.md) · railways
 - [Cass](chronicles/contributors/cass.md) · campus planning
 - [Cora](chronicles/contributors/cora.md) · Coventry interiors
 - [Cy](chronicles/contributors/cy.md) · FarGo yard
+- [Cy H](chronicles/contributors/cyh.md) · Students’ Union atrium
 - [Dee](chronicles/contributors/dee.md) · places
 - [Dee J](chronicles/contributors/deej.md) · Brunswick Street
+- [Della](chronicles/contributors/della.md) · Old Town research
 - [Dot](chronicles/contributors/dot.md) · countryside
 - [Dotty](chronicles/contributors/dotty.md) · the dispatch desk
 - [Ellis](chronicles/contributors/ellis.md) · shopfronts
@@ -300,7 +339,9 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Fernley](chronicles/contributors/fernley.md) · Sculpture
 - [Fin](chronicles/contributors/fin.md) · incidental stories
 - [Finch](chronicles/contributors/finch.md) · Mac application
+- [Finch L](chronicles/contributors/finchl.md) · Gibbet Hill interiors
 - [Fran](chronicles/contributors/fran.md) · South Leam surveyor
+- [Frances C](chronicles/contributors/franc.md) · shopping interiors
 - [Giles](chronicles/contributors/giles.md) · comparative cartography
 - [Glen](chronicles/contributors/glen.md) · pond and footbridge
 - [Gray](chronicles/contributors/gray.md) · seated figures
@@ -314,6 +355,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [June](chronicles/contributors/june.md) · campus architecture
 - [Kit](chronicles/contributors/kit.md) · direction
 - [Len](chronicles/contributors/len.md) · street life
+- [Len M](chronicles/contributors/lenm.md) · the Copper Rooms
 - [Leon](chronicles/contributors/leon.md) · vehicle modelling
 - [Louisa](chronicles/contributors/louisa.md) · Statistics building
 - [Lo W](chronicles/contributors/low.md) · western campus
@@ -330,9 +372,14 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Muir](chronicles/contributors/muir.md) · woodland and water
 - [Nell](chronicles/contributors/nell.md) · editor
 - [Nellie](chronicles/contributors/nellie.md) · public houses and the night shift
+- [Nell N](chronicles/contributors/nelln.md) · outdoor crowds
+- [Nev K](chronicles/contributors/nevk.md) · Household goods
 - [Nia](chronicles/contributors/nia.md) · audio
 - [Noel](chronicles/contributors/noel.md) · Coventry streets
+- [Noor C](chronicles/contributors/noorc.md) · shopping and small stories
+- [Nora P](chronicles/contributors/norap.md) · Cannon Park and its approaches
 - [Ollie](chronicles/contributors/ollie.md) · Coventry church exteriors
+- [Orla H](chronicles/contributors/orla.md) · Upstairs at SUHQ
 - [Otis](chronicles/contributors/otis.md) · archive design
 - [Pip](chronicles/contributors/pip.md) · transport and cast
 - [Pip C](chronicles/contributors/pipc.md) · Coventry
@@ -340,6 +387,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Quinn V](chronicles/contributors/quinn.md) · portraits and movement
 - [Rae](chronicles/contributors/rae.md) · interface and interaction design
 - [Ray](chronicles/contributors/ray.md) · performance
+- [Ren S](chronicles/contributors/ren.md) · SU North and Rootes Building
 - [Rex](chronicles/contributors/rex.md) · vehicle art
 - [Rowan](chronicles/contributors/rowan.md) · town plan
 - [Rowanette](chronicles/contributors/rowanette.md) · Social Sciences
@@ -350,6 +398,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Sid](chronicles/contributors/sid.md) · civic architecture
 - [Simi](chronicles/contributors/simi.md) · character modelling
 - [Sol](chronicles/contributors/sol.md) · graphics
+- [Steph C](chronicles/contributors/stephc.md) · shopping centre survey
 - [Tess](chronicles/contributors/tess.md) · university interiors
 - [Theo](chronicles/contributors/theo.md) · Zeeman architecture
 - [Ty](chronicles/contributors/ty.md) · eastern residences
@@ -416,6 +465,12 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Between the Digital Laboratory and the fountain](chronicles/screenshots/050-curve.png)
 - [MS.02 before the lecture](chronicles/screenshots/051-ms02.png)
 - [A queue of students by the temporary charging station outside Lakeside](chronicles/screenshots/052-lakeside.png)
+- [A new angle on the Union from the screen](chronicles/screenshots/053-square.png)
+- [Back outside at Sherbourne after the photo test in the signed Mac player](chronicles/screenshots/054-release.png)
+- [First Terrace Bar pass with upright slats and an expanse of blank wall](chronicles/screenshots/055-terrace-before.png)
+- [Same angle with new joinery, tighter diamond pattern and enough space to work](chronicles/screenshots/056-terrace-after.png)
+- [The Piazza at five through two rows of diamonds](chronicles/screenshots/057-terrace-sunset.png)
+- [Curiositea from the inside entrance with the new way out beside the bunting](chronicles/screenshots/058-curiositea.png)
 
 ## Experiments
 
@@ -432,7 +487,17 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [asa-piazza.png](chronicles/experiments/asa-piazza.png)
 - [asa-portraits.js](chronicles/experiments/asa-portraits.js)
 - [asa-tower.png](chronicles/experiments/asa-tower.png)
+- [aster-imc-before.jpg](chronicles/experiments/aster-imc-before.jpg)
+- [aster-physics-before.jpg](chronicles/experiments/aster-physics-before.jpg)
 - [bea-album.png](chronicles/experiments/bea-album.png)
+- [bessr-balcony-after.png](chronicles/experiments/bessr-balcony-after.png)
+- [bessr-balcony-before.png](chronicles/experiments/bessr-balcony-before.png)
+- [bessr-entry-after.png](chronicles/experiments/bessr-entry-after.png)
+- [bessr-entry-before.png](chronicles/experiments/bessr-entry-before.png)
+- [bessr-pub.png](chronicles/experiments/bessr-pub.png)
+- [bessr-quiz.png](chronicles/experiments/bessr-quiz.png)
+- [bessr-stage.png](chronicles/experiments/bessr-stage.png)
+- [bessr-walk.js](chronicles/experiments/bessr-walk.js)
 - [cam-field2.jpg](chronicles/experiments/cam-field2.jpg)
 - [cam-hall.jpg](chronicles/experiments/cam-hall.jpg)
 - [cam-hall2.jpg](chronicles/experiments/cam-hall2.jpg)
@@ -441,6 +506,12 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [cam-ride.jpg](chronicles/experiments/cam-ride.jpg)
 - [cam-scene.jpg](chronicles/experiments/cam-scene.jpg)
 - [cass-fitwbs.jpg](chronicles/experiments/cass-fitwbs.jpg)
+- [cass-livearts.jpg](chronicles/experiments/cass-livearts.jpg)
+- [cass-liveimc.jpg](chronicles/experiments/cass-liveimc.jpg)
+- [cass-livemath.jpg](chronicles/experiments/cass-livemath.jpg)
+- [cass-plainarts.jpg](chronicles/experiments/cass-plainarts.jpg)
+- [cass-plainimc.jpg](chronicles/experiments/cass-plainimc.jpg)
+- [cass-plainmath.jpg](chronicles/experiments/cass-plainmath.jpg)
 - [cass-realwbs.jpg](chronicles/experiments/cass-realwbs.jpg)
 - [cass-realwbsnight.jpg](chronicles/experiments/cass-realwbsnight.jpg)
 - [cass-samewbs.jpg](chronicles/experiments/cass-samewbs.jpg)
@@ -451,6 +522,9 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [cy-before.jpg](chronicles/experiments/cy-before.jpg)
 - [cy-elephant.jpg](chronicles/experiments/cy-elephant.jpg)
 - [cy-rain.jpg](chronicles/experiments/cy-rain.jpg)
+- [cyh-first.jpg](chronicles/experiments/cyh-first.jpg)
+- [cyh-later.jpg](chronicles/experiments/cyh-later.jpg)
+- [cyh-lunch.jpg](chronicles/experiments/cyh-lunch.jpg)
 - [dee-inside.jpg](chronicles/experiments/dee-inside.jpg)
 - [dee-street.jpg](chronicles/experiments/dee-street.jpg)
 - [dee-street2.jpg](chronicles/experiments/dee-street2.jpg)
@@ -498,11 +572,19 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [finch-look.png](chronicles/experiments/finch-look.png)
 - [finch-start.png](chronicles/experiments/finch-start.png)
 - [finch-u1.png](chronicles/experiments/finch-u1.png)
+- [finchl-life-old.jpg](chronicles/experiments/finchl-life-old.jpg)
+- [finchl-med-old.jpg](chronicles/experiments/finchl-med-old.jpg)
 - [first-frame.html](chronicles/experiments/first-frame.html)
 - [fran-after.png](chronicles/experiments/fran-after.png)
 - [fran-before.png](chronicles/experiments/fran-before.png)
 - [fran-boat.png](chronicles/experiments/fran-boat.png)
 - [fran-high.png](chronicles/experiments/fran-high.png)
+- [franc-centre2.jpg](chronicles/experiments/franc-centre2.jpg)
+- [franc-lobby.jpg](chronicles/experiments/franc-lobby.jpg)
+- [franc-lobby2.jpg](chronicles/experiments/franc-lobby2.jpg)
+- [franc-tescobays.jpg](chronicles/experiments/franc-tescobays.jpg)
+- [franc-tescobays2.jpg](chronicles/experiments/franc-tescobays2.jpg)
+- [franc-wilko.jpg](chronicles/experiments/franc-wilko.jpg)
 - [giles-after.png](chronicles/experiments/giles-after.png)
 - [giles-before.png](chronicles/experiments/giles-before.png)
 - [giles-fixed.png](chronicles/experiments/giles-fixed.png)
@@ -510,6 +592,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [glen-evening.png](chronicles/experiments/glen-evening.png)
 - [glen-heron.png](chronicles/experiments/glen-heron.png)
 - [glen-proof.js](chronicles/experiments/glen-proof.js)
+- [glen-splash.png](chronicles/experiments/glen-splash.png)
 - [gray-first.png](chronicles/experiments/gray-first.png)
 - [gray-lecture.png](chronicles/experiments/gray-lecture.png)
 - [gray-register.js](chronicles/experiments/gray-register.js)
@@ -549,6 +632,14 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [len-first-bus.js](chronicles/experiments/len-first-bus.js)
 - [len-night.png](chronicles/experiments/len-night.png)
 - [len-supper.png](chronicles/experiments/len-supper.png)
+- [lenm-dedication.jpg](chronicles/experiments/lenm-dedication.jpg)
+- [lenm-door.jpg](chronicles/experiments/lenm-door.jpg)
+- [lenm-first-two.jpg](chronicles/experiments/lenm-first-two.jpg)
+- [lenm-first.jpg](chronicles/experiments/lenm-first.jpg)
+- [lenm-rouge.jpg](chronicles/experiments/lenm-rouge.jpg)
+- [lenm-route.js](chronicles/experiments/lenm-route.js)
+- [lenm-second.jpg](chronicles/experiments/lenm-second.jpg)
+- [lenm-stair.jpg](chronicles/experiments/lenm-stair.jpg)
 - [leon-rear.png](chronicles/experiments/leon-rear.png)
 - [leon-return.png](chronicles/experiments/leon-return.png)
 - [leon-square.png](chronicles/experiments/leon-square.png)
@@ -595,6 +686,8 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [mona-span-before.png](chronicles/experiments/mona-span-before.png)
 - [mona-stair.png](chronicles/experiments/mona-stair.png)
 - [mona-view.png](chronicles/experiments/mona-view.png)
+- [morgan-brolly-after.png](chronicles/experiments/morgan-brolly-after.png)
+- [morgan-brolly-before.png](chronicles/experiments/morgan-brolly-before.png)
 - [morgan-circle.png](chronicles/experiments/morgan-circle.png)
 - [morgan-interchange-after.png](chronicles/experiments/morgan-interchange-after.png)
 - [morgan-interchange-before.png](chronicles/experiments/morgan-interchange-before.png)
@@ -621,6 +714,14 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [noel-rain.jpg](chronicles/experiments/noel-rain.jpg)
 - [noel-revision.jpg](chronicles/experiments/noel-revision.jpg)
 - [noel-walk.js](chronicles/experiments/noel-walk.js)
+- [noorc-route.png](chronicles/experiments/noorc-route.png)
+- [noorc-slip.png](chronicles/experiments/noorc-slip.png)
+- [noorc-till.png](chronicles/experiments/noorc-till.png)
+- [norap-1.jpg](chronicles/experiments/norap-1.jpg)
+- [norap-3.jpg](chronicles/experiments/norap-3.jpg)
+- [norap-4.jpg](chronicles/experiments/norap-4.jpg)
+- [norap-5.jpg](chronicles/experiments/norap-5.jpg)
+- [norap-6.jpg](chronicles/experiments/norap-6.jpg)
 - [otis-new.png](chronicles/experiments/otis-new.png)
 - [otis-old.png](chronicles/experiments/otis-old.png)
 - [pip-first.png](chronicles/experiments/pip-first.png)
@@ -650,7 +751,11 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [quinn-pump.png](chronicles/experiments/quinn-pump.png)
 - [quinn-story-after.png](chronicles/experiments/quinn-story-after.png)
 - [quinn-story-before.png](chronicles/experiments/quinn-story-before.png)
+- [ray-chai.png](chronicles/experiments/ray-chai.png)
 - [ray-frames.html](chronicles/experiments/ray-frames.html)
+- [ren-glass-after.png](chronicles/experiments/ren-glass-after.png)
+- [ren-glass-before.png](chronicles/experiments/ren-glass-before.png)
+- [ren-rootes.png](chronicles/experiments/ren-rootes.png)
 - [route-desk.html](chronicles/experiments/route-desk.html)
 - [rowan-link.jpg](chronicles/experiments/rowan-link.jpg)
 - [rowan-walk.js](chronicles/experiments/rowan-walk.js)
