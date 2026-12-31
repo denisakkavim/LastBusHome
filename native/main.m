@@ -271,7 +271,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *name) {
         @"if(!window.game?.frames)throw Error('No rendered frames');"
         @"const gl=game.renderer.gl,check=JSON.parse(document.body.dataset.check||'{}'),result=document.body.dataset.result||'';"
         @"if(game.query.has('audio')&&!result.startsWith('audio '))return 'wait';"
-        @"if(['pool','seedJourney','resumeJourney','smoke','story','save','bench','interiors','journey','theatres','cabDesk','rail','houseCheck','orders','photo','after'].some(k=>game.query.has(k))&&!result&&!['view','lake'].includes(game.query.get('after')))throw Error('No test result');"
+        @"if(['pool','seedJourney','resumeJourney','smoke','story','save','bench','interiors','journey','theatres','concourse','lakewalk','cabDesk','rail','houseCheck','orders','photo','after'].some(k=>game.query.has(k))&&!result&&!['view','lake'].includes(game.query.get('after')))throw Error('No test result');"
         @"if(game.test&&!check.frame)throw Error('No test frame');"
         @"if(game.query.has('look')){let yaw=game.yaw;nativeLook(100,100);if(game.yaw!==yaw)throw Error('Release failed')}"
         @"if(check.error||gl.getError()||gl.isContextLost())throw Error('WebGL error');"

@@ -64,9 +64,9 @@ function resolve(ref){
   return null
 }
 function save(){
-  if(S.menu||S.episode||disabled||S.test&&!S.query.has('save')&&!S.query.has('journey')&&!S.query.has('houseCheck')&&!S.query.has('cabDesk')&&!S.query.has('theatres')&&!cross)return false;
-  const car=S.car,p=S.room?rooms.street(S):S.hire?.riding?S.hire.kerb():S.passenger?bus.nearest(S.passenger.x,S.passenger.z):S.focus();
-  const data={first:S.walkView??false,...Object.fromEntries(keys.map(k=>[k,S[k]])),p:coords(p),car:world.parked.indexOf(car),bay:bays.get(car),
+  if(S.menu||S.episode||disabled||S.test&&!S.query.has('save')&&!S.query.has('journey')&&!S.query.has('houseCheck')&&!S.query.has('cabDesk')&&!S.query.has('theatres')&&!S.query.has('concourse')&&!cross)return false;
+  const car=S.car,p=S.p.onBridge?S.bridge.ground:S.room?rooms.street(S):S.hire?.riding?S.hire.kerb():S.passenger?bus.nearest(S.passenger.x,S.passenger.z):S.focus();
+  const data={deck:S.p.onBridge?S.bridge.position():undefined,first:S.walkView??false,...Object.fromEntries(keys.map(k=>[k,S[k]])),p:coords(p),car:world.parked.indexOf(car),bay:bays.get(car),
     moves:world.parked.flatMap((o,i)=>o.attempt?[[i,o.type,...Object.values(coords(o)),o.attempt,bays.get(o)]]:[]),
     engine:car&&{running:!!car.running,crank:Math.max(0,car.crank||0),fail:!!car.fail,lights:S.headlights},
     goalRef:reference(S.goal),busGoalRef:reference(S.busGoal),goal:S.goal===world.parked[0]?'Pixo':S.goal?.name};
@@ -74,7 +74,7 @@ function save(){
   catch{disabled=true;S.say('Local storage unavailable. This session won’t be saved.',6);return false}
 }
 function load(){
-  if(S.test&&!S.query.has('save')&&!S.query.has('journey')&&!S.query.has('houseCheck')&&!S.query.has('cabDesk')&&!S.query.has('theatres')&&!cross)return;
+  if(S.test&&!S.query.has('save')&&!S.query.has('journey')&&!S.query.has('houseCheck')&&!S.query.has('cabDesk')&&!S.query.has('theatres')&&!S.query.has('concourse')&&!cross)return;
   if((cross||S.query.has('journey'))&&!S.frames)return;
   const data=S.readSave();if(!data)return;
   for(let k of keys)if(k in data)S[k]=data[k];
@@ -87,6 +87,7 @@ function load(){
     if(o?.type===type&&valid({x,z,yaw}))Object.assign(o,{x,z,yaw,attempt,parked:true,speed:0})
   }
   S.car=null;S.warp(data.p,data.p.yaw);
+  if(data.deck&&!data.recovered)S.bridge?.restore(data.deck);
   S.first=S.walkView=!!data.first;S.pitch=S.first?-.045:-.15;
   const vehicle=data.bay?byBay.get(data.bay):world.parked[data.car];
   if(vehicle&&world.dist(vehicle,data.p)<.5){

@@ -94,7 +94,7 @@ function arrive(){
   S.yaw=p.yaw;S.first=!!S.walkView;S.pitch=S.first?-.045:-.13;lastRoute=-1;say(c.stopName)
 }
 function warp(o,yaw=PI){
-  S.hire?.reset();
+  S.hire?.reset();S.p.onBridge=false;
   rooms.reset(S);
   if(S.passenger){Object.assign(S.passenger,{boarded:false,waiting:false,target:null,interior:false});S.passenger=null}
   if(S.car){S.car.speed=0;S.car.parked=true;S.car.interior=false;S.car.running=false;S.car.crank=0;S.car.lights=false;S.car=null}
@@ -175,7 +175,7 @@ function update(dt){
   const a=focus(),c=S.car;
   if(a!==p){p.jump=0;p.air=0}
   S.local=world.parked.filter(o=>abs(a.x-o.x)<233&&abs(a.z-o.z)<233);
-  const ctx={x:a.x,z:a.z,hour:S.hour,rain:S.rain,player:a===p?p:null,nearby:S.local,blocked:world.blocked};
+  const ctx={x:a.x,z:a.z,hour:S.hour,rain:S.rain,player:a===p&&!S.p.onBridge?p:null,nearby:S.local,blocked:world.blocked};
   let gas=down('KeyW'),reverse=down('KeyS'),left=down('KeyA'),right=down('KeyD');
   const pan=+down('ArrowRight')-down('ArrowLeft');
   S.yaw+=pan*dt*1.92;S.pitch+=dt*(+down('ArrowUp')-down('ArrowDown'));
@@ -204,13 +204,15 @@ function update(dt){
       let aim=S.yaw+atan2(u,v);
       p.yaw+=angle(aim-p.yaw)*min(1,dt*18);
       let x=p.x+sin(aim)*p.speed*dt,z=p.z-cos(aim)*p.speed*dt;
-      if(!blocked(x,p.z,.25,true))p.x=x;
-      if(!blocked(p.x,z,.25,true))p.z=z
+      if(!S.bridge?.move(x,z)){
+        if(!blocked(x,p.z,.25,true))p.x=x;
+        if(!blocked(p.x,z,.25,true))p.z=z
+      }
     }
     const moved=hypot(p.x-ox,p.z-oz);
     if(target&&dt>0)p.speed=min(p.speed,moved/dt);
     p.phase+=2*PI*moved/(1.55+.25*max(0,p.speed-2));
-    const floor=S.episode?null:rooms.walk(S,gas);
+    const floor=S.episode?null:S.p.onBridge?S.bridge.walk(gas):rooms.walk(S,gas);
     p.y+=((floor??world.surface(p.x,p.z))-p.y)*min(1,dt*19);
     if(p.jump||p.air){
       p.jump-=dt*10.4;p.air=Math.max(0,(p.air||0)+p.jump*dt);
@@ -229,7 +231,7 @@ function update(dt){
     if(S.first)S.yaw=a.yaw
   }
   S.nearCar=null;S.nearStop=null;
-  if(a===p&&!S.room){
+  if(a===p&&!S.room&&!S.p.onBridge){
     let d=3.9;
     for(let o of S.local)if(dist(o,p)<d){S.nearCar=o;d=dist(o,p)}
     let stop=bus.nearest(p.x,p.z);
@@ -296,11 +298,11 @@ function camera(){
       const q=rooms.local(g,p),dot=cos(Y-g.yaw);
       if(abs(q.x)<2.9&&q.z<0&&dot>.12)distance=min(distance,max(.14,(-q.z-.44)/dot))
     }
-    for(let i=.32;i<distance;i+=.24)if(world.blocked(x-sin(Y)*i,z+cos(Y)*i,.22,true)){
+    for(let i=.32;i<distance;i+=.24)if(S.p.onBridge?S.bridge.camera(x-sin(Y)*i,z+cos(Y)*i):world.blocked(x-sin(Y)*i,z+cos(Y)*i,.22,true)){
       distance=max(.1,i-.33);break
     }
     let back=distance*cos(S.pitch);
-    x-=sin(Y)*back;z+=cos(Y)*back;y=max(.46,y-sin(S.pitch)*distance+(c?.78:S.passenger?.91:.34))
+    x-=sin(Y)*back;z+=cos(Y)*back;y=max(S.p.onBridge?p.y+.4:.46,y-sin(S.pitch)*distance+(c?.78:S.passenger?.91:.34))
   }
   if(a===p&&(!S.room||F))y+=p.air||0;
   const baseScale=min(max(devicePixelRatio||1,S.detail===2?1.4:1),[.8,1.12,1.65][S.detail],Math.sqrt([920000,1800000,3500000][S.detail]/(innerWidth*innerHeight)));

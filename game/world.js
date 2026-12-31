@@ -99,7 +99,13 @@ function route(a,b,drive=true){
     queue.delete(next);
     for(let {to,len,road} of next.edges){
       if(drive&&road.kind==='path')continue;
-      let c=cost.get(next)+len*(road.kind==='motorway'?(drive?.73:6):drive&&road.kind==='rural'?.87:1);
+      // A footpath can be longer and still cost less than walking along a
+      // busy carriageway. The interchange otherwise sends people into a
+      // waiting bus. Keep ordinary streets usable where no path exists.
+      const price=drive
+        ? (road.kind==='motorway'?.73:road.kind==='rural'?.87:1)
+        : (road.kind==='path'?1:road.kind==='motorway'?6:1.52);
+      let c=cost.get(next)+len*price;
       if(c<(cost.get(to)??Infinity)){from.set(to,next);cost.set(to,c);queue.add(to)}
     }
   }

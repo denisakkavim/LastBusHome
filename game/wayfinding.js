@@ -56,14 +56,15 @@ function paint(v){
   function point(p,y,door,name,done=false){
     const d=world.dist(p,v);if(d>(a?32:56)||d<1.12)return;
     const xy=project(v,p,y);
-    if(!xy||!a&&!visible(v,p,d))return;
+    if(!xy||!a&&!S.p.onBridge&&!visible(v,p,d))return;
     if(a)for(let t=.55;t<d-1.25;t+=.25){
       if(rooms.wall(a,v.x+(p.x-v.x)*t/d,v.z+(p.z-v.z)*t/d,.01))return
     }
     list.push({p,d,xy,door,name,done})
   }
   if(!a){
-    for(let g of rooms.gates)point(g,2.15,true,g.name)
+    if(S.p.onBridge)for(const g of S.bridge.doors)point(g.mark,7.4,true,g.name);
+    else for(let g of rooms.gates)point(g,2.15,true,g.name)
   }else{
     for(let u of a.doors)point(rooms.worldPoint(a,u,.18),2.16,true,'Exit');
     const here=rooms.local(a,S.p);

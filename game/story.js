@@ -95,7 +95,7 @@ const notes={
 const name=s=>typeof s.name==='function'?s.name():s.name;
 function current(){return S.free?null:story[S.stage]}
 function dest(){let scene=current();return scene&&place(name(scene))}
-function here(){return !S.hire?.riding&&dest()&&world.dist(S.p,dest())<11&&!S.car&&!S.passenger}
+function here(){return !S.p.onBridge&&!S.hire?.riding&&dest()&&world.dist(S.p,dest())<11&&!S.car&&!S.passenger}
 const takes=()=>S.journal.filter(o=>o.clip);
 function resume(){
   S.free=false;S.navigate(place(S.jobs.run)||dest());S.save?.()
@@ -171,14 +171,14 @@ function update(dt){
   const a=S.focus();
   let nearest=null,d=10;
   for(let q of atlas.pois){let r=world.dist(q,a);if(r<d){nearest=q;d=r}}
-  if(S.room)nearest=null;
+  if(S.room||S.p.onBridge)nearest=null;
   S.near=nearest;
   if(nearest&&!S.discovered.includes(nearest.name)){
     S.discovered.push(nearest.name);if(S.time>1)S.say(nearest.name+' &nbsp;·&nbsp; '+S.discovered.length+' / '+atlas.pois.length,2)
   }
   if(S.jobs.run){
     S.jobs.left-=dt;
-    if(!S.room&&world.dist(a,place(S.jobs.run))<14||S.jobs.left<=0){
+    if(!S.p.onBridge&&!S.room&&world.dist(a,place(S.jobs.run))<14||S.jobs.left<=0){
       const won=S.jobs.left>0;if(won)S.jobs.pay=(S.jobs.pay||0)+9;
       S.say(won?'Still hot. You earned £9.':'Missed the delivery. Try another shift.',4);
       S.jobs.run=null;S.navigate(dest());S.save?.()

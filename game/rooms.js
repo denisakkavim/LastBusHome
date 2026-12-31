@@ -66,7 +66,7 @@ function reset(S){
 }
 function enter(S,g,auto=false){
   let a=g.room;
-  S.p.air=S.p.jump=0;S.room=a;S.gate=g;S.nearDoor=null;S.nearCar=S.nearStop=S.near=null;
+  S.p.air=S.p.jump=0;S.p.onBridge=false;S.room=a;S.gate=g;S.nearDoor=null;S.nearCar=S.nearStop=S.near=null;
   S.take=0;S.canRecord=false;S.pitch=S.first?-.065:-.15;S.redraw=true;
   if(!(a.seamless&&auto)){
     S.yaw=a.yaw+PI;
@@ -86,10 +86,11 @@ function street(S){
   return {...atlas.start,yaw:PI}
 }
 function leave(S,auto=false){
-  const point=street(S),keep=S.room.seamless&&auto;
+  const point=S.gate.upper||street(S),keep=S.room.seamless&&auto;
+  S.p.onBridge=!!S.gate.upper;
   reset(S);
   if(!keep){
-    Object.assign(S.p,point,{y:world.surface(point.x,point.z),speed:0});S.yaw=point.yaw
+    Object.assign(S.p,point,{y:point.y??world.surface(point.x,point.z),speed:0});S.yaw=point.yaw
   }
   S.pitch=S.first?-.05:-.12;S.say('Back outside',1)
 }

@@ -36,6 +36,118 @@ function grassTuft(x,y,z,r,width,height){
     tri([a-.037,y,b+.023],[a+.037,y,b-.023],[a+u*.44,y+h,b+v*.44],green[i%4],'grass')
   }
 }
+// The blades are already bent and the petals already curled before the first
+// frame. A whole flush of leaves costs one static instance in a streamed cell.
+{
+  let v=[],r=G.rand(11666)
+  const pt=(x,y,z,u=0,t=1,w=0)=>[x,y,z,u,t,w]
+  const draw=(p,q,a)=>v.push(...p,...q,...a)
+  for(let j=0;j<16;j++){
+    // Keep individual blades broad at the foot. Two facets and a curved tip.
+    const a=r()*6.28,c=cos(a),s=sin(a),x=(r()-.5)*.86,z=(r()-.5)*.83
+    const h=.4+.6*r(),d=.015+r()*.024,bend=.044+.12*r()
+    const edge=(b,y,k,w)=>pt(x+s*b+c*w,h*y,z-c*b+s*w,c*.62,k,s*.62)
+    const l=edge(0,0,.24,-d),q=edge(0,0,.29,d),m=edge(bend*.35,.67,.59,-d*.49),n=edge(bend*.35,.67,.6,d*.49)
+    draw(l,q,m);draw(m,q,n);draw(m,n,edge(bend,.91+r()*.15,1,0))
+  }
+  G.define('sward',v)
+  v=[]
+  // Two swirls of starry petals and a broad domed centre for the late border.
+  for(let j=0;j<15;j++){
+    const inner=j>=9,a=j*2.39996,c=cos(a),s=sin(a)
+    const u=inner?.23:.425,h=inner?.12:.009,d=inner?.103:.139
+    const p=(r,y,b)=>pt(c*r-s*b,y,s*r+c*b,c*.56-b,1,s*.56+b)
+    const l=p(u,h,-d),q=p(u,h,d),m=p(.043,-.083,0),t=p(u*1.17,h+.043,0)
+    draw(m,l,q);draw(l,t,q)
+  }
+  G.define('michaelmas',v)
+  v=[]
+  for(let i=0;i<8;i++){
+    const a=r()*6.28,c=cos(a),s=sin(a),x=(r()-.5)*.87,z=(r()-.5)*.83,h=r()*.019
+    const u=.047+r()*.037
+    const p=(f,b,y)=>pt(x+(f*c-b*s)*u,h+y,z+(f*s+b*c)*u,c*.43*b,.8,s*.43*b)
+    const core=p(-.28,0,.025)
+    for(let k of [-1,1]){
+      const stem=p(-.86,0,.014),tip=p(1,0,.034)
+      const side=p(.32,k*.74,.012),heel=p(-.46,k*.55,.002)
+      draw(core,stem,heel);draw(core,heel,side);draw(core,side,tip)
+    }
+  }
+  G.define('windrow',v)
+}
+const tuft=[0x78823a,0x697332,0x8d9139,0x969850,0x797b39,0x495528]
+const shed=[0xc47c21,0xb59131,0x915722,0xcd5323,0x934626,0x9e6b39,0x914b22,0xdd9436]
+const pick=(r,palette)=>palette[floor(r()*palette.length)]
+// Branching poppies and heads of Michaelmas daisies on a low green cushion.
+function flower(x,y,z,a,c,r){
+  const h=1+r()*.39
+  G.michaelmas(x,y,z,.137*h,.16*h,.127*h,c,'cloth',a,.19+r()*.92,r()-.5)
+  if(r()<.65)G.purl(x-.013*sin(a),y+.016,z+.013*cos(a),.049,.034,.049,0xedaa34,'cloth')
+}
+function scatter(x,z,h,trunk,spread,r,colors,street){
+  const n=street?5:7
+  for(let j=0;j<n;j++){
+    const a=j*2.4+r(),d=trunk*.65+(.65+r()*.64)*spread*(j/n),u=x+d*cos(a),v=z+d*sin(a)
+    const ground=world.surface(u,v)
+    if(ground>-.04||world.blocked(u,v,.06))continue
+    const w=.97+r()*.83
+    G.windrow(u,-.076+r()*.019,v,w,1.37,w*.47,pick(r,colors),'cloth',a+1.34)
+    if(j%3===0)G.windrow(u-.09,-.073,v+.17,w*.76,1.12,w*.36,pick(r,shed),'cloth',a+1.3)
+    if(j<3||r()<.34)G.sward(u,-.12,v,.68,.13+.14*r(),.43,pick(r,tuft),'grass',a)
+  }
+  // Roots sit close to the original tree footprint and cannot span a path.
+  if(!street)for(let k=0;k<4;k++){
+    const a=k*1.56+r()*.83
+    limb(x,-.044+trunk*.8,z,x+trunk*1.3*cos(a),-.153,z+trunk*1.3*sin(a),trunk*.28,0x504035)
+  }
+}
+function exclude(x,z){
+  if(!atlas.fit)return false
+  const [u,v]=atlas.fit.inv(x,z)
+  return (u>426&&u<557&&v>372&&v<466)||(u>488&&u<556&&v>234&&v<280)||
+    (u>614&&u<762&&v>934&&v<1016)
+}
+function verges(){
+  const choose=new Set(['Gibbet Hill Road','Kirby Corner Road','Sir William Lyons Road','Westwood Way','Scarman Road','Lynchgate Road'])
+  for(const s of world.segments){
+    const name=s.road.name,line=choose.has(name),country=s.road.kind==='rural',path=s.path
+    if(s.l<5||!line&&!country&&!path)continue
+    const r=G.rand((1372*s.x+7849*s.z)|0)
+    const park=path&&(/Jephson|Lakeside|Victoria|Mill Gardens|Abbey|Pump Room|Walk|Bluebell|Hill|Gibbet/.test(name))
+    if(!line&&!country&&!park)continue
+    for(let k of [-1,1]){
+      if(line)for(let i=8;i<s.l-5;i+=14+8*r()){
+        const mid=i-s.l*.5
+        const p=world.point(s,k*(s.w*.5+(country?8.4:5.3)+3*r()),mid)
+        const x=p.x,z=p.z,h=6.8+5.2*r(),seed=r()*1e9|0
+        if(exclude(x,z)||world.nearestRoad(x,z).gap<4.2||world.blocked(x,z,2.5)||
+           atlas.pois.some(q=>world.dist(q,p)<12)||atlas.stops.some(q=>world.dist(q,p)<42))continue
+        if(!world.furniture('tree',x,z,.32,.32))continue
+        world.feature(x,z,h,lod=>tree(x,z,h,seed,lod))
+      }
+      // Shorter cultivated grass near footpaths, longer tufts at country edges.
+      const step=country?7.2:4.38
+      for(let j=1;j<s.l-1;j+=step+.93*r()){
+        const p=world.point(s,k*(s.w*.5+(s.paved?3.42:.62)+.57*r()),j-s.l*.5)
+        const x=p.x,z=p.z,seed=(r()*1e9)|0
+        if(exclude(x,z)||world.blocked(x,z,.33)||world.surface(x,z)>=0)continue
+        world.feature(x,z,3,lod=>{
+          if(lod)return
+          const fine=G.rand(seed)
+          const count=1+floor(4*fine())
+          for(let n=0;n<count;n++){
+            const t=(fine()-.5)*step,b=fine()-.5
+            const u=x-t*s.sin+b*s.cos,v=z+t*s.cos+b*s.sin
+            if(world.surface(u,v)>=0||world.blocked(u,v,.25))continue
+            G.sward(u,-.115,v,.41+fine()*.51,(country?.395:.191)*(.54+fine()*.58),.38,pick(fine,tuft),'grass',s.yaw+1.56+fine()-.5)
+            if(fine()<.32)G.windrow(u,-.073,v,.62+fine()*.79,1.42,.54,pick(fine,shed),'cloth',s.yaw+1.41)
+          }
+        })
+      }
+    }
+  }
+}
+
 function tree(x,z,h,seed,lod){
   const r=G.rand(seed),detail=G.rand(seed^0x74efc5f)
   const road=world.nearestRoad(x,z),street=road.road?.paved&&road.gap<3.3
@@ -66,13 +178,14 @@ function tree(x,z,h,seed,lod){
     if(!lod){
       const y0=fork+.57*q*(top-fork),xm=from(y0)+cos(angle+.15)*d*.59
       const ym=y0+(height-y0)*.46,zm=sin(angle+.15)*d*.59
-      limb(from(y0),y0,0,xm,ym,zm,trunk*(.42-q*.18),bark)
-      limb(xm,ym,zm,xo,height,zo,trunk*.167,bark)
+      const crease=.61*cos(angle*2.6),mx=xm+sin(angle)*crease,mz=zm+cos(angle)*crease
+      limb(from(y0),y0,0,mx,ym,mz,trunk*(.42-q*.18),bark)
+      limb(mx,ym,mz,xo,height,zo,trunk*.167,bark)
       const xt=xm+cos(angle-.56)*d*.68,zt=zm+sin(angle-.56)*d*.68
       const yt=height+(detail()-.5)*sizeY*.84
-      limb(xm,ym,zm,xt,yt,zt,trunk*.087,bark)
+      limb(mx,ym,mz,xt,yt,zt,trunk*.087,bark)
       for(let j=0;j<4;j++){
-        const a=angle+j*2.37,ax=xt+.28*radius*cos(a),az=zt+.28*radius*sin(a)
+        const a=angle+j*2.37,ax=xt+.43*radius*cos(a),az=zt+.43*radius*sin(a)
         sprig(ax,yt+(detail()-.5)*sizeY,az,radius*(.32+detail()*.36),sizeY*.45,a,detail()-.6,
           colour(colors,.72*detail()+q*.28))
       }
@@ -101,7 +214,8 @@ function tree(x,z,h,seed,lod){
   }
   // Leaf litter is placed in world space so pavement height is queried
   // under the actual leaf, independent of the trunk's local rotation.
-  const countLeaves=street?60:22
+  if(ground<0)scatter(x,z,h,trunk,spread,detail,colors,street)
+  const countLeaves=street?60:8
   for(let i=0;i<countLeaves;i++){
     const a=6.28*detail(),d=(.12+detail())*spread*1.45
     const u=x+d*cos(a),v=z+d*sin(a),y=world.surface(u,v)+.013
@@ -145,7 +259,7 @@ function bed(x,z,yaw,lod,seed){
       const col=flowers[rad>.79?1:rad>.55?2:rad>.31?0:4]
       for(let j=0;j<2;j++){
         const t=a+j*1.36,b=u+.11*sin(t),c=v+.11*cos(t)
-        B(b,h+.126,c,.093,.062,.092,col,'cloth',a,.17,.113)
+        flower(b,h+.126,c,a,col,r)
       }
     }
   }else{
@@ -206,7 +320,51 @@ function fountain(x,z,lod){
     }
   }
 }
+// Rain knocks ripened stems over at the garden edge. Pin each flush to the
+// dry side of its own bank, with a slightly heavier run by Academic Square.
+function bankMargins(){
+  for(const area of atlas.water){
+    const pq=area.points,n=pq.length,tended=area.name==='Maths Pond'
+    if(!tended&&!/lake|Lakeside|pool/i.test(area.name))continue
+    const sign=pq.reduce((t,[x,z],i)=>{const [a,b]=pq[(i+1)%n];return t+x*b-z*a},0)>0?1:-1
+    for(let i=0;i<n;i++){
+      const [x,z]=pq[i],[u,v]=pq[(i+1)%n],w=hypot(u-x,v-z)
+      if(w<.1)continue
+      const angle=atan2(v-z,u-x),s=(v-z)/w,c=(u-x)/w,r=G.rand(7112789+i)
+      for(let j=.61;j<w;j+=(tended?.64:3.2)+r()*1.47){
+        const offset=sign*(.31+r()*.31),a=x+j*c+offset*s,b=z+j*s-offset*c
+        if(world.surface(a,b)>=0||world.blocked(a,b,.29))continue
+        const seed=r()*1e9|0
+        world.feature(a,b,1,lod=>{
+          if(lod)return
+          const fine=G.rand(seed)
+          G.sward(a,-.108,b,.79,.156+.09*fine(),.38,pick(fine,tuft),'grass',angle)
+          G.sward(a+.07,-.113,b-.038,.41,.277*fine()+.12,.32,pick(fine,tuft),'grass',angle)
+          if(fine()<.67)G.windrow(a,-.075,b,.84,1.08,.42,pick(fine,shed),'cloth',angle)
+        })
+      }
+    }
+  }
+}
+// Beyond the grit shoulder the land drops out of sight at the top of Gibbet
+// Hill. A broken second shelter belt stops the road being silhouetted against
+// an empty horizon. The same inner trunks and clearway rules apply.
+function belt(){
+  if(!atlas.fit)return
+  for(const [u,v,a,b] of [[691,1276,874,1332],[867,1345,980,1379],[442,989,547,967],[490,930,530,922]]){
+    const [x,z]=atlas.fit.p(u,v),[cx,cz]=atlas.fit.p(a,b),l=hypot(x-cx,z-cz),r=G.rand(floor(-x*z))
+    for(let i=2;i<l;i+=3.8+4.1*r()){
+      const p=x+(cx-x)*i/l+8*r()-4,q=z+(cz-z)*i/l+15*r()-7.5,h=6.4+r()*10.2,seed=r()*1e9|0
+      if(world.nearestRoad(p,q).gap<6||world.blocked(p,q,2.54)||!world.furniture('tree',p,q,.35,.35))continue
+      world.feature(p,q,h,lod=>tree(p,q,h,seed,min(2,lod+1)))
+    }
+  }
+}
+
 function decorate(){
+  verges()
+  bankMargins()
+  belt()
   // Register the decorations separately from the water polygon. A single
   // strip of river extends across most of town, so decorating it in its
   // own cell would keep kilometres of reeds alive around a single bridge.
@@ -263,7 +421,7 @@ function lamp(x,z,yaw,lod){
     for(let j=0;j<8;j++){
       const a=j*2.39994,u=k*.579+cos(a)*.205,v=sin(a)*.205
       sprig(u,3.14,v,.21,.23+r()*.116,a,r()*.7,green[j%4])
-      B(u,3.17+.14*r(),v,.082,.105,.089,flowers[j%4],'cloth',a,.26,.38)
+      flower(u,3.17+.14*r(),v,a,flowers[j%4],r)
     }
   }
   pop()

@@ -186,4 +186,99 @@ for(const [u,v,h] of [
     P()
   }
 }
+// Business School. The staggered 3B wing gives the approach two eras:
+// white masonry, the glazed entrance, and a metal lecture drum hanging
+// above the apron. Nominal 3.15 m storeys per Associated Architects.
+{
+  const primary=A.buildings.find(b=>b.name==='Warwick Business School')
+  const older=A.buildings.find(b=>b!==primary&&b.name==='Warwick Business School')
+  const south=A.buildings.find(b=>b.name==='WBS teaching rooms')
+  const {push:T,pop:P,box:B,sign:L,cyl:C}=G,prior=window.building
+  const stone=0xd3ccbc,pale=0xe4dcca,iron=0x34404c,zinc=0x717b81,blue=0x095791,rust=0x9c4938
+  const sides=[-1,1]
+  function wall(w,h,count,lod,seed,wing){
+    const rand=G.rand(seed),n=Math.round(w/3.48),span=w/n
+    B(0,h/2,-.061,w,h,.17,stone,'stone')
+    if(lod===2){
+      for(let j=0;j<count;j++)B(0,1.627+j*3.15,-.18,w-.14,2.15,.18,0x384b59,'darkglass')
+      return
+    }
+    for(let k=0;k<n;k++){
+      const x=(k+.5)*span-w/2,red=wing&&k%4===1
+      B(x,h/2,-.17,span-.11,h-.44,.124,iron,'metal')
+      for(let j=0;j<count;j++){
+        const y=1.6+j*3.15,shade=rand()
+        B(x-.14,y,-.264,span-.62,2.637,.114,shade>.65?0x4a606c:0x354d5d,shade>.9?'lit':'darkglass')
+        if(lod===0){
+          B(x+.15,y,-.358,.062,2.693,.113,iron,'metal')
+          B(x-.14,y+.621,-.356,span-.61,.059,.111,iron,'metal')
+          if(shade>.48)B(x-.698,y+1.23-shade*.52,-.342,span*.39,shade,.031,0xb3ad9d,'cloth')
+        }
+      }
+      B(x+span*.5-.215,h/2,-.286,.437,h-.25,red?.97:.63,red?rust:stone,red?'metal':'stone')
+    }
+    for(let j=0;j<=count;j++)B(0,.046+j*3.15,-.452,w,.24,.36,j===count?pale:0xaaa49b,'stone')
+  }
+  function drum(lod){
+    const count=lod===2?10:26,r=6.51,step=π/count,w=2*r*Math.tan(step/2)
+    T(11.15,4.54,.45,0)
+    C(0,4.153,0,r*.99,8.19,r*.99,iron,'metal')
+    for(let j=0;j<count;j++){
+      const t=(j+.5)*step-π/2
+      T(r*Math.sin(t),0,-r*Math.cos(t),t)
+      B(0,4.221,0,w+.014,8.449,.09,j%3===0?0x62707b:0x6c7980,'metal')
+      B(0,.21,-.066,w+.021,.322,.12,iron,'metal')
+      B(0,8.408,-.066,w+.021,.16,.126,pale,'metal')
+      if(!lod){
+        B(w/2-.022,4.23,-.068,.035,8.294,.058,iron,'metal')
+        for(const y of [2.195,4.332,6.463])B(0,y,-.062,w,.036,.04,0x435059,'metal')
+      }
+      P()
+    }
+    P()
+  }
+  function lobby(lod){
+    B(0,6.52,-.174,9.8,13.04,.44,0x294557,'darkglass')
+    B(0,3.308,-1.94,9.995,.278,4.032,iron,'metal')
+    B(0,3.496,-3.897,10.209,.185,.322,stone,'stone')
+    if(lod===2)return
+    for(let i=-3;i<=3;i++)B(i*1.571,7.993,-.434,.13,9.417,.266,zinc,'metal')
+    for(let j=0;j<4;j++)B(0,3.24+j*3.15,-.441,9.646,.134,.226,zinc,'metal')
+    B(0,1.53,-.558,5.453,3.07,.28,iron,'metal')
+    for(let s of sides){
+      B(s*1.262,1.547,-.726,2.378,2.83,.113,0x426371,'glass')
+      B(s*.146,1.395,-.847,.071,.802,.062,pale,'metal')
+      B(s*4.674,1.625,-.808,.38,3.25,.39,stone,'stone')
+    }
+    for(let i=-2;i<=2;i++)B(i*1.728,3.123,-2.366,.882,.076,.226,0xffdeaf,'lamp')
+    B(0,4.262,-.574,9.4,1.197,.297,iron,'metal')
+    L(0,4.246,-.733,7.738,.82,'Main Entrance',iron,0xf5f5ec)
+    B(-10.215,6.539,-.43,10.681,13.07,.912,stone,'stone')
+    L(-10.215,5.78,-.896,10.42,2.538,'wbs',stone,blue)
+    L(-10.215,4.165,-.896,7.121,.606,'Warwick Business School',stone,iron)
+    // Continue the approach across the last strip of lawn, short of
+    // the kerb. The path and drive beneath retain their own heights.
+    B(0,-.039,-6.434,37.817,.15,13.18,0xb7b2a6,'paving')
+    for(let s of sides)for(let i=1;i<6;i++)B(s*i*3.15,.043,-6.34,.047,.017,12.963,0x918876,'stone')
+  }
+  window.building=function(b,lod){
+    if(b!==primary&&b!==older&&b!==south)return prior(b,lod)
+    const {x,z,yaw,w,d,seed}=b,main=b===primary,count=main?4:b===south?5:4,h=count*3.15+.38
+    T(x,0,z,yaw)
+    B(0,h/2,0,w,h,d,main?stone:0xb9ad95,'stone')
+    B(0,h+.187,0,w+.39,.379,d+.39,iron,'metal')
+    B(-w*.097,h+.911,d*.029,w*.47,1.723,d*.39,zinc,'metal')
+    for(let i=0;i<4;i++){
+      const len=i%2?d:w,depth=i%2?w:d,theta=i*π/2
+      T(Math.sin(theta)*depth/2,0,-Math.cos(theta)*depth/2,theta)
+      if(main&&i===0){
+        T(-21.39,0,0,0);wall(12.14,h,count,lod,seed,true);P()
+        T(16.194,0,0,0);wall(22.434,h,count,lod,seed+1,true);P()
+        lobby(lod);drum(lod)
+      }else wall(len,h,count,lod,seed+5*i,b!==older)
+      P()
+    }
+    P()
+  }
+}
 })()

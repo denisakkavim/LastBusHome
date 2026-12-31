@@ -2,7 +2,10 @@
 // changes the spawn stream, so the four full commutes cannot guard this alone.
 'use strict'
 const assert=require('node:assert/strict')
-require('./test-world')
+global.window=global
+require('../game/geometry')
+require('../game/cast')
+require('../game/bus')
 const {abs,sin,cos}=Math
 
 // Separating axis test on the actual bodies, not just the centres.
@@ -23,12 +26,23 @@ function run(dt){
   // network, with no passing pedestrians or unrelated spawn locations.
   const nodes=[]
   function node(x,z){const n={id:nodes.length,x,z,edges:[]};nodes.push(n);return n}
-  function edge(a,to,width){a.edges.push({to,len:world.dist(a,to),road:{width,kind:'street'}})}
-  const from=node(-1210,-4313),junction=node(-1135,-4317)
-  const south=node(-1135,-4298),north=node(-1135,-4336)
+  function edge(a,to,width){a.edges.push({to,len:Math.hypot(a.x-to.x,a.z-to.z),road:{width,kind:'street'}})}
+  const from=node(-75,4),junction=node(0,0)
+  const south=node(0,19),north=node(0,-19)
   edge(from,junction,8);edge(junction,south,10);edge(junction,north,10);edge(junction,from,8)
   edge(north,junction,10);edge(south,junction,10)
-  cast.init({signals:[],pois:[],stops:[]},nodes)
+  // The U1 only needs a short straight run through this junction. Segments
+  // below the vehicle spawn length leave the western link as the only source
+  // of new cars. Both drivers use the production lane and steering code.
+  const line=[node(0,57),node(0,38),south,junction,north,node(0,-38),node(0,-57)]
+  for(const i of [0,1,4,5]){
+    edge(line[i],line[i+1],10);edge(line[i+1],line[i],10)
+  }
+  const origin=line[0],target=line.at(-1)
+  origin.name='Rootes';target.name='Interchange'
+  global.atlas={signals:[],pois:[],stops:[origin,target],
+    lines:[{name:'U1',stops:[origin.name,target.name]}]}
+  cast.init(atlas,nodes)
   const ctx={x:junction.x,z:junction.z,rain:.05,hour:23.4,nearby:[],player:null,blocked:()=>true}
   let car
   for(let i=0;i<40&&!car;i++){
@@ -37,15 +51,16 @@ function run(dt){
     car=cast.traffic.find(o=>o.e.a.n===from&&o.next.b.n===south)
   }
   assert.ok(car,'A driver for the right turn')
-  Object.assign(car,{x:-1160.23235,z:-4317.39274,s:49.93097,type:'hatch',temper:1.055951,
+  const e=car.e,s=49.93097
+  Object.assign(car,{x:from.x+e.dx*s+e.dz*e.lane,z:from.z+e.dz*s-e.dx*e.lane,s,type:'hatch',temper:1.055951,
     yaw:car.e.yaw,speed:9.2236,arrival:0,offset:0})
   cast.traffic.splice(0,cast.traffic.length,car)
-  bus.init(world.nodes,world.route)
-  const u=bus.call('Parade','University Interchange')
+  bus.init(nodes,a=>a===origin?line:line.slice().reverse())
+  const u=bus.call(origin,target)
   bus.cars.splice(0,bus.cars.length,u)
-  const at=u.run.points.find(p=>world.dist(p,{x:-1137,z:-4283})<1.3)
+  const at=u.run.points.find(p=>p.z<=35)
   assert.ok(at,'U1 from Rootes')
-  Object.assign(u,{s:at.s,x:at.x,z:at.z,speed:11.6,yaw:-.03,limit:11.7,hold:0,
+  Object.assign(u,{s:at.s,x:at.x,z:at.z,speed:11.6,yaw:0,limit:at.v,hold:0,
     boarded:true,next:u.run.calls.indexOf(u.target)})
   let held=false,cleared=false
   for(let i=0;i<12/dt;i++){

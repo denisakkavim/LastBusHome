@@ -21,7 +21,7 @@ for(const a of world.nodes)for(const edge of a.edges)if(edge.road.kind!=='path')
 let trip=null,departed=null;
 function onFoot(){
   if(S.jobs.run)return 'Finish the delivery first';
-  if(S.room||S.car||S.passenger||S.episode||S.after?.active)return 'Request a car on foot outside';
+  if(S.p.onBridge||S.room||S.car||S.passenger||S.episode||S.after?.active)return 'Request a car on foot outside';
   return '';
 }
 function overlaps(p,r,c){

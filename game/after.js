@@ -19,6 +19,12 @@ const meeting=[
 const title='23 October 2019   /   Sherbourne';
 const note=(t,ps,actions)=>S.ui.card('after',title,t,ps.map(p=>'<p>'+p+'</p>').join(''),actions);
 const people=[[0,0,59],[-2.4,.6,13],[-3.44,.36,86],[.73,-1.7,21],[2,-1.29,8],[2.55,-2,10]];
+// An improvised shelter on the lawn between two paths. Keep the junction
+// clear for the player and the companion. The queue exists in 2019 only.
+const desk={x:meeting[2].x+6.16,z:meeting[2].z-1.27};
+const queue=[[5.19,-.99,15],[4.39,-.42,46],[3.83,.41,63],[3.22,1.39,29],
+  [2.44,2.51,14],[1.77,3.21,34],[.93,3.73,45],[1.03,4.51,54],
+  [.33,5.08,8],[.48,5.81,70],[-.27,6.23,51],[-.88,6.75,2]];
 const saved=['time','hour','rain','rainTarget','autoRain','yaw','pitch','look','free','first','room','gate','spot','nearDoor','zone','near','nearCar','nearStop','canRecord','take','goal','busGoal'];
 let home,pose,chapter,choice,pal,minute;
 function offer(){
@@ -89,8 +95,10 @@ function key(e){
   if(['KeyB','Escape','KeyM','KeyJ','Slash'].includes(k)){if(!e.repeat)pause();return true}
   return !/^(Arrow.*|Key[WASDZVQ]|Shift.*|Space)$/.test(k)
 }
-function blocked(x,z,r){
+function blocked(x,z,r=0){
   if(site){
+    if(abs(x-desk.x)<.49+r&&abs(z-desk.z)<1.52+r)return true;
+    if(abs(abs(x-desk.x)-1.04)<.04+r&&abs(abs(z-desk.z)-1.69)<.04+r)return true;
     const {u,v}=local(x,z),[X,Y]=atlas.fit.inv(x,z);
     return (v<25.2&&u> -15&&u<31)||X<186||X>326||Y<811||Y>922
   }
@@ -104,8 +112,8 @@ function update(dt){
     const dx=S.p.x-pal.x,dz=S.p.z-pal.z,d=hypot(dx,dz);
     pal.yaw=atan2(dx,-dz);pal.speed=min(7.1,max(0,(d-1.43)*5.6));
     const x=pal.x+sin(pal.yaw)*pal.speed*dt,z=pal.z-cos(pal.yaw)*pal.speed*dt;
-    if(!world.blocked(x,pal.z,.23))pal.x=x;
-    if(!world.blocked(pal.x,z,.23))pal.z=z;
+    if(!world.blocked(x,pal.z,.23)&&!blocked(x,pal.z,.23))pal.x=x;
+    if(!world.blocked(pal.x,z,.23)&&!blocked(pal.x,z,.23))pal.z=z;
     if(d>10){pal.x=S.p.x-1;pal.z=S.p.z}
     pal.y=world.surface(pal.x,pal.z);pal.phase+=pal.speed*dt*3.6
   }
@@ -122,7 +130,55 @@ function view(v){
   const t=minute;
   const lamp=(p,y,intensity)=>[p.x,y,p.z,intensity];
   v.lights=[lamp(at(-4,10),11,3.4+.28*sin(8*t)),lamp(at(-6,19),3,2.3),
-    lamp(at(4,28),3.1,2.3),lamp(meeting[1],3,2.2),lamp(meeting[2],3,2),...(v.lights||[])].slice(0,12)
+    lamp(at(4,28),3.1,2.3),lamp(meeting[1],3,2.2),lamp(meeting[2],3,site?1.42:2),...(v.lights||[])].slice(0,12)
+  if(site&&world.dist(S.p,desk)<45)v.lights[0]=[desk.x-.64,2.05,desk.z,1.81]
+}
+function sockets(d){
+  const cream=0xede2ca,navy=0x352858,tin=0x8e9598,blue=0x217790,wire=0x222331;
+  const side=[-1,1];
+  G.push(desk.x,world.surface(desk.x,desk.z),desk.z,-PI/2);
+  G.shadow(0,.018,0,4.4,2.88);
+  // Folding event gazebo, clipped lamp and paper notice.
+  for(const k of side){
+    for(const j of side)B(k*1.69,1.2,j*1.04,.057,2.4,.057,tin,'metal');
+    B(0,2.32,1.06*k,3.5,.265,.048,navy,'cloth');
+    B(1.714*k,2.32,0,.046,.265,2.135,navy,'cloth');
+    B(0,2.58,.542*k,3.5,.047,1.14,cream,'cloth',0,.286*k);
+    B(-.194+.974*k,.405,0,.049,.79,.79,tin,'metal');
+  }
+  B(0,2.18,-.48,1.18,.056,.065,cream,'lit');
+  L(0,2.32,-1.089,2.15,.201,'PHONE CHARGING',navy,cream);
+  B(-.194,.817,0,2.366,.064,.87,cream);
+  B(-.194,.603,-.396,2.357,.367,.042,navy,'cloth');
+  L(-.13,.613,-.42,1.21,.261,'8% each please!',cream,wire);
+  for(const k of side){
+    for(const j of side)B(1.28+.198*k,.219,j*.192,.029,.436,.031,tin,'metal');
+    B(1.28+.198*k,.563,.189,.029,.625,.031,tin,'metal')
+  }
+  B(1.28,.461,0,.512,.064,.474,blue);
+  B(1.28,.804,.189,.512,.226,.057,blue);
+  B(1.28,.514,-.039,.384,.042,.103,cream);
+  if(d<23){
+    for(let i=0;i<4;i++){
+      const x=1.151+i*.088,w=.823-i*.216,z=-.058+i*.027;
+      B(x,.569,-.039,.067,.075,.05,0xf6f4ed);
+      B((x+1.018)/2,.611,z,x-1.006,.012,.012,cream);
+      B(1.018,.737,z,.012,.255,.012,cream);
+      B((w+1.018)/2,.861,z,1.03-w,.012,.012,cream);
+      B(w,.861,z-.071,.014,.013,.153,cream);
+      B(w,.864,z-.212,.097,.02,.167,wire);
+      B(w,.879,z-.212,.088,.012,.145,i===2?0x78bfba:0x789baf,'lit');
+      C(-.75-.151*i,.926,-.12+i*.076,.118,.15,.118,cream);
+      C(-.75-.151*i,1.002,-.12+i*.076,.103,.005,.103,0x844523)
+    }
+    C(-.53,1.014,.179,.198,.338,.198,blue,'metal');
+    C(-.53,1.187,.179,.208,.043,.208,wire)
+  }
+  G.pop();
+  for(const [dx,dz,seed] of queue){
+    const x=meeting[2].x+dx,z=meeting[2].z+dz;
+    cast.person({x,z,y:world.surface(x,z),seed,yaw:atan2(desk.x-x,z-desk.z),social:true,speed:0,rest:2},d>40?2:d>18?1:0)
+  }
 }
 function pump(t){
   const red=0xb22922,metal=0x929494,ink=0x20282e,cream=0xece3cf;
@@ -178,6 +234,7 @@ function draw(){
     G.pop()
   }
   for(let [i,a] of [meeting[0],meeting[2]].entries())if(world.dist(S.p,a)<85){
+    if(site&&i){sockets(world.dist(S.p,desk));continue}
     for(let [j,[x,z,seed]] of people.entries()){
       if((!i&&pal||i)&&!j)continue;
       if(i){x+=a.x;z+=a.z}

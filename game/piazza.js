@@ -641,7 +641,7 @@ if(fitted){
   }
   add(face.x,face.z,face.yaw,20,near=>{
     // Lobby at street level below the bridge. The two steel stair runs
-    // and first-floor landing are scenery, with a solid flight at street level.
+    // and landing are walkable. The road sees the solid base of the stairs.
     B(0,-.073,-4.23,46,.179,8.694,concrete,'paving')
     B(0,1.923,-.415,10.073,3.936,.421,ink,'metal')
     doubleDoors(0,-.738,3.44)
@@ -654,6 +654,7 @@ if(fitted){
       B(s*2.225,3.244,-2.194,2.16,.07,.276,warm,'lamp')
     }
     B(0,3.567,-1.975,9.846,.269,3.774,iron,'metal')
+    B(0,3.208,-3.792,5.24,.73,.145,libraryRed,'metal')
     L(0,3.208,-3.879,5.06,.654,'The Library',libraryRed,white)
     L(9.79,3.71,-.509,5.842,.621,'Library Coffee Bar',0x6c2f35,white)
     for(let j=0;j<5;j++)B(7.102+j*1.385,1.723,-.415,1.276,2.825,.174,iron,'display')
@@ -754,7 +755,7 @@ add(bx,bz,turn,18,near=>{
     B(s*2.53,5.193,-gap/2,.097,.092,rail+.112,railTone,'metal')
     B(s*2.53,4.206,-gap/2,.087,.116,rail+.06,railTone,'metal')
     B(s*2.53,4.681,-gap/2,rail+.031,.971,.06,fitted?blueRail:alloy,'rail',PI/2)
-    B(s*2.53,3.768,0,.096,.257,span+.06,ink,'metal')
+    B(s*2.569,3.768,0,.096,.257,span+.06,ink,'metal')
     const postCount=Math.ceil(rail/1.98)
     for(let j=0;j<=postCount;j++){
       B(s*2.53,4.653,-span/2+.09+j*(rail-.18)/postCount,.125,1.1,.134,railTone,'metal')

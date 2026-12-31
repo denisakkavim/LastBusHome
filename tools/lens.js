@@ -84,6 +84,9 @@ if(game.query.has('save')){
     // Simulate loading a pre-rebuild save. A new footprint now covers the
     // old pavement. We must still be able to choose Continue and keep the tape.
     const old=atlas.pois.find(o=>o.name==='Mathematics');
+    // The previous run saved first-person. Exercise V from the same
+    // starting view each time, even with a reused browser profile.
+    S.walkView=false;
     S.warp(old,1.2);
     S.key(new KeyboardEvent('keydown',{code:'KeyV'}));S.keys.clear();
     if(!S.first||!S.save())throw Error('Pre-rebuild save failed');
@@ -588,5 +591,111 @@ if(game.query.has('theatres')){
     check(!S.room&&S.nearDoor===g,'Back outside')
     capture()
     document.body.dataset.result=passed.join(' / ')
+  }
+}
+if(game.query.has('concourse')){
+  const capture=runTests
+  window.runTests=()=>{
+    const S=game,[x,z,yaw]=atlas.central.bridge,b={x,z,yaw},p=S.p,mode=S.query.get('concourse')
+    let tests=0
+    function local(){return rooms.local(b,p)}
+    function check(ok,msg){if(!ok)throw Error(msg+' at '+JSON.stringify(local())+' y='+p.y+' room='+S.room?.name);tests++}
+    function arrive(x,z,face=0){S.warp(rooms.worldPoint(b,x,z),yaw+face);S.update(1/60)}
+    function drive(angle,when,limit=600,key='KeyW'){
+      S.keys.clear();S.keys.add(key);S.yaw=yaw+angle
+      for(let i=0;i<limit&&!when();i++)S.update(1/30)
+      S.keys.clear();for(let i=0;i<4;i++)S.update(1/30)
+    }
+    function done(){
+      S.render();check(S.renderer.gl.getError()===0,'render')
+      document.body.dataset.result=tests+' checks on the Library bridge';capture()
+    }
+    const east=Math.PI/2,south=Math.PI
+    arrive(0,5,south)
+    drive(south,()=>S.room)
+    check(!S.p.onBridge&&S.room?.name==='The Library','Ground lobby')
+    S.use()
+    check(!S.p.onBridge&&!S.room&&p.y<.5,'Ground exit')
+    arrive(-19,12.79,east);drive(east,()=>local().x> -11.9)
+    check(S.p.onBridge&&p.y>2.5&&p.y<3,'First flight')
+    if(mode==='stair')return done()
+    drive(0,()=>false,15)
+    check(local().z>11.7,'Stair rail')
+    drive(south,()=>local().z>12.76)
+    drive(east,()=>local().x>-.1)
+    check(S.p.onBridge&&p.y>5.3&&!S.room,'Top landing')
+    if(mode==='gate'){S.first=true;S.yaw=yaw;return done()}
+    check(S.nearDoor?.name==='The Library','Upper Library prompt')
+    S.use();S.update(1/30);check(!S.p.onBridge&&S.room?.name==='The Library','Upper Library entry')
+    S.use();check(S.p.onBridge&&!S.room&&p.y>5,'Return to bridge from Library')
+    drive(0,()=>local().z<.05)
+    check(S.p.onBridge&&p.y>5.3&&!S.nearDoor&&!S.ctx.player,'Stay above traffic')
+    drive(east,()=>false,36)
+    check(local().x<2.19,'Deck railing')
+    S.first=true;S.yaw=yaw+east
+    if(mode==='view')return done()
+    check(S.save(),'Save on deck')
+    const resume=S.bridge.position()
+    arrive(-8,0,east)
+    check(!S.p.onBridge&&p.y<.5,'Warp down to road')
+    S.load()
+    check(S.p.onBridge&&world.dist(resume,local())<.01&&p.y>5.3,'Resume on deck')
+    drive(-east,()=>local().x<.1)
+    if(mode==='science'){S.yaw=yaw;S.first=false;return done()}
+    drive(0,()=>S.room)
+    check(!S.p.onBridge&&S.room?.name==='Sciences','Science Concourse entry')
+    S.use();check(S.p.onBridge&&!S.room&&p.y>5,'Return from Sciences')
+    drive(south,()=>local().z>12.78)
+    drive(-east,()=>!S.p.onBridge)
+    check(!S.p.onBridge&&local().x< -17.69&&p.y<.3,'Down the same stair')
+    arrive(0,0)
+    check(!S.p.onBridge&&p.y<.1,'Street remains below')
+    done()
+  }
+}
+// From the Piazza to three halls and the crossing. The first leg must
+// avoid walking up the main bus lane. Keep the actual cars and buses live.
+if(game.query.has('lakewalk')){
+  const capture=runTests
+  window.runTests=()=>{
+    const S=game,find=name=>atlas.pois.find(p=>p.name===name)
+    const places=['Lakeside','Heronbank','Campus lakes','Sherbourne']
+    const passed=[]
+    if(S.query.get('lakewalk'))S.hour=Number(S.query.get('lakewalk'))
+    function check(ok,name){
+      if(!ok)throw Error(name+' at '+[S.p.x,S.p.z].map(x=>x.toFixed(2))+' after '+passed.join(' → '))
+    }
+    function draw(){
+      S.render()
+      check(!S.renderer.gl.getError(),'Rendering failed')
+    }
+    function walk(step){
+      S.keys.add('KeyW')
+      S.keys.add('ShiftLeft')
+      for(let t=0;t<1800&&world.dist(S.p,step)>.13;t++){
+        S.yaw=Math.atan2(step.x-S.p.x,S.p.z-step.z)
+        S.update(1/30)
+      }
+      S.keys.clear()
+      check(world.dist(S.p,step)<.14,'Obstructed walk to '+[step.x,step.z].map(x=>x.toFixed(2)))
+    }
+    S.fastTravel(find('The Piazza'))
+    S.update(1/30)
+    for(const name of places){
+      const goal=find(name),route=world.route(S.p,goal,false)
+      check(route.length>0,'No walking route to '+name)
+      for(const step of [...route,goal])walk(step)
+      draw()
+      if(name!=='Campus lakes'){
+        check(S.nearDoor?.name===name,'No front door at '+name)
+        S.use();S.update(1/30);draw()
+        check(S.room?.name===name,'Cannot enter '+name)
+        S.use();S.update(1/30);draw()
+        check(!S.room,'Cannot leave '+name)
+      }
+      passed.push(name)
+    }
+    document.body.dataset.result=passed.join(' → ')
+    capture()
   }
 }
