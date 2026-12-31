@@ -121,6 +121,9 @@ const series=[
   ['Dusk on campus','willb-dusk-out','willb-dusk-home','Walk from the interchange towards Maths.'],
   ['Around the corner','willb-turn-out','willb-turn-home','Keep an eye on the wall by the pond.'],
   ['Albany Road','denby-before','denby-after','Cross the tracks.'],
+  ['A college stage','avish-gap','avish-stage','The rehearsal beyond the theatre doors.'],
+  ['Glass on Albany','denby-doorbefore','denby-doorafter','How many faces does a window need?'],
+  ['Clarendon Square','clemr-asqentry','clemr-dsqentry','Four terraces and a garden.']
   ['Earlsdon','loue-before','loue-after','Pick out the clock and the corner.'],
   ['Pool Meadow','willp-meadow-before','willp-meadow-after','Read the name as you cross the forecourt.'],
   ['Neon','veel-neon-before','veel-neon-after','What does a club do with its afternoons?'],
@@ -225,6 +228,7 @@ const series=[
   ['The fifth wall','morgan-sherbourne-before','morgan-sherbourne-after','See how the camera behaves when you look down.'],
   ['Title screen','morgan-title-before','morgan-title-after','Compare the proportions of the circles.'],
   ['Site entrance','felix-site-tree','felix-site-clear','The lorry driver would like to know where the tree went.'],
+  ['Morgan’s notebook','megi-before','megi-after','Read the 2,736 metre row, then check which chapter is lit on the left.'],
   ['The diary','otis-old','otis-new','Two earlier editions of this diary at the same window size.'],
   ['Reading routes','merrin-before','merrin-after','Look below the title and along the film strip.']
  ]]
@@ -239,8 +243,20 @@ function compareLink(p){
 function pic(p,cls='',lazy=true){
   return `<a class="image ${cls}" href="${esc(p.src)}" data-plate="${p.id}" aria-label="Enlarge ${esc(p.alt)}"><img${dimensions(p.src)} ${lazy?'loading="lazy"':''} src="${esc(p.src)}" alt="${esc(p.alt)}"></a>`
 }
+// Field notes use simple, pipe-delimited tables. Only claim a block with a
+// separator row and matching cells throughout, so prose stays intact.
+function measurements(block){
+  const lines=block.trim().split('\n').map(s=>s.trim());
+  if(lines.length<3||!lines.every(s=>s.startsWith('|')&&s.endsWith('|')))return '';
+  const [cols,rule,...rows]=lines.map(s=>s.slice(1,-1).split('|').map(x=>x.trim()));
+  if(cols.length<2||rule.length!==cols.length||!rule.every(s=>/^:?-{3,}:?$/.test(s))||rows.some(r=>r.length!==cols.length))return '';
+  const head=cols.map(c=>'<th scope="col">'+inline(c)+'</th>').join('');
+  const body=rows.map(row=>'<tr>'+row.map(v=>'<td>'+inline(v.replace(/(\d) (m|km|s|ms|mph)\b/g,'$1\u00a0$2'))+'</td>').join('')+'</tr>').join('');
+  return '<table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>'
+}
 function prose(body){
   return body.split(/\n\s*\n/).map(block=>{
+    if(block.startsWith('|')){const table=measurements(block);if(table)return table}
     if(block.startsWith('```'))return '<pre>'+esc(block.split('\n').slice(1,-1).join('\n'))+'</pre>';
     if(block.startsWith('##'))return '<h4>'+inline(block.replace(/^#+\s*/,''))+'</h4>';
     if(block.startsWith('- '))return '<ul>'+block.split(/\n- /).map(x=>'<li>'+inline(x.replace(/^- /,''))+'</li>').join('')+'</ul>';
@@ -468,6 +484,8 @@ aside .row{padding-bottom:16px;gap:8px}
 #contents strong{font-size:15px;line-height:1.36;letter-spacing:-.2px;font-weight:550}
 #contents a span{display:block;margin-top:4px;color:var(--soft);font:12px/1.4 var(--s);letter-spacing:0}
 #contents a:hover{background-color:#f1ecdf}
+#skip:not(:focus){position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#skip:focus{margin:0 4px 14px;font-size:14px;font-weight:600}
 .keys{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--soft);margin-top:12px}
 .keep{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--red)}
 .keep:before{display:block;width:10px;height:15px;background:currentColor;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);content:""}
@@ -496,6 +514,12 @@ aside .row{padding-bottom:16px;gap:8px}
 .copy p:first-of-type:first-letter{float:left;font:3.7em/.87 var(--book);padding:.075em .085em 0 0;color:var(--red)}
 .copy img{height:auto}
 .copy code,.bio code{font:.8em var(--m);color:var(--red)}
+.copy table{width:100%;border-collapse:collapse;font:15px/1.45 var(--s);font-variant-numeric:tabular-nums;text-align:left;color:var(--ink)}
+.copy :is(th,td){vertical-align:top;border-bottom:1px solid var(--edge);padding:11px 12px}
+.copy th{border-block:1px solid var(--ink);font-weight:600;text-wrap:balance}
+.copy th:first-child:nth-last-child(3){width:24%}
+.copy tr:nth-child(even){background:#eee9dc}
+.copy td:first-child{font-weight:600}
 .hash{font:500 12px var(--m);color:var(--red);text-transform:lowercase;letter-spacing:0}
 .section>.row{border-top:3px solid var(--ink);padding:20px 0 30px;gap:14px;align-items:baseline;flex-wrap:wrap}
 .section h2{font-size:clamp(42px,6vw,82px);letter-spacing:-.064em}
@@ -588,10 +612,14 @@ dialog{background:var(--paper);color:var(--ink);border:none;padding:26px;width:m
 dialog::backdrop{background:rgba(10,23,26,.8)}
 .bar{gap:12px;flex-wrap:wrap}.bar button{font-size:26px;line-height:1}
 #search{width:100%;margin-top:12px;border:none;border-bottom:2px solid var(--ink);padding:15px 0;font:28px var(--book);background:none;color:var(--ink);border-radius:0}
+#search::placeholder{opacity:1;color:var(--soft)}
 #matches{max-height:46vh;overflow:auto;margin-top:15px}
 #matches a{display:grid;gap:6px;padding:15px 0;border-bottom:1px solid var(--edge);font-size:16px}
 #matches span,#count{font:13px/1.5 var(--s);color:var(--soft)}
-#count{display:block;margin-top:12px}
+.result-heading{gap:3px 12px;flex-wrap:wrap;margin-top:12px}
+#recent a{font-size:13px;color:var(--red)}
+#matches button{width:100%;padding:14px;background:#eee9dc;text-align:left;font-size:14px;font-weight:600}
+#matches button:focus-visible{outline-offset:-3px}
 #viewer{background:var(--ink);color:var(--paper);width:min(1500px,98vw);max-height:97vh;padding:20px}
 #viewer img{max-height:75vh;object-fit:contain;margin:10px auto}
 #viewer .actions{gap:18px;font-size:14px}
@@ -635,7 +663,7 @@ dialog::backdrop{background:rgba(10,23,26,.8)}
   .mast{min-height:58px}
   #journal{display:block;padding-top:34px}
   aside{position:static;max-height:none;margin-bottom:30px}
-  aside .row,aside .jump,#contents,.keys,nav .label,nav kbd{display:none}
+  aside .row,aside .jump,#contents,#skip,.keys,nav .label,nav kbd{display:none}
   aside{flex-direction:row;gap:8px}
   aside select,#route{width:46%;min-width:0;margin:0;flex:1}
   aside #jump{width:52%;flex:1.2}
@@ -681,8 +709,16 @@ dialog::backdrop{background:rgba(10,23,26,.8)}
   .mapgrid,.steps{grid-template-columns:1fr}
   .end .row{flex-wrap:wrap;gap:20px}
 }
+@media screen and (max-width:780px) and (min-height:500px){
+  aside{position:sticky;z-index:2;top:64px;background:var(--paper);padding-block:8px;margin-bottom:18px;border-bottom:1px solid var(--edge)}
+  aside select,#route{height:38px;padding:6px;font-size:14px}
+  .chapter,.chapter :is(a,button,audio,table,figure,p,h4){scroll-margin-top:44px}
+}
 @media(max-width:540px){
   .wrap{width:89vw}
+  .copy table{font-size:13px}
+  .copy :is(th,td){padding:9px 5px}
+  .copy th:first-child:nth-last-child(3){width:30%}
   .mast{gap:10px}
   nav{font-size:12px;gap:14px}
   .byline,.still,.tests{grid-template-columns:minmax(0,1fr)}
@@ -713,6 +749,7 @@ dialog::backdrop{background:rgba(10,23,26,.8)}
   .stats{padding:18px}
   .log time{font-size:10px}
   dialog{padding:18px}
+  #search{font-size:clamp(18px,5.6vw,26px)}
   #kind{gap:4px}
   #kind button{font-size:12px;padding:8px}
 
@@ -768,13 +805,28 @@ kinds.forEach((b,i)=>b.onclick=()=>{
   kind=i;kinds.forEach((el,k)=>el.setAttribute('aria-pressed',i===k));find();query.focus()
 });
 function find(){
- const words=fold(query.value).trim().split(/\s+/).filter(Boolean);
- const match=searchRows.filter(r=>(!kind||r.category===kind)&&words.every(w=>r.key.includes(w)));
+ const text=fold(query.value).trim();
+ const number=text.match(/^(?:#|(?:chapter|entry)\s+)(\d+)$/);
+ const words=text.split(/\s+/).filter(Boolean);
+ const match=searchRows.filter(r=>(!kind||r.category===kind)&&(number?
+   r.category===1&&parseInt(r.heading,10)===Number(number[1]):
+   words.every(w=>r.key.includes(w))||text==='#'+r.row[0]));
  const rank=r=>words.reduce((s,w)=>s+(r.heading.includes(w)?1:0),0);
  if(words.length)match.sort((a,b)=>rank(b)-rank(a));
+ else if(kind<=1){
+   // Chapters lead the catalogue. Give a returning reader the newest first.
+   const count=match.filter(r=>r.category===1).length;
+   match.splice(0,count,...match.slice(0,count).reverse())
+ }
  results.replaceChildren();
- $('#count').textContent=match.length?match.length+(match.length===1?' match':' matches'):'No matches. Try another spelling or a shorter phrase.';
- for(const {row:[id,title,meta,body]} of match){
+ $('#recent').hidden=!!text||kind>1;
+ $('#count').textContent=!text&&kind<=1?'Newest chapters first':match.length?match.length+(match.length===1?' match':' matches'):'No matches. Try another spelling or a shorter phrase.';
+ // Only build as many excerpts as will be read. Preserve the full result
+ // set and let the reader page through it without losing keyboard focus.
+ let shown=0;
+ function append(){
+  const start=shown;
+  for(const {row:[id,title,meta,body]} of match.slice(start,start+36)){
    const a=document.createElement('a'),s=document.createElement('span');
    a.href='#'+id;a.textContent=title;s.textContent=meta;a.append(s);
    if(body&&words.length){
@@ -793,12 +845,31 @@ function find(){
        a.append(text)
      }
    }
-   a.onclick=()=>finder.close();results.append(a)
+   a.onclick=()=>finder.close();results.append(a);shown++
+  }
+  if(shown<match.length){
+    const more=document.createElement('button');
+    more.textContent='Show '+Math.min(36,match.length-shown)+' more ↓ · '+shown+' of '+match.length;
+    more.onclick=()=>{more.remove();append()};
+    results.append(more)
+  }
+  if(start)results.children[start].focus()
  }
+ append();
  results.scrollTop=0;
 }
 $('#find').onclick=()=>{finder.showModal();query.focus();query.select();find()};
-query.oninput=find;query.onkeydown=e=>{if(e.key==='Enter')results.firstElementChild?.click()};
+query.oninput=find;query.onkeydown=e=>{
+ if(e.isComposing)return;
+ if(e.key==='Enter')results.firstElementChild?.click();
+ if(e.key==='ArrowDown'&&results.firstElementChild){e.preventDefault();results.firstElementChild.focus()}
+};
+results.onkeydown=e=>{
+ const item=e.target.closest('a,button');
+ if(!item)return;
+ const to=e.key==='ArrowUp'?item.previousElementSibling||query:e.key==='ArrowDown'?item.nextElementSibling:null;
+ if(to){e.preventDefault();to.focus()}
+};
 
 let index=0;
 function show(i){
@@ -924,11 +995,11 @@ keeps.forEach((b,i)=>b.onclick=()=>{
 
 let last=-1,queued=false,itinerary=topics;
 const ordinal=new Map(topics.map((t,i)=>[t,i]));
-const journal=$('#journal');
+const journal=$('#journal'),bar=$('#prog'),skip=$('#skip');
 function progress(){
  queued=false;
  const size=journal.getBoundingClientRect();
- $('#prog').style.width=100*Math.min(1,Math.max(0,(94-size.top)/Math.max(1,size.height-innerHeight+94)))+'%';
+ bar.style.width=100*Math.min(1,Math.max(0,(94-size.top)/Math.max(1,size.height-innerHeight+94)))+'%';
  // Bisection must only read positions of visible articles. Hidden chapters
  // have a top of zero and can upset both the keyboard and the timetable.
  let lo=0,hi=itinerary.length;
@@ -940,7 +1011,7 @@ function progress(){
  if(last===next)return;
  links[last]?.removeAttribute('aria-current');last=next;
  const a=links[last];a.setAttribute('aria-current','location');
- jump.value='#'+topics[last].id;
+ jump.value=skip.href='#'+topics[last].id;
  if(!box.clientHeight)return;
  const t=a.getBoundingClientRect(),b=box.getBoundingClientRect();
  if(t.bottom>b.bottom||t.top<b.top)box.scrollTop+=t.top-b.top-box.clientHeight*.35;
@@ -989,6 +1060,7 @@ function setRoute(navigate,at){
 route.onchange=()=>setRoute(true);
 all('[data-route]').forEach(a=>a.onclick=e=>{
  if(e.metaKey||e.ctrlKey||e.shiftKey)return;
+ if(finder.open)finder.close();
  e.preventDefault();route.value=a.dataset.route;
  setRoute(true,document.getElementById(a.hash.slice(1)))
 });
@@ -998,7 +1070,7 @@ addEventListener('hashchange',()=>{
  const target=document.getElementById(location.hash.slice(1));
  if(route.value&&ordinal.has(target)&&target.hidden){
    route.value='';setRoute(true,target)
- }
+ }else progress()
 });
 jump.onchange=e=>location.hash=e.target.value;
 document.addEventListener('keydown',e=>{
@@ -1013,6 +1085,9 @@ document.addEventListener('keydown',e=>{
  if(next)location.hash=next.id
 });
 addEventListener('scroll',request,{passive:true});addEventListener('resize',request);
+// Anchor restoration may happen after the initial layout. Keep the current
+// chapter in sync even when the browser has paused animation frames.
+addEventListener('pageshow',()=>setTimeout(progress,0));
 progress();
 }
 const page=`<!doctype html>
@@ -1048,6 +1123,7 @@ ${guides?`<section id="guide" aria-labelledby="routes-title">
 <div id="journal">
 <aside><div class="row"><h2>Timetable</h2><span class="mini" id="total">${notes.length} entries</span></div>
 <select id="route" aria-label="Choose a reading route"><option value="">All entries in order</option>${routeMenu}</select>
+<a id="skip" href="#${notes[0].key}">Skip timetable and read the selected chapter →</a>
 <div id="contents">${notes.map(n=>`<a href="#${n.key}"><small>${n.num}</small><strong>${esc(n.title)}<span>${esc(n.author)} · ${esc(n.date.slice(8,10))} ${esc(new Date(n.date.slice(0,10)).toLocaleString("en-GB",{month:"short",timeZone:"UTC"}))} ${esc(n.date.slice(11,16))}${n.retro?' · Retrospective':''}${n.body.includes('![')?' · Illustrated':''}</span></strong></a>`).join('')}</div>
 <select id="jump" class="mobile" aria-label="Jump to chapter">${notes.map(n=>`<option value="#${n.key}">${n.num} · ${esc(n.title)}</option>`).join('')}</select>
 <div class="jump"><a href="#guide">Reading routes ↑</a> <a href="#${notes.at(-1).key}">Latest entry ↘</a> <a class="resume" hidden></a></div>
@@ -1106,9 +1182,10 @@ ${guides?`<section id="guide" aria-labelledby="routes-title">
 <footer class="end"><div class="wrap row"><strong>Mill Weir Studio</strong>${playLink}<a href="#front">Back to the cover ↑</a></div></footer>
 <dialog id="finder" aria-label="Search archive">
  <div class="bar">Search the archive<button aria-label="Close search"><span class="mini">Close</span> ×</button></div>
- <input id="search" type="search" aria-label="Search full text" placeholder="Title, author or keyword" autocomplete="off">
+ <input id="search" type="search" aria-label="Search full text" aria-describedby="search-help" placeholder="Keyword, author or #123" autocomplete="off">
+ <span id="search-help" class="sr">Enter a word or a chapter number with #. Press Down to move to the results or Enter to read the first match.</span>
  <div id="kind" role="group" aria-label="Search in"><button aria-pressed="true">All</button><button>Chapters</button><button>Studio</button><button>History</button><button>Comparisons</button><button>Images</button></div>
- <output id="count"></output><div id="matches"></div>
+ <div class="row result-heading"><output id="count"></output><span id="recent">${ticket('Most recent chapters','late',r=>'Read last '+r.stops.length+' in order ↘')}</span></div><div id="matches"></div>
 </dialog>
 <dialog id="viewer" aria-label="Archive image">
  <div class="bar"><span id="number"></span><a id="source"></a><a id="paired" href="#compare">Compare ↔</a><a id="original" target="_blank" rel="noopener">Original ↗</a><button aria-label="Close">×</button></div>
@@ -1155,6 +1232,7 @@ function testReader(){
       const chapters=all('.chapter').length;
       check(document.body.scrollWidth<=innerWidth,'Page overflow at '+innerWidth);
       check(all('#contents a').length===chapters&&all('#jump option').length===chapters,'Timetable count');
+      check(all('#morgan12 th[scope="col"]').length===3&&all('#morgan12 tbody tr').length===5&&all('#morgan11 tbody tr').length===7,'Approach and crossing measurements');
       check(all('a[href^="#"]').every(a=>document.getElementById(a.hash.slice(1))),'Broken fragment');
       check(all('img[src]').every(i=>i.src.startsWith('file:')),'Nonlocal picture');
       all('.strip button').at(-1).click();
@@ -1234,6 +1312,28 @@ function testReader(){
       route.value='';fire(route,'change');
       const search=$('#search');
       $('#find').click();check($('#finder').open&&document.activeElement===search,'Search');
+      const recent=$('#recent a'),first=$('#matches a');
+      check(first.hash==='#'+all('.chapter').at(-1).id,'Newest chapter leads blank search');
+      const arrow=(item,key)=>item.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+      arrow(search,'ArrowDown');check(document.activeElement===first,'Keyboard to result');
+      arrow(first,'ArrowUp');check(document.activeElement===search,'Keyboard to search');
+      const shown=all('#matches a').length;
+      $('#matches button').click();
+      check(all('#matches a').length>shown&&document.activeElement===all('#matches a')[shown],'More results keep focus');
+      recent.click();
+      check(!$('#finder').open&&location.hash===recent.hash&&$('#skip').hash===recent.hash,'Read recent in order');
+      check(all('.chapter:not([hidden])').length===10,'Recent chapters');
+      $('#find').click();
+      const number=$('#morgan12 .code').textContent;
+      for(const q of ['#'+number,'chapter '+number,'#morgan12']){
+        search.value=q;fire(search,'input');
+        check($('#matches a')?.hash==='#morgan12'&&$('#recent').hidden,'Direct search for '+q)
+      }
+      $('#matches a').click();
+      await new Promise(resolve=>setTimeout(resolve,90));
+      check(!$('#morgan12').hidden&&$('#skip').hash==='#morgan12'&&$('#jump').value==='#morgan12','Search exits the recent route');
+      check($('#morgan12').getBoundingClientRect().top>=$('#mast').getBoundingClientRect().bottom,'Chapter below mast');
+      $('#find').click();
       for(const [q,k] of [['kelseys','wyn1'],["viAlli's",'nellie4'],['KELSEY’S','wyn2'],['The Direction of a Window','cora1']]){
         search.value=q;fire(search,'input');
         check(all('#matches a').some(a=>a.hash==='#'+k),'Missing result for '+q)

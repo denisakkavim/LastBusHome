@@ -32,3 +32,21 @@ tools/shoot corner 'view=907,-5740,-.588,.138,15.41,.087,1,1&clean'
 tools/shoot ramp 'view=937,-5771,2.101,.067,16.8,.121,1,1&clean'
 tools/shoot college 'view=1011,-5746,4.143,.29,15.2,.076,1,1&clean'
 ```
+
+## Timing correction and the second set of windows
+
+The first `denby-timing.json` is preserved as recorded. I read the drawing buffer dimensions *before* resizing on a detail change. Its bridge and theatre size fields are stale. Both centres landed inside the frame and no GL error fired. The current [Albany probe](tools/check-albany.js) now asserts the actual dimensions after drawing. Those early readings compare the old street with the same world minus its Albany callbacks. Do not use them to judge the window change.
+
+For the [second pass](chronicles/entries/denby2.md), I compared the static model callbacks from `3151b4b` against the new panes, drawn with the same launcher, simulation state, trees and lighting. I used three offline, headless Chrome launches with the previous house models loaded as a second set of drawing instructions. Each view had 10 discarded warm pairs then 32 measured pairs, plus two discarded and eight measured pairs that regenerated the affected cells. The latter includes the rest of each rebuilt cell. Both sides draw once and wait for a one-pixel readback. The first version to draw alternates every pair. This measures neither startup nor the whole game loop.
+
+| Camera | Drawing buffer | Instanced triangles before → after | Calls before → after | Warm Δ ms | Rebuilt Δ ms |
+|---|---|---:|---:|---:|---:|
+| Afternoon | 1280 × 657 | 434,916 → 372,114 | 322 → 333 | −0.15 | −0.50 |
+| Evening rain | 1280 × 657 | 444,461 → 394,545 | 352 → 364 | −0.30 | −0.50 |
+| Bridge | 1024 × 526 | 136,316 → 123,990 | 137 → 148 | −0.10 | +0.05 |
+| Theatre | 1792 × 920 | 501,442 → 463,928 | 396 → 400 | 0.00 | +0.20 |
+| Paired doors | 1280 × 657 | 424,149 → 359,597 | 267 → 275 | −0.30 | −0.10 |
+
+The table uses the conventional median of all paired differences, pooling the three runs. Negative favours the new model. The number of triangle submissions fell in all five scenes but the calls rose. Time varied considerably with background work on the Mac. Treat the small deltas cautiously. The glow behind the panes still uses the sash shader, the actual sills stay solid in the image, and the town behind you can still cast a shadow.
+
+To repeat the experiment, put the original `game/albany.js` from commit `3151b4b` in `.work/albany/original.js` and run `node chronicles/experiments/denby-compare.js` from the project. Each run writes `.work/albany/pair.json`. In the [archived three passes](chronicles/experiments/denby-frames.json), row order follows the table. Within each row, subtract the corresponding elements of `times[0]` from `times[1]` in both `warm` and `cold`. Per-pass summaries in the raw file use the upper middle element. The recipe assumes the same ordering of the 32 model callbacks. The in-game front-door captures use `tools/shoot doors 'view=862,-5726,5.76,.21,14.881,.12,1,1&clean'` in a separate copy for the visual comparison.
