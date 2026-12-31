@@ -5,17 +5,51 @@ const S=game,{$}=S,U=S.ui,{dist}=world,{abs,min,max,hypot,PI,round,atan2}=Math;
 const key=p=>p===world.parked[0]?'My red Pixo':p.name;
 const district=p=>p.lines?'Bus stop · '+p.lines.join(' / '):p.area||S.area(p);
 const districts=[['All',120,-2950,7200],['Leamington',-60,-60,1180],['Kenilworth',-923,-2480,1110],['Warwick',-1020,-4420,1140],['Coventry',1370,-5900,1470]];
+// Local shorthand should put a useful arrival point ahead of a district-wide match.
+const aliases={
+  'The Piazza':['university of warwick','warwick uni','warwick university','central campus','campus','warwick campus','main campus','uni of warwick'],
+  'Students’ Union':['su','the su','warwick su','student union','the students union'],
+  'Royal Leamington Spa station':['leamington station','leam station','train station','leamington train station','leamington spa train station','royal leamington spa railway station'],
+  'The Parade':['leamington spa','royal leamington spa','leamington town centre','town centre'],
+  'Broadgate':['city centre','coventry city centre','coventry centre'],
+  'Coventry railway station':['coventry train station'],
+  'Kenilworth railway station':['kenilworth train station']
+};
 function trip(q){
   const a=S.focus(),start=bus.nearest(a.x,a.z),end=bus.nearest(q.x,q.z);
-  if(!start||!end||start===end)return null;
+  if(!start||!end||start.name===end.name)return null;
   const direct=start.lines.find(l=>end.lines.includes(l));
-  return {start,end,title:direct?direct+' to '+end.name:start.lines[0]+' to University Interchange → '+end.lines[0]+' to '+end.name}
+  const first=(direct||start.lines[0])+' to '+(direct?end.name:'University Interchange');
+  return {start,end,first,title:direct?first:first+' → '+end.lines[0]+' to '+end.name}
 }
 function distance(path){let l=0;for(let i=1;i<path.length;i++)l+=dist(path[i-1],path[i]);return l}
+// The last few steps to a door need no detour to the nearest road junction.
+// Still follow the graph around walls and water, even on opposite riverbanks.
+function finalWalk(a,q){
+  if(S.car||S.passenger)return false;
+  const d=dist(a,q);
+  if(d>30)return false;
+  const steps=Math.ceil(d/.4);
+  for(let i=1;i<=steps;i++){
+    const t=i/steps;
+    if(world.blocked(a.x+(q.x-a.x)*t,a.z+(q.z-a.z)*t,.25))return false
+  }
+  return true
+}
 function directions(){
   if(S.passenger)return 'Next · '+S.passenger.nextStop+'<br><b>'+U.fmt(S.passenger.remaining)+' left</b>';
+  if(S.busGoal&&S.nearStop&&!S.car&&!S.room){
+    const leg=trip(S.busGoal);
+    if(leg)return '<span>Board '+leg.first+'</span><br><b>'+key(S.busGoal)+'</b>'
+  }
   if(!S.goal)return '';
-  const a=S.focus(),q=S.goal,path=[a,...S.path,q];
+  const a=S.focus(),q=S.goal;
+  if(finalWalk(a,q)){
+    const d=dist(a,q),angle=atan2(q.x-a.x,a.z-q.z)-S.yaw;
+    const arrow='↑↗→↘↓↙←↖'[round(angle*4/PI)&7];
+    return '<span>'+(d<1?'You’re here':arrow+'  '+U.fmt(d)+' on foot')+'</span><br><b>'+key(q)+'</b>'
+  }
+  const path=[a,...S.path,q];
   let turn='',d=0;
   for(let i=1;i<path.length-1;i++){
     let b=path[i],c=path[i+1],dx=c.x-b.x,dz=c.z-b.z;
@@ -35,7 +69,7 @@ function dismiss(){
   resize=keys=null
 }
 function map(){
-  const a=S.focus(),pixo=world.parked[0],top=S.story.dest();
+  const a=S.focus(),pixo=world.parked[0],top=S.story.dest(),shift=atlas.pois.find(p=>p.name===S.jobs.run);
   const items=[pixo,...atlas.pois,...bus.platforms].sort((p,q)=>dist(p,a)-dist(q,a));
   U.panel('map',`<div class="mapbook">
     <aside><header><small>West Midlands &nbsp; / &nbsp; ${U.time()}</small><h1>Route book</h1>
@@ -46,14 +80,17 @@ function map(){
     </aside>
     <main><canvas id="plan"></canvas><div id="tools"></div><div id="key"><b>N ↑</b><span>━ U1</span> <em>━ 11</em> <span class="open"><i class="doorIcon"></i> Enter</span></div>
     <div id="pin"></div></main></div>`);
-  let view={x:a.x,z:a.z},px=1.05,region='All',selected=S.goal||top||pixo,drag,zoom=1,rows=[],routePreview=[],activeButton,labels=[];
+  let view={x:a.x,z:a.z},px=1.05,region='All',selected=S.goal||shift||top||pixo,drag,zoom=1,rows=[],routePreview=[],activeButton,labels=[];
   const canvas=$('plan'),ctx=canvas.getContext('2d'),search=$('search');
   function button(el,text,click,cls=''){
     let b=document.createElement('button');b.textContent=text;b.onclick=click;b.className=cls;el.append(b);return b
   }
-  function route(q){U.close();S.navigate(q);S.say('Route set  ·  '+key(q),1.4)}
+  function route(q,busGoal=null){
+    if(!q)return;
+    U.close();S.navigate(q);S.busGoal=busGoal;S.say('Route set  ·  '+key(q),1.4)
+  }
   function travel(){
-    if(S.jobs.run)return;
+    if(!selected||S.jobs.run)return;
     U.close();S.fastTravel(selected)
   }
   function highlight(scroll=false){
@@ -65,13 +102,14 @@ function map(){
   function choose(o,centre=true,scroll=false){
     selected=o;
     if(centre){view={x:o.x,z:o.z};px=max(px,1.51)}
-    const el=$('pin'),walk=world.route(a,o,!!S.car),tr=trip(o);
+    const el=$('pin'),walk=finalWalk(a,o)?[]:world.route(a,o,!!S.car),tr=trip(o);
     routePreview=[a,...walk,o];
+    el.hidden=false;
     el.innerHTML='<div><small>'+district(o)+'  /  '+U.fmt(distance(routePreview))+(S.car?' by road':' on foot')+(o.entry?'  /  Open door':'')+'</small><h2>'+key(o)+'</h2>'+
       (tr&&dist(a,o)>400?'<p>From '+tr.start.name+' · '+tr.title+' · walk '+U.fmt(dist(tr.end,o))+'</p>':'')+'</div><div class="directions"></div>';
     let controls=el.lastChild;
     button(controls,'Set route',()=>route(o),'setRoute');
-    if(tr&&dist(a,o)>400)button(controls,'Find bus',()=>{S.busGoal=o;route(tr.start)});
+    if(tr&&dist(a,o)>400)button(controls,'Find bus',()=>route(tr.start,o));
     if(!S.jobs.run)button(controls,'Fast travel',travel,'travel');
     else button(controls,'Finish shift first',()=>{U.close();S.say('Finish the delivery to fast travel')});
     highlight(scroll);draw()
@@ -81,29 +119,47 @@ function map(){
   button(controls,'Centre',()=>{view={x:a.x,z:a.z};px=1.48;draw()});
   button(controls,'Clear',()=>{U.close();S.navigate(null);S.busGoal=null});
   button(controls,'Close ×',U.close);
+  if(shift)button($('shortcuts'),'Delivery',()=>choose(shift,true,true),'hot');
   if(top)button($('shortcuts'),'Story',()=>choose(top,true,true),'hot');
   button($('shortcuts'),'Pixo',()=>choose(pixo,true,true));
   button($('shortcuts'),'Bus',()=>choose(bus.nearest(a.x,a.z),true,true));
   button($('shortcuts'),'Inside',()=>{search.value='inside';refresh(true)},'doors');
-  const norm=x=>x.toLowerCase().replace(/['’]/g,'');
+  const norm=x=>x.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   const streets=atlas.roads.filter(r=>!['rail','path'].includes(r.kind)).map(r=>{
     let [x,z]=r.points[Math.floor(r.points.length/2)];return {x,z,name:r.name,kind:'street'}
   });
+  const index=[...items,...streets].map(p=>{
+    const label=key(p),name=norm(label),short=name.replace(/^the /,'');
+    const nicknames=aliases[label]||[];
+    const terms=norm(label+' '+district(p)+(p.entry?' inside':'')+' '+(p.aliases||'')+(p.lines?' bus '+label+' '+label+' stop':''));
+    return {p,label,name,short,nicknames,terms}
+  });
   function refresh(select=false){
     $('results').replaceChildren();rows=[];
-    const query=norm(search.value.trim()),seen=new Set();
-    for(const p of query?[...items,...streets]:items){
-      let label=key(p),id=label+(p.lines?'stop':'');
-      if(seen.has(id)||!norm(label+' '+district(p)+(p.entry?' inside '+p.aliases:'')).includes(query))continue;
+    const query=norm(search.value)||search.value.trim(),seen=new Set(),matches=[];
+    for(const {p,label,name,short,nicknames,terms} of query?index:index.slice(0,items.length)){
+      const id=label+(p.lines?'stop':'');
+      if(seen.has(id)||!terms.includes(query)&&!nicknames.some(n=>n.includes(query)))continue;
       const area=p.area||S.area(p).replace('University of ','').replace('Royal Leamington Spa','Leamington');
       if(region!=='All'&&area!==region)continue;
       seen.add(id);
+      // Several SU venues share a building and therefore share every alias.
+      // Prefer the requested door to a closer sibling. Keep distance order on ties.
+      const exact=!query||name===query||short===query||nicknames.includes(query);
+      const rank=exact?0:short.startsWith(query)?1:name.includes(query)?2:3;
+      matches.push({p,label,rank})
+    }
+    matches.sort((a,b)=>a.rank-b.rank);
+    for(const {p,label} of matches){
       let b=button($('results'),'',()=>choose(p));
       b.className=p.entry?'doorRow':p.lines?'stopRow':p===pixo?'carRow':p===top?'storyRow':'';
       b.innerHTML='<span>'+label+'<small>'+district(p)+(p.entry?' · Walk in':'')+'</small></span><span>'+U.fmt(dist(a,p))+'</span>';
       rows.push({p,button:b})
     }
-    if(!seen.size)$('results').textContent='No matches. Try All or another street.';
+    if(!rows.length){
+      $('results').textContent='No matches. Try All or another street.';
+      selected=null;routePreview=[];$('pin').replaceChildren();$('pin').hidden=true;draw()
+    }
     else if(select)choose(rows[0].p,true,false);
     highlight()
   }
@@ -116,6 +172,7 @@ function map(){
       const hub={Warwick:'The Piazza',Leamington:'The Parade',Coventry:'Broadgate'};
       choose(rows.find(r=>r.p.name===hub[name])?.p||rows[0].p,false,true)
     }
+    else if(!selected&&rows.length)choose(S.goal||shift||top||pixo,false);
     else draw()
   }
   for(let r of districts)button($('regions'),r[0],()=>chooseRegion(r),r[0]===region?'hot':'');
@@ -209,5 +266,5 @@ function map(){
   refresh();choose(selected,false);
   if(dist(selected,a)>550)chooseRegion(districts[0])
 }
-S.guide={map,directions,trip,dismiss,keys:e=>keys?.(e)}
+S.guide={map,directions,trip,finalWalk,dismiss,keys:e=>keys?.(e)}
 })();

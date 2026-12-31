@@ -216,3 +216,52 @@ if(game.query.has('seedJourney')||game.query.has('resumeJourney')){
    initial();document.body.dataset.result=seed?'New game → Sherbourne → saved':'Continue → Sherbourne position, clock and pay restored'
  }
 }
+if(game.query.has('photo')){const c=runTests;window.runTests=()=>{game.darkroom.check();c()}}
+if(game.query.has('orders')){const c=runTests;window.runTests=()=>{game.orders.check();c()}}
+if(game.query.has('rail')){
+  const initial=runTests;
+  window.runTests=()=>{
+    const S=game,labels=['Leamington Spa','Kenilworth','Coventry'];
+    const names=['Royal Leamington Spa station','Kenilworth railway station','Coventry railway station'];
+    const pins=names.map(name=>atlas.pois.find(p=>p.name===name));
+    const check=(ok,why)=>{if(!ok)throw Error('Rail test · '+why)};
+    function platform(from){
+      check(S.fastTravel(pins[from]),'approach '+names[from]);S.update(.016);S.use();
+      check(S.room?.name===names[from],'enter '+names[from]);
+      S.keys.add('KeyW');
+      for(let i=0;!S.spot&&i<760;i++)S.update(1/60);
+      S.keys.clear();check(S.spot,'walk to platform');S.render()
+    }
+    const buttons=()=>[...S.$('sheet').querySelectorAll('button')];
+    function book(to){
+      S.key({code:'KeyF'});
+      const b=buttons().find(b=>b.textContent.includes(labels[to]));
+      check(b,'ticket for '+names[to]);b.click()
+    }
+    // The game's main loop is off in test mode. Advance only the ride's
+    // scheduled frames, then restore the browser clock before returning.
+    const browserRAF=window.requestAnimationFrame;
+    let step;
+    try{
+      window.requestAnimationFrame=fn=>{step=fn};
+      platform(0);S.jobs.run={};book(1);
+      check(!S.panel&&S.room?.name===names[0],'delivery must block rail');delete S.jobs.run;
+      book(2);check(S.panel==='railway','board');
+      S.key({code:'Escape'});step(performance.now()+200);
+      check(!S.panel&&S.room?.name===names[0]&&!S.jobs.rail,'escape midway');
+      for(let [a,b] of [[0,1],[1,2],[2,0],[0,2],[2,1],[1,0]]){
+        platform(a);const h=S.hour,stage=S.stage;
+        book(b);check(S.panel==='railway','boarding');
+        const now=performance.now();step(now+125);
+        check(S.$('railCall').textContent.includes(labels[a+Math.sign(b-a)]),'next stop');
+        buttons()[1].click();step(now+250);
+        check(!S.renderer.gl.getError(),'window render');
+        buttons()[0].click();S.update(.016);S.render();
+        check(!S.panel&&!S.room&&S.nearDoor?.name===names[b],'exit at '+names[b]);
+        check(Math.abs(S.hour-h-8*Math.abs(a-b)/60)<.004&&S.stage===stage,'elapsed time and story')
+      }
+      check(S.jobs.rail===6,'ride counter')
+    }finally{window.requestAnimationFrame=browserRAF}
+    initial();document.body.dataset.result='3 station walks · 6 routes · delivery lock · cancel · window swap · skip · arrival · clock'
+  }
+}

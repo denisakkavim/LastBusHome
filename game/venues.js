@@ -338,7 +338,7 @@ function gfk(lod,b){
   for(let [i,word] of ['GFK','BRUNCH','PORK PIES','COFFEE'].entries())S(0,.31-i*.211,-.056,.601,.135,word,coal,i?white:yellow)
   P();P()
   // Bench with a pair of empty mugs. Two places deliberately left free.
-  T(1.74,0,-3.292,.21)
+  T(0,0,-3.292,.21)
   for(let j=0;j<5;j++)B(0,.767,(j-2)*.179,2.28,.088,.166,0xbd7840,'wood')
   for(const s of sides){
     B(0,.491,s*.77,2.28,.103,.427,0xb67743,'wood')

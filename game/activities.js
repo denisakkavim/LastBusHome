@@ -58,6 +58,9 @@ function guide(){
   let near=next(venues,night)
   option('Night card  ·  '+night.length+' / '+venues.length,'Night card',
     'Between 7 pm and 3 am press F outside each of the six venues and punch the card. Before 7 pm you can wait there for dusk.'+progress(venues,night),near)
+  if(window.housing)items.push([window.housing.status?.()||'House hunt',()=>window.housing.open()])
+  if(S.darkroom)items.push(['Photo album',()=>S.darkroom.album()])
+  if(S.after)items.push(['One year later · Sherbourne',()=>S.after.offer()])
   items.push(['Back to the game'])
   const s=S.story.current()
   S.ui.card('activities','JO   /   '+clock()+'   ·   £'+(jobs.pay||0)+' earned','After hours',

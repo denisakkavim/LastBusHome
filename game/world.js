@@ -57,15 +57,21 @@ function surface(x,z){
   if(road.paved&&gap<2.4)return .12;
   return -.04
 }
-function blocked(x,z,r=.3){
+function blocked(x,z,r=.3,camera=false){
   for(let o of at(obstacles,24,x,z)){
-    let dx=x-o.x,dz=z-o.z;
-    if(abs(dx*o.c+dz*o.s)<o.w+r&&abs(dz*o.c-dx*o.s)<o.d+r)return true
+    if(camera&&o.kind)continue;
+    const dx=x-o.x,dz=z-o.z,u=abs(dx*o.c+dz*o.s)-o.w;
+    if(u>=r)continue;
+    const v=abs(dz*o.c-dx*o.s)-o.d;
+    if(v>=r)continue;
+    // The large round probes on a van used to acquire square corners
+    // beside a narrow lamp. Test distance to the actual base instead.
+    if(!o.kind||u<=0||v<=0||u*u+v*v<r*r)return true
   }
   for(let o of water)if(abs(o.x-x)<o.w&&abs(o.z-z)<o.d&&inside(o.points,x,z)){
     if(!at(grid,50,x,z).some(s=>roadGap(s,x,z)<(s.paved?2:0)))return true
   }
-  return x< -1950||x>2600||z< -6740||z>730
+  return x< -1950||x>2600||z< -6740||z>900
 }
 function nearest(p,drive){
   if(p.edges)return p;
@@ -120,6 +126,45 @@ for(let road of A.roads){
     segments.push(s)
   }
 }
+// Fit the base, not the whole silhouette. Keep centre lines and last walks
+// clear before submitting a prop to either the collision or the art cells.
+const fittings=[],clearways=new Map();
+function protect(p,q,r){
+  const dx=q.x-p.x,dz=q.z-p.z,l=hypot(dx,dz);
+  index(clearways,50,(p.x+q.x)/2,(p.z+q.z)/2,abs(dx)/2+r,abs(dz)/2+r,{p,dx,dz,l2:l*l||1,r})
+}
+for(const p of A.pois){
+  protect(p,nearest(p,false),.51);
+  protect(p,p,.86)
+}
+protect(A.start,A.start,1);
+for(const s of segments)if(!s.rail){
+  for(const u of s.path||s.road.kind==='roundabout'?[0]:[-s.w/4,s.w/4])
+    protect(point(s,u,-s.l/2),point(s,u,s.l/2),s.path?.51:1.43)
+}
+function furniture(kind,x,z,w,d,yaw=0,preview=false){
+  if(![x,z,w,d,yaw].every(Number.isFinite)||w<=0||d<=0)throw Error('Invalid footprint for '+kind);
+  // A post on one pavement can be in the next road at an acute fork.
+  if(nearestRoad(x,z,false).gap<min(w,d)/2+.12)return false;
+  const r=hypot(w,d)/2,c=cos(yaw),s=sin(yaw);
+  // Use a row of small volumes for a long railing rather than reserving
+  // a circle the diameter of a bridge.
+  const n=ceilParts(max(w,d)),radius=hypot(min(w,d),max(w,d)/n)/2;
+  for(let i=0;i<n;i++){
+    const t=(i+.5)/n-.5,px=x+t*(w>=d?c*w:-s*d),pz=z+t*(w>=d?s*w:c*d);
+    if(blocked(px,pz,.06))return false;
+    for(const {p,dx,dz,l2,r} of at(clearways,50,px,pz)){
+      const u=px-p.x,v=pz-p.z,a=max(0,min(1,(u*dx+v*dz)/l2));
+      if((u-a*dx)**2+(v-a*dz)**2<(radius+r)**2)return false
+    }
+  }
+  if(preview)return true;
+  const solid={kind,x,z,w:w/2,d:d/2,c,s,yaw};
+  index(obstacles,24,x,z,r+3,r+3,solid);fittings.push(solid);
+  return true
+}
+function ceilParts(length){return Math.ceil(length/.42)}
+
 for(const n of nodes){
   const exits=n.edges.filter(e=>e.road.kind!=='path');
   n.junction=exits.length>2||exits.length===2&&abs(sin(Math.atan2(exits[0].to.z-n.z,exits[0].to.x-n.x)-Math.atan2(exits[1].to.z-n.z,exits[1].to.x-n.x)))>.35;
@@ -132,6 +177,7 @@ for(const b of A.buildings){
 const rng=G.rand(2018);
 function plant(x,z,h){
   let seed=floor(rng()*1e9);
+  if(x> -526&&x< -450&&z> -42&&z<34)return; // Victoria Park bowling greens
   if(blocked(x,z,.17)||A.pois.some(p=>dist(p,{x,z})<2.6))return;
   feature(x,z,h,lod=>worldArt.tree(x,z,h,seed,lod));trees.push({x,z,h});
   addBlock(x,z,.32,.32,0)
@@ -145,9 +191,13 @@ for(const s of segments){
     for(const side of sides){
       for(let v=13-l/2;v<l/2-9;v+=30){
         const p=point(s,side*(r+.51),v);
-        lights.push([p.x,5.5,p.z,1.8]);
-        feature(p.x,p.z,6,lod=>worldArt.lamp(p.x,p.z,yaw+side*PI/2,lod));
-        if(rng()<.17){let q=point(s,side*(r+.89),v+1.54);feature(q.x,q.z,2,lod=>worldArt.postbox(q.x,q.z,lod))}
+        // At the Parade Lodges the regular lighting rhythm put a post in the gate.
+        if(hypot(p.x+25.04,p.z+57.32)<.2){p.x+=2.6;p.z+=4.61}
+        if(furniture('lamp',p.x,p.z,.213,.213)){
+          lights.push([p.x,5.5,p.z,1.8]);
+          feature(p.x,p.z,6,lod=>worldArt.lamp(p.x,p.z,yaw+side*PI/2,lod))
+        }
+        if(rng()<.17){let q=point(s,side*(r+.89),v+1.54);if(furniture('postbox',q.x,q.z,.59,.59))feature(q.x,q.z,2,lod=>worldArt.postbox(q.x,q.z,lod))}
       }
       if(w>=7.8)for(let v=15-l/2;v<l/2-12;v+=9+rng()*11){
         if(rng()>.58||road.name==='The Parade'&&abs(z+139)<30)continue;
@@ -158,7 +208,7 @@ for(const s of segments){
     }
     for(let [n,sign] of [[a,-1],[b,1]])if(n.signal){
       let p=point(s,-sign*(r+.46),sign*(6.6-l/2));
-      fixtures.push({...p,node:n,yaw:yaw+(sign<0?PI:0)})
+      if(furniture('signal',p.x,p.z,.16,.16))fixtures.push({...p,node:n,yaw:yaw+(sign<0?PI:0)})
     }
   }
   if(road.kind==='rural'||road.kind==='motorway'){
@@ -225,6 +275,6 @@ function visible(view){
   }
   return result
 }
-window.world={addBlock,feature,nodes,route,nearest,nearestRoad,segments,surface,blocked,lights,trees,parked,fixtures,visible,cells,point,dist};
+window.world={furniture,fittings,addBlock,feature,nodes,route,nearest,nearestRoad,segments,surface,blocked,lights,trees,parked,fixtures,visible,cells,point,dist};
 if(window.worldArt)worldArt.decorate?.();
 })();

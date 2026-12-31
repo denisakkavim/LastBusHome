@@ -13,84 +13,403 @@ const hair=[0x30241d,0x1a1819,0x965533,0xd3a16d,0x382928,0x452b1c,0x251819,0x171
 const coats=[0x613048,0x997249,0x484954,0x764732,0x29444b,0x422652,0x1e394e,0xc59538,0x313037,0x405e4e,0x923c2d];
 const jeans=[0x2b3f54,0x202632,0x615047,0x364760,0x353638,0x263238];
 const boots=0x242126, ink=0x191823, cream=0xe7e0cd, fleece='cloth', dark='darkglass', chrome='metal';
-function person(p,lod=0) {
-  const {push,pop,box:B,cyl:C,ball:E,cone:K}=G;
-  const n=(p.seed||0)>>>0, hero=p.player;
-  const coat=hero?0x1c5a65:coats[n%coats.length], pants=hero?0x26344a:jeans[(n>>4)%6];
-  const accent=hero?0xb84a28:coats[(n>>7)%coats.length], cap=hero||n%4===1, hood=!hero&&n%4===3;
-  const skin=hero?0xb87855:tones[(n>>5)&7], locks=hero?0x30201c:hair[(n>>2)&7];
+// Garment and head profiles in metres. Share the smooth meshes across students
+// and animation frames. Every ring records height, half-width, front and back.
+function tailor(name,n,rings,squareness=1,modify){
+  const points=[],verts=[];
+  function point(j,i){
+    const [y,w,f,b]=rings[j],angle=tau*i/n,ca=cos(angle),sa=sin(angle);
+    const a=x=>Math.sign(x)*abs(x)**squareness;
+    const p=[w*a(sa),y,(f+b)*.5-(b-f)*.5*a(ca)];
+    if(modify)modify(p,ca,sa,j);
+    return p
+  }
+  const at=(j,i)=>points[j][(i+n)%n];
+  const subtract=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  for(let j=0;j<rings.length;j++)points.push(Array.from({length:n},(_,i)=>point(j,i)));
+  // Use the central tangents either side of a vertex rather than assigning
+  // each triangle a separate normal. The cheek and the chin flow together.
+  for(let j=0;j<rings.length;j++)for(let i=0;i<n;i++){
+    const [x,y,z]=subtract(at(j,i+1),at(j,i-1));
+    const [u,v,w]=subtract(at(Math.min(j+1,rings.length-1),i),at(Math.max(j-1,0),i));
+    const normal=[v*z-w*y,w*x-u*z,u*y-v*x];
+    const l=Math.hypot(...normal)||1;
+    at(j,i).push(...normal.map(q=>q/l));
+  }
+  for(let j=1;j<rings.length;j++)for(let i=0;i<n;i++){
+    const a=at(j-1,i),b=at(j,i),c=at(j,i+1),d=at(j-1,i+1);
+    verts.push(...a,...b,...c,...a,...c,...d);
+  }
+  G.define(name,verts);
+}
+tailor('outerwear',12,[
+  [-.29,.025,-.016,.016],[-.28,.194,-.136,.122],[-.26,.214,-.15,.138],
+  [-.19,.213,-.148,.135],[-.121,.198,-.138,.127],[-.056,.19,-.129,.128],
+  [.093,.209,-.146,.129],[.17,.216,-.136,.127],[.229,.221,-.108,.114],
+  [.251,.187,-.095,.103],[.283,.121,-.068,.074],[.289,.042,-.032,.028]
+],.81);
+// A segment is aligned wrist to elbow, ankle to knee or knee to hip.
+tailor('sleeve',8,[
+  [-.167,.011,-.01,.01],[-.156,.048,-.048,.048],[-.091,.058,-.058,.058],
+  [-.036,.067,-.066,.066],[.057,.071,-.072,.072],[.118,.069,-.064,.064],
+  [.154,.046,-.043,.043],[.168,.012,-.008,.008]
+]);
+// The people in the crowd have softer silhouettes than their bounding
+// cylinders need, but their tiny facial details rarely occupy a whole pixel.
+tailor('purl',6,[
+  [-.5,.002,-.002,.002],[-.205,.461,-.461,.461],
+  [.205,.461,-.461,.461],[.5,.002,-.002,.002]
+]);
+tailor('pleat',6,[
+  [-.167,.01,-.01,.01],[-.128,.054,-.054,.054],
+  [.084,.074,-.074,.074],[.168,.01,-.01,.01]
+]);
+tailor('trainer',10,[
+  [-.049,.01,-.058,-.018],[-.048,.061,-.181,.078],[-.026,.065,-.186,.083],
+  [.007,.062,-.177,.077],[.024,.061,-.145,.076],
+  [.061,.054,-.073,.072],[.068,.032,-.04,.039]
+],.77);
+tailor('face',20,[
+  [-.12,.007,-.086,-.053],[-.115,.035,-.105,-.036],
+  [-.105,.05,-.105,-.005],[-.084,.067,-.11,.033],
+  [-.058,.08,-.111,.064],[-.036,.086,-.111,.095],
+  [-.017,.091,-.11,.106],[.002,.091,-.105,.112],
+  [.02,.09,-.11,.114],[.043,.089,-.108,.112],
+  [.07,.084,-.101,.097],[.096,.071,-.081,.084],
+  [.119,.043,-.048,.048],[.125,.006,-.01,.01]
+],.844,(p,c,s,j)=>{
+  if(c<=0)return;
+  // The nose has a ridge, narrow bridge and base, bounded by both cheeks.
+  const x=abs(p[0]);
+  if(j>3&&j<9)p[2]-=[.006,.029,.021,.013,.003][j-4]*Math.max(0,1-x/.023);
+  if(j===6&&x>.027&&x<.067)p[2]-=.004;
+});
+tailor('fringe',16,[
+  [-.066,.076,-.059,.11],[-.013,.097,-.103,.128],[.04,.103,-.124,.124],
+  [.09,.092,-.109,.113],[.128,.063,-.067,.085],[.143,.007,-.012,.018]
+],.93,(p,c,s,j)=>{
+  // A lower hairline at one temple, rising over the centre of the brow.
+  const hairline=.041+.094*c-.013*s;
+  p[1]+=Math.max(0,hairline)*[1,.77,.46,.21,.05,0][j];
+  if(j<2&&c>0)p[2]-=.047*c*(j?.21:1)
+});
+tailor('woolHat',16,[
+  [.03,.094,-.102,.11],[.035,.112,-.128,.137],[.075,.114,-.128,.141],
+  [.08,.106,-.122,.136],[.112,.098,-.112,.135],[.145,.07,-.083,.116],
+  [.159,.042,-.04,.08],[.168,.005,.022,.03]
+],.9);
+tailor('muffler',10,[
+  [-.167,.035,-.009,.01],[-.16,.047,-.019,.015],
+  [-.121,.044,-.014,.018],[-.067,.045,-.019,.015],
+  [.009,.047,-.009,.014],[.093,.042,-.021,.019],
+  [.151,.053,-.005,.033],[.158,.025,.01,.023]
+],.55,(p,c,s,j)=>{
+  p[0]+=.009*sin(j+.5);
+  p[1]+=.014*s;
+});
+tailor('ruck',12,[
+  [-.218,.022,-.016,.016],[-.212,.122,-.077,.085],[-.191,.151,-.094,.093],
+  [.066,.152,-.091,.082],[.154,.145,-.086,.073],[.202,.112,-.066,.048],
+  [.215,.058,-.041,.032],[.217,.006,-.006,.006]
+],.54);
+// Shoulder strap centres in a side elevation. Roll each cross section
+// around X to keep the webbing flat as it curves over the collarbone.
+const strap=[
+  [-.154,-.288],[-.102,-.31],[-.041,-.326],[.048,-.337],[.121,-.323],
+  [.178,-.298],[.208,-.265],[.224,-.228],[.23,-.188],[.229,-.153],
+  [.211,-.11],[.183,-.06],[.135,-.029]
+];
+tailor('webbing',8,strap.map(([y])=>[y,.026,-.011,.011]),.51,(p,c,s,j)=>{
+  const [a,b]=strap[Math.max(0,j-1)], [d,e]=strap[Math.min(j+1,strap.length-1)];
+  const length=Math.hypot(d-a,e-b);
+  p[1]-=p[2]*(e-b)/length;
+  p[2]=strap[j][1]+p[2]*(d-a)/length
+});
+tailor('palm',8,[
+  [-.086,.012,-.019,.016],[-.072,.023,-.037,.039],[-.048,.03,-.042,.035],
+  [-.022,.029,-.037,.031],[.003,.022,-.029,.024],[.024,.012,-.018,.017]
+],.77);
+// A relaxed fingertip tends to curl into the palm. Turning the whole mesh
+// half a turn around Y mirrors the direction of this bend for the other hand.
+tailor('digit',6,[
+  [-.078,.004,-.004,.004],[-.075,.008,-.008,.008],[-.055,.009,-.009,.009],
+  [-.032,.01,-.009,.009],[-.006,.011,-.01,.01],[.006,.006,-.007,.007]
+],1,(p,c,s,j)=>{p[0]-=[.022,.021,.01,.003,0,0][j]});
+// Scalloped canopy. The rim and the narrow binding follow the
+// same ten ribs, regardless of the angle the handle takes at full pelt.
+const canopy=[
+  [-.137,.592,-.592,.592],[-.126,.587,-.587,.587],[-.042,.519,-.519,.519],
+  [.038,.415,-.415,.415],[.092,.289,-.289,.289],[.124,.15,-.15,.15],
+  [.133,.003,-.003,.003]
+];
+function scallop(p,c,s,j){
+  const rib=Math.pow(Math.max(0,(1+cos(10*Math.atan2(s,c)))*.5),3);
+  const tension=rib*[1,.94,.6,.4,.22,.08,0][j];
+  p[0]*=1+.034*tension;p[2]*=1+.034*tension;p[1]-=.043*tension
+}
+tailor('canopy',40,canopy,1,scallop);
+tailor('braid',40,canopy.slice(0,2),1,scallop);
+function hand(k,grip,gesture,hero,glove,mat){
+  const {ball:E}=G;
+  G.palm(0,0,0,hero?1.14:1,1,hero?1.13:1,glove,mat);
+  E(-.021*k,-.039,-.03,.031,.063,.03,glove,mat,0,.33,-k*.317);
+  G.digit(-.029*k,-.048,-.04,.98,.53,1.03,glove,mat,k<0?pi:0,.084,.672);
+  const curl=grip?.851:.036+.169*gesture;
+  for(let j=0;j<4;j++){
+    const f=j-1.5,spread=.016+gesture*.133;
+    G.digit(0,-.068+.005*f*f,f*.018,hero?1.139:1,
+      [1,1.048,.935,.756][j],hero?1.102:1.011,glove,mat,k<0?pi:0,-k*f*spread,
+      -(curl+.079*j));
+  }
+}
+function tintCloth(hex,scale) {
+  return ((Math.min(255,(hex>>16)*scale)|0)<<16) |
+         ((Math.min(255,((hex>>8)&255)*scale)|0)<<8) |
+          (Math.min(255,(hex&255)*scale)|0)
+}
+function portraitHead(p,n,hero,coat,accent,skin,locks,cap,hood,lod,now,gaze,gesture) {
+  const {box:B,cyl:C,push,pop}=G;
+  const immy=p.role==='Immy',ruth=p.role==='Ruth',dev=p.role==='Dev',mal=p.role==='Mal';
+  const curly=dev||(!cap&&!hood&&!immy&&!ruth&&n%8===0);
+  const long=ruth||(!hero&&!p.role&&!cap&&!hood&&!curly&&n%4===2);
+  const beard=dev||(!hero&&!p.role&&!long&&n%7===5);
+  const width=immy?.989:dev?1.076:.958+.027*(n%5);
+  const lift=hero||ruth?1.028:1;
+  const close=!!p.role||hero,E=close?G.ball:G.purl;
+  if(lod){
+    E(0,0,0,.199,.255,.237,skin,'skin');
+    E(0,.052,.03,.228,.214,.242,hood?coat:locks,fleece);
+    if(cap)E(0,.104,.019,.237,.148,.267,accent,fleece);
+    if(long)E(0,-.034,.103,.234,.326,.134,locks,fleece);
+    return
+  }
+  const rim=tintCloth(locks,.63),warm=tintCloth(skin,.77);
+  G.face(0,0,0,width,lift,1,skin,'skin');
+  // Ears, lids, irises and eyebrows are skinned to the same head transform.
+  const blink=(now*1.13+n*.07)%4.91;
+  const open=p.role?1:clamp((abs(blink-3.28)-.017)*16,.14,1);
+  const smile=(immy?.91:ruth?.62:dev?-.22:.16)+gesture*.28;
+  for(const k of side){
+    E(k*.089*width,-.022,.002,.035,.063,.039,skin,'skin');
+    if(close)E(k*.095*width,-.019,-.009,.02,.033,.015,warm,'skin');
+    const a=k*.0364*width;
+    push(a,.002,-.0975,k*.348,0,k*.081);
+    E(0,0,-.003,.039,.014*open,.012,0xe8daca);
+    E(gaze,.0008,-.008,.015,.014*open,.007,n%3?0x423126:0x284641);
+    if(close){
+      E(gaze,.0004,-.011,.01,.012*open,.004,ink);
+      if(open>.51)E(gaze-.002,.0026,-.013,.003,.003,.002,paperLight,'lit');
+    }
+    E(0,.005*open,-.006,.039,.0038,.009,rim,'plain',0,0,k*.009);
+    E(.003*k,.018+gesture*.005,-.007,.045,dev?.01:.007,.014,rim,fleece,0,0,-k*(.13+.11*gesture));
+    pop()
+  }
+  if(close){
+    E(0,-.034,-.132,.02,.016,.019,skin,'skin');
+    for(const k of side)E(.01*k,-.04,-.122,.01,.007,.012,warm,'skin');
+    E(0,-.0715,-.111,.038,.009,.009,immy?0xb25d4a:tintCloth(skin,.84),'skin');
+    E(0,-.066,-.115,.03,.0045+gesture*.004,.006,0x602c24);
+  }
+  for(const k of side)E(.013*k,-.065+smile*.003,-.113,.029,.005,.007,0x71382c,'plain',k*.144,0,k*smile*.285);
+  if(beard){
+    E(0,-.099,-.078,.102,.059,.078,rim,fleece);
+    for(const k of side){
+      E(.054*k,-.077,-.044,.044,.101,.093,rim,fleece,-k*.207,-.31,-.47*k);
+      E(.02*k,-.0545,-.111,.048,.011,.011,locks,fleece,-k*.153,0,-k*.123);
+    }
+  }
+  G.fringe(0,cap?-.009:0,0,width,cap?.87:lift,cap?.91:1,locks,fleece);
+  const shine=tintCloth(locks,1.23);
+  for(const k of side)E(k*.085*width,.022,-.041,.027,.088,.059,k>0?shine:locks,fleece,.187*k,-.095,k*.18);
+  if(hood){
+    E(0,.042,.073,.292,.339,.253,coat,fleece);
+    for(const k of side)E(.115*k,.019,-.006,.062,.273,.194,coat,fleece,0,0,k*.083);
+  }else if(cap){
+    G.woolHat(0,0,0,1.05,1.04,1.014,accent,'wool');
+    C(0,.038,.005,.242,.011,.275,tintCloth(accent,.773),fleece);
+    if(hero){
+      B(-.029,.058,-.13,.042,.029,.008,cream,fleece,.25);
+      B(-.029,.059,-.136,.029,.005,.006,ink,'plain',.25);
+      E(0,.175,.036,.082,.067,.084,accent,fleece);
+      for(let k=0;k<12;k++){
+        const r=k*2.4;
+        G.purl(.036*cos(r),.177+.019*cos(r*4.15),.037+.031*sin(r),.024,.034,.027,k%4?accent:tintCloth(accent,.754),'wool')
+      }
+    }
+  }else if(curly){
+    for(let i=0;i<13;i++){
+      const a=i*2.4,r=.054+.032*sin(i*8.3);
+      E(r*sin(a),.112+r*.38*sin(i*4),r*cos(a)-.017,.079,.089,.09,i%3?locks:shine,fleece)
+    }
+  }else if(long){
+    E(0,-.06,.077,.25,.381,.158,locks,fleece);
+    for(const k of side){
+      E(.092*k,-.055,-.008,.065,.312,.12,locks,fleece,0,-.147,k*.08);
+      E(.093*k,-.044,-.061,.027,.285,.043,shine,fleece,k*.42,.114,.163*k)
+    }
+    E(-.041,.083,-.078,.142,.094,.096,locks,fleece,.26,0,.44)
+  }else{
+    E(-.033,.092,-.068,.148,.082,.095,shine,fleece,.22,0,.264);
+    if(immy||n%5===2)E(0,.088,.129,.133,.132,.128,locks,fleece)
+  }
+  if(immy){
+    for(const k of side){
+      C(k*.113,0,0,.099,.042,.099,ink,chrome,0,0,pi/2);
+      C(k*.136,0,0,.075,.014,.075,0x38a082,chrome,0,0,pi/2);
+      B(k*.111,.079,0,.018,.133,.031,ink,chrome,0,0,k*.132);
+      B(k*.079,.138,.009,.021,.086,.032,ink,chrome,0,0,k*1.035);
+      B(k*.108,.08,0,.022,.033,.034,0x38a082,fleece,0,0,k*.132);
+    }
+    E(0,.155,.011,.128,.032,.034,ink);
+  }
+  if(ruth||mal){
+    // The eye is seen through a real opening in the wire frame.
+    for(const k of side){
+      push(k*.044,0,-.123,k*.15);
+      const r=ruth?.032:.03;
+      for(let i=0;i<10;i++){
+        const a=(i+.5)*tau/10;
+        B(cos(a)*r,sin(a)*.024,0,.02,.0047,.005,0x35252c,'metal',0,0,Math.atan2(.024*cos(a),-r*sin(a)))
+      }
+      B(k*.038,.003,.062,.005,.006,.127,rim,'metal',-.064*k);
+      pop();
+    }
+    B(0,.005,-.13,.026,.004,.005,rim,'metal')
+  }
+}
+const paperLight=0xfff8e9;
+function person(p,lod=0){
+  const {push,pop,box:B,cyl:C,cone:K}=G;
+  const n=(p.seed||0)>>>0, hero=p.player, named=!!p.role;
+  const close=hero||named,E=close?G.ball:G.purl,sleeve=close?G.sleeve:G.pleat;
+  // Rooms often use small consecutive seeds. Taking just the high bits
+  // used to put almost everybody in the same hat and rucksack.
+  const mix=Math.imul(n+29,0x9e3779b1)>>>0,style=(mix^(mix>>>15))>>>0;
+  const headgear=(style>>>5)%5,stance=close||p.staff||p.queue||p.travel?0:(style>>>11)%4;
+  const radio=p.role==='Immy',dev=p.role==='Dev',ruth=p.role==='Ruth',mal=p.role==='Mal';
+  const coat=hero?0x205c68:radio?0x6f4651:dev?0x296058:ruth?0xa74329:mal?0x32445f:coats[(style>>>3)%coats.length];
+  const pants=hero?0x283b52:jeans[((named?n:style)>>>4)%6],trim=tintCloth(coat,.677);
+  const accent=hero?0xca4b23:radio?0xd09841:dev?0x2b3440:ruth?0x2e5858:mal?0xe8a754:coats[(style>>>24)%coats.length];
+  const cap=hero||mal||(!named&&headgear===1),hood=!close&&headgear===3;
+  const skin=hero?0xb87855:radio?0xb36c48:dev?0xa36747:tones[(named?n>>>5:style>>>10)&7];
+  const locks=hero?0x30201c:ruth?0x663326:dev||radio?0x2a1d1a:hair[(named?n>>>2:style>>>17)&7];
   const amt=clamp(abs(p.speed||0)*1.2), run=clamp((abs(p.speed||0)-1.8)/3);
-  const t=p.phase||0, s=sin(t), c=cos(t), walk=amt*s;
+  const t=p.phase||0,s=sin(t),c=cos(t),walk=amt*s,air=p.air||0;
   const idle=1-amt, now=(clock||0)+(n%113);
-  const breath=idle*sin(2.21*now), nod=.003*sin(t*.5+n)+.009*breath;
+  const breath=idle*sin(2.21*now),weight=sin(1.3*now)*idle;
+  const talk=p.social&&p.rest>0;
+  const gesture=talk&&!stance?.5+.5*sin(3.72*now)*cos(1.11*now):0;
+  const phone=stance===1&&!p.umbrella&&idle>.65&&!lod;
+  const nod=.014*breath+(talk?.049*sin(now*3.41):0);
   const glance=idle*(.052*sin(now*.91)+.27*sin(now*.44)*Math.max(0,sin(now*.71)));
-  const y=p.y??.12, h=hero?1:(.91+(n%18)*.009);
-  const x=p.x+(p.avoid||0)*(p.uz||0), z=p.z-(p.avoid||0)*(p.ux||0);
+  const y=p.y??.12,h=hero?1:(.91+(n%18)*.009);
+  const frame=hero?.988:radio?.945:dev?1.029:ruth?.92:.9+.037*(n%7);
+  const x=p.x+(p.avoid||0)*(p.uz||0),z=p.z-(p.avoid||0)*(p.ux||0);
   G.shadow(x,y+.014,z,.72,.71,p.yaw||0);
-  push(x,y+(p.air||0),z,p.yaw||0);
-  if (lod>1) {
-    for(const k of side) B(k*.1,.45*h,walk*k*.12,.149,.83*h,.18,pants,fleece,0,-k*walk*.38);
-    C(0,1.13*h,0,.52,.65*h,.36,coat,fleece);
-    E(0,1.595*h,0,.27,.33*h,.28,cap?accent:locks,fleece);
-    if(p.umbrella) K(.13,2*h,0,1.16,.3,1.16,accent,fleece);
-    pop(); return;
+  push(x,y+air,z,p.yaw||0);
+  if(lod>1){
+    for(const k of side)B(k*.1,.45*h,walk*k*.12,.149,.83*h,.18,pants,fleece,0,-k*walk*.38);
+    C(0,1.13*h,0,.52*frame,.65*h,.36,coat,fleece);
+    E(0,1.595*h,0,.244,.309*h,.269,cap?accent:locks,fleece);
+    if(p.umbrella)K(.13,2*h,0,1.16,.3,1.16,accent,fleece);
+    pop();return;
   }
-  // Two equally long bones. Solve a knee in the sagittal plane, pole towards -Z.
-  const hip=.898+.03*idle+.0035*breath+(.022+.024*run)*amt*(c*c-s*s);
-  const sway=.028*amt*c+.016*idle*sin(now*.97);
-  function limb(x,y,z,Y,Z,w,col,extra=0) {
-    const H=Y-y,D=Z-z;
-    C(x,h*(Y+y)/2,h*(Z+z)/2,w,h*sqrt(H*H+D*D)+.041,w+extra,col,fleece,0,Math.atan2(D,H));
+  // The pelvis rises as a foot takes weight, then falls between strides.
+  // Give the planted half-cycle a flatter speed than the returning shoe.
+  const hip=.894+.031*idle+.0035*breath+(.021+.023*run)*amt*cos(2*t);
+  const sway=.021*amt*c+.025*weight;
+  function limb(x,y,z,Y,Z,w,col,depth=1) {
+    const H=Y-y,D=Z-z,len=h*sqrt(H*H+D*D),pitch=Math.atan2(D,H);
+    if(lod)C(x,h*(Y+y)/2,h*(Z+z)/2,w,len+.042,w*depth,col,fleece,0,pitch);
+    else sleeve(x,h*(Y+y)/2,h*(Z+z)/2,w/.14,(len+.088)/.336,depth*w/.14,col,fleece,0,pitch)
   }
-  for(const k of side) {
-    const x=k*.098, q=-k*c, lift=Math.max(0,q)*amt+(p.air||0)*(k>0?.62:.31), ankle=.099+(.12+.23*run)*lift;
-    const back=k*walk*(.302+.113*run)+lift*run*.19;
-    const reach=hip-ankle, span=sqrt(reach*reach+back*back);
-    const bend=sqrt(Math.max(.001,.422*.422-.25*span*span))/span;
-    const knee=(hip+ankle)/2-back*bend, kneeZ=back*.5-reach*bend;
-    limb(x,hip,0,knee,kneeZ,.181,pants,.011);
-    if(!lod) {
-      E(x,knee*h,kneeZ*h,.172,.157,.167,pants,fleece);
-      limb(x,ankle,back,ankle+(knee-ankle)*.074,back+(kneeZ-back)*.074,.148,0x333947);
+  for(const k of side){
+    const leg=k*.097*frame, q=-k*c,lift=Math.max(0,q)*amt+air*(k>0?.71:.38);
+    const ankle=.091+(.109+.207*run)*lift;
+    const back=k*(q<0?Math.asin(s)*.63:s)*amt*(.307+.138*run)+lift*run*.209+k*idle*.049;
+    const reach=hip-ankle,span=sqrt(reach*reach+back*back);
+    const bend=sqrt(Math.max(.0001,.422*.422-.25*span*span))/span;
+    const knee=(hip+ankle)/2-back*bend,kneeZ=back*.5-reach*bend;
+    limb(leg,ankle,back,knee,kneeZ,.14,pants,1.04);
+    limb(leg,knee,kneeZ,hip,0,.172*frame,pants,1.095);
+    if(!lod){
+      E(leg,knee*h,kneeZ*h,.15,.144,.153,pants,fleece);
+      C(leg,(ankle+.063)*h,(back+(kneeZ-back)*.166)*h,.124,.044,.133,tintCloth(pants,1.32),fleece,0,Math.atan2(kneeZ-back,knee-ankle))
     }
-    limb(x,knee,kneeZ,ankle,back,.141,pants,.008);
-    const footPitch=-lift*(.4+.65*run)-.13*k*walk;
-    push(x,(ankle-.03)*h,back*h,0,footPitch);
-    B(0,0,-.045,.144,.113,.269,boots,fleece);
-    if(!lod) {
-      B(0,-.047,-.05,.15,.031,.28,hero||n%3?cream:boots,fleece);
-      B(0,.037,-.069,.109,.036,.087,hero?0x455065:boots,fleece,0,.23);
+    const footPitch=-lift*(.35+.59*run)-.087*k*walk;
+    push(leg,(ankle-.033)*h,back*h,.076*k,footPitch);
+    if(lod)B(0,0,-.045,.133,.1,.26,boots,fleece);
+    else{
+      G.trainer(0,.01,0,1,1,1,boots,fleece);
+      G.trainer(0,-.043,0,1.037,.263,1.034,hero||n%3?cream:boots,fleece);
+      if(close){
+        for(let i=0;i<3;i++)B(0,.036+i*.011,-.127+i*.02,.071,.009,.009,hero?0x9aa59f:0x544745,fleece,0,.34);
+        B(k*.059,.002,-.048,.012,.018,.083,hero?cream:0x785d4b,fleece,0,.32)
+      }
     }
-    pop();
+    pop()
   }
-  // Pelvis, jacket, hood, head and bag inherit a single breathing and lean transform.
-  push(sway,hip*h,0,-.14*walk,-.075-.185*run+nod,.035*walk);
-  C(0,.026*h,0,.377,.172*h,.259,pants,fleece);
-  C(0,.30*h,0,.444,.545*h,.302,coat,fleece);
-  E(0,.496*h,0,.508,.202*h,.299,coat,fleece);
-  C(0,.074*h,0,.474,.114,.319,coat,fleece);
-  if (!lod) {
-    B(0,.299*h,-.152,.013,.5*h,.012,hero?0xa8beb5:boots,chrome);
-    for(const k of side) B(.126*k,.187*h,-.125,.096,.025,.021,ink,fleece,0,0,k*.54);
-    E(0,.498*h,.132,.443,.206*h,.201,coat,fleece,0,-.31);
-    C(0,.57*h,0,.319,.109,.265,hero?0x26394a:accent,fleece);
+  const pitch=-.028-.061*amt-.171*run+nod*.3;
+  const slant=named?(radio?.134:dev?-.107:ruth?.159:-.144):hero?0:.107*(stance-1.5)*idle;
+  push(sway,hip*h,0,-.139*walk+slant,pitch,.041*walk+.03*weight-.03*gesture);
+  C(0,.019*h,0,.371*frame,.155*h,.252,pants,fleece);
+  const long=ruth||radio||(!close&&(style>>>14)%6===0);
+  const base=long?.206:.268,length=long?1.222:1;
+  if(lod)C(0,base*h,0,.427*frame,.552*h*length,.277,coat,fleece);
+  else{
+    G.outerwear(0,base*h,0,frame,length*h,1,coat,fleece);
+    for(const k of side){
+      E(.186*k*frame,.442*h,0,.187,.163*h,.186,coat,fleece,0,0,-k*.47);
+      B(.123*k*frame,.129*h,-.129,.026,.146,.019,trim,fleece,k*.451,.05,k*.46);
+      B(.142*k*frame,.072*h,-.117,.021,.023,.017,hero?cream:ink,chrome,k*.451);
+    }
+    B(0,base*h,-.144,.011,.484*h*length,.012,trim,chrome);
+    B(0,.434*h,-.154,.018,.047,.01,hero?cream:0xd2b886,chrome);
+    if(hero||dev){
+      for(let j=0;j<4;j++)C(0,(.117+.087*j)*h,0,(.406+.018*abs(j-1))*frame,.007,.282,trim,fleece)
+    }
+    if(long){
+      for(const k of side){
+        E(k*.039,.397*h,-.143,.043,.219,.022,accent,'wool',0,.105,.287*k);
+        for(let j=0;j<3;j++)C(k*.034,(.05+.093*j)*h,-.144,.016,.053,.016,0xd89c54,'wood',0,0,pi/2)
+      }
+    }
+    E(0,.486*h,.115,.42*frame,.177*h,.217,trim,fleece,0,-.41)
+  }
+  C(0,.564*h,0,.136,.176*h,.133,skin,'skin');
+  E(0,.521*h,-.011,.351*frame,.128,.303,accent,'wool');
+  if(!lod){
+    E(.035,.487*h,-.034,.293*frame,.1,.271,tintCloth(accent,.88),'wool',0,-.035,.187);
+    if(long){
+      push(.079,.319*h,-.159,.225,.119,-.111);
+      G.muffler(0,0,0,1,1,1,accent,'wool');
+      if(close)for(let i=-3;i<=3;i++)C(.011*i,-.166+i*.005,0,.008,.036+.007*sin(i*3.28),.008,accent,'wool',0,.071,.112*sin(i));
+      pop()
+    }
   }
   const umbrella=p.umbrella;
-  const radio=p.role==='Immy',dev=p.role==='Dev';
-  const coffee=!hero&&!radio&&!dev&&n%7===0&&!umbrella;
-  const talk=p.social&&p.rest>0;
-  for(const k of side) {
-    const x=(.247+.023*amt)*k, held=(radio||dev||umbrella||coffee)&&k===1;
-    const gesture=talk&&k<0?.5+.5*sin(3.72*now)*cos(1.11*now):0;
-    const swing=(.132+.119*run)*walk*k+.011*breath;
-    const elbowY=.247+run*.057, elbowZ=held?-.02:.064-swing-.05*gesture-(p.air||0)*.33;
-    const wristY=held?.343:.019+.068*abs(walk)+run*.17+.28*gesture;
-    const wristZ=held?-.234:elbowZ-.125-.098*run-swing*.4-.117*gesture;
-    limb(x,.49,0,elbowY,elbowZ,.147,coat);
-    limb(x,elbowY,elbowZ,wristY,wristZ,.124,coat);
-    if(!lod) E(x,(wristY-.035)*h,wristZ*h,.104,.132,.097,hero?boots:skin,fleece);
-    if(!lod) E(x,elbowY*h,elbowZ*h,.14,.148,.14,coat,fleece);
-    if(!lod&&k>0&&radio){
+  const coffee=!close&&n%7===0&&!umbrella&&!phone;
+  for(const k of side){
+    const x=(.219*frame+.011+.027*amt)*k,held=(radio||dev||umbrella||coffee||phone)&&k===1;
+    const wave=k<0?(stance===2?.59*idle:gesture):0;
+    const swing=(.128+.121*run)*walk*k+.009*breath;
+    const elbowY=.194+run*.06+.081*abs(walk),elbowZ=held?-.016:.06-swing-.065*wave-air*.18;
+    const wristY=held?.318:-.018+.106*abs(walk)+run*.187+.276*wave+air*.125;
+    const wristZ=held?-.232:elbowZ-.109-.101*run-swing*.4-.118*wave;
+    limb(x,elbowY,elbowZ,.446,0,.147*frame,coat,1.056);
+    limb(x,wristY,wristZ,elbowY,elbowZ,.129*frame,coat,1.053);
+    if(lod)continue;
+    E(x,elbowY*h,elbowZ*h,.13,.131,.139,coat,fleece);
+    const glove=hero?boots:skin,mat=hero?fleece:'skin';
+    push(x,wristY*h,wristZ*h,-k*(.093+.47*wave),held?1.33:Math.atan2(elbowZ-wristZ,elbowY-wristY)*.73,-k*.118);
+    C(0,.026,0,.108*frame,.048,.115,trim,'wool');
+    if(close)hand(k,held,wave,hero,glove,mat);
+    else{
+      E(0,-.035,0,.075,.13,.085,glove,mat);
+      E(-.025*k,-.032,-.038,.039,.078,.037,glove,mat,0,.203,-k*.31)
+    }
+    pop();
+    if(k>0&&radio){
       push(x,.34*h,-.242*h,0,-.27);
       C(0,.21,0,.026,.68,.026,0x576466,chrome);
       C(0,-.078,0,.029,.049,.029,0x2ba77f);
@@ -99,108 +418,98 @@ function person(p,lod=0) {
       B(0,.091,-.029,.127,.173,.059,ink,chrome);
       B(0,.118,-.062,.082,.049,.004,0x6faf99,'lamp');
       E(.04,.057,-.064,.017,.017,.007,0xff3a19,'lit');
-      pop();
+      for(let j=-1;j<=1;j++)C(j*.03,.082,-.063,.014,.008,.014,cream,chrome,0,pi/2);
+      pop()
     }
-    if(!lod&&k>0&&dev){
-      B(x,.297*h,-.308*h,.19,.275,.139,0xb89563,'cloth',0,.14);
-      B(x,.403*h,-.287*h,.207,.052,.16,0xddb87c,'cloth',0,.18,.19);
+    if(k>0&&dev){
+      B(x,.232*h,-.331*h,.207,.258,.132,0xb89563,'cloth',0,.102);
+      B(x,.341*h,-.346*h,.211,.05,.143,0xddb87c,'cloth',0,.18,.095);
+      B(x,.22*h,-.404*h,.103,.074,.011,0xc5513e)
     }
-    if(!lod&&coffee&&k>0){
-      C(x,.349*h,-.272*h,.084,.127,.084,cream);
-      C(x,.345*h,-.272*h,.089,.068,.089,0x9c6546);
-      C(x,.421*h,-.272*h,.095,.02,.095,ink);
+    if(k>0&&coffee){
+      C(x,.349*h,-.306*h,.084,.127,.084,cream);
+      C(x,.345*h,-.306*h,.089,.068,.089,0x9c6546);
+      C(x,.421*h,-.306*h,.095,.02,.095,ink)
+    }
+    if(k>0&&phone){
+      B(x,.373*h,-.285*h,.079,.142,.013,ink,chrome,.263,-.56);
+      B(x-.003,.376*h,-.277*h,.066,.116,.014,0x90a7ab,'lamp',.263,-.56);
     }
   }
-  if (hero || n%3) {
-    const bag=hero?0xc58a32:coats[(n>>10)%coats.length];
-    push(0,.299*h+amt*.014*cos(2*t),.202,.058*walk,.029*walk,-.056*walk);
-    B(0,0,0,.316,.402*h,.172,bag,fleece);
-    if(hero){
-      B(0,.058,.081,.301,.023,.03,0x734628,fleece);
-      E(0,-.191,0,.321,.094,.183,0x553e30,fleece);
-      for(const k of side) {
-        C(k*.15,-.062,.011,.073,.251,.129,0xb27b31,fleece);
-        B(k*.148,.025,.05,.049,.023,.072,0x734628,fleece);
-        B(k*.169,-.094,.055,.039,.019,.049,0x805131,fleece);
-      }
-      C(.17,.056,.016,.059,.086,.059,0x93a9a0,chrome);
-      C(.17,.108,.016,.034,.027,.034,ink);
-    }
-    E(0,.188*h,0,.321,.127,.193,bag,fleece);
-    if(!lod) {
-      B(0,-.185*h,.014,.329,.094,.184,0x553e30,fleece);
-      B(0,-.062*h,.105,.253,.157,.066,bag,fleece);
-      B(0,-.02*h,.142,.236,.012,.009,boots,fleece);
-      B(.079,.004*h,.15,.016,.053,.008,0xa7a99c,chrome);
-      B(0,.146*h,.091,.093,.075,.012,0x734628,fleece,0,0,.785);
-      for(const k of side) {
-        B(k*.127,.082,-.322,.056,.32,.04,boots,fleece,0,.146,k*-.2);
-        B(k*.141,.225,-.204,.061,.043,.286,boots,fleece,0,.2);
-        B(k*.088,.112,.097,.019,.087,.009,cream,fleece);
+  if(hero||!named&&n%3&&!p.staff){
+    const bag=hero?0xc58a32:coats[(style>>>15)%coats.length];
+    const satchel=!hero&&(style>>>8)%3===0;
+    if(satchel){
+      B(-.018,.266*h,.137,.042,.512*h,.026,boots,fleece,0,-.117,.64);
+      if(!lod){
+        B(-.028,.306*h,-.148,.04,.472*h,.026,boots,fleece,0,.061,.577);
+        B(-.148,.5*h,.002,.043,.038,.25,boots,fleece);
       }
     }
-    pop();
-  }
-  push(0,.691*h,-.017,.13*walk+.061*sin(.5*t+n)+glance,
-       .066+.133*run+nod+(talk?.049*sin(now*3.41):0),-.022*walk);
-  E(0,0,0,.247,.294,.248,skin);
-  E(0,.054,.028,.264,.232,.249,hood?coat:locks,fleece);
-  if (!lod) {
-    E(0,-.053,-.036,.194,.184,.178,skin);
-    E(0,-.032,-.121,.043,.048,.038,skin);
-    B(0,-.08,-.12,.058,.009,.009,0x914e42);
-    for(const k of side) {
-      E(.114*k,-.021,0,.041,.069,.049,skin);
-      E(.049*k,.007,-.115,.02,.018,.011,ink);
-      B(.049*k,.031,-.117,.046,.009,.011,locks,fleece,0,0,k*-.098);
+    push(satchel?.128:0,(satchel?.013:.299)*h+amt*.014*cos(2*t),.198,
+      .058*walk+(satchel?.307:0),.029*walk,-.056*walk);
+    if(lod)B(0,0,0,.304,(satchel?.244:.403)*h,.161,bag,fleece);
+    else if(satchel){
+      G.ruck(0,0,0,1.15,.56,.821,bag,fleece);
+      G.ruck(0,.055,.05,1.151,.352,.47,tintCloth(bag,.83),fleece);
+      B(0,-.002,.096,.048,.096,.018,0x513631,fleece);
+      B(0,.009,.108,.063,.027,.012,aluminiumCoat,chrome)
     }
-    if(hood) E(0,.028,.069,.321,.37,.275,coat,fleece);
-    if(!hood&&!cap&&n%5===2) E(0,.044,.153,.175,.178,.181,locks,fleece);
-  }
-  if(!lod&&radio){
-    for(const k of side){
-      C(k*.136,0,0,.107,.047,.107,ink,chrome,0,0,pi/2);
-      C(k*.159,0,0,.079,.018,.079,0x38a082,chrome,0,0,pi/2);
-      B(k*.138,.072,0,.025,.132,.036,ink,chrome,0,0,.116*k);
-    }
-    E(0,.127,0,.282,.093,.071,ink);
-    E(0,.085,.151,.152,.138,.146,locks,fleece);
-  }
-  if(!lod&&p.role==='Ruth') {
-    for(const k of side){
-      B(k*.057,0,-.131,.095,.058,.015,0x463635);
-      B(k*.057,0,-.14,.084,.043,.013,0x627985,'glass');
-    }
-    B(0,.008,-.123,.058,.008,.008,ink);
-  }
-  if(cap) {
-    E(0,.108,.016,.302,.22,.301,accent,fleece);
-    C(0,.083,.015,.315,.069,.307,accent,fleece);
-    if(hero&&!lod){
-      B(-.017,.079,-.14,.049,.038,.006,cream,fleece);
-      C(0,.057,.015,.317,.011,.309,0x933526,fleece);
-    }
-  }
-  pop(); pop();
-  if(umbrella) {
-    // Pivot at the wrist so the canopy follows the upper body in the rain.
-    push(sway,hip*h,0,-.14*walk,-.075-.185*run+nod,.035*walk);
-    push(.247+.023*amt,.31*h,-.234*h,0,.024+.167*run,-.048*walk-.045);
-    C(0,.324,0,.018,.913,.018,ink,chrome);
-    K(0,.772,0,1.175,.291,1.175,hero?0x364254:accent,fleece);
-    C(0,.915,0,.031,.104,.031,boots,fleece);
-    if(!lod){
-      C(0,-.014,0,.038,.167,.038,boots,fleece);
-      for(let i=0;i<10;i++) {
-        push(0,.627,0,i*tau/10);
-        B(.287,.14,0,.648,.012,.013,0x524f55,chrome,0,0,-.461);
-        pop();
+    else{
+      G.ruck(0,0,0,1,h,1,bag,fleece);
+      G.ruck(0,-.18*h,.013,1.012,.179*h,1.053,0x553e30,fleece);
+      G.ruck(0,-.056*h,.098,.867,.366*h,.353,bag,fleece);
+      B(0,-.023*h,.13,.221,.011,.009,boots,fleece);
+      B(.079,-.044*h,.14,.016,.052,.011,aluminiumCoat,chrome);
+      B(0,.093*h,.086,.082,.082,.012,0x734628,fleece,0,0,.785);
+      for(const k of side){
+        if(hero)G.webbing(k*.127,0,0,1,1,1,boots,fleece,0,0,-.035*k);
+        else B(k*.131,.058,-.323,.049,.351,.044,boots,fleece,.34*k,.072,k*-.116);
+        B(k*.127,.036,-.349,.043,.025,.014,aluminiumCoat,chrome,.34*k);
+        B(k*.09,.095,.089,.014,.083,.011,cream,fleece);
+      }
+      if(hero){
+        B(0,.016,.092,.288,.019,.022,0x734628,fleece);
+        E(0,.213,.012,.113,.069,.039,boots,fleece);
+        E(0,.214,.021,.078,.043,.035,bag,fleece);
+        B(.103,-.079,.143,.014,.041,.007,boots,fleece,0,-.126,.24+.29*walk);
+        C(.107,-.103,.146,.034,.008,.035,aluminiumCoat,chrome,0,pi/2);
+        for(const k of side){
+          C(k*.15,-.064,.009,.07,.181,.119,0xb27b31,fleece);
+          B(k*.148,.022,.05,.049,.024,.067,0x734628,fleece);
+        }
+        C(.161,.048,.019,.061,.089,.061,0x8cafaf,chrome);
+        C(.161,.105,.019,.038,.026,.038,ink)
       }
     }
-    pop();pop();
+    pop()
   }
+  push(0,.668*h,-.027,.122*walk+.054*sin(.5*t+n)+(named?.25:1)*glance-slant,
+    .036+.23*run+nod-(phone?.372:0),-.022*walk-.035*weight+.071*gesture);
+  portraitHead(p,n,hero,coat,accent,skin,locks,cap,hood,lod,now,glance*.016,gesture);
   pop();
+  if(umbrella){
+    push(.219*frame+.011+.027*amt,.31*h,-.292*h,0,.212+.162*run,-.047*walk+.141);
+    C(0,.409,0,.016,1.106,.016,ink,chrome);
+    if(lod)K(0,.827,0,1.175,.291,1.175,hero?0x364254:accent,fleece);
+    else G.canopy(0,.824,0,1,1,1,hero?0x283e51:accent,fleece);
+    C(0,.953,0,.029,.089,.029,boots,fleece);
+    if(!lod){
+      G.braid(0,.824,0,1.007,1.002,1.007,hero?0xbd8050:trim,fleece);
+      C(0,-.014,0,.038,.167,.038,boots,fleece);
+      C(0,.641,0,.031,.091,.031,aluminiumCoat,chrome);
+      if(close)for(let i=0;i<10;i++){
+        push(0,.668,0,i*tau/10-pi*.5);
+        B(.15,.131,0,.35,.008,.008,aluminiumCoat,chrome,0,0,.543);
+        G.purl(.612,-.021,0,.026,.031,.025,ink,chrome);
+        pop()
+      }
+    }
+    pop()
+  }
+  pop();pop();
 }
+const aluminiumCoat=0xa7a99c;
 const sizes={pixo:[1.60,3.565,1.47],hatch:[1.76,4.04,1.46],estate:[1.83,4.66,1.54],van:[2,5.36,2.33],taxi:[1.88,4.58,1.57],bus:[2.52,10.7,4.22]};
 const size=type=>sizes[type]||sizes.hatch;
 const bodies=[0x333a43,0xa72c2b,0xf0eae0,0x385878,0x949b9c,0x324544,0x29262f,0x457090,0xb9b6aa,0x872e42,0x56576b,0x2b3643,0xc5b694,0x969da5];
@@ -210,45 +519,79 @@ const tyre=0x17191b,hub=0xa5a7a5,rim=0x53575c,glass=0x293944;
 // from the number plate to the boot. Sills, shoulders and roof gutters turn
 // the corners independently. Shape changes are measured in local metres.
 const shells={};
-function coachwork(type){
-  const [w,l,h]=size(type), W=w/2,L=l/2;
-  const pixo=type==='pixo',estate=type==='estate',taxi=type==='taxi';
-  const start=-L+(pixo?.81:1.07),end=L-(taxi?.644:.118);
-  const F=start+(pixo?.705:.72),R=end-(taxi?.54:estate?.184:.317);
-  const pillar=F+(R-F)*(taxi?.45:.39),width=W-.082;
-  const sill=pixo?.814:.839, rise=pixo?.151:.096;
-  const belt=z=>sill+clamp((z-start)/(end-start))*rise;
-  const roofY=z=>h-.051-.041*((z-(F+R)/2)/((R-F)/2))**2;
-  const roofX=z=>width-.105-.035*((z-(F+R)/2)/((R-F)/2))**2;
-  const paint=[],windows=[],trim=[],front=[],back=[];
-  const sub=(a,b)=>a.map((x,i)=>x-b[i]);
-  function strip(list,rows){
-    const normals=rows.map((row,i)=>row.map((_,j)=>{
-      const [a,b,c]=sub(row[Math.min(row.length-1,j+1)],row[Math.max(0,j-1)]);
-      const [x,y,z]=sub(rows[Math.min(rows.length-1,i+1)][j],rows[Math.max(0,i-1)][j]);
-      const n=[b*z-c*y,c*x-a*z,a*y-b*x],len=Math.hypot(...n);
-      return n.map(q=>q/(len||1))
-    }));
-    const vert=(i,j)=>list.push(...rows[i][j],...normals[i][j]);
-    for(let i=1;i<rows.length;i++)for(let j=1;j<rows[i].length;j++){
-      vert(i-1,j-1);vert(i-1,j);vert(i,j);
-      vert(i-1,j-1);vert(i,j);vert(i,j-1)
+const sub=(a,b)=>a.map((x,i)=>x-b[i]);
+function strip(list,rows){
+  const normals=rows.map((row,i)=>row.map((_,j)=>{
+    const [a,b,c]=sub(row[Math.min(row.length-1,j+1)],row[Math.max(0,j-1)]);
+    const [x,y,z]=sub(rows[Math.min(rows.length-1,i+1)][j],rows[Math.max(0,i-1)][j]);
+    const n=[b*z-c*y,c*x-a*z,a*y-b*x],len=Math.hypot(...n);
+    return n.map(q=>q/(len||1))
+  }));
+  const vert=(i,j)=>list.push(...rows[i][j],...normals[i][j]);
+  for(let i=1;i<rows.length;i++)for(let j=1;j<rows[i].length;j++){
+    vert(i-1,j-1);vert(i-1,j);vert(i,j);
+    vert(i-1,j-1);vert(i,j);vert(i,j-1)
+  }
+}
+const intervals=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
+// The turned profile carries a rolled shoulder and a bead. Model the
+// hubcap separately so the offside rear Pixo wheel can keep losing one.
+function wheelTooling(){
+  const rubber=[],steel=[],split=[],solid=[];
+  function turn(mesh,profile,n=20){
+    strip(mesh,profile.map(([x,r])=>intervals(n,t=>[x,cos(t*tau)*r,sin(t*tau)*r])))
+  }
+  turn(rubber,[[-.109,.75],[-.069,1],[.069,1],[.093,.968],
+    [.115,.847],[.116,.602],[.098,.594]]);
+  turn(steel,[[.098,.63],[.12,.627],[.099,.581],
+    [.088,.491],[.111,.284],[.117,.169],[.125,.114],[.127,0]],16);
+  // Fractional radius in y and z. Axial positions in metres.
+  for(const mesh of [split,solid]){
+    turn(mesh,[[.11,.648],[.131,.635],[.13,.585],[.113,.561]]);
+    turn(mesh,[[.113,.217],[.139,.176],[.146,0]],12);
+    const count=mesh===split?6:5;
+    for(let j=0;j<count;j++){
+      const at=(r,angle,x)=>[x,r*cos(angle),r*sin(angle)];
+      const centre=tau*j/count;
+      for(const k of mesh===split?side:[0]){
+        const beam=(r,a,w,x)=>[at(r,a-w,x-.016),at(r,a-w*.85,x),at(r,a+w*.85,x),at(r,a+w,x-.016)];
+        strip(mesh,[beam(.17,centre,.39,.137),beam(.325,centre+k*.073,.14,.139),
+          beam(.59,centre+k*.24,k?.055:.121,.129)]);
+      }
     }
   }
-  const intervals=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
+  for(const [name,mesh] of Object.entries({rubber,steel,split,solid}))G.define('road_'+name,mesh)
+}
+wheelTooling();
+function coachwork(type,style=type){
+  const [w,l,h]=size(type), W=w/2,L=l/2;
+  const pixo=type==='pixo',estate=type==='estate',taxi=type==='taxi',compact=style==='mini';
+  const start=-L+(pixo?.81:estate?1.246:compact?.906:1.11),end=L-(taxi?.644:.118);
+  const F=start+(pixo?.695:compact?.678:estate?.746:.824);
+  const R=end-(taxi?.54:estate?.184:compact?.302:pixo?.317:.435);
+  const pillar=F+(R-F)*(taxi?.45:estate?.37:.409),width=W-.082;
+  const sill=pixo?.814:compact?.799:estate?.865:.848, rise=pixo?.151:compact?.186:estate?.065:.127;
+  const belt=z=>sill+clamp((z-start)/(end-start))*rise;
+  const bow=z=>(z-(F+R)/2)/((R-F)/2);
+  const roofY=z=>h-.051-(compact?.087:estate?.029:.056)*bow(z)**2;
+  const roofX=z=>width-(estate?.09:.124)-.039*bow(z)**2;
+  const paint=[],windows=[],trim=[],front=[],back=[],alloy=[],seams=[],wipers=[];
+
+  // A broad saloon nose, a short rounded city-car nose, a flat estate.
+  const snub=pixo||compact, top=pixo?.591:compact?.576:estate?.665:.618;
   const station=[
-    [-L,.59,.51],[-L+.018,.72,.556],[-L+.096,.864,.657],[-L+.212,.944,.702],
-    [-L+.342,.981,.735],[start-.17,1,.775],[start,1,sill],
+    [-L,.602,top],[-L+.018,.72,top+.039],[-L+.092,.864,top+.066],
+    [-L+.193,.944,top+.099],[-L+.342,.981,snub?.732:estate?.79:.751],
+    [start-.17,1,sill-.039],[start,1,sill],
     [start+.38,.994],[pillar,.99],[pillar+.449,.991],[end-.42,1],[end,1]
   ];
   if(taxi)station.push([L-.264,.985]);
   station.push([L-.09,.947,belt(end)-.046],[L-.024,.827,belt(end)-.086],[L,.68,belt(end)-.116]);
   station.sort((a,b)=>a[0]-b[0]);
   const sections=station.map(([z,u,y=belt(z)])=>{
-    const half=W*u;
-    const drop=(1-u)*.21;
-    return [[half*.92,.201+drop,z],[half*.97,.236+drop,z],[half*.984,.331,z],
-      [half*.994,.512,z],[half,y-.115,z],[half-.023,y-.048,z],[half-.079*u,y,z]]
+    const half=W*u,drop=(1-u)*.21;
+    return [[half*.913,.183+drop,z],[half*.973,.221+drop,z],[half*.988,.32,z],
+      [half*.99,.442,z],[half*.991,y-.137,z],[half,y-.099,z],[half-.024,y-.046,z],[half-.082*u,y,z]]
   });
   for(const k of side)strip(paint,sections.map(row=>row.map(([x,y,z])=>[k*x,y,z])));
   for(const row of [sections[0],sections.at(-1)])strip(paint,row.map(([x,y,z],j)=>
@@ -259,52 +602,175 @@ function coachwork(type){
       return intervals(8,t=>[x*(t*2-1),y+.035*4*t*(1-t),z])
     }))
   }
-  // Swept glass, with matching boundaries for the roof and A/D pillars.
+  // Curve the windscreen cross-section and move the posts onto its
+  // surface. The glass shader reads these points in vehicle metres.
   function corner(k,t,bottom,top){
-    let x=width+(roofX(top)-width)*t+.018*sin(pi*t);
+    const x=width+(roofX(top)-width)*t+.025*sin(pi*t);
     return [k*x,belt(bottom)+(roofY(top)-belt(bottom))*t,bottom+(top-bottom)*t]
   }
   for(const [base,cap] of [[start,F],[end,R]]){
-    strip(windows,intervals(5,t=>{
-      const [x,y,z]=corner(1,t,base,cap);
-      return intervals(8,v=>[x*(2*v-1),y+(.035+.022*t)*4*v*(1-v),z])
+    const at=(t,u,inset=0)=>{
+      const [x,y,z]=corner(1,t,base,cap),crown=1-u*u;
+      return [x*u,y+(.035+.021*t)*crown+inset,z+Math.sign(base)*.052*crown*sin(pi*t)]
+    };
+    const row=(t,a,b,n)=>intervals(n,u=>at(t,a+u*(b-a)));
+    const extent=t=>.946-.061*(t**9+(1-t)**10);
+    const steps=[0,.066,.16,.34,.55,.77,.9,.95,1];
+    strip(windows,steps.map(t=>row(t,-extent(t),extent(t),12)));
+    for(const k of side){
+      strip(trim,steps.map(t=>row(t,k*extent(t),k*.974,1)));
+      strip(paint,steps.map(t=>row(t,k*.974,k,1)));
+    }
+    for(const [t,a] of [[0,.063],[1,.958]])strip(trim,[t,a].map(q=>intervals(12,u=>at(q,(u*2-1)*extent(q),.004))));
+    if(base===start){
+      for(const k of side){
+        const left=k>0?-.064:-.84;
+        strip(wipers,intervals(9,u=>[at(.096+.018*u,left+u*.736,.011),at(.115+.018*u,left+u*.736,.011)]));
+        strip(wipers,intervals(5,u=>[at(.04+.06*u,left+.58-.202*u,.011),at(.04+.06*u,left+.615-.202*u,.011)]));
+      }
+    }
+  }
+  for(const k of side){
+    const q=end-(taxi?.146:estate?.174:compact?.542:.345),p=R-(taxi?.163:estate?.176:.206);
+    const steps=[0,.052,.15,.47,.78,.91,.948,1];
+    const band=(bottom,top,bottom2,top2,to,round=0)=>strip(to,steps.map(t=>{
+      const inset=round*(.079*t**8+.041*(1-t)**8);
+      return [corner(k,t,bottom+inset,top+inset),corner(k,t,bottom2-inset,top2-inset)]
+    }));
+    band(start,F,start+.091,F+.066,paint);
+    band(start+.091,F+.066,pillar-.037,pillar-.059,windows,1);
+    band(pillar-.037,pillar-.059,pillar+.061,pillar+.034,trim,-1);
+    band(pillar+.061,pillar+.034,q,p,windows,1);
+    band(q,p,end,R,paint);
+    for(const [a,b,j] of [[start+.091,F+.066,1],[q,p,-1]]){
+      strip(trim,steps.map(t=>[corner(k,t,a,b),corner(k,t,a+j*(.018+.079*t**8+.041*(1-t)**8),b+j*(.018+.079*t**8+.041*(1-t)**8))]))
+    }
+    for(const [a,b] of [[0,.038],[.953,1]]){
+      strip(trim,[a,b].map(t=>intervals(6,u=>{
+        const v=corner(k,t,start+.081+(q-start-.081)*u,F+.053+(p-F-.053)*u);
+        v[0]+=k*.006;return v
+      })))
+    }
+    // Dark undercut beneath the rocker. Creases on the door skins.
+    strip(trim,[-.21*l,.21*l].map(z=>[[k*(W-.024),.217,z],[k*(W-.017),.247,z]]));
+    const axle=pixo?1.18:.303*l,r=pixo?.279:.324;
+    for(const j of side){
+      // Keep the arch on the body and leave the rubber on the suspension.
+      const project=(t,x,offset)=>{
+        const a=t*pi*1.09-.045*pi;
+        return [k*(W+x),r+(r+offset)*sin(a),j*axle+(r+offset)*cos(a)]
+      };
+      strip(trim,intervals(16,t=>[project(t,.003,-.051),project(t,.008,.007),project(t,.008,.039)]));
+      strip(paint,intervals(16,t=>[project(t,.01,.039),project(t,.016,.055),project(t,-.037,.092)]));
+    }
+    for(const [startZ,endZ] of [[start+.226,-axle+r+.139],[pillar,pillar-.012],[q-.123,axle-r-.154]]){
+      // Trace the same pressing stations as the panels. Interpolate
+      // along each crease separately so the door gaps follow the paint.
+      strip(seams,[0,0,0,.019,.11,.55,.96,1].map((t,row)=>{
+        const z=startZ+(endZ-startZ)*t;
+        const i=station.findIndex(a=>a[0]>=z);
+        const d=(z-station[i-1][0])/(station[i][0]-station[i-1][0]);
+        const [x,y]=sections[i-1][7-row].map((a,j)=>a+(sections[i][7-row][j]-a)*d);
+        const edge=[k*(x+.004),y+.002,z];
+        return [edge,[edge[0],edge[1],z+.008]];
+      }))
+    }
+    if(estate){
+      const roofRail=(t,lift)=>{
+        const z=F+.112+(R-F-.224)*t;
+        return [k*.532,roofY(z)+.021+lift,z]
+      };
+      strip(trim,intervals(10,t=>[roofRail(t,.047),roofRail(t,.071)]));
+      for(const [a,b] of [[0,.06],[.94,1],[.48,.52]])
+        strip(trim,[a,b].map(t=>[roofRail(t,.06),roofRail(t,-.024)]))
+    }
+  }
+  strip(paint,intervals(12,t=>{
+    const z=F+(R-F)*t,x=roofX(z),y=roofY(z);
+    return intervals(12,u=>[x*(u*2-1),y+.056*4*u*(1-u),z])
+  }));
+  // Pressed faces sit against the bumper, tapering with its corners.
+  const profile=(j,x)=>{
+    const u=abs(x)/W;
+    return j*(L-(j<0?.017*clamp((u-.592)/.117)+.071*clamp((u-.709)/.142)+.128*clamp((u-.851)/.089):
+      .023*clamp((u-.654)/.155)+.067*clamp((u-.809)/.123)));
+  };
+  function insert(mesh,j,centre,width,depth,profilePoints){
+    strip(mesh,intervals(20,t=>{
+      const x=centre+width*(t-.5);
+      return profilePoints.map(([y,z])=>[x,y,profile(j,x)+j*(z+depth)])
     }))
   }
-  for(let k of side){
-    const band=(bottom,top,bottom2,top2,to)=>strip(to,intervals(5,t=>[corner(k,t,bottom,top),corner(k,t,bottom2,top2)]));
-    const q=end-(taxi?.146:estate?.187:.345),p=R-(taxi?.163:estate?.16:.206);
-    band(start,F,start+.091,F+.062,paint);
-    band(start+.091,F+.062,pillar-.037,pillar-.059,windows);
-    band(pillar-.037,pillar-.059,pillar+.061,pillar+.034,trim);
-    band(pillar+.061,pillar+.034,q,p,windows);
-    band(q,p,end,R,paint);
+  if(pixo){
+    // The black rub strip follows the return round the corners of a Pixo.
+    for(const j of side)insert(trim,j,0,2*W*.951,.002,[[.335,-.015],[.359,.025],[.461,.031],[.492,.026],[.514,-.018]]);
+  }else{
+    insert(trim,-1,0,estate?1.071:compact?.742:.935,.009,[[.267,-.018],[.284,.003],[.343,.008],[.351,-.018]]);
+    insert(alloy,-1,0,estate?1.044:.722,.012,[[.299,0],[.307,.005]]);
+    insert(trim,1,0,w*.81,.003,[[.201,-.011],[.257,.01],[.273,-.009]]);
   }
-  strip(paint,intervals(9,t=>{
-    const z=F+(R-F)*t,x=roofX(z),y=roofY(z);
-    return intervals(10,u=>[x*(u*2-1),y+.056*4*u*(1-u),z])
+  const grille=pixo?.677:compact?.532:estate?.832:.769;
+  const chin=pixo?.5:compact?.518:estate?.512:.511;
+  const brow=pixo?.61:compact?.593:estate?.687:.627;
+  strip(trim,intervals(12,t=>{
+    const x=(t-.5)*grille;
+    return [[x*.835,chin,-L-.02],[x,brow-.019,-L-.014],[x*.944,brow,-L-.007]]
   }));
-  // Two distinct lens profiles. The high outside corners just clear the
+  if(!pixo)for(const y of [chin+.019,(chin+brow)/2,brow-.018]){
+    const t=(y-chin)/(brow-chin),x=grille*(.412+t*.082),z=-L-.023+t*.007;
+    strip(alloy,side.map(k=>[[k*x,y,z],[k*x,y+.009,z+.002]]))
+  }
+  let lamp,indicator;
+  // Three distinct lens profiles. The high outside corners just clear the
   // bonnet. Lamp brightness changes in one instanced draw per pair.
   for(let k of side){
     const rows=pixo?[
-      [.344,.576,-L-.001,.529,.555,-L+.014],
-      [.354,.647,-L+.051,.61,.618,-L+.062],
-      [.393,.713,-L+.135,.682,.677,-L+.126],
-      [.49,.755,-L+.256,.726,.728,-L+.256],
-      [.61,.802,-L+.452,.718,.773,-L+.432],
-      [.67,.817,-L+.52,.695,.804,-L+.5]
+      [.366,.526,-L-.017,.51,.526,-L-.011],
+      [.368,.595,-L-.031,.593,.582,-L-.004],
+      [.385,.656,-L+.016,.663,.636,-L+.039],
+      [.468,.722,-L+.138,.715,.689,-L+.144],
+      [.58,.755,-L+.291,.721,.731,-L+.306],
+      [.645,.779,-L+.417,.697,.763,-L+.403],
+      [.657,.781,-L+.436,.681,.777,-L+.434]
+    ]:estate||taxi?[
+      [.424,.557,-L-.012,W-.221,.565,-L-.002],
+      [.424,.604,-L-.016,W-.102,.601,-L+.065],
+      [.435,.673,-L-.022,W-.046,.687,-L+.112],
+      [.46,.702,-L-.014,W-.055,.74,-L+.169]
     ]:[
-      [.373,.553,-L-.004,W-.181,.557,-L+.031],
-      [.372,.634,-L+.03,W-.116,.641,-L+.095],
-      [.457,.693,-L+.104,W-.079,.697,-L+.183],
-      [W-.18,.75,-L+.225,W-.066,.745,-L+.33]
+      [.349,.55,-L-.012,W-.233,.549,-L-.018],
+      [.362,.612,-L-.008,W-.117,.605,-L+.021],
+      [.457,.668,-L+.019,W-.073,.681,-L+.091],
+      [W-.208,.717,-L+.084,W-.061,.742,-L+(compact?.245:.186)]
     ];
-    const optics=rows.map(([x,y,z,u,v,a])=>intervals(6,t=>[k*(x+(u-x)*t),y+(v-y)*t+.025*sin(pi*t),z+(a-z)*t-.025*sin(pi*t)]));
+    const optics=rows.map(([x,y,z,u,v,a])=>intervals(6,t=>[k*(x+(u-x)*t),y+(v-y)*t+.014*sin(pi*t),z+(a-z)*t-.014*sin(pi*t)]));
+
     strip(front,optics);
-    for(let j of [0,6])strip(paint,optics.map(row=>{
-      const [x,y,z]=row[j];
-      return [row[j],[x+k*(j?.014:-.014),y-.012,z+.007],[x*.953,y-.089,z+.068]]
-    }));
+    // Build each reflector in lens coordinates. The silver rim and the
+    // darker outer bowl follow the bend of the lens at the wing.
+    function project(row,col,depth){
+      const i=Math.floor(row),j=Math.floor(col),a=row-i,b=col-j;
+      const at=n=>optics[i][n].map((x,m)=>x*(1-a)+optics[i+1][n][m]*a);
+      const q=at(j+1),[x,y,z]=at(j).map((v,m)=>v*(1-b)+q[m]*b);
+      return [x,y+depth*.37,z-depth]
+    }
+    lamp=project(1.24,2.59,.01);indicator=project(1.17,5.28,.012);
+    for(const [to,outer,inner,depth] of [[alloy,1,.816,.009],[trim,.816,.672,.01],[alloy,.678,.476,.011]]){
+      strip(to,intervals(14,t=>[outer,inner].map(r=>project(1.24+r*.798*sin(t*tau),2.59+r*1.59*cos(t*tau),depth))))
+    }
+    // A narrow bright flute tracks the upper edge.
+    strip(alloy,optics.map(row=>[row[4],row[5]].map(([x,y,z])=>[x,y+.003,z-.003])));
+
+    for(let j of [0,6]){
+      strip(trim,optics.map(row=>{
+        const [x,y,z]=row[j];
+        return [row[j],[x+k*(j?.01:-.01),y-.009,z+.006]]
+      }));
+      strip(paint,optics.map(row=>{
+        const [x,y,z]=row[j];
+        return [[x+k*(j?.01:-.01),y-.009,z+.006],[x*.96,y-.076,z+.069]]
+      }))
+    }
     const lens=pixo?[
       [.545,.551,L+.008,.621,.558,L-.011],
       [.516,.659,L+.016,.752,.661,L-.084],
@@ -318,80 +784,95 @@ function coachwork(type){
       [W-.371,.796,L+.008,W-.032,.802,L-.176],
       [W-.249,.804,L-.016,W-.047,.842,L-.219]
     ];
-    strip(back,lens.map(([x,y,z,u,v,a])=>intervals(5,t=>[k*(x+(u-x)*t+.022*sin(pi*t)),y+(v-y)*t,z+(a-z)*t+.048*sin(pi*t)])))
+    const turns=lens.map(([x,y,z,u,v,a])=>intervals(6,t=>[k*(x+(u-x)*t+.022*sin(pi*t)),y+(v-y)*t,z+(a-z)*t+.048*sin(pi*t)]));
+    strip(back,turns);
+    const band=(row,t)=>turns[row].map(([x,y,z],j)=>[x+k*.002,y+.002,z+.006].map((v,n)=>v+(turns[row+1][j][n]-turns[row][j][n])*t));
+    strip(alloy,[band(1,.1),band(1,.422)]);
+    strip(trim,[band(1,.51),band(1,.549)]);
+    if(pixo)strip(alloy,[band(2,.43),band(2,.489)]);
+    for(const j of [0,6])strip(trim,turns.map(row=>[row[j],row[j].map((v,n)=>v+[k*(j?.009:-.009),-.003,-.024][n])]))
+
   }
-  for(const [name,verts] of Object.entries({paint,windows,trim,front,back}))G.define(type+'_'+name,verts);
-  return{start,end,F,R,pillar,roofY,roofX,width,belt}
+
+  for(const [name,verts] of Object.entries({paint,windows,trim,front,back,alloy,seams,wipers}))if(verts.length)G.define(style+'_'+name,verts);
+  return{start,end,F,R,pillar,roofY,belt,lamp,indicator}
 }
 for(const key of ['pixo','hatch','estate','taxi'])shells[key]=coachwork(key);
+shells.mini=coachwork('hatch','mini');
 function saloon(car,lod,paint,head,tail,hm,tm){
   const {type,interior}=car,{box:B,cyl:C,ball:E,sign:S,push,pop}=G;
   const [w,l,h]=size(type),W=w/2,L=l/2;
   const pixo=type==='pixo',estate=type==='estate',taxi=type==='taxi';
-  const {F,R,start,end,pillar,roofX,roofY,width,belt}=shells[type];
-  const panel=(name,c,m)=>G[type+'_'+name](0,0,0,1,1,1,c,m);
-  panel('paint',paint,'lacquer');panel('trim',tyre,chrome);
-  if(!interior)panel('windows',0x374555,'vehicle');
+  const style=type==='hatch'&&((car.seed||0)>>>8)%2?'mini':type;
+  const {F,R,start,end,pillar,roofY,belt,lamp,indicator}=shells[style];
+  const panel=(name,c,m)=>G[style+'_'+name](0,0,0,1,1,1,c,m);
+  panel('paint',paint,'lacquer');panel('trim',tyre,'plain');
+  if(!interior){panel('windows',0x374555,'vehicle');panel('wipers',tyre,'plain')}
   panel('front',head,hm);panel('back',tail,tm);
-  B(0,.431,-L+.019,w-.348,.157,.095,tyre);
-  B(0,.432,L-.013,w-.338,.147,.096,tyre);
-  B(0,.581,-L+.004,.719,.117,.051,0x141519);
-  B(0,.77,L-.015,.29,.018,.038,paint,chrome);
+  panel('alloy',0xadb0b1,chrome);
+  // No daylight between the skirt and the driver's legs.
+  B(0,.248,0,w-.23,.149,l-.415,tyre);
+  B(0,.428,-L-.019,.552,.149,.041,tyre);
+  B(0,.424,L+.021,.564,.152,.033,tyre);
+  if(pixo)B(0,.287,-L-.006,.816,.086,.041,tyre);
   if(taxi)B(0,h+.065,.124,.57,.148,.186,0xeac745,'lamp');
-  if(estate)for(const k of side)B(k*.532,h+.022,(F+R)/2,.039,.048,R-F-.112,tyre,'metal');
+
   for(const k of side){
-    E((W+.026)*k,belt(start)+.094,start+.191,.249,.137,.155,paint,chrome);
+    E((W+.026)*k,belt(start)+.087,start+.191,.226,.135,.154,paint,'lacquer');
     if(car.blink===k){
       B(k*(W-.173),.675,-L+.063,.133,.062,.093,0xffa10a,'lit',.15*k);
       B(k*(W-.157),.7,L+.041,.092,.069,.041,0xffa10a,'lit')
     }
   }
   if(lod)return;
-  const bumper=pixo?tyre:paint;
-  B(0,.314,-L+.054,.829,.103,.158,0x1f252b);
-  B(0,.512,-L-.026,.568,.012,.048,0x637281,chrome);
-  E(0,.603,-L-.024,.132,.131,.04,hub,chrome);
-  E(0,.604,-L-.042,.104,.095,.017,rim,chrome);
-  B(0,.606,-L-.061,.144,.035,.012,hub,chrome);
+
+  panel('seams',0x332f31,'plain');
+  if(pixo){
+    B(0,.307,-L-.029,.754,.009,.022,rim);
+    E(0,.584,-L-.026,.133,.126,.04,hub,chrome);
+    E(0,.584,-L-.043,.104,.095,.017,rim,chrome);
+    B(0,.585,-L-.055,.141,.031,.012,hub,chrome)
+  }else{
+    E(0,.595,-L-.038,estate?.127:.096,.092,.027,hub,chrome);
+    E(0,.595,-L-.047,estate?.114:.078,.076,.022,estate?0x1e354f:rim,chrome)
+  }
   for(const k of side){
-    // The black bump strips and shielded fog lamps run round the corners.
-    B((W-.184)*k,.424,L-.056,.288,.126,.082,bumper,chrome,.399*k);
-    B((W-.169)*k,.43,-L+.068,.259,.136,.074,bumper,chrome,-.383*k);
-    if(pixo)for(let j=0;j<3;j++) B((.119+j*.078)*k,.566,-L-.029,.014,.122,.018,paint,chrome);
-    if(pixo)B(.218*k,.575,-L-.031,.248,.012,.018,paint,chrome);
-    E(k*(W-.259),.318,-L+.021,.135,.109,.075,head,hm);
-    E(k*(W-.161),.702,L+.007,.146,.097,.057,0xd8c4a8,chrome,k*.29);
-    E(k*(W-.16),.795,L-.013,.154,.117,.061,tail,tm,k*.306);
-    B((W-.19)*k,.351,L+.013,.162,.029,.063,0x9d1910,chrome);
-    B((W-.248)*k,.699,-L+.114,.092,.039,.08,0xf0ab3a,chrome);
-    B((W-.215)*k,.37,L+.02,.14,.042,.036,car.speed<-.2?cream:0x822521,car.speed<-.2?'lit':'plain');
-    B(k*(W-.002),belt(start)+.073,start+.167,.194,.049,.07,rim);
-    E(k*(W+.031),belt(start)+.096,start+.248,.194,.112,.049,0x7b9098,dark,k*.24);
-    B(k*(W-.002),.366,0,.031,.045,l*.42,tyre);
-    B(k*(W-.011),.526,pillar,.013,.502,.006,0x412f30,chrome);
-    B(k*(W-.022),belt(pillar)-.098,pillar,.024,.122,.006,0x412f30,chrome);
-    for(let z of [pillar-.138,end-.55]){
-      E(k*(W-.006),belt(z)-.124,z,.042,.061,.184,rim);
-      B(k*(W+.014),belt(z)-.112,z,.027,.034,.148,paint,chrome)
+    if(pixo){
+      for(let j=0;j<3;j++)B((.106+j*.073)*k,.556,-L-.026,.016,.112,.013,paint,'lacquer',0,.09);
+      B(.208*k,.555,-L-.025,.232,.011,.014,paint,'lacquer')
     }
-    const delta=belt(end)-belt(start);
-    B(k*(width+.004),belt(start)+delta*.5,(end+start)/2,.029,.028,end-start+.007,tyre,'plain',0,-Math.atan2(delta,end-start));
+    const fog=k*(W-.263);
+    E(fog,.305,-L+.006,.152,.115,.049,tyre);
+    E(fog,.304,-L-.007,.093,.076,.029,head,hm);
+    E((W-.235)*k,.349,L+.012,.156,.032,.024,car.speed<-.2?cream:0x9b2017,car.speed<-.2?'lit':'plain');
+    B(k*(W-.072),belt(start)+.05,start+.171,.124,.034,.061,tyre,'plain',0,0,k*.304);
+    E(k*(W+.023),belt(start)+.091,start+.248,.185,.103,.046,0x7b9098,dark,k*.174);
+    if(pixo)B(k*(W-.014),.369,0,.021,.046,l*.42,tyre);
+    for(let z of [pillar-.138,end-.575]){
+      E(k*(W-.006),belt(z)-.124,z,.042,.061,.184,rim);
+      B(k*(W+.014),belt(z)-.112,z,.027,.034,.148,paint,'lacquer')
+    }
     if(!interior){
-      E(k*(W-.249),.679,-L+.078,.165,.113,.069,0xd0dfe1,hm,k*.08,.73);
-      E(k*(W-.248),.683,-L+.073,.117,.091,.085,head,hm,k*.08,.73);
-      B(k*(W-.246),.696,-L+.043,.066,.011,.009,0xe9e4cf,hm,k*.08,.73);
+      E(k*lamp[0],lamp[1],lamp[2],.041,.039,.026,cream,hm,k*.08,.245);
+      E(k*indicator[0],indicator[1],indicator[2],.04,.027,.024,0xfab144,chrome)
     }
   }
   if(taxi)S(0,h+.07,.024,.479,.139,'TAXI',0xeac745,tyre);
   if(!taxi){
-    B(0,roofY(R)+.039,R,.958,.052,.134,paint,chrome);
-    B(0,roofY(R)+.033,R+.073,.414,.031,.033,tail,tm);
+
+    B(0,roofY(R)+.037,R,.879,.035,.108,paint,'lacquer');
+    B(0,roofY(R)+.036,R+.056,.357,.019,.021,tail,tm);
     C(0,h+.078,F+.188,.018,.291,.018,tyre,'plain',0,.62);
     push(0,belt(end)+.039,end,0,Math.atan2(R-end,roofY(R)-belt(end)));
     const angle=-.159-(car.wet>.12?.482-.482*cos((clock||0)*2.31):0);
     B(.046-.198*cos(angle),.063-.198*sin(angle),.046,.472,.015,.019,tyre,'plain',0,0,angle);
     B(.071,.058,.053,.066,.039,.032,rim,chrome);
-    if(pixo)B(-.39,.156,.036,.172,.06,.012,0xf4d884);
+
+    if(pixo){
+      B(-.423,.212,.067,.158,.064,.012,0xf1ddaa);
+      B(-.423,.222,.076,.126,.012,.011,0x363f40);
+      B(-.423,.2,.076,.093,.009,.011,0x7a1c16)
+    }
     pop()
   }
   E(0,.788,L+.015,.102,.103,.022,hub,chrome);
@@ -466,6 +947,24 @@ function vanBody(car,lod,paint,head,tail,hm,tm,medical){
   }
   if(car.interior)cockpit(w,h,start,true,car)
 }
+// A single low-detail pressing keeps the raked windscreen and short
+// bonnet beyond the full model's cut-off. Both meshes use unit dimensions.
+function farPressing(){
+  const paint=[],glass=[];
+  const loops=[
+    [-.5,.425,.39],[-.442,.49,.46],[-.237,.5,.566],[.426,.5,.615],[.5,.457,.502]
+  ];
+  const sections=loops.map(([z,x,y])=>[[-x,.155,z],[-x,y,z],[x,y,z],[x,.155,z]]);
+  strip(paint,sections);
+  for(const j of [0,4])strip(paint,[sections[j].slice(0,2),sections[j].slice(2).reverse()]);
+  const pillar=(x,y,z)=>side.map(k=>[x*k,y,z]);
+  strip(glass,[pillar(.47,.556,-.237),pillar(.378,.95,-.046)]);
+  strip(glass,[pillar(.47,.613,.426),pillar(.378,.95,.345)]);
+  strip(paint,[pillar(.378,.95,-.046),pillar(.378,.997,.09),pillar(.378,.95,.345)]);
+  for(const k of side)strip(glass,[[[.47*k,.556,-.237],[.378*k,.95,-.046]],[[.47*k,.613,.426],[.378*k,.95,.345]]]);
+  G.define('distant_body',paint);G.define('distant_cabin',glass)
+}
+farPressing();
 function car(car,lod=0) {
   const {box:B,cyl:C,push,pop,sign:S,ball:E}=G;
   const {type,x,z,yaw,brake,lights,interior}=car;
@@ -485,11 +984,17 @@ function car(car,lod=0) {
   }
   push(x,car.y||0,z,(yaw||0)+(car.swerve||0));
   if(lod>1){
-    B(0,.53,0,w,.68,l,paint,chrome);
-    B(0,h/2+.37,.23,w*.91,h-.8,l*(bus?.963:van?.86:.665),glass,dark);
-    B(0,h-.047,.27,w*.906,.098,l*(bus?.966:van?.851:.601),paint,chrome);
-    B(0,.236,0,w*.88,.294,l*.811,tyre);
-    if(bus) B(0,2.55,0,w,.49,l,0x234374);
+    if(bus||van){
+      B(0,.53,0,w,.68,l,paint,chrome);
+      B(0,h/2+.37,.23,w*.91,h-.8,l*(bus?.963:.86),glass,dark);
+      B(0,h-.047,.27,w*.906,.098,l*(bus?.966:.851),paint,chrome);
+      B(0,.236,0,w*.88,.294,l*.811,tyre);
+      if(bus)B(0,2.55,0,w,.49,l,0x234374)
+    }else{
+      G.distant_body(0,0,0,w,h,l,paint,chrome);
+      G.distant_cabin(0,0,0,w,h,l,glass,dark);
+      for(const k of side)B(0,r*.61,k*axle,w*.968,r*1.22,r*1.66,tyre)
+    }
     for(const k of side){
       B(.76*W*k,.586,-L,.319,.155,.038,head,hm);
       B(.76*W*k,.644,L,.316,.181,.038,tail,tm);
@@ -499,22 +1004,21 @@ function car(car,lod=0) {
   // Keep the wheels on the ground while the sprung mass leans over them.
   for(const k of side) for(const j of side) {
     const wz=axle*j+(bus?.49:0);
-    if(!lod){
-      C((W-.046)*k,r+.021,wz,r*2.222,.107,r*2.258,0x0c0f12,'plain',0,0,pi/2);
-      C((W-.043)*k,r+.004,wz,r*1.982,.122,r*1.996,tyre,'plain',0,0,pi/2);
-    }
     push((W-.083)*k,r,wz,j<0?car.steer||0:0,car.spin||0);
-    C(0,0,0,2*r,.224,2*r,tyre,'plain',0,0,pi/2);
-    if(pixo&&k===1&&j===1){
-      C(.115,0,0,.35,.022,.35,0x343538,chrome,0,0,pi/2);
-      C(.134,0,0,.106,.027,.106,0x655747,chrome,0,0,pi/2);
-      pop();continue;
-    }
-    C(k*.114,0,0,r*1.244,.026,r*1.244,hub,chrome,0,0,pi/2);
+
     if(!lod){
-      C(k*.129,0,0,r*1.015,.019,r*1.015,rim,chrome,0,0,pi/2);
-      for(let a=0;a<3;a++) B(k*.139,0,0,.017,r*1.141,r*.117,hub,chrome,0,a*pi/3);
-      C(k*.152,0,0,r*.426,.023,r*.426,hub,chrome,0,0,pi/2);
+      G.road_rubber(0,0,0,k,r,r,tyre);
+      G.road_steel(0,0,0,k,r,r,0x39393c,chrome);
+      if(pixo&&k===1&&j===1){
+        C(.134,0,0,.081,.027,.081,0x655747,chrome,0,0,pi/2);
+        for(let a=0;a<6;a++)C(.119,.117*sin(a*pi/3),.117*cos(a*pi/3),.047,.019,.047,0x161615,'plain',0,0,pi/2)
+      }else{
+        G[pixo||taxi||n%2?'road_split':'road_solid'](0,0,0,k,r,r,hub,chrome);
+        C(k*.148,0,0,r*.211,.013,r*.211,0x666860,chrome,0,0,pi/2)
+      }
+    }else{
+      C(0,0,0,2*r,.224,2*r,tyre,'plain',0,0,pi/2);
+      C(k*.114,0,0,r*1.244,.026,r*1.244,hub,chrome,0,0,pi/2)
     }
     pop();
   }
@@ -675,7 +1179,7 @@ function drive(c,input,dt,blocked) {
   const hand=!!input.handbrake, steer=+!!input.right-+!!input.left;
   let x=c.x,z=c.z,yaw=c.yaw||0,v=c.speed||0,turn=c.steer||0;
   const n=Math.ceil(dt*60), t=dt/n;
-  function hits(X,Z,R,station) {
+  function hits(X,Z,R,station,lateral=0) {
     if(blocked(X,Z,R)) return true;
     for(let i=0;i<traffic.length;i++){
       const a=traffic[i], dx=X-a.x,dz=Z-a.z;
@@ -688,7 +1192,8 @@ function drive(c,input,dt,blocked) {
         // A moving neighbour can intrude slightly between physics steps.
         // Permit an input which separates an existing contact. Reject any
         // new contact and anything which would deepen the overlap.
-        const bx=x+sin(yaw)*station-a.x,bz=z-cos(yaw)*station-a.z;
+        const bx=x+sin(yaw)*station+cos(yaw)*lateral-a.x;
+        const bz=z-cos(yaw)*station+sin(yaw)*lateral-a.z;
         const oldSide=Math.max(0,abs(bx*u+bz*s)-W*.5);
         const oldEnd=Math.max(0,abs(bz*u-bx*s)-L*.5);
         const before=oldSide*oldSide+oldEnd*oldEnd;
@@ -703,6 +1208,14 @@ function drive(c,input,dt,blocked) {
     const S=sin(heading), U=cos(heading), m=Math.ceil(reach/r);
     for(let i=-m;i<=m;i++){
       if(hits(X+S*reach*i/m,Z-U*reach*i/m,r,reach*i/m)) return true;
+    }
+    // A single rounded nose lets a diagonal wall cut 33 cm into the Pixo.
+    // Protect the ends of each bumper, retaining a small corner radius.
+    const corner=.2, lateral=w*.5-corner;
+    for(let end=-1;end<=1;end+=2){
+      const a=end*(l*.5-corner),px=X+S*a,pz=Z-U*a;
+      if(hits(px-U*lateral,pz-S*lateral,corner,a,-lateral) ||
+         hits(px+U*lateral,pz+S*lateral,corner,a,lateral))return true;
     }
     return false;
   }

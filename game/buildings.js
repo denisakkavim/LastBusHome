@@ -524,8 +524,10 @@ window.building = function (b,lod) {
       B(x+s*(size*.5-.27),1.77,z-1.57,.13,3.43,.14,lead,'metal')
     }
     bar(3.41,.25,z-1.05,2.24,lead,size+.47,x,'metal')
-    bar(3.68,.75,z-2.16,.17,accent,size+.39,x)
-    label(x,3.68,z-2.259,size+.15,.67,text,accent,pale)
+    if(text){
+      bar(3.68,.75,z-2.16,.17,accent,size+.39,x)
+      label(x,3.68,z-2.259,size+.15,.67,text,accent,pale)
+    }
     if(near)for(let k=-1;k<=1;k++) B(x+1.5*k,3.27,z-1.31,.88,.048,.13,0xffd893,'lamp')
   }
   // Large glazed elevation, segmented so emissive panes break up independently.
@@ -555,7 +557,7 @@ window.building = function (b,lod) {
     bar(4.69,.37,.09,6.46,lead,w-17.97,-9.02)
     if(far)return
     label(-8,8.17,-.14,24.91,1.28,'warwick arts centre',black,pale)
-    campusDoor(-5,3.34,'BOX OFFICE',black,9)
+    campusDoor(-5,3.34,null,black,9) // The projecting fascia is in piazza.js.
     for(const s of sides) {
       const xx=W-8.95+s*3.5,colour=s===1?0xe8a24a:0x8a3746
       B(xx,7.03,-.14,6.61,10.69,.31,colour)
@@ -577,10 +579,9 @@ window.building = function (b,lod) {
   function union() {
     const yellow=0xdeaa36
     wall(7.54,0xa2694e,'brick',2)
-    wall(10.49,0x8c9190,'metal',0,d,25.01,-W+12.51)
+    wall(10.49,0xe7e4dc,'stone',0,d,25.01,-W+12.51)
     bar(7.41,.44,D,d+3.12,lead,w+.28)
     bar(10.61,.34,D,d+1.77,iron,25.8,-W+12.64)
-    bar(5.86,2.32,-.06,.27,yellow,24.94,-W+12.5)
     curtain(12.48,1.91,.16,6.82,w-25.42,13,2,iron)
     for(let k=0;k<=6;k++)B((w-25)*(k/6)-W+25,3.64,-.54,.26,7.31,.31,iron,'metal')
     // A ruled surface between four anchors gives the Piazza its saddle silhouette.
@@ -597,18 +598,17 @@ window.building = function (b,lod) {
       G.tri(b,e,c,0xf0ede0,'cloth')
     }
     if(far)return
-    label(-W+12.5,5.86,-.207,22.99,1.72,'WARWICK SU',yellow,iron)
-    campusDoor(-W+12.5,-.07,'Students’ Union',iron,9)
-    campusDoor(W-9,1.62,'THE COPPER ROOMS',0x835139,7)
-    B(10.94,7.38,-1.44,10.03,5.88,.43,iron,'metal')
-    B(10.94,7.38,-1.69,9.57,5.38,.11,0x24425c,'lamp')
-    label(10.94,7.84,-1.76,9.49,1.31,'WHAT’S ON',0x24425c,pale)
-    label(10.94,6.48,-1.76,9.49,.77,'WEEK  4   •   OCTOBER',0x24425c,yellow)
+    campusDoor(-W+12.5,-.07,null,iron,9)
+    campusDoor(W-9,1.62,null,0x835139,7)
+    // The Big Screen belongs to Rootes, across the square. See piazza.js.
+    // Posters in the lane to Rootes, clear of Curiositea's glazing.
+    T(-W,0,6.82,-pi/2)
     for(let i=0;i<6;i++) {
-      const x=-W+1.63+i*1.21
+      const x=(i-2.5)*1.21
       B(x,1.76,-.11,1.04,1.58,.12,[purple,teal,red,yellow][i%4])
       label(x,1.81,-.183,1,.56,['GIG','POP','SOCS','QUIZ','LAB','RUN'][i], [purple,teal,red,yellow][i%4],pale)
     }
+    P()
   }
   function oculus() {
     // Sloped strips form the timber-lined curve of the roof.
@@ -637,7 +637,7 @@ window.building = function (b,lod) {
       P()
     }
     if(far)return
-    campusDoor(0,.46,'THE OCULUS',purple,7)
+    campusDoor(0,.46,null,purple,7)
     for (const s of sides) for(let j=0;j<5;j++) B(s*(W-2),4.97,(d-2)*j*.25+.91,.29,10.03,.39,oak,'wood',0,0,s*.09)
   }
   function library() {
@@ -661,7 +661,7 @@ window.building = function (b,lod) {
     }
     if(far)return
     for(const s of sides)for(let j=0;j<=16;j++) B((j/16-.5)*(w-14.76),h*.5,D+s*D,.24,h,.44,cement)
-    campusDoor(0,-.42,'L I B R A R Y',purple,10)
+    campusDoor(0,-.42,null,purple,10)
     for(const s of sides){
       T(s*W,0,D,s*pi/2)
       curtain(0,-.116,1,h-1.84,d*.35,5,5)
@@ -720,6 +720,7 @@ window.building = function (b,lod) {
       bar(h+.39,.43,-1.37,5.32,iron,ext+.61)
       for(const s of sides)B(s*ext*.5,h*.5,-.76,.45,h,1.78,accent,'metal')
     }
+    if(name==='Rootes Building')return // One shopfront, supplied by campus.js and piazza.js.
     if(name) campusDoor(0,(type==='maths'||type==='uni')?-1.56:-.27,name,accent,Math.min(8,w*.6))
     else if(near) {
       B(0,1.48,-.21,2.56,2.96,.28,black,'metal')

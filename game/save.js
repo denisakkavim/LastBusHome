@@ -20,12 +20,33 @@ const keys=['hour','time','rain','autoRain','rainTarget','free','volume','detail
 let last=0,disabled=false;
 const coords=o=>({x:o.x,z:o.z,yaw:o.yaw});
 const valid=o=>o&&Number.isFinite(o.x)&&Number.isFinite(o.z)&&Number.isFinite(o.yaw)&&!world.blocked(o.x,o.z,.21);
+// A pavement, a stop and a building can all have the same name.
+function reference(q){
+  if(!q)return null;
+  const kind=q===world.parked[0]?'car':q.lines?'stop':atlas.pois.includes(q)?'place':q.kind==='street'?'street':'point';
+  return {kind,name:q.name,x:q.x,z:q.z}
+}
+function resolve(ref){
+  if(!ref)return null;
+  if(ref.kind==='car')return world.parked[0];
+  if(ref.kind==='place')return atlas.pois.find(o=>o.name===ref.name)||null;
+  if(!Number.isFinite(ref.x)||!Number.isFinite(ref.z))return null;
+  if(ref.kind==='stop'){
+    const stop=bus.platforms.find(p=>p.name===ref.name);
+    if(stop&&world.dist(stop,ref)<.1)return stop;
+    const side=bus.nearest(ref.x,ref.z);
+    return side?.name===ref.name?side:stop
+  }
+  if(['point','street'].includes(ref.kind)&&typeof ref.name==='string')return {...ref,name:ref.name.replace(/[<>]/g,'')};
+  return null
+}
 function save(){
-  if(S.menu||disabled||S.test&&!S.query.has('save')&&!S.query.has('journey')&&!cross)return false;
+  if(S.menu||S.episode||disabled||S.test&&!S.query.has('save')&&!S.query.has('journey')&&!cross)return false;
   const car=S.car,p=S.room?rooms.street(S):S.passenger?bus.nearest(S.passenger.x,S.passenger.z):S.focus();
   const data={...Object.fromEntries(keys.map(k=>[k,S[k]])),p:coords(p),car:world.parked.indexOf(car),
     moves:world.parked.flatMap((o,i)=>o.attempt?[[i,o.type,...Object.values(coords(o)),o.attempt]]:[]),
-    goal:S.goal===world.parked[0]?'Pixo':S.goal?.name};
+    engine:car&&{running:!!car.running,crank:Math.max(0,car.crank||0),fail:!!car.fail,lights:S.headlights},
+    goalRef:reference(S.goal),busGoalRef:reference(S.busGoal),goal:S.goal===world.parked[0]?'Pixo':S.goal?.name};
   try{localStorage.setItem(id,JSON.stringify(data));S.options();last=S.time;return true}
   catch{disabled=true;S.say('Local storage unavailable. This session won’t be saved.',6);return false}
 }
@@ -44,9 +65,11 @@ function load(){
   }
   S.car=null;S.warp(data.p,data.p.yaw);
   if(data.car>=0&&world.parked[data.car]&&world.dist(world.parked[data.car],data.p)<.5){
-    S.car=world.parked[data.car];S.car.parked=false;S.car.running=true;S.car.crank=0
+    S.car=world.parked[data.car];S.car.parked=false;S.car.running=data.engine?.running??true;S.car.crank=data.engine?.crank||0;
+    S.car.fail=!!data.engine?.fail;S.headlights=data.engine?.lights||0
   }
-  S.navigate(data.goal==='Pixo'?world.parked[0]:atlas.pois.find(o=>o.name===data.goal)||bus.platforms.find(o=>o.name===data.goal)||S.story.dest());
+  S.busGoal=resolve(data.busGoalRef);
+  S.navigate('goalRef' in data?resolve(data.goalRef):data.goal==='Pixo'?world.parked[0]:atlas.pois.find(o=>o.name===data.goal)||bus.platforms.find(o=>o.name===data.goal)||S.story.dest());
   last=S.time;S.say('Welcome back  ·  J for your field book',3);
 }
 function restart(){

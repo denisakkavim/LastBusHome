@@ -82,6 +82,9 @@ const notes={
   Bluebell:'A neat row of umbrellas drying in a window. One has turned completely inside out.',
   'The Library':'Three floors up, a line of people bend over their laptops as one. It could be a rehearsal.',
   'Jephson Gardens':'A child runs along the path, carefully missing every leaf. Their dad goes back for a dropped mitten.',
+  'Mill Bridge':'The weir drowns out the Parade. You can still hear the loose change in the pocket of someone coming the other way.',
+  'Leam Boat Centre':'Four boats tied up for the afternoon. In the window, a sign that says BOAT HIRE. Behind the sign, a kettle.',
+  'Davis Clock Tower':'Someone’s knitted a scarf for the clock. It stops halfway up, where the tallest of them could reach.',
   'Lady Godiva':'A pigeon wins a long and entirely one-sided argument with a bronze horse.',
   'Victoria Park':'A single white jack on the green. The bowls pavilion is shut up tight.',
   'Pool Meadow':'Your ticket is warm from the machine. There’s a faint half-print of the previous destination on it.',
@@ -94,10 +97,10 @@ function dest(){let scene=current();return scene&&place(name(scene))}
 function here(){return dest()&&world.dist(S.p,dest())<11&&!S.car&&!S.passenger}
 const takes=()=>S.journal.filter(o=>o.clip);
 function resume(){
-  S.free=false;S.navigate(dest());S.save?.()
+  S.free=false;S.navigate(place(S.jobs.run)||dest());S.save?.()
 }
 function free(){
-  S.free=true;S.navigate(null);S.say('Free roam  ·  Press J to return to the story');S.save?.()
+  S.free=true;S.navigate(place(S.jobs.run)||null);S.say('Free roam  ·  Press J to return to the story');S.save?.()
 }
 function interaction(){
   if(S.car||S.passenger)return;
@@ -122,6 +125,7 @@ function interaction(){
   }
   const p=S.near;
   if(!p)return;
+  if(window.housing?.interact())return;
   const actions=[['Keep walking']];
 
   if(afterDark.includes(p.name)){
@@ -187,8 +191,17 @@ function update(dt){
   }else S.take=0;
   if(S.goal&&S.goal!==dest()&&!S.jobs.run&&world.dist(a,S.goal)<6)S.navigate(null);
 }
+// The map pin is the doorway approach. A friend waits beside it.
+function speaker(q){
+  const base={...q,yaw:q.yaw??0};
+  for(const u of [1.67,-1.67,1.12,-1.12]){
+    const o=rooms.worldPoint(base,u,0);
+    if(!world.blocked(o.x,o.z,.36)&&world.nearestRoad(o.x,o.z,false).gap>.23)return o
+  }
+  return q
+}
 function portrait(){
-  let q=dest(),best=atan2(S.p.x-q.x,q.z-S.p.z);
+  let q=speaker(dest()),best=atan2(S.p.x-q.x,q.z-S.p.z);
   for(let turn of [0,.7,-.7,1.5,-1.5,2.2,-2.2,PI]){
     let a=best+turn,x=q.x+sin(a)*2.14,z=q.z-cos(a)*2.14;
     if(!world.blocked(x,z,.38)&&!world.blocked((x+q.x)*.5,(z+q.z)*.5,.25)){
@@ -197,7 +210,7 @@ function portrait(){
   }
 }
 function draw(){
-  const q=dest(),who=current()?.who;
+  const who=current()?.who,q=who&&speaker(dest());
   if(q&&who&&world.dist(S.focus(),q)<115){
     let yaw=S.portrait?.facing??atan2(S.p.x-q.x,q.z-S.p.z);
     cast.person({x:q.x,z:q.z,y:world.surface(q.x,q.z),seed:castNames[who],role:who,social:true,rest:2,phase:S.time*1.14,yaw,speed:0,umbrella:S.rain>.45&&!['Immy','Dev'].includes(who)},0)
@@ -219,15 +232,17 @@ function paint(){
   if(here()){
     press.innerHTML=S.canRecord?'<b>Hold Space</b> &nbsp; Record here'+(S.take?' &nbsp; '+Math.round(S.take/1.9*100)+'%':''):'<b>F</b> &nbsp; '+(s.who?'Talk to '+s.who:'Listen')
   }else if(S.near&&!S.car&&!S.passenger&&!press.innerHTML)press.innerHTML='<b>F</b> &nbsp; '+S.near.name;
+  window.housing?.paint(t,press);
   mark.hidden=true;
   let target=S.goal||q;
   if(!target)return;
-  let v=S.view,dx=target.x-v.x,dz=target.z-v.z,dy=2.6-v.y;
+  const marker=target===q&&s.who?speaker(q):target;
+  let v=S.view,dx=marker.x-v.x,dz=marker.z-v.z,dy=2.6-v.y;
   let along=dx*sin(v.yaw)-dz*cos(v.yaw),depth=along*cos(v.pitch)+dy*sin(v.pitch);
   let f=innerHeight*.5/Math.tan(v.fov*.5),h=innerHeight*.5-(dy*cos(v.pitch)-along*sin(v.pitch))*f/depth,w=innerWidth*.5+(dx*cos(v.yaw)+dz*sin(v.yaw))*f/depth;
   if(depth<3||depth>475||w<40||w>innerWidth-40||h<60||h>innerHeight-80)return;
   mark.style.left=w+'px';mark.style.top=h+'px';mark.hidden=false;
-  mark.innerHTML='<span>'+(target===q&&s.who?s.who:target.name||'Pixo')+' · '+S.ui.fmt(world.dist(target,S.focus()))+'</span><i></i>'
+  mark.innerHTML='<span>'+(target===q&&s.who?s.who:target.name||'Pixo')+' · '+S.ui.fmt(world.dist(marker,S.focus()))+'</span><i></i>'
 }
 function init(){if(!S.free&&dest())S.navigate(dest())}
 S.story={init,update,draw,paint,journal,free,resume,current,dest,here,interact:interaction,story}

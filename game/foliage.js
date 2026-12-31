@@ -222,6 +222,7 @@ function decorate(){
         if(r()>.63)continue
         const px=x+j/l*(u-x),pz=z+j/l*(v-z),seed=r()*1e9|0
         if(world.nearestRoad(px,pz).gap<2.95)continue
+        if(px>138&&px<161&&pz> -22&&pz< -13)continue // Mill Gardens boat hire jetty
         world.feature(px,pz,2,lod=>reeds(px,pz,seed,lod))
       }
     }
@@ -245,7 +246,7 @@ function decorate(){
       if(world.blocked(p.x,p.z,1.5)||world.nearestRoad(p.x,p.z).gap<.75||
         atlas.pois.some(q=>world.dist(q,p)<3))continue
       const yaw=s.yaw-k*PI/2
-      world.feature(p.x,p.z,2,lod=>bench(p.x,p.z,yaw,lod))
+      if(world.furniture("bench",p.x,p.z,1.98,.56,yaw))world.feature(p.x,p.z,2,lod=>bench(p.x,p.z,yaw,lod))
     }
   }
 }

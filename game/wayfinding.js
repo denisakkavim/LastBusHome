@@ -51,12 +51,15 @@ function paint(v){
   const k=min(devicePixelRatio||1,2),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k)
   if(w!==plane.width||h!==plane.height){plane.width=w;plane.height=h;ctx.setTransform(k,0,0,k,0,0)}
   ctx.clearRect(0,0,innerWidth,innerHeight);S.markerCount=0;
-  if(S.menu||S.panel||S.portrait||S.photo||S.$('hud').hidden)return;
+  if(S.episode||S.menu||S.panel||S.portrait||S.photo||S.$('hud').hidden)return;
   const a=S.room,list=[];
   function point(p,y,door,name,done=false){
     const d=world.dist(p,v);if(d>(a?32:56)||d<1.12)return;
     const xy=project(v,p,y);
     if(!xy||!a&&!visible(v,p,d))return;
+    if(a)for(let t=.55;t<d-1.25;t+=.25){
+      if(rooms.wall(a,v.x+(p.x-v.x)*t/d,v.z+(p.z-v.z)*t/d,.01))return
+    }
     list.push({p,d,xy,door,name,done})
   }
   if(!a){

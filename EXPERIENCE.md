@@ -1,0 +1,26 @@
+# A journey through two launches
+
+Run from the repository root with the existing Node and Google Chrome on this Mac.
+
+```sh
+node tools/check-experience.js
+node tools/check-experience.js --all
+```
+
+The first command starts a new game in a private profile and then runs Continue in a second browser process. The second command repeats that and opens every mapped door and departure menu. Run one at a time. The checks use the launcher's own script order, CSS and models, loaded from disk. A copy of the launcher with an instrumented test entry point, a Chrome profile and two end-of-launch screenshots stay under `.work/etta/`. Each run resets only its own journey keys there. No server or external downloads are needed.
+
+The test sends keyboard events to the focused element and clicks game buttons. It advances the normal simulation in 1/60-second steps, renders selected checkpoints and checks for page and WebGL errors. Some save round trips within a session call the game's save and load functions directly. The cross-process test selects Continue on the actual title screen. The harness never places Jo with a warp or writes a fabricated journey.
+
+## What to look for
+
+- At the Pump Rooms, a short clear walk to Immy should show a camera-relative arrow and direct metres. Cross a barrier and the route book should use the path network. Record the first exchange, choose a reply and put the story on hold.
+- Walk into the Benjamin Satchwell, then leave and find the Pixo. Its first failed start must survive loading. Retry, move, brake and park. Choose the Gibbet Hill **bus stop**, save, quit and continue. The car, answer, sound setting and correct kerb should survive.
+- Set a road route to Old Milverton Lane. Reload, then clear it and reload again. Both decisions should stick. A fruitless map search followed by Return and F should leave Jo where she was.
+- Choose Find bus to Gourmet Food Kitchen, then set a different route before boarding. On arrival, that later choice wins. Repeat without changing your mind. Take the U1 to University Interchange. Save there. On return the next instruction should be to board the 11 to Pool Meadow, then walk to FarGo.
+- Look up the Dirty Duck, the Copper Rooms and the SU separately. Each should select its own door. A paid delivery hides fast travel. If you clear its route, use **Delivery** in the route book to recover it.
+
+## Evidence and limits
+
+On 31 December 2026 at 00:23 GMT the expanded run passed 29 checks on launch one and 379 on launch two, including 55 distinct map entries with doors and 15 stop menus. Counts change with the map. Several doors can lead to the same room. This sweep checks their entrances and exits with E. The Satchwell also gets a continuous walk across its threshold. The two buses run for part of each leg before E skips to the selected stop.
+
+The script checks logic in Chrome. It cannot judge visual quality at every doorway, sound heard through speakers, sustained frame rate, pointer lock, or the packaged Mac application's WebKit behaviour. Keep using the app and visual checks in [TESTING.md](TESTING.md). The earlier sweep caught no fault outside Gourmet Food Kitchen, but a frame from the same run revealed a table too close to Jo. Inspect the screenshots.

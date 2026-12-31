@@ -1,0 +1,32 @@
+# The contact sheet
+
+Press **C** during a journey for a live viewfinder. People, buses, the clock and paid shifts keep moving. Use the usual movement and free look, or the arrow keys. With the camera out, **E** tilts the frame. Put it away to use a door or get into the car. Inside a building the camera's location is the room.
+
+| Key | In the viewfinder |
+| --- | --- |
+| Click, Enter or Space | Expose one frame. In a car Space remains the handbrake. |
+| Wheel, minus or plus | Change vertical field of view between 16° and 84°. |
+| Q and E | Tilt by one degree per step, up to 20° either way. |
+| F | Cycle Daylight 100, Ember 200, Slate 400 and Mist 800. These names describe colour treatments. |
+| V | Switch between first and third person. |
+| 0 | Reset film, lens and tilt. |
+| X | Pause and inspect the roll. |
+| C or Esc | Put the camera away. A browser can use the first Esc to release the pointer. |
+
+**B → Photo album** opens the same roll. Select a thumbnail or use the left and right arrows. Enter enlarges a print. Backspace or Delete asks for confirmation. Enter confirms and Esc keeps the picture. The camera never replaces an old print automatically.
+
+**The eighth slice** is an optional short story told through six of your prints. Look for a mint focus box. Frame the real Pixo at its current position and the statue of Lady Godiva from outside. For the other four, go inside and pick your own composition. The album lists each brief. Select a missing frame or press G for the next route when outside and off a delivery. A route replaces the current map destination. When all six are on the roll, press N in the album. Keep a print of each subject to keep the letter.
+
+## Where the photographs live
+
+The roll belongs to this browser or Mac app on this computer and survives starting a different journey. Moving a local file, changing browser or clearing website data can leave it behind. Photos are never sent away. Each JPEG uses only pixels from the rendered scene on the next frame after pressing the shutter. The date, captions and frame edges are part of the album.
+
+The roll has its own local storage key `millweir:lastbus:prints:1`, separate from the journey and preferences. Up to 12 images are kept at a maximum long edge of 1,200 pixels and 165,000 data URL characters each. Busy pictures may be compressed more or reduced in size. If storage is blocked, full or unreadable, **Session only** means changes to this roll last until the window is closed or reloaded. Existing stored data is left alone.
+
+## Testing and known limits
+
+Run `tools/shoot camera photo` from the project directory with the installed Chrome. The isolated browser check clears a dedicated `:checks` roll, frames the Pixo, adjusts the camera, exposes, enlarges and keeps a print, sets a route, steps into Sherbourne, shoots inside, rereads storage, deletes one print, returns to normal play and checks the restored view. No real journey or album is used.
+
+Outside subjects use distance and a projection of the model centre into the tilted frame. A passing vehicle or other obstruction can fool that test. The remaining subjects use the current room identity. Film treatments are previewed through CSS and developed in sRGB on the shutter frame, so colour and crop can differ slightly between preview and JPEG. No permanently preserved WebGL back buffer is required.
+
+To reproduce the full six-stop check, run `tools/shoot camera-roll 'photo&reel'`. Use `tools/shoot camera-letter 'photo&reel&letter'` to stop at the open letter. These runs use fast travel and advance the clock between shots. They exercise the real shutter, room identity, saved roll and assembled reward. They are not tests of the drive or elapsed journey time.

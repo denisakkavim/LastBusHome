@@ -60,13 +60,7 @@ function street(s,lod){
             B(k*(r-.28),.021,v,.4,.018,.58,iron);
             for(let c=0;c<6;c++)B(k*(r-.28),.035,v-.245+c*.09,.31,.011,.037,0x121416)
           }
-          if(a.junction&&span>12){
-            T(k*(r+2.16),0,hi-2,-k*PI/2);
-            for(let j of sides)C(j*.63,.61,0,.049,1.1,.049,iron,'metal');
-            B(0,1.1,0,1.61,.288,.062,iron,'metal');
-            S(0,1.1,-.034,1.56,.241,road.name.toUpperCase(),0xf1ecdd,0x28343a);
-            P()
-          }
+
         }
       }
     }
@@ -90,7 +84,7 @@ function street(s,lod){
   for(let [n,sign] of [[a,1],[b,-1]]){
     if(n.signal&&l>17){
       paint(sign*w*.25,sign*(l/2-8),w*.48,.24);
-      for(let u=-r+.35;u<r;u+=.86)paint(u,sign*(l/2-6.18),.42,2.07)
+      for(let u=-r+.56;u<r-.5;u+=.86)paint(u,sign*(l/2-6.18),.42,2.07)
     }else if(n.junction&&l>16&&!motorway){
       for(let u=.25;u<r-.2;u+=.69)paint(sign*u,sign*(l/2-n.trim-.37),.41,.12)
     }
@@ -125,6 +119,30 @@ function postbox(x,z,lod){
   E(x,1.36,z,.56,.15,.56,red);
   for(let k of sides){
     B(x+k*.274,1.09,z,.036,.076,.28,0x171519);B(x+k*.278,.84,z,.02,.21,.14,cream)
+  }
+}
+// The platform itself is a safe drop-off. Offset the furniture along
+// the kerb if a street corner or the final walk to a door needs it.
+function stop(pl){
+  const bases=[[0,.65,3.88,.155],[.49,.38,2.6,.5],[-2.25,0,.1,.1]];
+  for(const dx of [1.45,1.8,-2.65,-3,3,-4,4]){
+    const p={...pl,...rooms.worldPoint(pl,dx,0)};
+    const parts=bases.map(([u,v,w,d])=>{
+      const a=rooms.worldPoint(p,u,v);
+      return ['shelter',a.x,a.z,w,d,p.yaw]
+    });
+    if(parts.some(args=>!world.furniture(...args,true)))continue;
+    for(const args of parts)world.furniture(...args);
+    world.feature(p.x,p.z,4,lod=>shelter(p,lod));return
+  }
+  // At very tight stops a single flag replaces the full shelter.
+  for(const dx of [-1.15,1.15,-3,3]){
+    const p=rooms.worldPoint(pl,dx,.45);
+    if(!world.furniture('bus flag',p.x,p.z,.11,.11))continue;
+    world.feature(p.x,p.z,4,()=>{
+      T(p.x,0,p.z,pl.yaw);C(0,1.64,0,.1,3.18,.1,iron,'metal');
+      S(0,3.16,-.075,1.32,.44,'BUS STOP',yellow,iron);P()
+    });return
   }
 }
 function shelter(p,lod){
@@ -190,5 +208,5 @@ function land(o,kind,tris,lod){
     B((x+a)/2,-.12,(z+b)/2,.55,.23,Math.hypot(x-a,z-b),0x79684f,'stone',Math.atan2(a-x,z-b))
   }
 }
-window.worldArt={street,tree,land,signalPost,shelter,postbox,lamp}
+window.worldArt={stop,street,tree,land,signalPost,shelter,postbox,lamp}
 })();

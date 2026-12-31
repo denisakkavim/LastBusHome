@@ -72,6 +72,10 @@ road('Health Centre Road',[[-1021,-4278],[-972,-4278],[-928,-4302],[-889,-4311],
 path('Arthur Vick path',[[-757,-4355],[-723,-4468]])
 A.signals.push([-918,-4462],[-1196,-4715],[-1135,-4571])
 stop('University Interchange',-1135,-4350)
+// The last pair used to be centred on the bus road's junction at z=-4317.
+// Keep lights, queues and shelters on the same kerb when adjusting a bay.
+A.interchangeBays=[-24,20,42]
+A.piazzaBenches=[-1114,-1081,-1006]
 stop('University House',-1196,-4715)
 stop('Westwood',-1113,-4889)
 stop('Cannon Park',-657,-4715)
@@ -269,12 +273,12 @@ window.building=function(b,lod){
   if(b.type==='arts'){
     // A slice of the 20:20 site, leaving box office and Piazza walk clear.
     for(let i=0;i<9;i++){
-      const x=-1106+2.5*i
+      const x=-1105.5+2.5*i
       B(x,1.22,-4365,2.48,2.48,.19,i%3===0?0xdeb84d:plum,'metal')
       B(x,2.49,-4365,2.51,.09,.21,ivory)
       if(!lod&&i%3!==0)L(x,1.49,-4364.88,2.28,.59,i%3===1?'20:20':'ARTS CENTRE',plum,ivory,S)
     }
-    for(const side of [-1,1])for(const t of [-24,20,33]){
+    for(const side of [-1,1])for(const t of A.interchangeBays){
       const x=-1135+side*6.51,z=-4350+t
       G.push(x,0,z,side<0?E:W)
       B(0,2.53,0,6.1,.132,1.65,dark,'metal')
@@ -282,10 +286,10 @@ window.building=function(b,lod){
       B(0,.58,.31,4.8,.13,.42,0x8b7560,'wood')
       for(let j=-3;j<=3;j++)C(j,1.28,.58,.066,2.49,.066,dark,'metal')
       B(0,1.3,.63,5.94,.18,.04,0xafe1dd,'glass')
-      if(!lod)L(0,2.33,-.839,5.53,.25,'UNIVERSITY OF WARWICK    /    UW'+(1+(side<0?0:3)+[-24,20,33].indexOf(t)),plum,ivory)
+      if(!lod)L(0,2.33,-.839,5.53,.25,'UNIVERSITY OF WARWICK    /    UW'+(1+(side<0?0:3)+A.interchangeBays.indexOf(t)),plum,ivory)
       G.pop()
     }
-    for(const x of [-1114,-1080,-1010])for(const z of [-4359,-4341]){
+    for(const x of A.piazzaBenches)for(const z of [-4359,-4341]){
       B(x,.46,z,3.1,.18,.79,0x84604b,'wood')
       for(const i of [-1,1])B(x+i,.24,z,.25,.49,.72,dark,'metal')
     }

@@ -15,6 +15,13 @@ function signs(s,forward,round){
     north?'Coventry':'Leamington Spa':s.z>-4700?north?'Coventry':'Kenilworth':north?'City centre':'University';
   const num=s.road.name.match(/A\d+/)?.[0]||(s.z>-1600?'A452':'');
   const dark=motor||s.road.kind==='rural',plate=dark?green:white,text=dark?white:0x192b31;
+  const posts=[];
+  for(const k of [-1,1]){
+    const px=p.x-k*.799*cos(yaw)+.05*sin(yaw),pz=p.z-k*.799*sin(yaw)-.05*cos(yaw);
+    if(!world.furniture('direction',px,pz,.094,.094,0,true))return;
+    posts.push([px,pz])
+  }
+  for(const [x,z] of posts)world.furniture('direction',x,z,.094,.094)
   world.feature(p.x,p.z,5,lod=>{
     T(p.x,0,p.z,yaw+PI);
     for(let k of [-1,1])C(k*.799,1.53,.05,.089,3.23,.089,stone,'metal');

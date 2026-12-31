@@ -18,7 +18,7 @@ function navigate(q){
 }
 function reroute(){
   let a=focus();if(!S.goal)return;
-  S.path=world.route(a,S.goal,!!S.car);
+  S.path=S.guide?.finalWalk?.(a,S.goal)?[]:world.route(a,S.goal,!!S.car);
   if(S.path.length>1&&dist(a,S.path[1])<dist(S.path[0],S.path[1]))S.path.shift();
   lastRoute=S.time
 }
@@ -72,12 +72,19 @@ function arrive(){
   let c=S.passenger;
   c.boarded=false;S.passenger=null;
   p.x=c.exit.x;p.z=c.exit.z;p.yaw=c.stopName==='University Interchange'?PI/2:c.exit.yaw;p.y=world.surface(p.x,p.z);p.speed=0;
-  S.redraw=true;if(S.busGoal){S.navigate(S.busGoal);S.busGoal=null}
+  S.redraw=true;
+  if(S.busGoal){
+    const target=bus.nearest(S.busGoal.x,S.busGoal.z);
+    // A U1 ↔ 11 change still needs the next boarding instruction at the interchange.
+    const transfer=c.stopName==='University Interchange'&&target&&!target.lines.includes(c.route);
+    S.navigate(S.busGoal);
+    if(!transfer)S.busGoal=null
+  }
   S.yaw=p.yaw;S.first=false;S.pitch=-.13;lastRoute=-1;say(c.stopName)
 }
 function warp(o,yaw=PI){
   rooms.reset(S);
-  if(S.passenger){S.passenger.boarded=false;S.passenger=null}
+  if(S.passenger){Object.assign(S.passenger,{boarded:false,waiting:false,target:null,interior:false});S.passenger=null}
   if(S.car){S.car.speed=0;S.car.parked=true;S.car.interior=false;S.car.running=false;S.car.crank=0;S.car.lights=false;S.car=null}
   Object.assign(p,{x:o.x,z:o.z,yaw,speed:0,jump:0,air:0,y:world.surface(o.x,o.z)});
   Object.assign(S,{yaw,redraw:true,pitch:-.12,first:false,look:0});lastRoute=-1
@@ -96,8 +103,12 @@ function fastTravel(o){
   }
   for(let r of [0,.9,1.65,2.35,3.65,5.4,7.25])for(let j=0;j<(r?12:1);j++){
     let x=base.x+r*sin(j*PI/6),z=base.z-r*cos(j*PI/6);
-    if(!clear(x,z))continue;
-    warp({x,z},yaw);S.busGoal=null;S.nearCar=S.nearStop=S.near=null;
+    if(!clear(x,z)||rooms.all.some(a=>{
+      if(!a.seamless)return false;
+      const q=rooms.local(a,{x,z});
+      return Math.abs(q.x)<a.w/2&&q.z>0&&q.z<a.d
+    }))continue;
+    warp({x,z},yaw);S.busGoal=null;S.nearCar=S.nearStop=S.near=S.nearDoor=null;
     S.navigate(S.story.dest()||null);
     S.say(car?'Back at the Pixo':o.name,2);return true
   }
@@ -113,7 +124,7 @@ function use(){
 }
 function key(e){
   if(S.menu||e.metaKey||e.altKey||e.ctrlKey)return;
-  if(S.activities?.key(e))return;
+  if(S.darkroom?.key(e)||S.after?.key(e)||S.orders?.key(e)||S.activities?.key(e))return;
   if(e.target?.tagName==='INPUT'&&e.code!=='Escape')return;
   if(S.panel&&e.code!=='Escape'){
     if(!e.repeat&&/^Digit[1-9]$/.test(e.code))document.querySelectorAll('#sheet button')[+e.key-1]?.click();
@@ -169,6 +180,7 @@ function update(dt){
   } else if(!S.passenger){
     let u=+right-left,v=+gas-reverse;
     let shift=down('ShiftLeft','ShiftRight'),walking=down('KeyZ');
+    const ox=p.x,oz=p.z;
     let target=(u||v)?(walking?1.55:shift?6.45:3.04):0;
     p.speed+=(target-p.speed)*min(1,dt*14);
     if(target){
@@ -178,8 +190,10 @@ function update(dt){
       if(!blocked(x,p.z,.25,true))p.x=x;
       if(!blocked(p.x,z,.25,true))p.z=z
     }
-    p.phase+=2*PI*dt*p.speed/(1.55+.25*max(0,p.speed-2));
-    const floor=rooms.walk(S,gas);
+    const moved=hypot(p.x-ox,p.z-oz);
+    if(target&&dt>0)p.speed=min(p.speed,moved/dt);
+    p.phase+=2*PI*moved/(1.55+.25*max(0,p.speed-2));
+    const floor=S.episode?null:rooms.walk(S,gas);
     p.y+=((floor??world.surface(p.x,p.z))-p.y)*min(1,dt*19);
     if(p.jump||p.air){
       p.jump-=dt*10.4;p.air=Math.max(0,(p.air||0)+p.jump*dt);
@@ -203,7 +217,7 @@ function update(dt){
     if(stop&&dist(stop,p)<9)S.nearStop=stop
   }
   if(S.goal&&S.time-lastRoute>.6||lastRoute===-1)reroute();
-  S.story?.update(dt);S.audio?.update(dt);S.autosave?.();
+  if(S.episode)S.after.update(dt);else {S.story?.update(dt);S.orders?.update(dt)}S.audio?.update(dt);S.autosave?.();
 }
 function camera(){
   let a=focus(),c=S.car,Y=S.yaw,F=S.first;
@@ -223,14 +237,14 @@ function camera(){
       const q=rooms.local(g,p),dot=cos(Y-g.yaw);
       if(abs(q.x)<2.9&&q.z<0&&dot>.12)distance=min(distance,max(.14,(-q.z-.44)/dot))
     }
-    for(let i=.32;i<distance;i+=.24)if(S.room?rooms.wall(S.room,x-sin(Y)*i,z+cos(Y)*i,.19,true):world.blocked(x-sin(Y)*i,z+cos(Y)*i,.22)){
+    for(let i=.32;i<distance;i+=.24)if(S.room?rooms.wall(S.room,x-sin(Y)*i,z+cos(Y)*i,.19,true):world.blocked(x-sin(Y)*i,z+cos(Y)*i,.22,true)){
       distance=max(.1,i-.33);break
     }
     let back=distance*cos(S.pitch);
     x-=sin(Y)*back;z+=cos(Y)*back;y=max(.46,y-sin(S.pitch)*distance+(c?.78:S.passenger?.91:.34))
   }
   if(a===p)y+=p.air||0;
-  const scale=min(devicePixelRatio||1,[.74,1,1.5][S.detail],Math.sqrt([920000,1950000,3500000][S.detail]/(innerWidth*innerHeight)));
+  const scale=min(max(devicePixelRatio||1,S.detail===2?1.4:1),[.8,1.12,1.65][S.detail],Math.sqrt([920000,1800000,3500000][S.detail]/(innerWidth*innerHeight)));
   let v={x,y,z,yaw:Y,interior:F&&a!==p,pitch:S.pitch,hour:S.hour,rain:S.rain,time:S.time,detail:S.detail,
     w:Math.round(innerWidth*scale),h:Math.round(innerHeight*scale),far:[238,332,465][S.detail],
     fov:F?1.18:1.015+min(.14,abs(a.speed||0)*.005)};
@@ -246,6 +260,7 @@ function camera(){
   }
   rooms.view(S,v);
   if(S.menu)return S.title.view(v);
+  S.after?.view(v);S.darkroom?.view(v);
   return S.portrait?Object.assign(v,S.portrait):v
 }
 function render(){
@@ -265,13 +280,13 @@ function render(){
     if(d<167){c.interior=c===S.car&&S.first;cast.car(c,d<30?0:d<73?1:2)}
   }
   for(let c of bus.cars)c.interior=S.passenger===c&&S.first;
-  bus.draw(S.ctx);cast.draw(S.ctx);life.draw(S);
+  bus.draw(S.ctx);cast.draw(S.ctx);life.draw(S);window.leam?.draw(S);window.piazza?.draw(S);S.after?.draw();
   S.story?.draw();county.trains(S);window.details?.tick(S.hour)
   }
   if(!S.menu&&a===p&&!S.portrait&&!S.first&&dist(p,v)>.52)cast.person(p,0);
-  rooms.actors(S);
+  rooms.actors(S);if(!S.episode)S.orders?.draw();window.kenilworth?.hands(S);
   S.stats=renderer.frame(v,groups,G.end());
-  if(!S.menu){S.ui.paint();S.markers.paint(v)}S.frames++
+  if(!S.menu){S.ui.paint();S.markers.paint(v);if(S.episode)S.after.paint();else S.orders?.paint();S.darkroom?.paint()}S.frames++
 }
 function loop(now){
   if(S.menu&&now-last<41)return void requestAnimationFrame(loop);
@@ -285,8 +300,7 @@ function loop(now){
 function start(){
   renderer=createRenderer($('screen'));S.renderer=renderer;
   cast.init(atlas,world.nodes);bus.init(world.nodes,world.route);life.init();
-  for(let pl of bus.platforms)world.feature(pl.x,pl.z,4,lod=>worldArt.shelter(pl,lod));
-  rooms.setup();S.ui.init();S.story?.init();
+  rooms.setup();window.kenilworth?.init?.();S.ui.init();S.story?.init();
   if(!test||query.has('title')||query.has('seedJourney')||query.has('resumeJourney'))S.title.open();
   else S.load();
   document.addEventListener('keydown',key);

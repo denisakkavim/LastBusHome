@@ -222,7 +222,7 @@ function campus(){
     actor({x:-1029+j*.69,z:-4333.61-.41*rng()},PI+.91*rng(),18.48+j*.269,1.88-j*.104,{y:-.014,queue:true});
     actor({x:-1097+j*.89,z:-4332.12-.55*rng()},PI-.31+.48*rng(),10.26+j*.62,21.51-j*.168,{y:-.014,cup:j===5})
   }
-  for(let j of [-1,1])for(let t of [-24,20,33]){
+  for(let j of [-1,1])for(let t of atlas.interchangeBays){
     const bay={x:-1135+6.51*j,z:-4350+t,yaw:j<0?PI/2:-PI/2};
     warm(bay.x,2.3,bay.z,1.05);
     fixture(bay.x,0,bay.z,bay.yaw,3,lod=>B(0,2.432,-.165,4.82,.043,.224,0xffe8bc,'lamp'));
@@ -252,12 +252,17 @@ function city(){
 // Knees at the table or facing out to the square. The same seated figure can
 // fit a backless timber bench and FarGo's picnic seats with a different yaw.
 const benches=[
-  [-1079.36,-4359,.55,PI,7.51,16.9,0],[ -1080.62,-4359,.55,PI-.19,10.78,18.23,1],
-  [-1113.39,-4341,.55,.1,9.21,17.22,1],[-1010,-4359,.55,PI,8.62,14.71,2],
-  [-1010.76,-4341,.55,.22,12.16,17.53,3],[-1009.7,-4341,.55,-.31,10.62,18.06,0],
-  [-1080.51,-4341,.55,.37,11.18,16.79,2]
+  [-1080.36,-4359,.55,PI,7.51,16.9,0],[-1081.62,-4359,.55,PI-.19,10.78,18.23,1],
+  [-1113.39,-4341,.55,.1,9.21,17.22,1],[-1006,-4359,.55,PI,8.62,14.71,2],
+  [-1006.76,-4341,.55,.22,12.16,17.53,3],[-1005.7,-4341,.55,-.31,10.62,18.06,0],
+  [-1081.51,-4341,.55,.37,11.18,16.79,2],
+  // On the Piazza steps facing the screen. The overnight and wet-weather
+  // rules for the other benches also apply here.
+  [-1107.21,-4357.35,.47,PI-.13,11.27,15.9,3],[-1106.25,-4357.48,.47,PI-.1,10.48,15.86,0],
+  [-1108.21,-4359.13,1.37,PI-.18,9.71,16.2,1],[-1100.38,-4358.50,.92,PI+.1,12.4,18.1,1],
+  [-1099.32,-4358.39,.92,PI+.16,12.83,17.9,2]
 ];
-const picnic={x:2094-67/7-1.74,z:-5852+.392+3.292,yaw:PI+.21};
+const picnic={x:2094-67/7,z:-5852+.392+3.292,yaw:PI+.21};
 for(const k of sides){
   const p=local(picnic,k*.28,k*.77);
   benches.push([p.x,p.z,.543,picnic.yaw+(k<0?PI:0),9.27,18.1,k>0?1:3])

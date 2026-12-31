@@ -1,0 +1,150 @@
+/* Through the finder. Everything on this layer stays off the negative. */
+#viewfinder{
+  position:fixed;inset:0;pointer-events:none;z-index:6;
+  text-shadow:0 1px 4px #071821,0 1px 16px #05151d;
+  background:linear-gradient(#05151dc9,transparent 16%,transparent 76%,#05151dce);
+  color:var(--paper);--cap:clamp(11px,1.19vw,18px)
+}
+#viewfinder header,#darkroom header,#viewfinder footer,#darkroom footer{
+  display:flex;align-items:center;justify-content:space-between
+}
+#viewfinder header,#viewfinder footer{
+  position:absolute;left:var(--edge);right:var(--edge);font-size:var(--cap);font-weight:700
+}
+#viewfinder header{top:3.8%}
+#viewfinder footer{bottom:3.8%}
+#viewfinder header b{font-size:1.34em;letter-spacing:-.04em;display:flex;align-items:center;gap:.65em}
+#viewfinder header b i{display:inline-block;width:1.6em;height:1em;border:2px solid currentColor;position:relative}
+#viewfinder header b i:after{content:"";position:absolute;top:15%;height:calc(70% - 2px);aspect-ratio:1;left:50%;transform:translateX(-50%);border:1px solid;border-radius:50%}
+#viewfinder #film-info,#darkroom header span{font:700 .9em/1.2 var(--mono);letter-spacing:.035em;color:var(--gold);white-space:pre}
+#film-grid{position:absolute;inset:11% var(--edge) 15%;--w:clamp(22px,2.5vw,48px)}
+#film-grid i{position:absolute;width:var(--w);height:var(--w);border:solid #fff9e3d4;border-width:2px 0 0 2px;filter:drop-shadow(0 1px 2px #05151d)}
+#film-grid i:nth-child(2){right:0;transform:rotate(90deg)}
+#film-grid i:nth-child(3){right:0;bottom:0;transform:rotate(180deg)}
+#film-grid i:nth-child(4){left:0;bottom:0;transform:rotate(270deg)}
+#film-focus{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:7vw;height:5vw;
+  border:1px solid #fffbe766;box-shadow:0 0 1px #0a252c8c}
+#viewfinder.locked #film-focus{border-color:var(--mint);box-shadow:0 0 2px #121b19}
+#film-message,#film-tag{position:absolute;left:50%;transform:translateX(-50%);text-align:center;width:95%;
+  font-size:var(--cap);font-weight:700}
+#film-tag{bottom:11%;text-transform:uppercase;font-size:calc(var(--cap) * .8);letter-spacing:.14em}
+#film-message{top:13%;color:var(--gold)}
+#viewfinder.locked #film-tag{color:var(--mint)}
+#viewfinder footer span,#darkroom button span{display:flex;align-items:center;gap:.6em}
+#viewfinder kbd,#sheet #darkroom kbd{
+  font:800 .98em/1.1 var(--face);padding:.18em .42em;
+  text-shadow:none;color:var(--ink);background:var(--paper);border-radius:.22em
+}
+#viewfinder footer span:first-child kbd,#darkroom .first-shot kbd{background:var(--mint)}
+/* The envelope opens onto the contact sheet. Print, captions and negative
+   strip all use the saved JPEG. There is no real-time scene behind the UI. */
+#sheet[data-kind=album]{
+  background:radial-gradient(ellipse at 42% 22%,#23474a 0,#142e34 43%,#071a22 94%);
+  overflow:auto
+}
+#darkroom{
+  margin:auto;max-width:1780px;height:100%;min-height:475px;
+  padding:4vh 4.5vw 3.3vh;display:grid;grid-template-rows:auto 1fr auto auto;
+  gap:3.2vh;--txt:clamp(12px,min(1.26vw,1.94vh),22px);font-size:var(--txt)
+}
+#darkroom h1,#darkroom h2,#darkroom p{margin:0}
+#darkroom h1{font-size:2.3em}
+#darkroom header span{color:var(--mint)}
+#darkroom main{display:grid;grid-template-columns:minmax(0,1fr) 31%;gap:4.25vw;min-height:0}
+#darkroom article{display:flex;align-items:center;justify-content:center;min-height:0}
+#darkroom .print,#darkroom .first-shot{
+  background:linear-gradient(123deg,#fffef0,#f5eacf);color:var(--ink);padding:.85em;
+  box-shadow:0 10px 26px #040d1394,0 1px 1px #0004;transform:rotate(-1deg)
+}
+#darkroom .print{display:flex;flex-direction:column;max-width:100%;max-height:100%;gap:.8em;cursor:zoom-in}
+#darkroom .print img{max-width:100%;min-height:0;object-fit:contain;align-self:center}
+#darkroom .print span{justify-content:space-between;flex-wrap:wrap;padding:.1em .35em .3em}
+#darkroom .print b{font-size:1.24em;line-height:1.05;letter-spacing:-.035em}
+#darkroom .print small{font:700 .77em/1.2 var(--mono);letter-spacing:.01em;color:#5a6663}
+#darkroom .first-shot{
+  width:min(88%,34em);height:90%;display:grid;align-content:center;justify-items:start;gap:1em;padding:3.3em
+}
+#darkroom .first-shot b{font:800 1.35em/1 var(--mono);color:#ae4724}
+#darkroom .first-shot strong{font-size:2.35em;line-height:1;letter-spacing:-.05em}
+#darkroom .first-shot span{font-weight:600}
+#darkroom .first-shot span:last-child{margin-top:1em}
+#darkroom aside{align-self:center;min-height:0;max-height:100%;overflow:auto;scrollbar-width:thin}
+#darkroom aside h2{font-size:1.86em;line-height:1.1;margin:0}
+#darkroom aside em{display:inline-block;color:var(--mint);font:700 .5em/1 var(--mono);letter-spacing:.045em;margin-left:.4em;white-space:nowrap}
+#darkroom aside p{margin-top:.6em;font-size:.97em}
+#darkroom nav{display:grid;gap:0;margin-top:1.1em}
+#darkroom nav button{
+  display:grid;align-items:center;grid-template-columns:1.7em 1fr auto;gap:.6em;
+  border-top:1px solid #ffffff20;padding:.48em .23em .48em 0
+}
+#darkroom nav button b{color:var(--mint);font:700 .87em/1.1 var(--mono)}
+#darkroom nav button span{display:block;font-size:1.09em;font-weight:800;letter-spacing:-.015em;line-height:1.13}
+#darkroom nav button small{display:block;text-transform:none;font-size:.77em;color:#bcd2c6;letter-spacing:.012em;font-weight:500}
+#darkroom nav button i{font-weight:700;color:var(--gold);font-size:.88em;font-style:normal}
+#darkroom nav button:disabled{cursor:default}
+#darkroom nav button:not(:disabled):hover{background:#85f8c913}
+#darkroom blockquote{font:italic 1.08em/1.34 Georgia,serif;color:var(--paper);margin:.82em 0 0}
+#darkroom p.ending{color:var(--gold);font-weight:700}
+#darkroom .negatives{
+  display:grid;grid-template-columns:repeat(12,1fr);gap:.5vw;padding:1.65vh .65vw;
+  --holes:repeating-linear-gradient(90deg,transparent 0 .36vw,#364b47 .36vw 1.06vw,transparent 1.06vw 1.53vw);
+  background:var(--holes) left top .32vh/100% .62vh no-repeat,var(--holes) left bottom .32vh/100% .62vh no-repeat,#050f14;
+  box-shadow:0 3px 12px #040b1145
+}
+#darkroom .negatives button{display:block;position:relative;padding:0;min-width:0}
+#darkroom .negatives img{width:100%;aspect-ratio:1.65;object-fit:cover;display:block;opacity:.69}
+#darkroom .negatives button:hover img,#darkroom .negatives button[aria-current=true] img{opacity:1}
+#darkroom .negatives button[aria-current=true]{outline:2px solid var(--gold)}
+#darkroom footer{justify-content:center;gap:2.35vw;font-weight:700;font-size:.95em}
+#darkroom footer button{padding:.2em 0}
+#darkroom footer button:hover{color:var(--mint)}
+#darkroom footer strong{color:var(--gold)}
+#darkroom.enlarge{padding:0 0 1.8vh;gap:1vh;grid-template-rows:1fr auto;max-width:none;background:#040c12}
+#darkroom.enlarge header,#darkroom.enlarge aside,#darkroom.enlarge .negatives,#darkroom.enlarge .print span{display:none}
+#darkroom.enlarge main{grid-template-columns:100%}
+#darkroom.enlarge .print{padding:0;transform:none;background:none;cursor:zoom-out;box-shadow:none}
+#darkroom.enlarge img{width:100vw;height:100vh}
+@media(max-width:920px),(max-height:600px){
+  #darkroom{padding:2.5vh 3vw;gap:2vh}
+  #darkroom main{grid-template-columns:minmax(0,1fr) 36%;gap:3vw}
+  #darkroom nav button{padding-block:.36em}
+  #viewfinder header,#viewfinder footer,#darkroom footer{flex-wrap:wrap;row-gap:.55em}
+}
+@media(max-width:620px){
+  #darkroom{height:auto;min-height:100%}
+  #darkroom main{display:flex;flex-direction:column}
+  #darkroom .first-shot{padding:1.5em;gap:.55em}
+  #darkroom aside{width:100%}
+  #darkroom header,#viewfinder footer{flex-wrap:wrap;gap:.3em}
+  #darkroom .negatives{grid-template-columns:repeat(6,1fr)}
+  #viewfinder footer{justify-content:center}
+  #darkroom.enlarge{height:100%}
+  #darkroom.enlarge main{display:grid}
+}
+#darkroom p.ending button{padding:.24em 0 0}
+#darkroom p.ending button:hover{color:var(--mint)}
+#darkroom.unfold{grid-template-rows:minmax(0,1fr) auto}
+#darkroom.unfold main{grid-template-columns:1fr 1fr;gap:3.4vw;align-items:center;justify-content:center}
+#darkroom .letter{
+  background:linear-gradient(175deg,transparent 49.7%,#b1a6813b 50%,transparent 50.7%),
+    linear-gradient(12deg,#ebe4c9,#fdf9e9 75%,#fffae3);
+  color:#1f3042;box-shadow:0 18px 36px #050a1077;overflow:auto;
+  transform:rotate(1deg);max-height:100%;padding:3vw;
+  font:italic clamp(14px,min(1.58vw,2.55vh),29px)/1.49 Georgia,serif
+}
+#darkroom .letter h2,#darkroom .letter strong{font:italic bold 1.4em/1.1 Georgia,serif;letter-spacing:-.03em}
+#darkroom .letter p{margin:1em 0}
+#darkroom .souvenirs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.7vh 1.4vw;max-height:100%}
+#darkroom figure{margin:0;padding:.55em;background:#fff7e5;color:var(--ink);transform:rotate(-2deg);
+  box-shadow:0 6px 15px #050a1066}
+#darkroom figure:nth-child(3n+2){transform:rotate(2deg)}
+#darkroom figure:nth-child(3n){transform:rotate(1deg)}
+#darkroom figure img{display:block;width:100%;height:min(20vh,14vw);object-fit:cover}
+#darkroom figcaption{font-weight:750;line-height:1.2;padding:.35em .22em .12em}
+#darkroom time{float:right;font:.85em/1.4 var(--mono)}
+@media(max-width:720px),(max-height:520px){
+  #darkroom.unfold main{display:flex;flex-direction:column}
+  #darkroom.unfold{height:auto;min-height:100%}
+  #darkroom .souvenirs{width:95%}
+  #darkroom .letter{transform:none}
+}

@@ -3,7 +3,7 @@
 (() => {
 'use strict';
 const {abs,min,max,sin,cos,atan2,PI,floor}=Math;
-const cars=[],platforms=[],runs=[];
+const cars=[],platforms=[],kerbs=[],runs=[];
 const sq=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2;
 const clamp=(v,lo=0,hi=1)=>min(hi,max(lo,v));
 const smooth=t=>t*t*(3-2*t);
@@ -153,7 +153,7 @@ function spawn(run,i,s){
   const c=departure({seed:5900+serial++},run,i,s);cars.push(c);return c
 }
 function init(graph,route){
-  cars.length=platforms.length=runs.length=serial=0;
+  cars.length=platforms.length=kerbs.length=runs.length=serial=0;
   for(const line of atlas.lines){
     const out=compile(line,line.stops,graph,route);
     const back=compile(line,line.stops.slice().reverse(),graph,route);
@@ -161,7 +161,7 @@ function init(graph,route){
     for(const call of out.calls){
       const p=platforms.find(s=>s.name===call.name);
       if(p)p.lines.push(line.name);
-      else platforms.push({...call.platform,lines:[line.name]});
+      else platforms.push(call.platform);
     }
     for(const run of [out,back]){
       const count=run.length>4500?4:3;
@@ -175,10 +175,18 @@ function init(graph,route){
     const p=out.calls.find(p=>p.name==='Parade');
     if(p)spawn(out,out.calls.indexOf(p)-1,p.s-91);
   }
+  // The map and shelters use one entry per stop. Return buses set people
+  // down on the other kerb, sometimes a whole junction away. Keep the real
+  // landing position and heading for Continue, with all connecting lines.
+  for(const run of runs)for(const {platform} of run.calls){
+    platform.lines=platforms.find(p=>p.name===platform.name).lines;
+    kerbs.push(platform);
+  }
+  if(window.worldArt?.stop&&window.rooms)for(const pl of platforms)worldArt.stop(pl);
 }
 function nearest(x,z){
   let answer=null,d=Infinity;
-  for(const p of platforms){
+  for(const p of kerbs){
     const q=(p.x-x)**2+(p.z-z)**2;
     if(q<d){answer=p;d=q}
   }

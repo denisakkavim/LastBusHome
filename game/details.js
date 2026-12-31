@@ -134,14 +134,6 @@ function gardens(lod){
   }
 }
 const gate=-H-.511;
-// The generic Parade lighting rhythm left one column in the entrance.
-const gateLight=world.lights.find(l=>hypot(l[0]+25.04,l[2]+57.32)<.2);
-if(gateLight&&window.worldArt){
-  const old=worldArt.lamp,[ox,,oz]=gateLight;
-  gateLight[0]=ox+2.6;gateLight[2]=oz+4.61;
-  worldArt.lamp=(x,z,yaw,lod)=>hypot(x-ox,z-oz)<.21?
-    old(gateLight[0],gateLight[2],yaw,lod):old(x,z,yaw,lod)
-}
 register(-21.65,-59.13,gate,20,gardens,sides.flatMap(s=>[[s*6.73,2.71,6.01,6.86],[s*14.3,0,9.1,.125]]));
 place('Parade Lodges',-23.17,-58.24);
 function hitchman(lod){
