@@ -16,3 +16,5 @@ Getting those circles in the right place is also how I briefly broke the launch.
 ![The offside rear. Pip's missing wheel trim is still missing.](../experiments/leon-rear.png)
 
 At 17a0cf2 the near Pixo takes 96 parts and 8,702 triangles in the cast check, against 121 parts and 4,566 triangles before. Smoother wheels cost real triangles. Building them once lets the rest of the traffic reuse the same profiles. The far car still uses nine parts. I checked the front, rear and the driver's seat in rain in local Chrome, then watched where 27 seconds of walking took me. I was up against a parked hatchback. The hatchback looks considerably more convincing. It’s still in the way.
+
+A note from Morgan after the next inspection suggested a small scuff and a door lock. I tried two scrapes on the driver's side, following the actual bumper round the corner. At the front you can see where someone might have misjudged a low wall. Pure fiction, of course. The missing trim and the scrapes together make the car feel like one particular car. With that last pass the near count is 99 parts and 8,802 triangles.

@@ -17,8 +17,8 @@ window.createRenderer=canvas=>{
     g.linkProgram(p);
     if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(name+' '+g.getProgramInfoLog(p));
     g.useProgram(p);
-    ['ink','depthMap','grain','scene','distanceMap','reflection','unused','effects','palette'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
-    const uniforms=['eye','rt','up','fw','sun','sx','sy','env','weather','screen','beam','bulbs[0]','room'];
+    ['ink','depthMap','grain','scene','distanceMap','reflection','unused','effects','palette','floorMap'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
+    const uniforms=['eye','rt','up','fw','sun','sx','sy','env','weather','screen','beam','bulbs[0]','room','tileInfo'];
     programs[name]={p,loc:uniforms.map(n=>g.getUniformLocation(p,n))}
   }
   function texture(unit,w,h,depth=false,data=null,repeat=false){
@@ -137,6 +137,83 @@ window.createRenderer=canvas=>{
       g.drawBuffers([g.NONE]);g.readBuffer(g.NONE)
     }
   }
+  // World-space contact masks live in a single two-dimensional tile.
+  // Reprojecting onto the ground keeps shadows attached across the kerb,
+  // on sloping roads, and on either side of the reflection boundary.
+  const floorFbo=g.createFramebuffer(),floorTexture=g.createTexture(),floorVA=g.createVertexArray(),floorBuffer=g.createBuffer();
+  const gridSize=1280,metres=56;
+  g.bindFramebuffer(fb,floorFbo);g.activeTexture(g.TEXTURE9);g.bindTexture(tex,floorTexture);
+  g.texStorage2D(tex,1,g.R8,gridSize,gridSize);
+  for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(tex,k,g.LINEAR);
+  for(const k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(tex,k,g.CLAMP_TO_EDGE);
+  g.framebufferTexture2D(fb,g.COLOR_ATTACHMENT0,tex,floorTexture,0);
+  const floorReady=g.checkFramebufferStatus(fb)===g.FRAMEBUFFER_COMPLETE;
+  g.bindVertexArray(floorVA);g.bindBuffer(buf,floorBuffer);
+  for(let i=0;i<2;i++){
+    g.enableVertexAttribArray(i);g.vertexAttribPointer(i,4,g.FLOAT,false,32,i*16);g.vertexAttribDivisor(i,1)
+  }
+  g.bindVertexArray(null);
+  let inked=new Float32Array(1024*8);
+  // Record the footprint of low walls, steps, shop counters and posts
+  // once per cell. Rebuild just the moving footprints on subsequent frames.
+  function footprints(k,ar,dynamic){
+    if(dynamic?k!=='trainer'&&k!=='road_rubber'&&k!=='shade':k!=='box'&&k!=='cyl'&&k!=='shade')return;
+    const list=[];
+    for(let i=0;i<ar.length;i+=16){
+      let x=ar[i+12],y=ar[i+13],z=ar[i+14],id=ar[i+15];
+      let ax=ar[i],az=ar[i+2],w=Math.hypot(ax,az);
+      if(w<.0001)continue;
+      ax/=w;az/=w;
+      let d=Math.hypot(ar[i+8],ar[i+10]);
+      let halfW,halfD,fade,strength;
+      if(k==='trainer'){
+        if(ar[i+5]>.53||y>.45)continue;
+        const lift=clamp((y-.14)/.31);
+        x+=az*.045;z-=ax*.045;
+        halfW=.063;halfD=.108;fade=.118+.179*lift;strength=.846*(1.-lift)
+      }else if(k==='road_rubber'){
+        halfW=.117;halfD=.121;fade=.248;strength=.921
+      }else if(k==='shade'){
+        if(d>1.48*w&&dynamic){ // body, excluding the broad axle decals
+          halfW=w*.3;halfD=d*.31;fade=.576;strength=.785
+        }else if(w>.69&&w<.77&&d>.68&&d<.75){ // soft bounce under a walker
+          halfW=.052;halfD=.06;fade=.461;strength=.397
+        }else if(dynamic&&Math.abs(y-.032)<.002)continue;
+        else{
+          halfW=.076*w;halfD=.076*d;fade=Math.min(w,d)*.48;strength=.418
+        }
+      }else{
+        let h=Math.abs(ar[i+5]),bottom=y-.5*h;
+        if(h<.224||bottom>.249||y+.5*h<.16||d<.042||w<.042||Math.abs(ar[i+1])+Math.abs(ar[i+9])>.074)continue;
+        if(id===13||id===14||id===15||id===16||id===11||id===5||id===9||id===17)continue;
+        let mass=Math.min(1.,Math.sqrt(w*d)*.9,h*.577);
+        halfW=w*.49;halfD=d*.49;fade=.177+.855*mass;strength=.43+.126*mass
+      }
+      list.push(x,z,ax,az,halfW,halfD,fade,strength)
+    }
+    return list.length?new Float32Array(list):null
+  }
+  function drawFloor(all,center){
+    let n=0;
+    for(const e of all){
+      const t=e.footprints;
+      if(!t||!e.shadow)continue;
+      for(let i=0;i<t.length;i+=8){
+        const r=metres*.5+t[i+4]+t[i+5]+t[i+6];
+        if(Math.abs(t[i]-center[0])>r||Math.abs(t[i+1]-center[1])>r)continue;
+        if(n+8>inked.length){let old=inked;inked=new Float32Array(inked.length*2);inked.set(old)}
+        for(let j=0;j<8;j++)inked[n++]=t[i+j]
+      }
+    }
+    g.bindFramebuffer(fb,floorFbo);g.viewport(0,0,gridSize,gridSize);
+    g.disable(g.DEPTH_TEST);g.clear(g.COLOR_BUFFER_BIT);g.enable(g.BLEND);g.blendEquation(g.MAX);
+    g.bindVertexArray(floorVA);g.bindBuffer(buf,floorBuffer);
+    if(n){
+      g.bufferData(buf,inked,g.STREAM_DRAW,0,n);
+      g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,n/8);calls++;parts+=n/8
+    }
+    g.bindVertexArray(null);g.blendEquation(g.FUNC_ADD);g.disable(g.BLEND)
+  }
   const meshes={};
   for(const [name,data] of Object.entries(G.meshes)){
     const b=g.createBuffer();g.bindBuffer(buf,b);g.bufferData(buf,data,g.STATIC_DRAW);meshes[name]=b
@@ -178,7 +255,7 @@ window.createRenderer=canvas=>{
         }
         bounds={x:(x0+x1)*.5,z:(z0+z1)*.5,r:Math.hypot(x1-x0,z1-z0)*.5,top}
       }
-      bytes+=ar.byteLength;list.push({k,vao,b,n:ar.length/16,verts:G.meshes[k].length/6,bounds,water,shops,lanterns})
+      bytes+=ar.byteLength;list.push({k,vao,b,n:ar.length/16,verts:G.meshes[k].length/6,bounds,water,shops,lanterns,footprints:footprints(k,ar,dynamic)})
     }
     return {list,last:serial}
   }
@@ -249,6 +326,9 @@ window.createRenderer=canvas=>{
     // Quantise the sunlight origin on its own texel grid, otherwise
     // detailed shadows shimmer while the player moves past a railing.
     let snap=t=>t-Math.round(t/texelSize)*texelSize;
+    const useFloor=floorReady&&detail>0&&!view.indoor;
+    const quantise=value=>Math.round(value*gridSize/metres)*metres/gridSize;
+    const patch=[quantise(x),quantise(z),1/metres,useFloor?1:0];
     let uni=[
       [x,y,z,far],[cos(yaw),0,sin(yaw),f*h/w],
       [-sin(yaw)*sin(pitch),cos(pitch),cos(yaw)*sin(pitch),f],
@@ -256,7 +336,7 @@ window.createRenderer=canvas=>{
       [sz*r,sy,-cx*r,snap(cx*x+sz*z)],[cx,0,sz,span],[-sz*sy,r,cx*sy,snap(-sz*sy*x+r*y+cx*sy*z)],
       [day,clamp(1.21-Math.abs(day-.52)*2.12)*clamp(1-rain*.46)*clamp(day*5.),rain,time],
       [(2.05+rain*.98)/far,cloud,enable?1:0,detail],[w,h,S,view.interior?1:0],
-      headlights||[0,0,0,0],bulbs,[view.indoor||0,reflect?1:0,0,count]
+      headlights||[0,0,0,0],bulbs,[view.indoor||0,reflect?1:0,0,count],patch
     ];
     function use(name){
       let {p,loc}=programs[name];g.useProgram(p);loc.forEach((l,i)=>{if(l)g.uniform4fv(l,uni[i])})
@@ -264,12 +344,13 @@ window.createRenderer=canvas=>{
     function draw(e){
       g.bindVertexArray(e.vao);g.drawArraysInstanced(g.TRIANGLES,0,e.verts,e.n);calls++;parts+=e.n
     }
+    if(useFloor){use('floorTile');drawFloor(all,patch)}
     if(enable){
       g.bindFramebuffer(fb,light);g.viewport(0,0,S,S);g.enable(g.DEPTH_TEST);g.clear(g.DEPTH_BUFFER_BIT);
       use('shadow');for(const e of all)if(e.shadow&&e.k!=='shade'&&e.k!=='sign')draw(e)
     }
     if(reflect){
-      uni[uni.length-1][2]=1;
+      uni[uni.length-2][2]=1;
       g.bindFramebuffer(fb,mirror);g.viewport(0,0,M,N);
       // Only the lower view can contribute to ground reflections. Leave
       // a guard band above the horizon for ripples and crests in roads.
@@ -279,16 +360,19 @@ window.createRenderer=canvas=>{
       g.bindVertexArray(null);use('sky');g.drawArrays(g.TRIANGLES,0,3);
       g.disable(g.SCISSOR_TEST);
       g.invalidateFramebuffer(fb,[g.DEPTH_ATTACHMENT]);
-      uni[uni.length-1][2]=0;
+      uni[uni.length-2][2]=0;
     }
     g.bindFramebuffer(fb,samples?ms:scene);g.viewport(0,0,w,h);g.clear(g.DEPTH_BUFFER_BIT);
     g.enable(g.DEPTH_TEST);use('main');
     for(const e of all)if(e.visible&&e.k!=='shade')draw(e);
     // Shade clouds only where opaque geometry left a gap.
     g.bindVertexArray(null);use('sky');g.drawArrays(g.TRIANGLES,0,3);use('main');
-    g.enable(g.BLEND);g.depthMask(false);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ZERO,g.ONE);
-    for(const e of all)if(e.visible&&e.k==='shade')draw(e);
-    g.depthMask(true);g.disable(g.BLEND);g.disable(g.DEPTH_TEST);g.bindVertexArray(null);
+    if(!useFloor){
+      g.enable(g.BLEND);g.depthMask(false);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ZERO,g.ONE_MINUS_SRC_ALPHA);
+      for(const e of all)if(e.visible&&e.k==='shade')draw(e);
+      g.depthMask(true);g.disable(g.BLEND);g.bindVertexArray(null)
+    }
+    g.disable(g.DEPTH_TEST);
     if(samples){
       g.bindFramebuffer(g.DRAW_FRAMEBUFFER,scene);
       g.blitFramebuffer(0,0,w,h,0,0,w,h,g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT,g.NEAREST);

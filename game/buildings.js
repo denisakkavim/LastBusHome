@@ -320,7 +320,10 @@ window.building = function (b,lod) {
       R(centre,8.3,D,d,2.11,wing+.14,slate,'slate',pi*.5)
       bar(6.77,.38,D,d+.73,pale,wing+.14,centre)
       bar(7.66,.24,0,.51,pale,wing+.27,centre)
-      if(!far) {
+      if(far){
+        for(let j=0;j<3;j++)B(centre+X(j,3,wing*.97),3.5,-.04,wing*.22,4.98,.15,glass,'sash')
+        for(let j=0;j<6;j++)B(sign*(W+.08),3.56,D+1+X(j,6,d-4),.14,4.86,2.35,glass,'sash')
+      }else{
         for(let i=0;i<3;i++){
           let x=centre+X(i,3,wing*.97)
           arch(x,-.04,.99,wing*.22,5,glass,'sash',pale)
@@ -333,7 +336,11 @@ window.building = function (b,lod) {
         P()
       }
     }
-    if(far)return
+    if(far){
+      for(let i=0;i<9;i++)for(const y of [2.88,8.51])
+        B(X(i,9,range),y,3.16,1.84,y>5?2.4:3.57,.2,glass,'sash')
+      return
+    }
     for(let i=0;i<4;i++)bar(.106+i*.11,.14,.91+.16*i,5.14-.32*i,stone,range+.14)
     for(let i=0;i<9;i++){
       let x=X(i,9,range)

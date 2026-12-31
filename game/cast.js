@@ -704,6 +704,23 @@ function coachwork(type,style=type){
   if(pixo){
     // The black rub strip follows the return round the corners of a Pixo.
     for(const j of side)insert(trim,j,0,2*W*.951,.002,[[.335,-.015],[.359,.025],[.461,.031],[.492,.026],[.514,-.018]]);
+    // Small rubbed patches on the driver's side. Follow the actual
+    // straight runs of the bumper so the marks stay on its surface.
+    const scuffs=[];
+    function scrape(j,x0,x1,y,tilt,depth){
+      const step=W*.951/10;
+      strip(scuffs,intervals(6,t=>{
+        const x=x0+(x1-x0)*t,lo=Math.floor(x/step)*step;
+        const z=profile(j,lo)+(profile(j,lo+step)-profile(j,lo))*(x-lo)/step;
+        const mark=y+tilt*t+.0018*sin(t*17), d=depth*(.08+sin(pi*t));
+        return [[x,mark,z+j*.035],[x,mark+d,z+j*.035]]
+      }))
+    }
+    scrape(-1,.593,.731,.417,-.018,.007);
+    scrape(-1,.656,.714,.42,-.009,.004);
+    scrape(1,.577,.718,.398,.029,.009);
+    scrape(1,.642,.711,.425,.018,.004);
+    G.define('pixo_scuffs',scuffs)
   }else{
     insert(trim,-1,0,estate?1.071:compact?.742:.935,.009,[[.267,-.018],[.284,.003],[.343,.008],[.351,-.018]]);
     insert(alloy,-1,0,estate?1.044:.722,.012,[[.299,0],[.307,.005]]);
@@ -828,6 +845,10 @@ function saloon(car,lod,paint,head,tail,hm,tm){
 
   panel('seams',0x332f31,'plain');
   if(pixo){
+    panel('scuffs',0x787977,'plain');
+    const lock=pillar-.054;
+    C(W+.005,belt(lock)-.143,lock,.032,.013,.032,hub,chrome,0,0,pi/2);
+    B(W+.013,belt(lock)-.143,lock,.003,.016,.005,tyre);
     B(0,.307,-L-.029,.754,.009,.022,rim);
     E(0,.584,-L-.026,.133,.126,.04,hub,chrome);
     E(0,.584,-L-.043,.104,.095,.017,rim,chrome);

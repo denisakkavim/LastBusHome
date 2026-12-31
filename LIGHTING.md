@@ -64,3 +64,18 @@ tools/shoot fine 'bench=65&quality=2'
 The integrated smoke run went from the Parade through driving, walking, campus and city routing, bus use and opening the map with no reported GL error. A separate local staging launcher preallocated 1,024 inert labels before startup. The Town Hall scene still had readable plates, shop signs and bus destination with 1,226 records. Both image checks reported four samples and zero GL errors.
 
 Two earlier short, independent wet walking runs used the regular animation callbacks, a 1512 × 839 CSS viewport at a scale factor of two, the title bypassed, HUD enabled, and isolated browser storage. The earlier Fine sample at 2268 × 1259 returned 37.44 callbacks per second. A later Fine sample at 2495 × 1384 returned 60.03 after a renderer and content change. These 2.6-second snapshots are sensitive to machine load and do not establish sustainable performance. Raw intervals for both are in `chronicles/experiments/luc-wet-*.json`. Repeat current tests with `node tools/benchmark.js wet` for a newer short sample. Recheck the Mac wrapper separately.
+
+## Floor and window pass, 31 December 00.33 GMT
+
+Outdoors on Balanced and Fine, a camera-centred R8 tile holds contact strength over 56 × 56 metres. Its 1280² samples use 1,638,400 bytes before driver overhead. Static cells cache the footprints of the low walls and steps. Live batches submit sole, wheel and car shapes. MAX blending preserves the strongest darkening. The shader attenuates colour and reflected light together. This estimate cannot distinguish stacked floors or resolve the exact shape of a shadow from an object above the tile. Isolated interiors and Economy retain projected shadow decals. The façade improvements are parallax effects. The rooms simulated behind sashes do not change the explorable floor plans.
+
+The tile was sampled in a frozen copy of the launcher with matching source data. In the two unscaled walk frames, sample mean brightness as 0.2126R + 0.7152G + 0.0722B in stored 8-bit RGB, using half-open pixel ranges from the upper left. This is an image comparison, not a physical luminance measurement.
+
+| Screen patch | X | Y | Earlier | New |
+| --- | --- | --- | --- | --- |
+| Pixo rear bumper shadow | 788–853 | 497–505 | 32.18 | 19.18 |
+| Foot of steps | 75–137 | 562–573 | 68.24 | 59.45 |
+| Right sole | 644–660 | 659–665 | 49.63 | 40.07 |
+| Between shoes | 635–642 | 649–659 | 32.81 | 50.59 |
+
+Camera command `tools/shoot ground 'view=-65.3,-188.5,3.184,-.22,14,0,0,1&clean'`. Eighteen private runs included Economy, Balanced, Fine, title, street, campus, pub and WMG, a story portrait, smoke and journey. The integrated 27-frame journey and title also reported GL error zero in Chrome. Forced-sync M3 results in milliseconds for the older and newer renderer in the frozen launcher were 11.1/19.9 vs 9.1/12.8 median/p95 on Balanced, and 15.5/19.5 vs 15.0/16.9 on Fine. Other concurrent jobs varied across runs.

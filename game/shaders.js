@@ -5,7 +5,7 @@
 const head=`#version 300 es
 precision highp float;
 precision highp int;
-uniform vec4 eye,rt,up,fw,sun,sx,sy,env,weather,screen,beam,bulbs[16],room;
+uniform vec4 eye,rt,up,fw,sun,sx,sy,env,weather,screen,beam,bulbs[16],room,tileInfo;
 `;
 const inst=head+`
 layout(location=0) in vec3 pt;
@@ -43,12 +43,14 @@ const v=`
 out vec3 pos,col,N,sc;
 out vec2 local,span;
 out vec3 unitRay;
+out float elevation;
 flat out int mat;
 flat out float label,seed;
 `;
 const geom=inst+v+`
 void main(){
  pos=world(); vec3 d=pos-eye.xyz;
+ elevation=dot(vec3(A.y,B.y,C.y),pt)+D.y;
  if(room.z>.5)d.y=-pos.y-eye.y;
  float z=dot(d,fw.xyz);
  gl_Position=vec4(dot(d,rt.xyz)*rt.w,dot(d,up.xyz)*up.w,1.00036*z-.200036,z);
@@ -69,11 +71,23 @@ void main(){
    span=vec2(pt.z,abs(norm.x));
    unitRay=vec3(dot(d,A.xyz),dot(d,B.xyz),dot(d,C.xyz));
  }else if(mat==25)unitRay=pt*vec3(span,length(C.xyz));
+ else if(mat==14){
+   unitRay=vec3(pt.x*span.x,dot(pos.xz,C.xz)/max(.001,length(C.xz)),span.x);
+ }else if((mat<5||mat==6)&&all(equal(abs(pt),vec3(.5)))&&dot(C.xyz,C.xyz)>.00001){
+   vec3 xyz=vec3(span,length(C.xyz));
+   float edge=mat==1||mat==2?.022:mat==4?.012:.008;
+   edge=min(edge,.179*min(xyz.x,min(xyz.y,xyz.z)));
+   span=abs(norm.z)>.999?xyz.xy:abs(norm.y)>.999?xyz.xz:xyz.zy;
+   unitRay=vec3((abs(norm.z)>.999?pt.xy:abs(norm.y)>.999?pt.xz:pt.zy)*span,edge);
+ }else if((mat==17||mat==21)&&dot(C.xyz,C.xyz)>.00001){
+   vec3 ray=vec3(d.x,room.z>.5?-d.y:d.y,d.z);
+   unitRay=vec3(dot(ray,A.xyz)/span.x,dot(ray,B.xyz)/span.y,dot(ray,normalize(C.xyz)));
+ }
 
 }
 `;
 const common=head+`
-uniform highp sampler2D palette,grain,scene;
+uniform highp sampler2D palette,grain,scene,floorMap;
 uniform highp sampler2DArray ink;
 uniform highp sampler2DShadow depthMap;
 out vec4 frag;
@@ -162,16 +176,16 @@ vec3 streetGlass(vec3 ray,vec3 n){
 }
 // Recessed shelves, pelmet, warm downlights and a wall of stock. Seen
 // through the pane, the fittings move differently to the street outside.
-vec3 displayCase(vec2 p,vec2 size,vec3 d,vec3 n,float rng){
- vec2 slope=vec2(dot(d,vec3(n.z,0.,-n.x)),d.y)/max(.16,abs(dot(d,n)));
- vec2 back=p+1.18*slope;
+vec3 displayCase(vec2 p,vec2 size,float rng){
+ vec2 slope=unitRay.xy/max(.01,abs(unitRay.z));
  vec2 edge=(size*.5-sign(slope)*p)/max(abs(slope),vec2(.0001));
  float depth=clamp(min(edge.x,edge.y),0.,1.18);
  vec2 q=p+slope*depth;
  vec3 panel=mix(vec3(.47,.235,.135),vec3(.74,.58,.33),rng);
  vec3 light=vec3(1.,.83,.53);
  float height=q.y+size.y*.5;
- vec2 tile=vec2(q.x*6.+rng*8.,height*2.44);
+ float shelfH=.37+.132*fract(11.*rng);
+ vec2 tile=vec2(q.x*(5.+3.2*fract(49.*rng))+rng*8.,height/shelfH);
  vec2 cell=fract(tile);
  float item=hash(floor(tile)+rng);
  vec3 stock=mix(vec3(.95,.79,.47),mix(vec3(.49,.12,.1),vec3(.16,.33,.32),item),fract(item*16.));
@@ -218,6 +232,49 @@ float beads(vec2 p){
  float body=length(q);
  return (1.-smoothstep(.09,.22,body))*step(.66,rng)*q.y*5.6;
 }
+// Model a shallow room behind a sash. Both rolls of cloth sit much
+// closer to the viewer than the far wall and the hanging pendant.
+vec3 upstairs(vec2 p,vec2 size,float lit){
+ vec2 slope=unitRay.xy/max(.018,abs(unitRay.z));
+ vec2 extent=max(vec2(1.56,1.19),size*.65);
+ vec2 edge=(extent-sign(slope)*p)/max(abs(slope),vec2(.00001));
+ float back=2.3+.86*seed;
+ float depth=min(back,min(edge.x,edge.y));
+ vec2 q=p+slope*depth;
+ vec3 plaster=mix(vec3(.335,.376,.408),vec3(1.09,.722,.386),lit);
+ vec3 roomColour=plaster*(.655+.25*fract(seed*11.));
+ if(depth<back-.01){
+   if(edge.y<edge.x)roomColour*=slope.y>0.?1.29:.453;
+   else roomColour*=.82;
+ }else{
+   vec2 printPos=abs(q-vec2(seed-.57,.127));
+   float frame=1.-smoothstep(.28,.318,max(printPos.x*.746,printPos.y));
+   roomColour*=1.-frame*.39;
+ }
+ vec2 lightPos=vec2(.74*fract(seed*41.)-.37,extent.y-.571);
+ float bulb=length(q-lightPos);
+ roomColour+=lit*vec3(.52,.367,.21)*exp2(-1.289*bulb*bulb);
+ vec2 hanging=p+slope*.83-lightPos;
+ float shade=max(abs(hanging.x)-.181+.27*hanging.y,abs(hanging.y)-.107);
+ float stem=abs(hanging.x)-.009;
+ float lamp=1.-smoothstep(-.013,.012,min(shade,max(stem,.099-hanging.y)));
+ roomColour=mix(roomColour,mix(vec3(.131,.113,.107),vec3(1.53,1.079,.52),lit),lamp);
+ vec2 curtain=(p+slope*.109)/size;
+ float width=.235+.22*fract(seed*43.);
+ float edgeCloth=abs(curtain.x)+.023*sin(4.*curtain.y+seed*16.);
+ float fold=.71+.26*cos(58.*curtain.x*size.x);
+ float draw=smoothstep(width-.018,width+.018,edgeCloth);
+ vec3 fabric=mix(vec3(.212,.217,.235),vec3(.559,.451,.329),fract(seed*3.));
+ fabric*=fold*(1.+.54*lit);
+ if(fract(seed*5.)<.42){
+   float height=.516-.81*fract(seed*31.);
+   float roller=smoothstep(height-.016,height+.016,curtain.y);
+   float slats=.917+.083*sin(133.*curtain.y*size.y);
+   roomColour=mix(roomColour,plaster*slats*.83,roller);
+ }
+ roomColour=mix(roomColour,fabric,draw);
+ return roomColour*(.726+.27*smoothstep(-.47,.333,p.y/size.y));
+}
 float exposure(vec3 n){
  if(weather.z<.5 || any(greaterThan(abs(sc-.5),vec3(.498))))return 1.;
  float incidence=dot(n,sun.xyz);
@@ -225,7 +282,9 @@ float exposure(vec3 n){
  // Estimate receiver slope analytically in light space. Nine filtered
  // depth comparisons replace a hard, incorrectly displaced outline.
  vec2 slope=vec2(dot(n,sx.xyz),dot(n,sy.xyz))*.42/max(.17,incidence);
- float z=sc.z-.000098-.000069*(1.-incidence);
+ // Each hardware comparison straddles a texel. The sloped receiver
+ // must clear the far side as well as the centre to avoid a striped road.
+ float z=sc.z-.00006-.834*max(abs(slope.x),abs(slope.y))/screen.z;
  float sum=0.;
  float radius=(1.19+env.z*.9)/screen.z;
  for(int i=0;i<9;i++){
@@ -248,6 +307,23 @@ void main(){
  vec3 c=col;float glow=0.,reflectivity=0.;
  vec2 uv=abs(n.y)>.65?pos.xz:vec2(abs(n.x)>.7?pos.z:pos.x,pos.y);
  float dirt=noise(uv*1.65)-.5;
+ if((mat<5||mat==6)&&unitRay.z>.0001&&dist<28.&&room.z<.5){
+   // Turn box-face normals around a small worn radius. Inverting the
+   // position derivatives makes the edge follow a rotated lintel or tread.
+   vec2 gap=.5*span-abs(unitRay.xy);
+   float margin=min(gap.x,gap.y);
+   float width=max(fwidth(margin),.0001);
+   vec3 dx=dFdx(pos),dy=dFdy(pos);
+   vec3 u=cross(dy,n),v=cross(n,dx);
+   vec3 turn=-(u*dFdx(margin)+v*dFdy(margin))*sign(dot(dx,u));
+   float radius=unitRay.z*(1.+.31*dirt);
+   float edge=(1.-smoothstep(.0,radius+width*.46,margin))*min(1.,radius*2.3/width);
+   edge*=1.-smoothstep(16.,28.,dist);
+   if(edge>.001&&dot(turn,turn)>1.e-18){
+     n=normalize(n+.76*normalize(turn)*edge);
+     c+=vec3(.047,.041,.032)*edge;
+   }
+ }
  if(mat==20 && abs(fract(local.x*span.x/.14)-.5)>.094) discard;
  if(mat==18){
    if(dot(N,d)>.0 || dist<.21)discard;
@@ -299,6 +375,11 @@ void main(){
     c*=.86+.21*tile+.07*noise(uv*52.);
     c*=1.-.48*grid(stone,vec2(.009));
     c+=.034*(1.-smoothstep(.009,.028,fract(stone.y)));
+    float chips=noise(uv*37.);
+    float mud=noise(uv*2.93)+.34*chips;
+    c*=1.-.089*grid(stone+vec2(chips*.019),vec2(.035))*smoothstep(.35,.83,mud);
+    c+=vec3(.044,.026,.011)*(.5-tile);
+    c*=1.-.065*smoothstep(.87,1.03,mud);
  }
  if(mat==14||mat==15){
     float grit=noise(uv*159.)*.46+.26*noise(uv*84.)+.28*noise(uv*30.);
@@ -337,15 +418,36 @@ void main(){
     }
  }
  if(mat==14||mat==15){
-    float pool=smoothstep(.38,.75,noise(uv*vec2(.4,.85))*.7+.3*noise(uv*3.));
-    reflectivity=(mat==14?.037:.009)+wet*((mat==14?.32:.125)+.62*pool);
-    reflectivity*=.34+.66*pow(1.-abs(dot(d,n)),1.35);
-    c*=1.-reflectivity*.45;c+=.05*dirt;
-    if(wet>.23&&dist<28.){
+    float track=0.,gutter=0.;
+    if(mat==14&&unitRay.z>2.){
+      // Measured perpendicular to the local road direction. A broken
+      // strip on either side of each lane is polished by passing tyres.
+      float width=unitRay.z;
+      float off=abs(unitRay.x),edge=max(.0,width*.5-off);
+      float t=noise(vec2(off*1.32,unitRay.y*.093));
+      float lane=width>12.?width*.125:width*.25;
+      float gap=abs(abs(mod(off,2.*lane)-lane)-.742)+.21*(t-.5);
+      track=(1.-smoothstep(.048,.366,gap))*(.36+.58*t);
+      gutter=1.-smoothstep(.016,.453,edge+.13*dirt);
+      float joint=abs(edge-.092-.08*dirt);
+      c*=1.-.122*track-.29*gutter-.134*(1.-smoothstep(.012,.036,joint));
+      float repair=noise(uv*.818+vec2(.067*t,.111*dirt));
+      float seam=1.-smoothstep(.007,.022,abs(repair-.31));
+      c*=1.-.23*seam*smoothstep(.43,.827,t)*(1.-smoothstep(10.,27.,dist));
+      c+=.151*(noise(uv*47.)-.5)*gutter;
+    }
+    float catchment=noise(uv*vec2(.628,1.113))*.643+.257*noise(uv*3.46)+.1*noise(uv*11.);
+    float pool=smoothstep(.528,.679,catchment+.21*gutter-.16*track);
+    reflectivity=(mat==14?.032:.009)+wet*((mat==14?.227:.083)+(mat==14?.638:.371)*pool+.153*gutter);
+    reflectivity*=mix(.34,1.,pow(1.-abs(dot(d,n)),1.35))*(1.-.47*track);
+    reflectivity=min(.892,reflectivity);
+    c*=1.-reflectivity*.417-.041*wet;c+=.044*dirt;
+    if(wet>.23&&dist<28.&&pool>.057){
       vec2 cell=floor(uv*2.8);float t=fract(env.w*2.7+hash(cell));
-      float radius=length(fract(uv*2.8)-vec2(.5));
-      float ring=(1.-smoothstep(.004,.031,abs(radius-t*.48)))*(1.-t);
-      c+=ring*wet*.19;
+      vec2 centre=.5+.37*(vec2(hash(cell+1.),hash(cell-1.))-.5);
+      float radius=length(fract(uv*2.8)-centre);
+      float ring=(1.-smoothstep(.004,.031,abs(radius-t*.341)))*(1.-t);
+      c+=ring*wet*pool*.197;
     }
  }
  if((mat==14||mat==15)&&n.y>.9&&dist<22.&&room.x<.01){
@@ -383,7 +485,7 @@ void main(){
  }
  if(mat==21){
    vec3 reflected=reflect(d,n);
-   vec3 store=displayCase(local*span,span,d,n,seed);
+   vec3 store=displayCase(local*span,span,seed);
    c=mix(store,streetGlass(reflected,n),.215+.49*pow(1.-abs(dot(d,n)),3.));
    glow=.4+night*.405;
  }
@@ -438,15 +540,12 @@ void main(){
      vec2 pane=clamp((span*.5-window-.055)/width+.5,0.,1.);
      vec2 crossbar=clamp((.021-window)/width+.5,0.,1.)-clamp((-.021-window)/width+.5,0.,1.);
      float open=pane.x*pane.y*(1.-crossbar.x)*(1.-crossbar.y);
-     float x=abs(local.x+.018*d.x);
-     float blind=step(.51-seed*.49,local.y);
-     float fabric=smoothstep(.24+.15*seed,.42,x+sin(local.y*4.)*.019);
-     float pleat=.5+.5*cos(x*151.);
-     vec3 curtain=mix(c*vec3(1.,.904,.861)+.088,c*.53,seed);
-     c=mix(c,curtain*(1.-.32*pleat),fabric);
-     c=mix(c,c*vec3(.86,.77,.72)+.063,blind*.77);
-     c*=.74+.29*smoothstep(-.48,.36,local.y);
-     c=mix(c,streetGlass(reflected,n),.245+.36*pow(1.-abs(dot(d,n)),3.));
+     vec3 silhouette=upstairs(local*span,span,step(seed,.38)*night);
+     float close=1.-smoothstep(23.,78.,dist);
+     c=mix(c,silhouette,.891*close);
+     float fresnel=pow(max(0.,1.-abs(dot(d,n))),3.);
+     c=mix(c,streetGlass(reflected,n),.17+.461*fresnel);
+     c*=.785+.215*smoothstep(.018,.103,min(span.x*.5-window.x,span.y*.5-window.y));
      c=mix(vec3(.912,.882,.827),c,open);
      glow*=open;
    }
@@ -474,8 +573,9 @@ void main(){
  vec3 reflectedEye=reflect(d,n);
  float highlight=max(0.,dot(reflectedEye,sun.xyz));
  if(mat==6||mat==14||mat==16||mat==22){
-   rgb+=vec3(.51,.373,.183)*light*pow(highlight,28.);
-   rgb+=vec3(.92,.72,.51)*sunlit*daylight*pow(highlight,116.)*(.45+.55*wet);
+   float shine=mat==14?.094+.65*wet:1.;
+   rgb+=vec3(.51,.373,.183)*light*pow(highlight,28.)*shine;
+   rgb+=vec3(.92,.72,.51)*sunlit*daylight*pow(highlight,116.)*(.45+.55*wet)*shine;
  }
  if(mat==24){
    // A soft off-axis fill keeps eyes, nose and skin tone readable in
@@ -484,7 +584,8 @@ void main(){
    float wrap=clamp(.29+.71*dot(n,key),0.,1.);
    float fill=.84+.16*max(0.,n.y);
    float rim=pow(1.-abs(dot(n,d)),2.14);
-   float energy=mix(.58,1.,max(daylight,inside));
+   float energy=mix(.53,.886,max(daylight,inside))*(1.-.81*light);
+   rgb*=1.-.168*light;
    rgb+=c*vec3(.391,.316,.238)*wrap*fill*energy;
    rgb+=vec3(.067,.045,.023)*pow(wrap,8.)*energy;
    rgb+=vec3(.183,.072,.031)*rim*energy;
@@ -531,6 +632,16 @@ void main(){
  if(mat!=7&&mat!=8){
    vec3 peak=max(rgb-.738,vec3(0.));
    rgb=min(rgb,vec3(.738))+peak/(1.+3.46*peak);
+ }
+ if(tileInfo.w>.5&&elevation<.45&&mat!=16&&mat!=11&&mat!=7&&mat!=8&&room.z<.5){
+    vec2 delta=(pos.xz-tileInfo.xy)*tileInfo.z;
+    float extent=max(abs(delta.x),abs(delta.y));
+    float amount=texture(floorMap,delta+.5).r*(1.-smoothstep(.33,.486,extent));
+    float receiver=smoothstep(.12,.93,n.y)*(1.-smoothstep(.155,.381,elevation));
+    float base=1.-smoothstep(.031,.416,elevation);
+    float shadow=amount*max(receiver,.477*base);
+    rgb*=1.-shadow*vec3(.976,.952,.907);
+    reflectivity*=1.-.87*shadow;
  }
  float fog=1.-exp(-pow(dist*weather.x,1.43)*(.83+.33*wet));
 
@@ -685,14 +796,14 @@ void main(){
      ripple*=vec2(.029,.124)*(.78+.52*env.z)*(.86+.14*grazing);
    }else{
      ripple=texture(grain,world*.043).rg-.5;
-     ripple*=vec2(.008,.033)*(.39+.87*(1.-water));
+     ripple*=vec2(.009,.048)*(.21+1.234*(1.-water));
    }
    vec2 mirrorUV=uv+ripple;
    vec3 bounce;
    if(room.y>.5){
      bounce=texture(reflection,mirrorUV).rgb;
      if(weather.w>1.5&&!river){
-       vec2 d=vec2(.0018,.006)*(1.2-water);
+       vec2 d=vec2(.0023,.013)*(1.08-water);
        bounce=(bounce*2.+texture(reflection,mirrorUV-d).rgb+texture(reflection,mirrorUV+d).rgb)*.25;
      }
    }else{
@@ -732,7 +843,36 @@ void main(){
  frag=vec4(c,1.);
 }
 `;
+// A union of rounded rectangle distance fields. Max blending combines
+// overlapping feet, tyres and wall segments without black seams.
+const floorVertex=head+`
+layout(location=0) in vec4 frame;
+layout(location=1) in vec4 shape;
+out vec2 delta;
+flat out vec4 box;
+void main(){
+ vec2 corner=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*2.-1.;
+ delta=corner*(shape.xy+shape.z);
+ vec2 place=frame.xy-tileInfo.xy+mat2(frame.zw,vec2(-frame.w,frame.z))*delta;
+ box=shape;
+ gl_Position=vec4(place*tileInfo.z*2.,0.,1.);
+}
+`;
+const floorFragment=head+`
+in vec2 delta;
+flat in vec4 box;
+out vec4 frag;
+void main(){
+ float radius=min(min(box.x,box.y),.215);
+ vec2 d=abs(delta)-box.xy+radius;
+ float sdf=min(max(d.x,d.y),.0)+length(max(vec2(.0),d))-radius;
+ float t=max(0.,sdf/box.z);
+ float loss=exp2(-3.35*t)*(1.-smoothstep(.56,1.,t))*box.w;
+ frag=vec4(loss,0.,0.,1.);
+}
+`;
 window.shaders={
+  floorTile:[floorVertex,floorFragment],
   shadow:[inst+`
    out vec4 patchUV;
    out vec3 location3;
