@@ -1,0 +1,616 @@
+{
+  "result": {
+    "ticks": 17460,
+    "seconds": 582,
+    "miles": 3.25,
+    "walk": 108,
+    "gap": 2.099,
+    "indoors": false,
+    "bumps": 0,
+    "offroad": 0,
+    "nonGreenSignals": 2,
+    "reversals": 1
+  },
+  "frames": [
+    {
+      "name": "brake",
+      "hour": 15.371024074074013,
+      "x": -67.58,
+      "z": -170.95584121689407,
+      "yaw": 3.141592653589793,
+      "rain": 0.01873200981332024,
+      "directions": " ↷  21 m · Slow to 10 mph   The Piazza · 5.3 km "
+    },
+    {
+      "name": "turn",
+      "hour": 15.379912962962875,
+      "x": -67.58,
+      "z": -155.9527355468416,
+      "yaw": 3.141592653589793,
+      "rain": 0.007372223562092857,
+      "directions": " ↷  Turn when clear   The Piazza · 5.3 km "
+    },
+    {
+      "name": "north",
+      "hour": 15.38694999999989,
+      "x": -74.29969846991622,
+      "z": -155.52860454889642,
+      "yaw": 5.969546477184789,
+      "rain": 0.0035235843717190286,
+      "directions": " ↻  702 m · 2nd exit · A452 • Kenilworth Road   The Piazza · 5.3 km "
+    },
+    {
+      "name": "Kenilworth Road",
+      "hour": 15.599172222221467,
+      "x": -73.7237418542765,
+      "z": -486.08947673478605,
+      "yaw": 6.3090654346926405,
+      "rain": 0.06371728857538418,
+      "directions": " ↻  373 m · 2nd exit · A452 • Kenilworth Road   The Piazza · 5.0 km "
+    },
+    {
+      "name": "Blackdown roundabout",
+      "hour": 15.730746296295141,
+      "x": -62.54106779364937,
+      "z": -803.1807807777491,
+      "yaw": 5.676202599938929,
+      "rain": 0.4946949327623649,
+      "directions": " ↻  now · 2nd exit · A452 • Kenilworth Road   The Piazza · 4.6 km "
+    },
+    {
+      "name": "A452 • Kenilworth Road",
+      "hour": 15.761024074072827,
+      "x": -62.97180570481969,
+      "z": -842.5638063930053,
+      "yaw": 7.067963361522447,
+      "rain": 0.5903978979997236,
+      "directions": " Exit now · A452 • Kenilworth Road   The Piazza · 4.6 km "
+    },
+    {
+      "name": "Chesford Bridge",
+      "hour": 15.925190740738994,
+      "x": -366.66738156363584,
+      "z": -1517.8954887509153,
+      "yaw": 6.199981812160963,
+      "rain": 0.9576530154214863,
+      "directions": " ↻  385 m · 3rd exit · A46 • Kenilworth Bypass   The Piazza · 3.8 km "
+    },
+    {
+      "name": "Thickthorn roundabout",
+      "hour": 16.060283333332332,
+      "x": -600.8188279874865,
+      "z": -1794.711944163608,
+      "yaw": 5.300911636459164,
+      "rain": 0.9659484319996087,
+      "directions": " ↻  now · 3rd exit · A46 • Kenilworth Bypass   The Piazza · 3.4 km "
+    },
+    {
+      "name": "A46 • Kenilworth Bypass",
+      "hour": 16.121301851851836,
+      "x": -573.319342165412,
+      "z": -1822.338130124435,
+      "yaw": 8.013879152157891,
+      "rain": 0.8746591472913456,
+      "directions": " ↻  1.6 km · 1st exit · Stoneleigh Road   The Piazza · 3.3 km "
+    },
+    {
+      "name": "Stoneleigh Road",
+      "hour": 16.40278333333786,
+      "x": -93.62819655679633,
+      "z": -3237.042573826038,
+      "yaw": 5.534930642854339,
+      "rain": 0.03519071525419106,
+      "directions": " Exit now · Stoneleigh Road   The Piazza · 1.7 km "
+    },
+    {
+      "name": "Gibbet Hill roundabout",
+      "hour": 16.50833888889512,
+      "x": -374.7357013732823,
+      "z": -3338.181609685463,
+      "yaw": 4.958957738059272,
+      "rain": 5.573909808584736e-7,
+      "directions": " ↻  now · 2nd exit · Gibbet Hill Road   The Piazza · 1.4 km "
+    },
+    {
+      "name": "Gibbet Hill Road",
+      "hour": 16.535098148154812,
+      "x": -397.9556051534583,
+      "z": -3361.2281302067086,
+      "yaw": 6.250973882102425,
+      "rain": 3.364989352698504e-8,
+      "directions": " Exit now · Gibbet Hill Road   The Piazza · 1.3 km "
+    },
+    {
+      "name": "Cryfield roundabout",
+      "hour": 16.744264814824856,
+      "x": -1101.0390850172532,
+      "z": -3901.5494947231864,
+      "yaw": 4.628805863389417,
+      "rain": 9.934813233893501e-18,
+      "directions": " Exit 65 m · Gibbet Hill Road   The Piazza · 385 m "
+    },
+    {
+      "name": "park",
+      "hour": 16.861764814826753,
+      "x": -1175.2273903040416,
+      "z": -4115.716376400404,
+      "yaw": 5.851614354615619,
+      "rain": 0.03125535157272375,
+      "directions": " Find parking · 112 m on foot   The Piazza "
+    },
+    {
+      "name": "exit",
+      "hour": 16.862042592604535,
+      "x": -1176.7351828810804,
+      "z": -4115.021997869179,
+      "yaw": 5.851614354615619,
+      "rain": 0.03198275617718518,
+      "directions": " ↰  27 m · Rootes Walk   The Piazza · 111 m "
+    },
+    {
+      "name": "finish",
+      "hour": 16.966764814828448,
+      "x": -1101.6508234410073,
+      "z": -4127.759941949215,
+      "yaw": 0.9236143546156148,
+      "rain": 0.36910748476226873,
+      "directions": ""
+    }
+  ],
+  "log": [
+    [
+      "7.5",
+      "15.37",
+      "-67.6,-171",
+      "↷  21 m · Slow to 10 mph"
+    ],
+    [
+      "10.7",
+      "15.38",
+      "-67.6,-156",
+      "↷  Turn when clear"
+    ],
+    [
+      "13.3",
+      "15.39",
+      "-74.3,-155.5",
+      "turned",
+      "↻  702 m · 2nd exit · A452 • Kenilworth Road"
+    ],
+    [
+      "13.3",
+      "15.39",
+      "-74.3,-155.5",
+      "distance",
+      "5228",
+      "-1172.1,-4117.9"
+    ],
+    [
+      "13.3",
+      "15.39",
+      "-74.3,-155.5",
+      5228,
+      "The Parade",
+      "↻  702 m · 2nd exit · A452 • Kenilworth Road"
+    ],
+    [
+      "36.2",
+      "15.45",
+      "-73.9,-352.2",
+      "red",
+      "-72,-399"
+    ],
+    [
+      "67.0",
+      "15.54",
+      "-73.9,-438.4",
+      "amber",
+      "-72,-486"
+    ],
+    [
+      "81.7",
+      "15.58",
+      "-73.9,-463.9",
+      "reverse",
+      "van/-74,-457.6/0.0/0 bus/-74.2,-472.6/0.0/0"
+    ],
+    [
+      "89.7",
+      "15.60",
+      "-73.7,-486.1",
+      4896,
+      "Kenilworth Road",
+      "↻  373 m · 2nd exit · A452 • Kenilworth Road"
+    ],
+    [
+      "134.3",
+      "15.72",
+      "-60.2,-796",
+      4534,
+      "Kenilworth Road",
+      "↻  now · 2nd exit · A452 • Kenilworth Road"
+    ],
+    [
+      "137.0",
+      "15.73",
+      "-62.5,-803.2",
+      4524,
+      "Blackdown roundabout",
+      "↻  now · 2nd exit · A452 • Kenilworth Road"
+    ],
+    [
+      "137.4",
+      "15.73",
+      "-63.5,-804",
+      4523,
+      "Blackdown roundabout",
+      "Exit 56 m · A452 • Kenilworth Road"
+    ],
+    [
+      "146.7",
+      "15.76",
+      "-67.2,-840",
+      4473,
+      "Blackdown roundabout",
+      "Exit now · A452 • Kenilworth Road"
+    ],
+    [
+      "146.9",
+      "15.76",
+      "-66.7,-840.2",
+      4473,
+      "Blackdown roundabout",
+      "Exit 8 m · A452 • Kenilworth Road"
+    ],
+    [
+      "146.9",
+      "15.76",
+      "-66.6,-840.3",
+      4473,
+      "Blackdown roundabout",
+      "Exit now · A452 • Kenilworth Road"
+    ],
+    [
+      "147.9",
+      "15.76",
+      "-63,-842.6",
+      4466,
+      "A452 • Kenilworth Road",
+      "Exit now · A452 • Kenilworth Road"
+    ],
+    [
+      "148.8",
+      "15.76",
+      "-61.9,-846.1",
+      4463,
+      "A452 • Kenilworth Road",
+      "↻  1.1 km · 3rd exit · A46 • Kenilworth Bypass"
+    ],
+    [
+      "207.0",
+      "15.93",
+      "-366.7,-1517.9",
+      3706,
+      "Chesford Bridge",
+      "↻  385 m · 3rd exit · A46 • Kenilworth Bypass"
+    ],
+    [
+      "214.7",
+      "15.95",
+      "-373.2,-1580.2",
+      3643,
+      "A452 • Chesford",
+      "↻  322 m · 3rd exit · A46 • Kenilworth Bypass"
+    ],
+    [
+      "254.2",
+      "16.06",
+      "-594.4,-1790.3",
+      3332,
+      "A452 • Chesford",
+      "↻  now · 3rd exit · A46 • Kenilworth Bypass"
+    ],
+    [
+      "255.7",
+      "16.06",
+      "-600.8,-1794.7",
+      3323,
+      "Thickthorn roundabout",
+      "↻  now · 3rd exit · A46 • Kenilworth Bypass"
+    ],
+    [
+      "256.4",
+      "16.06",
+      "-604.5,-1796.5",
+      3320,
+      "Thickthorn roundabout",
+      "Exit 108 m · A46 • Kenilworth Bypass"
+    ],
+    [
+      "275.6",
+      "16.12",
+      "-577.8,-1827.7",
+      3220,
+      "Thickthorn roundabout",
+      "Exit now · A46 • Kenilworth Bypass"
+    ],
+    [
+      "277.4",
+      "16.12",
+      "-573.9,-1822.3",
+      3214,
+      "Thickthorn roundabout",
+      "↻  1.6 km · 1st exit · Stoneleigh Road"
+    ],
+    [
+      "277.6",
+      "16.12",
+      "-573.3,-1822.3",
+      3209,
+      "A46 • Kenilworth Bypass",
+      "↻  1.6 km · 1st exit · Stoneleigh Road"
+    ],
+    [
+      "371.9",
+      "16.38",
+      "-78.4,-3214.2",
+      1633,
+      "A46 • Kenilworth Bypass",
+      "↻  now · 1st exit · Stoneleigh Road"
+    ],
+    [
+      "372.8",
+      "16.39",
+      "-76.6,-3217.5",
+      1629,
+      "A46 • Kenilworth Bypass",
+      "Exit 29 m · Stoneleigh Road"
+    ],
+    [
+      "373.3",
+      "16.39",
+      "-75.8,-3218.6",
+      1623,
+      "Stoneleigh roundabout",
+      "Exit 29 m · Stoneleigh Road"
+    ],
+    [
+      "378.2",
+      "16.40",
+      "-91.9,-3234.9",
+      1600,
+      "Stoneleigh roundabout",
+      "Exit now · Stoneleigh Road"
+    ],
+    [
+      "379.0",
+      "16.40",
+      "-93.6,-3237",
+      1593,
+      "Stoneleigh Road",
+      "Exit now · Stoneleigh Road"
+    ],
+    [
+      "379.4",
+      "16.40",
+      "-94.5,-3237.6",
+      1592,
+      "Stoneleigh Road",
+      "↱  193 m · Stoneleigh Road"
+    ],
+    [
+      "400.2",
+      "16.46",
+      "-279.2,-3231.3",
+      1408,
+      "Stoneleigh Road",
+      "↱  now · Stoneleigh Road"
+    ],
+    [
+      "402.8",
+      "16.47",
+      "-288.4,-3233.6",
+      1399,
+      "Stoneleigh Road",
+      "↻  139 m · 2nd exit · Gibbet Hill Road"
+    ],
+    [
+      "415.1",
+      "16.50",
+      "-368.5,-3334.4",
+      1267,
+      "Stoneleigh Road",
+      "↻  now · 2nd exit · Gibbet Hill Road"
+    ],
+    [
+      "417.0",
+      "16.51",
+      "-374.7,-3338.2",
+      1257,
+      "Gibbet Hill roundabout",
+      "↻  now · 2nd exit · Gibbet Hill Road"
+    ],
+    [
+      "417.2",
+      "16.51",
+      "-375.6,-3338.2",
+      1256,
+      "Gibbet Hill roundabout",
+      "Exit 46 m · Gibbet Hill Road"
+    ],
+    [
+      "425.3",
+      "16.53",
+      "-398.9,-3355.9",
+      1219,
+      "Gibbet Hill roundabout",
+      "Exit now · Gibbet Hill Road"
+    ],
+    [
+      "426.1",
+      "16.53",
+      "-397.8,-3359.5",
+      1215,
+      "Gibbet Hill roundabout",
+      "Exit 8 m · Gibbet Hill Road"
+    ],
+    [
+      "426.2",
+      "16.53",
+      "-397.8,-3360",
+      1214,
+      "Gibbet Hill roundabout",
+      "Exit now · Gibbet Hill Road"
+    ],
+    [
+      "426.6",
+      "16.54",
+      "-398,-3361.2",
+      1210,
+      "Gibbet Hill Road",
+      "Exit now · Gibbet Hill Road"
+    ],
+    [
+      "426.8",
+      "16.54",
+      "-398.2,-3362",
+      1210,
+      "Gibbet Hill Road",
+      "↻  934 m · 2nd exit · Gibbet Hill Road"
+    ],
+    [
+      "499.7",
+      "16.74",
+      "-1094.5,-3899.4",
+      284,
+      "Gibbet Hill Road",
+      "↻  now · 2nd exit · Gibbet Hill Road"
+    ],
+    [
+      "501.8",
+      "16.74",
+      "-1100.9,-3901.6",
+      277,
+      "Gibbet Hill Road",
+      "Exit 65 m · Gibbet Hill Road"
+    ],
+    [
+      "501.9",
+      "16.74",
+      "-1101,-3901.5",
+      273,
+      "Cryfield roundabout",
+      "Exit 65 m · Gibbet Hill Road"
+    ],
+    [
+      "512.6",
+      "16.77",
+      "-1122.3,-3923.7",
+      216,
+      "Cryfield roundabout",
+      "Exit now · Gibbet Hill Road"
+    ],
+    [
+      "513.8",
+      "16.78",
+      "-1117.5,-3925.9",
+      206,
+      "Gibbet Hill Road",
+      "Exit now · Gibbet Hill Road"
+    ],
+    [
+      "514.6",
+      "16.78",
+      "-1116.5,-3928.8",
+      205,
+      "Gibbet Hill Road",
+      "Find parking in 206 m · 112 m on foot"
+    ],
+    [
+      "544.2",
+      "16.86",
+      "-1175.2,-4115.7",
+      "park",
+      "Find parking · 112 m on foot",
+      {
+        "bumps": 0,
+        "stops": 2,
+        "off": 0
+      }
+    ],
+    [
+      "544.3",
+      "16.86",
+      "-1176.7,-4115",
+      "exit",
+      "↰  27 m · Rootes Walk",
+      ""
+    ],
+    [
+      "544.3",
+      "16.86",
+      "-1176.7,-4115",
+      "walk",
+      "↰  27 m · Rootes Walk",
+      "-1175.1,-4101.6"
+    ],
+    [
+      "550.3",
+      "16.88",
+      "-1174.6,-4101.6",
+      "walk",
+      "↰  13 m · Rootes Walk",
+      "-1167.9,-4090.8"
+    ],
+    [
+      "556.3",
+      "16.90",
+      "-1162.9,-4089.6",
+      "walk",
+      "↰  12 m · Rootes Walk",
+      "-1151.7,-4085.7"
+    ],
+    [
+      "562.3",
+      "16.91",
+      "-1147.9,-4089.7",
+      "walk",
+      "↑  62 m on foot",
+      "-1100,-4129.1"
+    ],
+    [
+      "568.3",
+      "16.93",
+      "-1133.8,-4101.4",
+      "walk",
+      "↑  44 m on foot",
+      "-1100,-4129.1"
+    ],
+    [
+      "574.3",
+      "16.95",
+      "-1120,-4113.3",
+      "walk",
+      "↑  25 m on foot",
+      "-1100,-4129.1"
+    ],
+    [
+      "580.3",
+      "16.96",
+      "-1105.6,-4124.5",
+      "walk",
+      "↑  7 m on foot",
+      "-1100,-4129.1"
+    ],
+    [
+      "582.0",
+      "16.97",
+      "-1101.7,-4127.8",
+      "ARRIVED",
+      "2.1",
+      null,
+      "3.25",
+      "0.37"
+    ]
+  ]
+}

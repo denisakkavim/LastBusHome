@@ -266,3 +266,56 @@ node tools/benchmark.js storage
 ```
 
 Each command launches its own offline headless browser with an isolated project profile. The script writes the instrumented page, profile and raw JSON in the ignored .work directory. It exits its own browser after the trial. The archive holds the original samples, which remain unchanged on reruns. For a different question, `tools/shoot bench 'bench=48'` times a synchronous render loop with a forced one-pixel readback.
+
+## 31 December 2026 • The two clocks on the Parade
+
+[Inspect 3,835 intervals and the camera tests](chronicles/experiments/ray-clocks.html) · [Ray's account](chronicles/entries/ray11.md)
+
+I took an isolated copy of `ec165a5` on the Apple M3. Both hosts ran the same local game scripts on Balanced, at 1,280 × 800 and pixel ratio 1. Resolution scaling and the 30 Hz cap were off. I bypassed the title screen, audio and saving. Each run settled for 1.4 seconds first. The game started at 17:24 with rain set to 0.84.
+
+- **Mac test player.** The app's non-activating test window reported itself covered. WebKit stopped requesting page animation frames. In the test copy only, a display link on the window's screen requested the game loop in WKWebView via `evaluateJavaScript`. The host skipped a tick if a previous call was outstanding. This happened three times in each measured window. The extra trip into WebKit affects these figures. Ordinary foreground app cadence remains unmeasured.
+- **Chrome 159.** Headless, regular page `requestAnimationFrame` callbacks. No virtual time or artificial pacing.
+- **Journeys.** I applied forward movement and intermittent camera turns for 14 seconds on the Parade. On the U1 to University Interchange I advanced the simulation in 50 ms steps for the first 4,500 game metres, reset the weather and hour, then measured 18 seconds of actual movement on the approach to Cryfield. Camera turns were off on the bus.
+
+| Host and journey | Intervals | Seconds | Distance m | Submissions/s | Entry interval ms, p50 / p95 / p99 / max | Work ms, p50 / p95 / max | Peak instances MiB |
+| --- | ---: | ---: | ---: | ---: | --- | --- | ---: |
+| Mac test player, Parade | 837 | 14.000 | 42.394 | 59.79 | 17 / 21 / 28 / 33 | 2 / 3 / 14 | 3.10 |
+| Chrome, Parade | 841 | 14.018 | 42.443 | 59.99 | 16.7 / 18.2 / 18.5 / 18.7 | 1.3 / 1.7 / 3.5 | 3.10 |
+| Mac test player, U1 | 1,076 | 18.004 | 199.535 | 59.76 | 17 / 20 / 25 / 57 | 1 / 2 / 19 | 4.41 |
+| Chrome, U1 | 1,081 | 18.016 | 199.503 | 60.00 | 16.7 / 18.2 / 18.6 / 19.8 | 1 / 1.8 / 4.3 | 4.44 |
+
+I timed entry to the game loop with `performance.now()`, rounded to whole milliseconds in this WebKit test. The work column measures synchronous simulation, WebGL submission and HUD on that iteration. It excludes subsequent GPU work and presentation. Percentiles use nearest rank. These are short samples with possible competing load on the Mac. They cannot establish sustained displayed frame rate.
+
+At U1 interval 1,027 on the Mac, 57 ms separated the starts of two iterations. The two accepted host requests were 16.7 ms apart. The game loop itself took 2 ms and 1 ms respectively. The trace cannot distinguish WebKit scheduling delays from contention or the extra instrumentation. A separate 19 ms iteration spent 18 ms in the renderer.
+
+The memory column counts retained static and moving instance buffers including the horizon, from the renderer counters. The Mac U1 trace ended at 2.28 MiB. The prepared label count rose from 258 to 269 on the ride, and from 248 to 252 on foot. These figures exclude the rest of the application, driver allocations and the JavaScript heap.
+
+### Camera turns
+
+I sent a new turn 73–158 ms after the preceding frame acknowledgement, alternating horizontal ±8 and vertical ±1.6 deltas. The first turn followed setup by 37 ms. All 106 Mac and 111 Chrome turns matched the requested yaw on the next submitted view.
+
+| Path | Median ms | p95 ms | Max ms |
+| --- | ---: | ---: | ---: |
+| Mac host queue to acknowledgement of page receipt | 5.36 | 13.65 | 20.64 |
+| Mac host queue to acknowledgement of frame submission | 15.29 | 25.76 | 38.30 |
+| WebKit page handler to end of submission | 8 | 19 | 33 |
+| Chrome direct camera call to end of submission | 11 | 17.3 | 18.2 |
+
+The first two rows use the Mac's monotonic uptime clock. Synthetic turns entered the app's existing mouse queue. Responses came back over the test page's message bridge. The last two rows use JavaScript clocks inside each page. Chrome skipped the native bridge, so the paths differ. No physical input device or presentation latency was measured.
+
+### Keeping just one copy of each vertex
+
+The original indices in `ec165a5` already let the graphics chip reuse the result of a vertex shader. The renderer still sent it every original vertex. In `a5d71fa` the renderer compares the exact words of all three coordinates and all three normal components and sends one copy of each distinct vertex. It preserves the original triangle order. Source meshes stay available to the game.
+
+The first comparison used the 134 meshes registered at startup on the original build. WebGL reported 5,505,552 vertex bytes before packing and 1,835,400 after. Both versions used 458,736 bytes for 132 index buffers. That saves 3.50 MiB of nominal vertex storage. It does not measure the application's resident memory.
+
+I repeated the preparation and upload of all meshes within a single context per host, reversing the order on alternate pairs. I discarded two pairs, kept ten and included `gl.finish()` and an error check. The middle column reports the upper middle observation, consistent with the earlier paired renderer tests. These are warm measurements of one operation at startup.
+
+| Host | Upper middle ms, before → after | Range before, ms | Range after, ms |
+| --- | ---: | --- | --- |
+| WebKit test player | 32 → 4 | 31–39 | 3–4 |
+| Headless Chrome | 39.6 → 3.8 | 38–41 | 3.4–5 |
+
+In a separate image check the two renderers drew the same scene into separate WebGL canvases in each host. I tested the opening frame, nine outdoor viewpoints across three presets, then four frames behind the Pixo windscreen in rain. I repeated the test with the art in the 03:09 working tree. Each of those four checks matched at all 42,229,760 RGB pixel positions across 32 frames. The draw, instance, sample and lettering counts also matched.
+
+Run `node tools/check-index.js` to compare the words of each reconstructed triangle against the current source. The extra test cases cover signed zero, distinct NaN payloads, views with nonzero buffer offsets, an empty mesh, the largest mesh eligible for 16-bit indexing and the larger unindexed fallback. Mesh totals change as artists add pieces.

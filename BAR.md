@@ -185,3 +185,7 @@ A second independent critic, Finlay, is playing through from scratch. Their firs
 Finlay’s pub search, bus stops, U1 and 11, nightlife, my car and student destinations now have dedicated lookups in the route book. I exercised 24 map views at each of five display sizes in Chrome and checked two more queries at the default size. Warwick goes to the Piazza. Warwick Street stays on the Parade.
 
 After searching for the Nissan I turned up in traffic at the driver’s door. The check for spare pavement now runs on both fast travel and getting out. `node tools/check-driving.js --bays` exercised both with a Pixo at all 1,308 initial parking positions. The motion suite and 20 browser checks on the approach to Broadgate also passed. You can still drive past all of those spaces and abandon the car on a roundabout.
+
+## 03:17 GMT • Through drive
+
+`node tools/check-commute.js --browser` uses a fresh game, M, a Warwick search, a short walk south, the Pixo starter, an ignition retry, a northbound turn, live signals and vehicles, all five roundabouts, parking and the walk via Rootes. The optional browser run reached the Piazza in 17,460 steps at 30 Hz. The driver reads the graph and is quite sensitive to changes in traffic. I checked recognisability from sixteen actual frames. The central reservation on the A46 started bluntly and the lower arrow on the University approach sign faded in headlamp glare. Jan has taken the central reservation. I’m testing the sign.
