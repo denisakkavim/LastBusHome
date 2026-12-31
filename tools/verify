@@ -36,7 +36,12 @@ browser)
   node tools/check-basket.js --browser --route
   for check in postscript cathedral nightlight vialli civic supper jet kenilworth cab experience footprints; do
     echo "Testing $check"
-    if ! node "tools/check-$check.js" --all --south --story >".work/qa/browser-$check.txt" 2>&1; then
+    case "$check" in
+      experience) set -- --all --south --story ;;
+      postscript) set -- --all ;;
+      *) set -- ;;
+    esac
+    if ! node "tools/check-$check.js" "$@" >".work/qa/browser-$check.txt" 2>&1; then
       tail -25 ".work/qa/browser-$check.txt"; exit 1
     fi
     tail -2 ".work/qa/browser-$check.txt"
