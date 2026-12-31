@@ -70,7 +70,8 @@ void main(){
  if(mat==11&&dot(C.xyz,C.xyz)==0.)label=1.;
  if(mat==19)local=pt.xz;
  unitRay=vec3(0.);
- if(mat==23){
+ if(mat==13)unitRay.xy=pos.xz-16.*floor(eye.xz*.0625);
+ else if(mat==23){
    // Project the view ray into the coachbuilder's metre coordinates.
    span=vec2(pt.z,abs(norm.x));
    unitRay=vec3(dot(d,A.xyz),dot(d,B.xyz),dot(d,C.xyz));
@@ -91,7 +92,7 @@ void main(){
 }
 `;
 const common=head+`
-uniform highp sampler2D palette,grain,scene,floorMap;
+uniform highp sampler2D palette,grain,scene,floorMap,turf;
 uniform highp sampler3D spill;
 uniform vec4 spillOrigin;
 uniform highp sampler2DArray ink,middleInk,moreInk;
@@ -503,16 +504,40 @@ void main(){
  }
  if(mat==4||mat==12)c*=.87+.26*noise(uv*vec2(24.,1.7));
  if(mat==13){
-    vec2 meadow=vec2(.82*uv.x+.57*uv.y,.82*uv.y-.57*uv.x);
-    float cut=noise(meadow*vec2(42.,18.));
-    float patchiness=noise(meadow*.33)*.60+noise(meadow*.079)*.40;
-    c*=.63+.5*patchiness+.18*dirt+.22*cut;
-    c=mix(c,vec3(.71,.48,.19),.38*smoothstep(.67,.91,patchiness));
-    // Wet grass catches a fine silver edge and occasional fallen leaves.
-    c+=vec3(.11,.13,.09)*smoothstep(.75,.96,cut)*(1.-smoothstep(7.,26.,dist));
-    float litter=noise(uv*vec2(11.,19.));
-    if(litter>.87&&dirt>.07&&dist<30.)
-      c=mix(c,vec3(.72,.395,.107),(.55+.32*cut)*(1.-smoothstep(12.,30.,dist)));
+   vec2 meadow=vec2(.82*uv.x+.57*uv.y,.82*uv.y-.57*uv.x);
+   vec4 hollow=texture(grain,meadow*.039/256.);
+   vec4 clover=texture(grain,(meadow*.319+hollow.rb)/256.);
+   float hay=smoothstep(.541,.838,.55*hollow.b+.45*clover.g);
+   float damp=.43*hollow.g+.57*clover.r;
+   c*=mix(vec3(.843,.944,1.036),vec3(1.082,.974,.882),hay);
+   c*=.806+.362*damp+.156*dirt;
+   if(elevation<.055&&n.y>.94){
+     // Alternating passes across the green. Gently curved tracks at the
+     // road edge, and irregular pockets that retain the rain.
+     float run=meadow.x+sin(meadow.y*.024)*1.41+.211*hollow.g;
+     float mow=sin(run*1.89);
+     c*=1.+.048*mow*(1.-smoothstep(.20,1.48,footprint));
+     c*=1.-.159*wet*(.68+.65*clover.r);
+     float depth=1.-smoothstep(9.,38.,dist);
+     if(depth>.0){
+       vec2 drift=texture(grain,meadow*.0056).ga-.5;
+       // Interpolate a short local offset to preserve the 4 mm blade
+       // spacing at the northern end of the map.
+       vec2 origin=16.*floor(eye.xz*.0625);
+       mat2 basis=mat2(.82,-.57,.57,.82);
+       vec2 swath=basis*unitRay.xy*.456+drift*.18;
+       vec2 fine=swath+fract(basis*origin*.456);
+       vec4 blade=texture(turf,fine,.18);
+       vec4 tuft=texture(grain,(meadow*.456+drift*.18)*.066);
+       float dry=smoothstep(.39,.834,blade.g);
+       vec3 small=mix(c,vec3(.84,.698,.411),dry*.726);
+       c=mix(c,small*(.305+1.31*blade.r+.19*tuft.b),depth);
+       vec2 tilt=(blade.ba-vec2(.469,.564))*.671+(tuft.rg-.5)*.184;
+       n=normalize(n+vec3(tilt.x,0.,tilt.y)*depth);
+       float litter=smoothstep(.759,.928,tuft.a)*smoothstep(.61,.75,clover.b)*smoothstep(.356,.71,tuft.g);
+       c=mix(c,vec3(.671,.401,.157)*(.81+.29*blade.r),.734*depth*litter);
+     }
+   }
  }
  if(mat==11){
     if(dist<5.&&pos.y>1.6&&
@@ -1097,6 +1122,8 @@ float ridge(vec2 p,float d){
 }
 void main(){
   kind=int(paint.a);
+  bool margin=kind==20;
+  if(margin)kind=10;
   bool infill=kind>=10;
   if(infill)kind-=10;
   vec2 centre=anchor.xy;
@@ -1108,12 +1135,12 @@ void main(){
   float d=length(delta);
   float clipNear=infill||kind<0?0.:eye.w*.98;
   // Leave room for a 90 m spire and the elevated viewing gallery.
-  float onset=infill?240.:clipNear-.72*max(anchor.z,shape.x)-25.;
+  float onset=margin?92.:infill?240.:clipNear-.72*max(anchor.z,shape.x)-25.;
   if(kind>=0&&(d>1970.||d<onset)){
     gl_Position=vec4(2.,2.,2.,1.);return;
   }
   float ground=level(centre.y)-level(eye.z)+ridge(centre,d);
-  float rise=infill?smoothstep(240.,440.,d):1.;
+  float rise=margin?smoothstep(92.,259.,d):infill?smoothstep(240.,440.,d):1.;
   mat2 rot=mat2(shape.y,shape.z,-shape.z,shape.y);
   float seed=fract(dot(centre,vec2(.14159,.38197)));
   lot=vec2(seed,clipNear);
@@ -1124,7 +1151,7 @@ void main(){
     uv=centre;
   }else if(kind==0){
     p.xz+=vec2(-delta.y,delta.x)/d*point.x*anchor.z;
-    p.y+=anchor.w*(point.y+rise-1.);
+    p.y+=anchor.w*(point.y+rise-1.)-.31;
     uv=vec2(point.x*2.,point.y*2.-1.);
   }else{
     vec2 local=point.xz*vec2(anchor.z,shape.x);
@@ -1179,7 +1206,10 @@ void main(){
     vec2 st=uv*vec2(5.,2.)+seed*117.;
     float branch=noise(st),twigs=noise(st*7.);
     float crown=uv.x*uv.x*(.42+.58*uv.x*uv.x)+uv.y*uv.y*.83;
-    if(crown>.125+branch*.68+twigs*.403)discard;
+    // Let the low, denser brambles carry a clump down to the turf.
+    float base=1.-smoothstep(-.93,-.36,uv.y);
+    if(crown>.125+branch*.68+twigs*.403+.61*base)discard;
+    rgb*=1.-.46*base;
     float limb=dot(sun.xyz,rt.xyz);
     float lobe=noise(st*2.36+.45*limb);
     rgb*=.41+.245*uv.y+.173*limb*uv.x+.404*branch+.232*lobe+.255*twigs;

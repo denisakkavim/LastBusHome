@@ -10,7 +10,7 @@ function plan(){
   const cells=new Map()
   const rnd=G.rand(12102018)
   // Instance layout (three vec4 attributes). 0 tree, 1 terrace, 2 block,
-  // 3 tower, 4 taper. Add 10 for illustrative scenery outside the map.
+  // 3 tower, 4 taper. 10–12 are illustrative. 20 is an open field margin.
   function place(x,z,w,h,d,a,rise,c,kind){
     const i=Math.floor(x/step),j=Math.floor(z/step),key=i*64+j
     let cell=cells.get(key)
@@ -88,7 +88,11 @@ function plan(){
     if(rnd()<.14)continue
     const h=8+rnd()*10, w=h*(1.32+rnd()*2.09)
     const u=x+rnd()*58,v=z+rnd()*52,c=leaf[Math.floor(rnd()*8)]
-    if(world.nearestRoad(u,v).gap>12)place(u,v,w,h,0,0,0,c,10)
+    const gap=world.nearestRoad(u,v).gap
+    // Open land beyond the settled streets. Keep the approach to
+    // campus open and let field margins show at a shorter distance.
+    const field=gap>32&&v< -900&&v> -5310&&(u>60||v> -3850)&&!world.blocked(u,v,1)
+    if(gap>12)place(u,v,w,h,0,0,0,c,field?20:10)
   }
 
   return cells

@@ -23,7 +23,7 @@ window.createRenderer=canvas=>{
       throw Error(name+' '+[...logs,g.getProgramInfoLog(p)].join(' '))
     }
     g.useProgram(p);
-    ['ink','depthMap','grain','scene','distanceMap','reflection','middleInk','effects','palette','floorMap','moreInk','spill'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
+    ['ink','depthMap','grain','scene','distanceMap','reflection','middleInk','effects','palette','floorMap','moreInk','spill','turf'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
     const uniforms=['eye','rt','up','fw','sun','sx','sy','env','weather','screen','beam','bulbs[0]','room','tileInfo','spillOrigin'];
     programs[name]={p,loc:uniforms.map(n=>g.getUniformLocation(p,n))}
   }
@@ -64,6 +64,38 @@ window.createRenderer=canvas=>{
   for(let i=0;i<noise.length;i++)noise[i]=rand()*256;
   texture(2,256,256,false,noise,true);
   g.generateMipmap(tex);g.texParameteri(tex,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
+  // One seamless patch of cut grass. Each texel carries brightness,
+  // a straw tint and two components of the normal. Wrap all four
+  // brush samples so that blades can curve across the tile edges.
+  function lawn(){
+    const size=512,data=new Uint8Array(size*size*4),r=G.rand(270918)
+    data.fill(92)
+    for(let i=0;i<23600;i++){
+      let x=r()*size,y=r()*size
+      const a=.65+sin(x*PI/32)+.71*cos(y*PI/16)+2.68*(r()-.5)+(r()<.17?PI:0)
+      const dx=cos(a),dy=sin(a),len=5+Math.floor(r()*14)
+      const hue=r()<.067?230:34+r()*88,light=117+r()*104
+      const bend=(r()-.5)*.075
+      for(let j=0;j<len;j++){
+        const u=j/len
+        const px=x+j*(dx-dy*bend*j),py=y+j*(dy+dx*bend*j)
+        const ix=Math.floor(px),iy=Math.floor(py),sx=px-ix,sy=py-iy
+        const value=light*(.42+.62*u),tip=Math.min(1,(1.-u)*2.31)
+        for(let k=0;k<4;k++){
+          const q=((((iy+(k>>1))&511)*512)+((ix+(k&1))&511))*4
+          const w=tip*Math.min(1,1.64*(k&1?sx:1-sx)*(k&2?sy:1-sy))
+          data[q]+=w*(value-data[q])
+          data[q+1]+=w*(hue-data[q+1])
+          data[q+2]+=w*(128-84*dy-data[q+2])
+          data[q+3]+=w*(128+84*dx-data[q+3])
+        }
+      }
+    }
+    texture(12,size,size,false,data,true)
+    g.generateMipmap(tex);g.texParameteri(tex,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)
+    if(anisotropic)g.texParameterf(tex,anisotropic.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,g.getParameter(anisotropic.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
+  }
+  lawn()
   // A trilinear local light field. One texel per metre and ten layers
   // per area, generated once per renderer from actual fixtures.
   const spill=g.createTexture(),volume=g.TEXTURE_3D;
