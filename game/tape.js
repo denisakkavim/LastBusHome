@@ -24,7 +24,7 @@ async function bounce(program,gap){
   for(let i=0;i<data.length;i++)data[i]=rng()*2-1
   for(const item of order){
     const start=item.at
-    S.audio.cue(item.clip,(f,to,len,level,type='sine',delay=0,pan=0,rise=.008,hold=0)=>{
+    const pulse=(f,to,len,level,type='sine',delay=0,pan=0,rise=.008,hold=0)=>{
       const t=start+delay,g=offline.createGain(),v=g.gain
       g.connect(offline.destination)
       v.setValueAtTime(0,t)
@@ -41,7 +41,14 @@ async function bounce(program,gap){
         s.type=type;s.frequency.setValueAtTime(f,t);s.frequency.exponentialRampToValueAtTime(to,t+len)
         s.connect(g);s.start(t);s.stop(t+len+.03)
       }
-    },rng)
+    }
+    pulse.wave=(data,offset)=>{
+      const b=offline.createBuffer(1,data.length,rate)
+      b.getChannelData(0).set(data)
+      const source=offline.createBufferSource()
+      source.buffer=b;source.connect(offline.destination);source.start(start+offset)
+    }
+    S.audio.cue(item.clip,pulse,rng)
   }
   const rendered=await offline.startRendering(),a=rendered.getChannelData(0)
   let peak=0

@@ -149,16 +149,77 @@ function start(fail,offset=0){
   }
   keyTurn(fail,offset,pulse)
 }
-function keyTurn(fail,offset,pulse){
-  pulse(1830,1,.076,.29,'noise',offset,-.15);
-  pulse(392,119,.081,.124,'triangle',offset);
-  for(let i=0;i<(fail?3:6);i++){
-    const d=offset+.064+i*.108;
-    pulse(105+i*6,48,.19,.15,'triangle',d);
-    pulse(691,1,.115,.21,'noise',d+.04)
+// A weak battery, a small starter driving a toothed ring and three
+// unequal compressions every two turns. Synthesis for the first two
+// seconds only. The continuous vehicle motor takes over in the street.
+const keysounds={}
+function ignition(fail){
+  if(keysounds[+fail])return keysounds[+fail]
+  const rate=24000,len=fail?.87:1.46,data=new Float32Array(len*rate)
+  const random=G.rand(fail?73:121),tau=2*Math.PI
+  const {exp,floor}=Math
+  let shaft=0,gear=0,dust=0,low=0,body=0,prev=0,pedal=0,tail=0,drive=0,breath=0
+  let event=-1,age=1,amp=0
+  const contacts=[[.012,2520,.048],[.042,3630,.023],[.095,676,.098],[fail?.56:.69,1080,.052],[fail?.68:.81,3360,.029]]
+  for(let i=0;i<data.length;i++){
+    const t=i/rate,w=random()*2-1
+    dust+=.51*(w-dust)
+    low+=.122*(dust-low)
+    body+=.042*(low-body)
+    breath+=.011*(w-breath)
+    const air=dust-low,metal=w-dust
+    const a=t-.107
+    let y=0
+    // Two key contacts and the solenoid engaging in the engine bay.
+    for(const [on,hz,g] of contacts){
+      const u=t-on
+      if(u>=0&&u<.161)y+=g*(exp(-u*93)*(air+metal*1.42+sin(u*hz*tau)*.38)+exp(-u*49)*sin(u*hz*.237*tau)*.7)
+    }
+    if(a>0){
+      const spun=fail?0:clamp((a-.486)/.162)
+      const run=fail?clamp((.49-a)/.13):1
+      const cranking=min(run,1-spun)*clamp(a*39)
+      const speed=clamp(.41+a/.036)*(fail?3.78-1.55*a:4.45+.84*a)*run
+      const size=spun*spun*(3-2*spun)
+      // The rotor slows under each compression, then winds up again.
+      const squeeze=sin(shaft*1.5*tau-.43)
+      const revs=speed*(1-size)*(1-.122*squeeze)+size*(16.8+9.7*exp(-max(a-.69,0)*4.5)+.37*sin(a*21))
+      shaft+=revs/rate
+      gear+=max(0,revs*(1-size)*84+3*breath)/rate
+      const turns=1.5*shaft
+      if(floor(turns)!==event){event=floor(turns);age=0;amp=(.82+.24*random())*[1,.84,.94][event%3]}
+      const click=amp*exp(-age*(44+size*45))
+      age+=1/rate
+      const load=cranking*(.65-.24*squeeze+breath*.35)
+      // Pinion whine, brush friction, then combustion impulses coupled to
+      // two damped resonances. The release comes from the cylinder clock.
+      y+=load*(.013*sin(tau*gear)+.008*sin(tau*gear*2.01)+.004*sin(tau*gear*3.009)+.054*air+.174*body)
+      y+=click*(.065*air+.098*low)*run
+      const impulse=amp*exp(-age*(100+size*124))*run*(.4+.65*size)
+      const piston=impulse*(.89+low*.6)+body*(.57*cranking+size*.65)
+      const next=1.9828*pedal-.9834*prev+piston
+      prev=pedal;pedal=next
+      const step=1.9724*drive-.974*tail+impulse+air*.39*run
+      tail=drive;drive=step
+      y+=.083*Math.tanh(pedal*.006)+.046*Math.tanh(drive*.021)
+      y+=size*(.245*body+.018*air+.017*sin(tau*shaft*3)+.021*sin(tau*turns*3)+.014*sin(13.5*tau*shaft))
+      y*=min(1,(len-t)/(fail?.24:.34))
+    }
+    data[i]=(y+(i>257?.23*data[i-257]:0)+(i>611?.18*data[i-611]:0))*min(1,(len-t)*63)*.54
   }
-  if(!fail)pulse(48,103,.63,.118,'sawtooth',offset+.54);
-  else{pulse(846,1,.08,.15,'noise',offset+.41);pulse(130,51,.12,.083,'sine',offset+.42)}
+  return keysounds[+fail]=data
+}
+pulse.wave=(samples,delay)=>{
+  if(!ac||unfocused||!volume())return
+  const buffer=ac.createBuffer(1,samples.length,24000)
+  buffer.getChannelData(0).set(samples)
+  const node=ac.createBufferSource()
+  node.buffer=buffer;node.connect(out)
+  node.onended=()=>node.disconnect()
+  node.start(ac.currentTime+delay)
+}
+function keyTurn(fail,offset,pulse){
+  pulse.wave(ignition(fail),offset)
 }
 // Use the same cue description to make the field book and the mono
 // aircheck. The latter never draws random numbers from the live world.
@@ -180,10 +241,83 @@ function cue(kind,pulse,rng,live=false){
     pulse(2110,2099,.144,.041,'sine',.062);pulse(140,93,.123,.105,'sine')
   }
   if(kind==='bell')for(let f of [815,1207,1820,2503])pulse(f,f-4,1.85,.06,'sine');
-  if(kind==='queue')for(let j=0;j<7;j++)pulse(410+345*rng(),1,.23,.24,'noise',j*.143,.85-rng()*1.7);
-  if(kind==='water')for(let j=0;j<20;j++)pulse(450+rng()*1410,1,.48,.18,'noise',j*.08,rng()-.5);
-  if(kind==='bus'){pulse(4800,1,.84,.19,'noise');pulse(89,48,1.63,.103,'triangle',.26);pulse(1380,1380,.24,.08,'sine',.71)}
-  if(kind==='shutter'){pulse(79,43,.44,.14,'sawtooth');for(let i=0;i<11;i++)pulse(1440,1,.16,.29,'noise',i*.066)}
+  if(kind==='queue'){
+    // Outside the Copper Rooms. A short shuffle in line, a quicker
+    // pair passing behind it and the scuff of a trainer dragging to rest.
+    pulse(433,1,1.358,.056,'noise',.003,.16,.046,1.083);
+    pulse(956,1,.679,.045,'noise',0,-.31,.132,.381);
+    pulse(2122,1,.658,.028,'noise',.516,.43,.162,.426);
+    for(const [at,side,w] of [[.051,-.62,.82],[.276,.72,.24],[.426,-.24,1],[.672,.21,.41],[.912,.11,.83]]){
+      const t=at+.018*rng();
+      pulse(365+161*rng(),1,.153,.253*w,'noise',t,side,.003);
+      pulse(96+32*rng(),54,.158,.086*w,'sine',t,side,.004);
+      pulse(1234+562*rng(),1,.142,.117*w,'noise',t+.041+rng()*.022,side,.012)
+    }
+    pulse(921,1,.322,.081,'noise',1.037,.16,.068,.153);
+    pulse(2325,1,.204,.068,'noise',1.149,.22,.035);
+    pulse(634,912,.096,.027,'triangle',1.18,.23,.022)
+  }
+  if(kind==='water'){
+    // The Leam below the road. Carry a steady low current between
+    // irregular, overlapping eddies. Only a few bubbles break the surface.
+    pulse(264,1,2.025,.119,'noise',0,-.12,.147,1.742);
+    pulse(627,1,1.987,.066,'noise',.042,.17,.169,1.729);
+    pulse(2470,1,1.864,.018,'noise',.039,.12,.333,1.518);
+    for(const [t,x] of [[.024,-.52],[.337,-.28],[.804,.21],[1.145,.58]]){
+      pulse(599+327*rng(),1,.782,.081,'noise',t,x,.143+.094*rng(),.383);
+      pulse(1643+999*rng(),1,.583,.032,'noise',t+.115,x,.106,.275)
+    }
+    for(const at of [.192,.249,.495,.736,.819,1.114,1.269,1.368,1.587]){
+      const t=at+.065*rng(),x=rng()*1.25-.625,f=218+475*rng();
+      pulse(890+1196*rng(),1,.173,.045,'noise',t,x,.028);
+      pulse(f,f*(1.57+.71*rng()),.103,.032+.023*rng(),'sine',t+.019,x,.009)
+    }
+  }
+  if(kind==='bus'){
+    // The engine is already idling. Air brake, valve, two leaves
+    // pulling apart on their seals, then a shudder at the stops.
+    pulse(59,53,1.914,.029,'triangle',0,-.28,.077,1.713);
+    pulse(123,110,1.879,.017,'sine',.016,-.21,.058,1.721);
+    pulse(273,1,1.88,.047,'noise',.02,-.16,.139,1.636);
+    pulse(1394,1,.494,.086,'noise',.031,.32,.048,.172);
+    pulse(4584,1,.692,.067,'noise',.066,.39,.097,.217);
+    pulse(646,1,.143,.144,'noise',.451,.24,.003);
+    pulse(2722,1,.071,.089,'noise',.471,.21,.002);
+    pulse(2201,1,.715,.048,'noise',.489,.13,.068,.438);
+    pulse(694,1,.873,.084,'noise',.557,-.09,.119,.596);
+    pulse(162,241,.477,.027,'triangle',.686,-.13,.086,.262);
+    pulse(965,716,.174,.017,'sine',.759,-.07,.038,.091);
+    pulse(411,575,.279,.016,'triangle',1.008,-.22,.019);
+    pulse(1808,1,.523,.043,'noise',.839,-.25,.11,.311);
+    for(const [t,x,w] of [[1.323,-.45,1],[1.377,.42,.46]]){
+      pulse(414,1,.296,.277*w,'noise',t,x,.004);
+      pulse(153,67,.24,.103*w,'sine',t+.011,x);
+      pulse(3128,1,.089,.169*w,'noise',t+.034,x,.003);
+      pulse(637,428,.122,.028*w,'triangle',t+.068,x)
+    }
+    pulse(823,609,.087,.026,'triangle',1.461,.17,.007);
+    pulse(1791,1,.344,.054,'noise',1.529,-.26,.027,.079);
+    pulse(349,1,.178,.133,'noise',1.577,.26,.014)
+  }
+  if(kind==='shutter'){
+    // The roller drags along one side and the bottom rail lands twice.
+    pulse(321,120,1.16,.027,'triangle',0,-.34,.125,.62)
+    pulse(931,1,1.27,.143,'noise',0,-.41,.127,.81)
+    pulse(2572,1,1.12,.063,'noise',.037,.37,.15,.71)
+    pulse(1714,1190,.361,.014,'sine',.47,.36,.11,.22)
+    let t=.016
+    for(let i=0;i<17;i++){
+      const pan=.45-.9*i/17
+      pulse(660+830*rng(),1,.157,.055+.078*rng(),'noise',t,pan,.015)
+      pulse(256+64*rng(),192,.098,.019,'triangle',t+.011,pan)
+      t+=.069-.0018*i+.008*rng()
+    }
+    for(const t of [.992,1.061]){
+      pulse(918,1,.209,t<1?.282:.137,'noise',t,.31)
+      pulse(142,57,.222,.09,'sine',t+.005,.1)
+      pulse(1389,1385,.273,.021,'sine',t+.007,-.13)
+    }
+  }
   if(kind==='room'){pulse(310,1,2.1,.24,'noise');pulse(183,158,.215,.13,'triangle',.87)}
 }
 // Distance to the nearest bank. Pin distance alone made every garden a river.
