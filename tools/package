@@ -1,0 +1,125 @@
+#!/usr/bin/env node
+// Build only from a pinned local Git snapshot and a matching, signed Mac app.
+'use strict'
+const fs=require('node:fs'),path=require('node:path'),{execFileSync:exec}=require('node:child_process')
+const {createHash}=require('node:crypto')
+const app='Last Bus Home.app',html='Last Bus Home.html',lens='tools/lens.js'
+const run=(dir,cmd,...args)=>exec(cmd,args,{cwd:dir,encoding:'utf8',stdio:['ignore','pipe','inherit']}).trim()
+const digest=data=>createHash('sha256').update(data).digest('hex')
+function requireOK(ok,msg){if(!ok)throw Error(msg)}
+function inventory(tree){
+  const result=new Map()
+  const walk=rel=>{
+    const f=path.join(tree,rel),s=fs.lstatSync(f)
+    if(s.isDirectory()){
+      for(const child of fs.readdirSync(f))walk(path.join(rel,child))
+      return
+    }
+    requireOK(s.isFile(),'Expected an ordinary file at '+rel)
+    const bytes=fs.readFileSync(f)
+    requireOK(!/\/(?:Users|private\/var\/folders)\/[^\s/]+\//.test(bytes.toString('latin1')),'Machine-specific path in '+rel)
+    result.set(rel,digest(bytes)+(s.mode&0o111?' x':''))
+  }
+  walk('')
+  return result
+}
+function match(expected,actual,label){
+  for(const [name,hash] of expected){
+    requireOK(actual.has(name),label+' is missing '+name)
+    requireOK(actual.get(name)===hash,label+' differs at '+name)
+  }
+  for(const name of actual.keys())requireOK(expected.has(name),label+' has an extra file: '+name)
+}
+function signature(bundle){
+  run(bundle,'codesign','--verify','--strict','--deep',bundle)
+  requireOK(fs.statSync(path.join(bundle,'Contents/MacOS/LastBusHome')).mode&0o111,'Missing launch permission')
+}
+function assemble(root,work,revision){
+  const source=path.join(work,'source'),bundle=path.join(root,app)
+  const src=inventory(source),signed=inventory(bundle),info=key=>run(bundle,'plutil','-extract',key,'raw','Contents/Info.plist')
+  const version=info('CFBundleShortVersionString'),name='Last Bus Home '+version
+  requireOK(info('CFBundleIdentifier')==='studio.millweir.LastBusHome'&&/^\d+(?:\.\d+)*$/.test(version)&&version===info('CFBundleVersion'),'Unexpected app identity or version')
+  signature(bundle)
+  for(const file of [html,lens,'README.md','SHARE.md','chronicles/index.html','native/main.m','tools/build-app','tools/package']){
+    requireOK(src.has(file),'Missing from source snapshot: '+file)
+  }
+  for(const file of src.keys()){
+    requireOK(file==='.gitignore'||(!/(^|\/)\./.test(file)&&
+      (/\.(md|m|plist|js|css|html|json|png|jpe?g|txt|svg)$/i.test(file)||/^tools\/[\w-]+$/.test(file))),
+      'Review unexpected file before distributing: '+file)
+  }
+  const runtime=new Map([...src].filter(([f])=>f===html||f===lens||f.startsWith('game/')))
+  const expected=new Map([...runtime].map(([f,sha])=>['Contents/Resources/'+f,sha]))
+  for(const f of ['Info.plist','_CodeSignature/CodeResources','MacOS/LastBusHome','Resources/Bus.icns']){
+    const k='Contents/'+f
+    expected.set(k,signed.get(k))
+  }
+  match(expected,signed,'Mac app compared with '+revision.slice(0,12))
+  const markup=fs.readFileSync(path.join(source,html),'utf8')
+  const refs=[...markup.matchAll(/<(?:script|link)\s+[^>]*?(?:src|href)=["']([^"']+)["']/gi)].map(m=>m[1])
+  for(const f of refs)requireOK(runtime.has(f),'Launch page requires missing file '+f)
+  const unused=[...runtime.keys()].filter(f=>f!==html&&!refs.includes(f))
+  if(unused.length)console.warn('Packaged support files outside direct launcher references:',unused.join(', '))
+  console.log('Mac signature valid. Matched',runtime.size,'runtime files against',revision)
+
+  const studio=path.join(work,name),browser=path.join(work,name+' Browser')
+  fs.renameSync(source,studio)
+  fs.cpSync(bundle,path.join(studio,app),{recursive:true})
+  match(signed,inventory(path.join(studio,app)),'Staged app')
+  for(const file of runtime.keys()){
+    const dest=path.join(browser,file)
+    fs.mkdirSync(path.dirname(dest),{recursive:true})
+    fs.copyFileSync(path.join(studio,file),dest)
+  }
+  match(runtime,inventory(browser),'Browser copy')
+  const fallback='Double-click Last Bus Home.html in a WebGL 2 browser. Keep the game and tools directories beside it.\n'
+  const provenance=name+' · Mill Weir Studio\nLocal source revision '+revision+'\n\n'
+  fs.writeFileSync(path.join(browser,'START HERE.txt'),provenance+fallback)
+  fs.writeFileSync(path.join(studio,'START HERE.txt'),provenance+
+    'On an Apple silicon Mac running macOS 13 or newer, double-click Last Bus Home.app.\n'+
+    'The local signature is not notarised. If a Mac blocks the app, use the browser edition.\n'+fallback+
+    'Open chronicles/index.html for the illustrated diary. See README.md and SHARE.md for the source handoff.\n')
+
+  const results=[]
+  for(const [label,dir] of [['Mac',path.join(studio,app)],['Browser',browser],['Studio',studio]]){
+    const file=name+' - '+label+'.zip',archive=path.join(work,file),test=path.join(work,'unpack-'+label)
+    run(work,'ditto','-c','-k','--norsrc','--keepParent',dir,archive)
+    run(work,'unzip','-tqq',archive)
+    run(work,'ditto','-x','-k',archive,test)
+    const base=path.basename(dir),before=new Map([...inventory(dir)].map(([f,sha])=>[path.join(base,f),sha]))
+    match(before,inventory(test),label+' ZIP round trip')
+    if(label!=='Browser')signature(path.join(test,base,label==='Mac'?'':app))
+    console.log(file,before.size,'files,',fs.statSync(archive).size,'bytes, extraction verified')
+    results.push(file)
+  }
+  const checks=name+' - SHA256.txt'
+  fs.writeFileSync(path.join(work,checks),results.map(file=>digest(fs.readFileSync(path.join(work,file)))+'  '+file+'\n').join(''))
+  const dist=path.join(root,'dist')
+  fs.mkdirSync(dist,{recursive:true})
+  requireOK(fs.lstatSync(dist).isDirectory(),'Expected dist to be a local directory')
+  for(const file of [...results,checks])fs.renameSync(path.join(work,file),path.join(dist,file))
+  console.log('Ready in dist/. No upload performed.')
+}
+function main(){
+  const root=path.resolve(__dirname,'..')
+  requireOK(fs.existsSync(path.join(root,'.git')),'Run tools/package from a local Git checkout with a committed release.')
+  const revision=run(root,'git','rev-parse','--verify','HEAD')
+  const scratch=path.join(root,'.work')
+  fs.mkdirSync(scratch,{recursive:true})
+  requireOK(fs.lstatSync(scratch).isDirectory(),'Expected .work to be a local directory')
+  const work=fs.mkdtempSync(path.join(scratch,'package.'))
+  try{
+    fs.mkdirSync(path.join(work,'source'))
+    run(root,'git','archive','--format=tar','--output='+path.join(work,'source.tar'),revision,'--',
+      '.gitignore',':(top,glob)*.md',html,'game','native','tools','chronicles')
+    run(work,'tar','-xf','source.tar','-C','source')
+    assemble(root,work,revision)
+  }finally{
+    // This unique directory contains only the scratch copies just created above.
+    fs.rmSync(work,{recursive:true,force:true})
+  }
+}
+if(require.main===module){
+  try{main()}catch(err){console.error('Packaging stopped. '+err.message);process.exitCode=1}
+}
+module.exports={assemble}
