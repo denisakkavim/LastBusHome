@@ -65,11 +65,29 @@ function probe(){
     check(S.panel==='map'&&$('.indexNote').textContent.includes('Straight line'),'Distance legend')
     checkPage('First opening')
     check(boxes.some(b=>b.p.name==='Newbold Terrace'),'Missing Newbold Terrace')
-    for(const [query,place] of [['Leamington','The Parade'],['Coventry','Broadgate'],['Cannon Park','Cannon Park Shopping Centre'],['Cannon Park stop','Cannon Park'],['Spencer Street','Spencer Street'],['MS.02','Mathematics'],['AMMC','Advanced Materials Manufacturing Centre']]){
+    for(const [query,place] of [['Leamington','The Parade'],['Coventry','Broadgate'],['Cannon Park','Cannon Park Shopping Centre'],['Cannon Park stop','Cannon Park'],['Spencer Street','Spencer Street'],['MS.02','Mathematics'],['AMMC','Advanced Materials Manufacturing Centre'],
+      ['pub','The Benjamin Satchwell'],['bus','Parade'],['Nissan','My red Pixo'],['my car','My red Pixo'],
+      ['home','Jo’s house'],['business','Warwick Business School']]){
       search(query)
       check($('#pin h2')?.textContent===place,query+' led to '+$('#pin h2')?.textContent)
       checkPage(query)
     }
+    // 'pub' once returned the Public Library. 'bus' preferred Business
+    // School. A category should be complete, ordered by distance and
+    // respect the currently selected district.
+    function category(q,expected){
+      search(q)
+      const items=[...document.querySelectorAll('#results button span:first-child')].map(b=>b.firstChild.textContent)
+      check(items.length===expected.length&&expected.every(n=>items.includes(n)),q+' found '+items.join(', '))
+    }
+    const pubs=['The Benjamin Satchwell',"Kelsey's",'The Dirty Duck','The Jet']
+    const clubs=['Smack','Neon','Shades','The Copper Rooms','Kasbah']
+    category('pubs',pubs);category('clubs',clubs);category('nightclub',clubs);category('nightlife',[...pubs,...clubs])
+    category('café',['Procaffeinate','Curiositea','Rootes Building'])
+    for(const q of ['bus','U1','11'])category(q,bus.platforms.filter(p=>q==='bus'||p.lines.includes(q)).map(p=>p.name))
+    choose('#regions','Warwick')
+    category('pub',['The Dirty Duck']);category('nightlife',['The Dirty Duck','The Copper Rooms'])
+    choose('#regions','All')
     search('zzz no stop')
     check($('#pin').hidden&&!$('#matches').textContent.startsWith('1 '),'Stale search target')
     for(const district of ['Leamington','Warwick','Kenilworth','Coventry','All']){

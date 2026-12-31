@@ -10,6 +10,8 @@ const warwick=atlas.fit?['Warwick',...atlas.fit.p(660,806),1620]:['Warwick',-102
 const districts=[['All',120,-2880,7770],['Leamington',-60,120,1560],['Kenilworth',-923,-2480,1110],warwick,['Coventry',1370,-5900,1470]];
 // Local shorthand should put a useful arrival point ahead of a district-wide match.
 const aliases={
+  'My red Pixo':['nissan','nissan pixo','red nissan pixo','pixo','car','my car','red car','my pixo'],
+  'Jo’s house':['home','my house','my flat','student house'],
   'The Benjamin Satchwell':['the satchwell','spoons','wetherspoons'],
   'The Piazza':['university of warwick','warwick uni','warwick university','central campus','campus','warwick campus','main campus','uni of warwick','big screen'],
   'Students’ Union':['su','the su','warwick su','student union','the students union','union south'],
@@ -33,6 +35,34 @@ const aliases={
   'Coventry railway station':['coventry train station'],
   'Kenilworth railway station':['kenilworth train station']
 };
+// A category is an exact query. Other text keeps ordinary name and
+// alias matches, so ‘bus’ finds stops but ‘business’ still reaches WBS.
+function category(query){
+  switch(query){
+    case 'pub':case 'pubs':case 'bar':case 'bars':case 'pint':
+      return p=>p.kind==='pub'||p.name==='The Jet'
+    case 'club':case 'clubs':case 'nightclub':case 'nightclubs':case 'night club':case 'night clubs':
+      return p=>p.kind==='club'
+    case 'nightlife':case 'night out':
+      return p=>p.kind==='club'||p.kind==='pub'||p.name==='The Jet'
+    case 'bus':case 'buses':case 'stop':case 'stops':case 'bus stop':case 'bus stops':
+      return p=>!!p.lines
+    case 'u1':case '11':
+      return p=>p.lines?.includes(query.toUpperCase())
+    case 'rail':case 'train':case 'trains':case 'train station':case 'railway station':
+      return p=>p.kind==='rail'
+    case 'halls':case 'student halls':case 'accommodation':case 'student accommodation':
+      return p=>p.kind==='halls'||/^Halls\b/.test(p.aliases)
+    case 'food':case 'eat':
+      return p=>p.kind==='food'||['Curiositea','Sicilian Pizza','Spicy Bites'].includes(p.name)
+    case 'coffee':case 'cafe':case 'cafes':
+      return p=>['Procaffeinate','Curiositea','Rootes Building'].includes(p.name)
+    case 'takeaway':case 'takeaways':
+      return p=>["Vialli's",'Sicilian Pizza','Spicy Bites'].includes(p.name)
+    case 'shops':case 'shopping':
+      return p=>p.kind==='shopping'
+  }
+}
 // Outline hits route to a playable entrance. On a residential court with
 // several exterior blocks, link all of them to the group's example flat.
 const buildingNames={
@@ -240,7 +270,7 @@ function map(){
   const items=[pixo,...atlas.pois,...bus.platforms].sort((p,q)=>dist(p,a)-dist(q,a));
   U.panel('map',`<div class="mapbook">
     <aside><header><small>West Midlands &nbsp; / &nbsp; ${U.time()}</small><h1>Route book</h1>
-      <div class="find"><input id="search" type="search" placeholder="Find a street, place or stop" aria-label="Find a place" autocomplete="off" spellcheck="false"><kbd>/</kbd></div>
+      <div class="find"><input id="search" type="search" placeholder="Find a place, pub or bus stop" aria-label="Find a place" autocomplete="off" spellcheck="false"><kbd>/</kbd></div>
       <div id="shortcuts"></div><div id="regions"></div>
       <div class="indexNote"><span id="matches"></span><span>Straight line</span></div></header>
       <div id="results"></div>
@@ -309,7 +339,7 @@ function map(){
   button($('shortcuts'),'Pixo',()=>choose(pixo,true,true));
   button($('shortcuts'),'Bus',()=>choose(bus.nearest(a.x,a.z),true,true));
   button($('shortcuts'),'Inside',()=>{search.value='inside';refresh(true)},'doors');
-  const norm=x=>x.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   const streets=atlas.roads.filter(r=>!['rail','path'].includes(r.kind)).map(r=>{
     let [x,z]=r.points[Math.floor(r.points.length/2)];return {x,z,name:r.name,kind:'street'}
   });
@@ -321,17 +351,19 @@ function map(){
   });
   function refresh(select=false){
     $('results').replaceChildren();rows=[];
-    const query=norm(search.value)||search.value.trim(),seen=new Set(),matches=[];
+    const query=norm(search.value)||search.value.trim(),filter=category(query),seen=new Set(),matches=[];
     for(const {p,label,name,short,nicknames,terms} of query?index:index.slice(0,items.length)){
       const id=label+(p.lines?'stop':'');
-      if(seen.has(id)||!terms.includes(query)&&!nicknames.some(n=>n.includes(query)))continue;
+      if(seen.has(id))continue;
+      const match=filter?filter(p):terms.includes(query)||nicknames.some(n=>n.includes(query));
+      if(!match)continue;
       const area=p.area||S.area(p).replace('University of ','').replace('Royal Leamington Spa','Leamington');
       if(region!=='All'&&area!==region)continue;
       seen.add(id);
       // Several SU venues share a building and therefore share every alias.
       // Prefer the requested door to a closer sibling. Keep distance order on ties.
       const exact=!query||name===query||short===query||nicknames.includes(query);
-      const rank=nicknames.includes(query)?-1:exact?0:short.startsWith(query)?1:name.includes(query)?2:3;
+      const rank=filter?0:nicknames.includes(query)?-1:exact?0:short.startsWith(query)?1:name.includes(query)?2:3;
       matches.push({p,label,rank})
     }
     matches.sort((a,b)=>a.rank-b.rank);
