@@ -51,6 +51,7 @@ function guide(){
     'Pick up a £9 run with F outside Vialli’s, the Dirty Duck or Gourmet Food Kitchen. Beat the clock on foot, by car or on a bus. If a story is waiting there, finish it first.',delivery)
   option('The tea round  ·  '+teas.length+' / '+halls.length,'Put the kettle on',
     'Find the note in each open bedroom. Take the order into the kitchen and use F at the kettle. There’s a reply for every right answer.'+progress(halls,teas),next(halls,teas))
+  if(window.kitty)option(kitty.label(),'The kitty',kitty.help(),'Cannon Park Shopping Centre',kitty.actions())
   option('Campus reel  ·  '+tracks.length+' / '+labs.length,'Campus reel',
     'Collect the sounds of a working day at Warwick. Press F by the gold dots inside the buildings and choose the recording option.'+progress(labs,tracks),next(labs,tracks))
   option('Mina’s print  ·  '+photo+' / 3','Mina’s print',

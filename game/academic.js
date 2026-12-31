@@ -446,7 +446,7 @@ faculty('Senate House','Senate House',['Student services'],'admin',16,19,4.67,pl
  ['Ticket 87','The display says 86. The last ticket you pulled was 12. It is dawning on you that you are holding two different colours of paper.'],{board:'STUDENT ENQUIRIES'})
 faculty('Rootes Building','Rootes Grocery Store',['Rootes Building','Groceries'],'grocery',16,19,4.5,0x397351,
  ['A single onion','Two flatmates are buying the same onion by accident. Each insists the other takes it. As they leave, neither has the onion.'])
-faculty('Cannon Park','Cannon Park Shopping Centre',['Supermarket','Canley'],'grocery',18,20,5.13,0x254d7a,
+if(!atlas.cannon)faculty('Cannon Park','Cannon Park Shopping Centre',['Supermarket','Canley'],'grocery',18,20,5.13,0x254d7a,
  ['One good wheel','A shopping trolley outside makes a noise like a chair being dragged along the floor. You hear a student promise to take it back tomorrow.'])
 // Automatic wayfinding on the real footprint. Thin Warwicks-purple blades
 // make the main entrances legible even when viewed along a path.

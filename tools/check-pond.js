@@ -51,3 +51,35 @@ for(const p of approaches){
   }
 }
 console.log('Academic Square on foot from Library, '+approaches.length+' destinations, '+samples+' samples. Lawn clear and pond blocked.')
+
+// The graph above stays dry. Sample the same compiled water as a player
+// during a jump, a recording and an ordinary approach, then force a stuck
+// exit to exercise the failsafe. Actual keyboard + save in check-splash.js.
+const dip=window.pond
+const p={x:pond.x,z:pond.z,yaw:pond.yaw},s={p,focus:()=>p,time:0,jobs:{},say(){}}
+assert.equal(dip.bank(s),undefined,'Arrival should be dry')
+let recoveries=0,jumps=0
+for(let u=-73;u<7;u+=.5)for(let v=58;v<73;v+=.5){
+  const [x,z]=g(u,v)
+  if(!dip.contains(x,z))continue
+  Object.assign(p,{x,z,air:0,jump:0})
+  assert(!dip.allows(s,x,z),'Ordinary approach admitted')
+  assert(world.blocked(x,z,.25),'Graph opened on water')
+  p.air=.27
+  s.canRecord=true
+  assert(!dip.allows(s,x,z),'Recording allowed jump')
+  s.canRecord=false
+  jumps+=+dip.allows(s,x,z)
+  const q=dip.bank(s)
+  assert(q&&q.yaw===p.yaw&&world.dist(p,q)<7,'Dry projection too far')
+  assert(!dip.contains(q.x,q.z)&&!world.blocked(q.x,q.z,.32),'Unsafe saved bank')
+  recoveries++
+}
+assert(recoveries>1800&&jumps>recoveries*.98&&jumps<recoveries,'Check water and both fountain bases')
+Object.assign(p,{x:ray[0],z:ray[1],air:0,speed:3})
+s.warp=q=>{Object.assign(p,q);dip.reset(s)}
+assert(dip.land(s)&&s.wading,'Landing')
+dip.climb(s)
+for(let i=0;i<200&&s.wading;i++)dip.step(s,1/60,0)
+assert(!s.wading&&!world.blocked(p.x,p.z,.25),'Stuck recovery')
+console.log('Maths Pond, '+recoveries+' dry saves, '+jumps+' airborne openings, stuck exit recovered.')

@@ -29,7 +29,7 @@ Try **M**, then **/**, type a destination and press **Return**. Choose a route, 
 | P · R · T | Hide HUD, switch rain, advance one hour |
 | Esc | Release mouse capture, dismiss an overlay or open settings |
 
-Sound starts after a key or click and mutes when the window loses focus. Settings offer three graphics levels, an optional 30 fps cap, volume and look sensitivity. [Measured performance](PERFORMANCE.md) varies by view and load.
+Sound starts after a key or click and mutes when the window loses focus. Settings offer three graphics levels, adaptive resolution, an optional 30 fps cap, volume and look sensitivity. [Measured performance](PERFORMANCE.md) varies by view and load.
 
 ## Coming back
 

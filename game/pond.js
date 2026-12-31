@@ -250,10 +250,168 @@ for(let j=0;j<6;j++){
   const u=at(.108+.023*j),v=cut(u)[0]-1.92-1.384*sin(j*2.41);
   flock.push({u,v})
 }
+// Water remains solid to the routing graph, cars and ordinary walkers.
+// Give only Jo, on a deliberate jump, a local exception for this polygon.
+const water=pool.points;
+const [wx,wz]=map(cx,cz),reach=hypot(span,south-north)/2+4;
+const nearWater=(x,z)=>abs(x-wx)<reach&&abs(z-wz)<reach;
+const outlets=sprays.map(p=>map(p.x,p.z));
+function contains(x,z){
+  if(!nearWater(x,z))return false;
+  let inside=false;
+  for(let i=0,j=water.length-1;i<water.length;j=i++){
+    const [a,b]=water[i],[u,v]=water[j];
+    if((b>z)!==(v>z)&&x<(u-a)*(z-b)/(v-b)+a)inside=!inside
+  }
+  return inside
+}
+function eligible(S){
+  return S.focus()===S.p&&!S.p.onBridge&&!S.episode&&!S.room&&!S.canRecord&&!S.take&&!S.story?.here()
+}
+function allows(S,x,z){
+  if(!(S.wading||S.p.air||S.p.jump)||!contains(x,z)||!eligible(S))return false;
+  return !outlets.some(([u,v])=>(u-x)**2+(v-z)**2<.57**2)
+}
+// Project onto every segment, checking the real bank on both sides so a
+// reversed survey still works. Retain yaw even when saving in mid-flight.
+function nearestDry(p){
+  let best,dist=Infinity;
+  for(let i=0,j=water.length-1;i<water.length;j=i++){
+    const [a,b]=water[i],[u,v]=water[j],dx=u-a,dz=v-b,len=hypot(dx,dz);
+    if(!len)continue;
+    const t=min(1,max(0,((p.x-a)*dx+(p.z-b)*dz)/(len*len)));
+    for(const r of [-.6,.6]){
+      const x=a+t*dx+r*dz/len,z=b+t*dz-r*dx/len,d=hypot(p.x-x,p.z-z);
+      if(d<dist&&!contains(x,z)&&!world.blocked(x,z,.32)){
+        best={x,z,yaw:p.yaw};dist=d
+      }
+    }
+  }
+  return best||{...atlas.pois.find(o=>o.name===pool.name),yaw:p.yaw}
+}
+function dryBank(S){
+  if(S.focus()===S.p&&contains(S.p.x,S.p.z))return nearestDry(S.p)
+}
+function reset(S){S.wading=null;waves.length=0}
+function climb(S){
+  if(!S.wading||S.wading.out)return;
+  S.wading.out=nearestDry(S.p);S.wading.elapsed=0
+}
+const waves=[];
+function wave(S,power){
+  waves.push({x:S.p.x,z:S.p.z,time:S.time,power});
+  if(waves.length>7)waves.shift()
+}
+function land(S){
+  if(!contains(S.p.x,S.p.z))return false;
+  if(!eligible(S)){S.warp(nearestDry(S.p),S.p.yaw);return false}
+  S.wading={stride:0,next:S.time+1,elapsed:0};S.p.speed=min(1.6,S.p.speed);
+  wave(S,1);
+  const pulse=S.audio?.pulse;
+  if(pulse){
+    pulse(143,49,.32,.17);
+    pulse(326,1,.46,.54,'noise',0,0,.014,.08);
+    pulse(940,1,.53,.34,'noise',.023,-.23,.041,.15);
+    pulse(3100,1,.83,.25,'noise',.092,.34,.082,.21);
+    for(let i=0;i<8;i++){
+      const f=265+124*(i%3);
+      pulse(f,f*1.65,.069,.036,'sine',.16+.081*i+.032*sin(i),.43*cos(5*i))
+    }
+  }
+  S.jobs.dips=(S.jobs.dips||0)+1;
+  S.say(S.jobs.dips===1?'Oh, brilliant. My bus pass was in there.':'The geese remember me.',2.7);
+  return true
+}
+function step(S,dt,moved){
+  const w=S.wading,p=S.p;
+  if(!w)return;
+  if(w.out)w.elapsed+=dt;
+  if(!contains(p.x,p.z)){
+    S.wading=null;
+    S.audio?.pulse(1620,1,.44,.19,'noise',0,0,.041,.091);
+    S.audio?.pulse(485,790,.069,.047,'sine',.25);
+    S.say('Both socks. Right through.',2.3);return
+  }
+  // A blocked route round the aerators must never strand the player.
+  if(!eligible(S)||w.elapsed>3.1){
+    S.warp(nearestDry(p),p.yaw);return
+  }
+  w.stride+=moved;
+  if(w.stride>.52||S.time>w.next){
+    const moving=w.stride>.52;
+    wave(S,moving?.35:.13);w.next=S.time+1.25;w.stride=0;
+    if(moving){
+      S.audio?.pulse(830,1,.29,.21,'noise',0,.22*sin(p.phase),.055,.094);
+      S.audio?.pulse(1870,1,.25,.116,'noise',.071,-.17,.04)
+    }
+  }
+  const [u,v]=local(p.x,p.z),[a,b]=cut(u);
+  const depth=min(u-left,right-u,v-a,b-v);
+  return -.16-.54*min(1,max(0,depth/.94))+.025*sin(S.time*4.8)
+}
+function prompt(S){
+  if(S.wading)return S.wading.out?'Climbing out…':'<b>E</b> Climb out &nbsp; <b>WASD</b> Wade';
+  const p=S.p;
+  if(p.air||p.jump||!nearWater(p.x,p.z)||!eligible(S))return '';
+  const [u,v]=local(p.x,p.z);
+  if(u<left-3||u>right+3||v<north-3||v>south+3)return '';
+  return contains(p.x+2.32*sin(S.yaw),p.z-2.32*cos(S.yaw))?'<b>W + Space</b> Jump in Maths Pond':''
+}
+// A thin broken rim becomes a second ring after impact. Skip arcs
+// beyond the lip. Each jet follows a different ballistic trajectory.
+function drawSplash(S){
+  for(const hit of waves){
+    const t=S.time-hit.time,s=hit.power;
+    if(t<0||t>1.92*s+.33)continue;
+    T(hit.x,0,hit.z);
+    for(let k=0;k<(s===1?3:1);k++){
+      const age=t-.151*k,f=age/(1.93*s+.32);
+      if(f<0||f>=1)continue;
+      const r=.17+(.58+s*1.06)*Math.sqrt(age),w=(1-f)*(.037+s*.071);
+      const point=(a,offset)=>{
+        const rr=r+offset+.023*sin(7*a-4*t)+.013*sin(13*a);
+        return [rr*cos(a),-.009,rr*sin(a)]
+      };
+      const n=s===1?55:24;
+      for(let j=0;j<n;j++){
+        const a=j*2*PI/n+k+.04*t,d=.92*PI/n;
+        const width=w*(.44+.32*cos(a*9-3*t));
+        const c=point(a,width);
+        if(.5+.51*cos(j*5.6+k)<f*f||!contains(hit.x+c[0],hit.z+c[2]))continue;
+        const l=point(a-d,0),q=point(a+d,0);
+        F(l,point(a-d,width*.86),q,0x93b8b8);
+        F(q,point(a-d,width*.86),point(a+d,width),0xbad2cf)
+      }
+    }
+    if(t<1&&s>.2){
+      const rand=G.rand(651);
+      for(let j=0;j<(s===1?57:14);j++){
+        const a=j*2.4,dx=cos(a),dz=sin(a);
+        const vel=(1.4+3.1*rand())*s,rad=.45+2.42*rand(),time=t-.081*rand();
+        const w=.035+rand()*.08;
+        if(time<0)continue;
+        const y=vel*time-4.91*time*time;
+        if(y<=0)continue;
+        const r=.155+rad*time*s;
+        const point=(rr,h,side)=>[dx*rr+dz*side,h,dz*rr-dx*side];
+        if(time<.38*s){
+          const wide=w*(1-time/(.38*s));
+          F(point(r*.56,-.005,-wide),point(r*.56,-.005,wide),point(r,y,0),0xd9eeec,'water')
+        }
+        const r1=min(.044,.041*s+.017*sin(5*j));
+        F(point(r,y,-r1),point(r,y,r1),point(r+.018,y+2*r1,0),0xdcf2ed);
+        F(point(r-r1,y,0),point(r+r1,y,0),point(r,y+1.7*r1,0),0xc1dbdb)
+      }
+    }
+    P()
+  }
+}
+
 function draw(S){
   const [x,z]=local(S.view.x,S.view.z),t=S.time;
   if(hypot(x-cx,z-cz)>60+span/2)return;
   const [px,pz]=local(S.p.x,S.p.z);
+  drawSplash(S);
   T(ox,0,oz,turn);
   for(const p of sprays){
     const d=hypot(x-p.x,z-p.z);
@@ -286,5 +444,5 @@ function draw(S){
   }
   P()
 }
-window.pond={draw}
+window.pond={draw,contains,allows,step,land,reset,climb,bank:dryBank,prompt}
 })();

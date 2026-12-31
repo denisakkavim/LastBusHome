@@ -299,7 +299,7 @@ function steps(a,inside,zone,r){
   const n=Math.floor(((a.phase||0)+.52*Math.PI)/Math.PI);
   if(foot===n)return;
   foot=n;
-  if(a.air||a.speed<.5)return;
+  if(S.wading||a.air||a.speed<.5)return;
   const x=(n%2?.16:-.16),ground=inside?0:world.surface(a.x,a.z);
   const leaves=ground<0,soft=leaves||zone==='quiet',effort=min(1,.5+a.speed*.105);
   pulse(soft?572:345,1,soft?.215:.137,(soft?.15:.27)*effort,'noise',0,x);

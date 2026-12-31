@@ -235,6 +235,7 @@ function paint(){
   else if(S.nearDoor)pr='<b>E</b> Enter '+S.nearDoor.name;
   else if(S.nearCar)pr='<b>E</b> Drive '+labels[S.nearCar.type];
   else if(S.nearStop)pr='<b>E</b> '+S.nearStop.name+' bus stop';
+  if(!pr)pr=window.pond?.prompt(S)||'';
   // Story may replace the action prompt as the recording point comes into reach.
   $('prompt').innerHTML=pr;
   // The permanent room title and V hint already identify a new threshold.

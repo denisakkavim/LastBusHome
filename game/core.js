@@ -35,7 +35,7 @@ function area(o){
 }
 function blocked(x,z,r,walking=false){
   if(S.room&&walking)return rooms.wall(S.room,x,z,r);
-  if(world.blocked(x,z,r)||S.episode&&S.after.blocked(x,z,r))return true;
+  if(world.blocked(x,z,r)&&!(walking&&window.pond?.allows(S,x,z))||S.episode&&S.after.blocked(x,z,r))return true;
   for(let list of [S.local||[],bus.cars,S.hire?.car?[S.hire.car]:[],walking?cast.traffic:[]])for(let o of list){
     if(o===S.car&&!walking)continue;
     let dx=x-o.x,dz=z-o.z;if(abs(dx)>9||abs(dz)>9)continue;
@@ -94,6 +94,7 @@ function arrive(){
   S.yaw=p.yaw;S.first=!!S.walkView;S.pitch=S.first?-.045:-.13;lastRoute=-1;say(c.stopName)
 }
 function warp(o,yaw=PI){
+  window.pond?.reset(S);
   S.hire?.reset();S.p.onBridge=false;
   rooms.reset(S);
   if(S.passenger){Object.assign(S.passenger,{boarded:false,waiting:false,target:null,interior:false});S.passenger=null}
@@ -131,6 +132,7 @@ function fastTravel(o){
   say('No clear space here. Pick a nearby pavement.',4);return false
 }
 function use(){
+  if(S.wading)return window.pond.climb(S);
   if(S.hire?.use())return;
   if(S.car)return exit();
   if(S.passenger){bus.finish(S.passenger);return arrive()}
@@ -156,7 +158,7 @@ function key(e){
   if(k==='KeyB')S.activities.open();
   if(k==='KeyE')use();
   if(k==='KeyF'&&focus()===p)S.room?rooms.inspect(S):S.story?.interact();
-  if(k==='Space'&&focus()===p&&!S.canRecord&&!S.story.here()&&!p.air&&!p.jump){
+  if(k==='Space'&&focus()===p&&!S.wading&&!S.canRecord&&!S.story.here()&&!p.air&&!p.jump){
     p.jump=3.95;S.audio?.pulse(164,71,.082,.06)
   }
   if(k==='KeyI')startEngine();
@@ -198,10 +200,11 @@ function update(dt){
     let u=+right-left,v=+gas-reverse;
     let shift=down('ShiftLeft','ShiftRight'),walking=down('KeyZ');
     const ox=p.x,oz=p.z;
-    let target=(u||v)?(walking?1.55:shift?6.45:3.04):0;
+    const out=S.wading?.out;
+    let target=out?2.1:(u||v)?S.wading?(shift?1.85:1.26):(walking?1.55:shift?6.45:3.04):0;
     p.speed+=(target-p.speed)*min(1,dt*14);
     if(target){
-      let aim=S.yaw+atan2(u,v);
+      let aim=out?atan2(out.x-p.x,p.z-out.z):S.yaw+atan2(u,v);
       p.yaw+=angle(aim-p.yaw)*min(1,dt*18);
       let x=p.x+sin(aim)*p.speed*dt,z=p.z-cos(aim)*p.speed*dt;
       if(!S.bridge?.move(x,z)){
@@ -213,12 +216,13 @@ function update(dt){
     if(target&&dt>0)p.speed=min(p.speed,moved/dt);
     p.phase+=2*PI*moved/(1.55+.25*max(0,p.speed-2));
     const floor=S.episode?null:S.p.onBridge?S.bridge.walk(gas):rooms.walk(S,gas);
-    p.y+=((floor??world.surface(p.x,p.z))-p.y)*min(1,dt*19);
+    const wet=window.pond?.step(S,dt,moved);
+    p.y+=((wet??floor??world.surface(p.x,p.z))-p.y)*min(1,dt*19);
     if(p.jump||p.air){
       p.jump-=dt*10.4;p.air=Math.max(0,(p.air||0)+p.jump*dt);
-      if(!p.air){p.jump=0;S.audio?.pulse(192,73,.135,.22,'noise')}
+      if(!p.air){p.jump=0;if(!window.pond?.land(S))S.audio?.pulse(192,73,.135,.22,'noise')}
     }
-    p.umbrella=(!S.room||S.room.openAir)&&S.rain>.62&&p.speed<4
+    p.umbrella=!S.wading&&(!S.room||S.room.openAir)&&S.rain>.62&&p.speed<4
   }
   if(S.hire?.car)ctx.nearby=S.local.concat(S.hire.car);
   bus.update(dt,ctx);
@@ -302,7 +306,7 @@ function camera(){
       const q=rooms.local(g,p),dot=cos(Y-g.yaw);
       if(abs(q.x)<2.9&&q.z<0&&dot>.12)distance=min(distance,max(.14,(-q.z-.44)/dot))
     }
-    for(let i=.32;i<distance;i+=.24)if(S.p.onBridge?S.bridge.camera(x-sin(Y)*i,z+cos(Y)*i):world.blocked(x-sin(Y)*i,z+cos(Y)*i,.22,true)){
+    for(let i=.32;i<distance;i+=.24)if(S.p.onBridge?S.bridge.camera(x-sin(Y)*i,z+cos(Y)*i):world.blocked(x-sin(Y)*i,z+cos(Y)*i,.22,true)&&!window.pond?.contains(x-sin(Y)*i,z+cos(Y)*i)){
       distance=max(.1,i-.33);break
     }
     let back=distance*cos(S.pitch);
@@ -345,7 +349,7 @@ function render(){
     if(d<167){c.interior=c===S.car&&S.first;cast.car(c,d<30?0:d<73?1:2)}
   }
   for(let c of bus.cars)c.interior=S.passenger===c&&S.first;
-  bus.draw(S.ctx);cast.draw(S.ctx);S.hire?.draw(S.ctx);life.draw(S);window.leam?.draw(S);window.pond?.draw(S);window.primrose?.draw(S);window.piazza?.draw(S);S.after?.draw();
+  bus.draw(S.ctx);cast.draw(S.ctx);S.hire?.draw(S.ctx);life.draw(S);window.leam?.draw(S);window.pond?.draw(S);window.primrose?.draw(S);atlas.cannon?.draw?.(S);window.piazza?.draw(S);S.after?.draw();
   S.story?.draw();county.trains(S);window.details?.tick(S.hour)
   }
   if(!S.menu&&a===p&&!S.portrait&&!S.first&&dist(p,v)>(S.room ? .275 : .52))cast.person(p,0);

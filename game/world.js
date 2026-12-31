@@ -312,5 +312,6 @@ window.world={furniture,fittings,addBlock,feature,nodes,route,nearest,nearestRoa
 if(window.worldArt)worldArt.decorate?.();
 A.lakes?.();
 A.northGrounds?.();
+A.cannon?.yard?.();
 window.primrose?.street?.();
 })();

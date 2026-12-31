@@ -27,7 +27,7 @@ browser)
     tools/shoot "qa-$test" "$test"
   done
   node tools/check-colly.js --browser
-  for check in civic supper jet kenilworth cab experience footprints; do
+  for check in splash civic supper jet kenilworth cab experience footprints; do
     echo "Testing $check"
     if ! node "tools/check-$check.js" --all --south --story >".work/qa/browser-$check.txt" 2>&1; then
       tail -25 ".work/qa/browser-$check.txt"; exit 1

@@ -23,6 +23,14 @@ The campus benchmark now follows the relocated **Piazza** point of interest. Rep
 
 The peak combined instance payload was 10.96 MiB and fell to 0.39 MiB. The moving cache peaked at 0.19 MiB. These counters cover requested buffer payloads only. Geometry, indices, textures, frame attachments and driver allocations are separate. The browser's sampled JS heap peaked at 210.60 MiB. There was no forced garbage collection and the JS heap stayed elevated at the end. A single commute cannot establish long-term memory stability.
 
+### Return journey and the browser clock
+
+At 01:37 I followed up near 5ea24b3 with two temporary variants of the memory test. Both continued back to Leamington via the 11 and U1, drawing once per two simulated seconds and then 160 more frames at the destination. Each covered 20,637 game metres. Both peaked at 16.09 MiB of instance buffers, 0.19 MiB for moving objects alone and 75 moving mesh types. Both settled at 1.30 MiB combined. This larger peak reflects more territory passing through the cache before buffers expire.
+
+In the first test the script occupied the browser's main thread for the full run. Sampled JS heap reached 245.24 MiB at the end. The second version allowed a 10 ms break for other browser tasks every 32 travel samples. It peaked at 245.97 MiB, dropped to 90.13 MiB by Upper Parade on the way home and ended at 116.27 MiB. I did not request garbage collection. The drop demonstrates why I wouldn't diagnose a leak from the first run alone. A much longer real-time session remains worth checking.
+
+For scale, the second run reported two samples per pixel on Balanced. From the renderer's allocation calls, its 1,693 × 940 scene and two-sample colour and depth targets imply 31.87 MiB of nominal storage. Reflections, the sun map, contact masks, effects, noise, palette and six levels of the two-layer R8 lettering atlas bring that estimate to 85.88 MiB. The calculation uses three bytes per 24-bit depth sample and four per RGBA8 colour sample. Driver alignment, compression, copies, the browser canvas, meshes and instance data are outside this estimate. It is **not** measured GPU residency.
+
 ### The price of the new materials
 
 Temporary comparison code drew the identical moving view three ways, rotating all six possible orders across 36 measured frames per place, after 12 warmup frames. In Fine, the new material shaders in 9f0a2c6 increased the median paired render plus one-pixel readback cost by 1.2 ms on the Parade, 1.0 ms there at wet dusk and 1.0 ms on the new Piazza, compared with the shaders in cb42c48.
