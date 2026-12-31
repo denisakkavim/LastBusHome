@@ -2,7 +2,7 @@
 (() => {
 'use strict'
 const sin=Math.sin,cos=Math.cos,pi=Math.PI;
-const materials='plain brick stone slate wood glass metal lit lamp darkglass cloth leaf bark grass road paving water sash sign shade rail display lacquer vehicle'.split(' ');
+const materials='plain brick stone slate wood glass metal lit lamp darkglass cloth leaf bark grass road paving water sash sign shade rail display lacquer vehicle skin wool'.split(' ');
 const ids=Object.fromEntries(materials.map((m,i)=>[m,i]));
 const meshes={};
 let mesh;

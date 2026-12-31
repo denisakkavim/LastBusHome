@@ -5,7 +5,7 @@
 const head=`#version 300 es
 precision highp float;
 precision highp int;
-uniform vec4 eye,rt,up,fw,sun,sx,sy,env,weather,screen,beam,bulbs[12],room;
+uniform vec4 eye,rt,up,fw,sun,sx,sy,env,weather,screen,beam,bulbs[16],room;
 `;
 const inst=head+`
 layout(location=0) in vec3 pt;
@@ -22,7 +22,9 @@ float level(float z){
 }
 vec3 world(){
   vec3 p=A.xyz*pt.x+B.xyz*pt.y+C.xyz*pt.z+D.xyz;
-  p.y+=level(p.z)-level(eye.z);
+  // Flat fallback grass extends 600 m from the camera. Its remote
+  // corners can hit Gibbet Hill even while the player stands in town.
+  if(D.w!=13.||dot(C.xyz,C.xyz)<1000000.)p.y+=level(p.z)-level(eye.z);
   return p;
 }
 vec3 shadowSpace(vec3 p){
@@ -40,6 +42,7 @@ void main(){
 const v=`
 out vec3 pos,col,N,sc;
 out vec2 local,span;
+out vec3 unitRay;
 flat out int mat;
 flat out float label,seed;
 `;
@@ -60,6 +63,13 @@ void main(){
  mat=int(mod(D.w,32.));label=floor(D.w/32.);
  if(mat==11&&dot(C.xyz,C.xyz)==0.)label=1.;
  if(mat==19)local=pt.xz;
+ unitRay=vec3(0.);
+ if(mat==23){
+   // Project the view ray into the coachbuilder's metre coordinates.
+   span=vec2(pt.z,abs(norm.x));
+   unitRay=vec3(dot(d,A.xyz),dot(d,B.xyz),dot(d,C.xyz));
+ }else if(mat==25)unitRay=pt*vec3(span,length(C.xyz));
+
 }
 `;
 const common=head+`
@@ -181,6 +191,32 @@ vec3 displayCase(vec2 p,vec2 size,vec3 d,vec3 n,float rng){
  c*=.64+.73*beam;
  return c;
 }
+// Opposite windows, seat backs and parcel shelf, projected through
+// the four sloping panes of a saloon. Local metres keep the reflection
+// and the demister fixed on a moving car.
+vec3 cabin(vec3 p,vec3 direction,bool side){
+ vec3 d=normalize(direction);
+ float depth=side?.68:.96;
+ vec3 q=p+d*depth;
+ float shoulder=side?abs(abs(q.z-.49)-.48):abs(abs(q.x)-.345);
+ float view=smoothstep(.89,1.19,q.y)*(1.-smoothstep(1.28,1.42,q.y));
+ float post=side?abs(q.z-.42):.62-abs(q.x);
+ view*=smoothstep(.038,.084,post);
+ float head=length(max(vec2(shoulder-.095,abs(q.y-1.138)-.047),0.));
+ float seat=1.-smoothstep(.024,.061,head);
+ seat=max(seat,(1.-smoothstep(.984,1.041,q.y))*(1.-smoothstep(.18,.224,shoulder)));
+ vec3 under=mix(vec3(.034,.048,.061),vec3(.51,.583,.615),view);
+ return mix(under,vec3(.056,.073,.082),seat);
+}
+float beads(vec2 p){
+ vec2 cells=p*97.;
+ vec2 site=floor(cells);
+ float rng=hash(site);
+ vec2 q=fract(cells)-.5+.53*(vec2(rng,fract(rng*31.))-.5);
+ q.y*=.74;
+ float body=length(q);
+ return (1.-smoothstep(.09,.22,body))*step(.66,rng)*q.y*5.6;
+}
 float exposure(vec3 n){
  if(weather.z<.5 || any(greaterThan(abs(sc-.5),vec3(.498))))return 1.;
  float incidence=dot(n,sun.xyz);
@@ -200,7 +236,11 @@ float exposure(vec3 n){
 }
 void main(){
  if(room.z>.5&&pos.y<.126)discard;
- if(mat==19){frag=vec4(.018,.014,.027,.54*(1.-smoothstep(.095,.5,length(local))));return;}
+ if(mat==19){
+    float r=length(local);
+    float a=.52*(1.-smoothstep(.105,.5,r))+.227*(1.-smoothstep(.0,.242,r));
+    frag=vec4(.014,.014,.021,a);return;
+ }
  vec3 d=pos-eye.xyz;if(room.z>.5)d.y+=2.*eye.y;float dist=length(d);d/=dist;
  vec3 n=normalize(dot(N,d)>0.?-N:N);
  float daylight=env.x, dusk=env.y, night=1.-daylight,wet=env.z;
@@ -211,7 +251,7 @@ void main(){
  if(mat==18){
    if(dot(N,d)>.0 || dist<.21)discard;
    vec2 tex=(vec2(mod(label,16.),floor(label/16.))+vec2(.5-local.x,.5-local.y)*vec2(.992,.967)+vec2(.004,.0165))/vec2(16.,64.);
-   c=texture(ink,tex).rgb;
+   c=texture(ink,tex,-.69).rgb;
  }
  if(mat==1||mat==3){
    vec2 p=uv*(mat==1?vec2(4.5,13.):vec2(3.6,5.5));
@@ -223,9 +263,25 @@ void main(){
  if(mat==2||mat==1){
     float streak=noise(uv*vec2(13.,.62));
     float weathering=noise(uv*.37)*.65+.35*streak;
+    if(mat==2){
+      // A soft sunward bevel on the scored joints of dressed stone.
+      vec2 score=uv*vec2(1.16,2.33);
+      score.x+=.5*mod(floor(score.y),2.);
+      float joint=grid(score,vec2(.004,.008));
+      float edge=grid(score+vec2(0.,.013),vec2(.004,.006));
+      c*=1.+(.042*edge-.103*joint)*(1.-smoothstep(9.,27.,dist))*(1.-abs(n.y));
+    }
     c*=.94+.10*weathering+.075*(noise(uv*110.)-.5)*(1.-smoothstep(3.,12.,dist));
     c*=1.-.24*(1.-smoothstep(.12,.64+.47*weathering,pos.y));
     c*=1.-.085*streak*smoothstep(.21,.56,abs(local.x));
+ }
+ if(mat==25){
+    // Thread and folds follow the model, even through a walk cycle.
+    vec2 cloth=vec2(unitRay.x+unitRay.z,unitRay.y);
+    float thread=noise(cloth*vec2(168.,90.));
+    float seam=sin(136.*cloth.y+noise(cloth*17.)*5.);
+    c*=1.+.044*seam+.105*(thread-.5);
+    c+=vec3(.12,.124,.133)*(.38+daylight)*pow(1.-abs(dot(n,d)),2.3);
  }
  if(mat==10){
     c*=.87+.08*noise(uv*vec2(72.,105.))+.168*noise(uv*15.);
@@ -326,42 +382,70 @@ void main(){
    vec3 reflected=reflect(d,n);
    vec3 store=displayCase(local*span,span,d,n,seed);
    c=mix(store,streetGlass(reflected,n),.215+.49*pow(1.-abs(dot(d,n)),3.));
-   glow=.39+night*.2;
+   glow=.4+night*.405;
  }
  if(mat==22||mat==23){
    vec3 ray=reflect(d,n);
+   // Windscreen glass is curved. Blend out sharp edges of the simulated
+   // street at the horizon and put a clean, tighter clear coat over paint.
    vec3 refl=streetGlass(ray,n);
-   // Housings shine on curved panels without flooding the whole car.
-   if(room.x<.01)refl=mix(refl,sky(ray),smoothstep(.116,.58,ray.y)*.78);
+   if(room.x<.01){
+     vec3 outdoors=sky(ray);
+     refl=mix(refl,vec3(.119,.141,.168)+.18*outdoors,.47);
+     refl=mix(refl,outdoors,smoothstep(-.024,.56,ray.y)*.89);
+   }
    float f=pow(1.-abs(dot(n,d)),3.);
-   float skyEdge=smoothstep(-.02,.32,ray.y);
-   c=mix(c,refl,(mat==23?.318:.124)+.312*f);
-   c+=vec3(.08,.09,.12)*skyEdge*daylight;
-   c+=vec3(1.,.88,.67)*pow(max(0.,dot(ray,sun.xyz)),94.)*daylight;
-   glow=.15;
+   float skyEdge=smoothstep(-.036,.391,ray.y);
+   if(mat==23){
+     bool side=span.y>.5;
+     vec3 behind=cabin(vec3(local,span.x),unitRay,side);
+     c=mix(behind*.67,refl,.238+.44*f+.11*skyEdge);
+     c+=vec3(.028,.053,.076);
+     if(!side&&span.x>0.){
+       float row=local.y*24.;
+       float line=(1.-smoothstep(.032,.073,abs(fract(row)-.5)))*(1.-smoothstep(.22,.6,fwidth(row)));
+       c=mix(c,vec3(.32,.166,.08),line*.46);
+     }
+     if(dist<5.&&wet>.29){
+       vec2 p=vec2(side?span.x:local.x,local.y);
+       c+=.36*wet*beads(p)*(1.-smoothstep(2.4,5.,dist));
+     }
+     glow=.19;
+   }else{
+     c=mix(c,refl,.121+.3*f);
+     c+=vec3(.069,.087,.121)*skyEdge*daylight;
+     c+=vec3(.086,.094,.109)*(1.-smoothstep(.0,.08,abs(ray.y-.48)))*daylight;
+     glow=.093;
+   }
+   c+=vec3(1.,.88,.67)*pow(max(0.,dot(ray,sun.xyz)),194.)*daylight*(1.-room.x);
  }
  if(mat==5||mat==9||mat==17){
-   vec2 window=abs(local)*span;
-   bool frame=mat==17&&(any(lessThan(span*.5-window,vec2(.055))) || any(lessThan(window,vec2(.021))));
-   if(frame)c=vec3(.93,.90,.84);
-   else {
-      vec3 reflected=reflect(d,n);
-      c=mix(c*.65,sky(reflected),(.18+.38*pow(1.-abs(dot(n,d)),3.))*smoothstep(-.15,.46,reflected.y));
-      if(mat!=9&&seed<.38){
-        float warmth=fract(seed*39.);
-        c=mix(c,mix(vec3(.98,.65,.39),vec3(.99,.9,.72),warmth),.12+night*.76);
-        glow=night*(.42+.48*fract(seed*61.));
-      }
-      if(mat==17){
-        c=mix(c,streetGlass(reflected,n),.23+.29*pow(1.-abs(dot(d,n)),3.));
-        float x=abs(local.x+.018*d.x);
-        float blind=step(.51-seed*.49,local.y);
-        float fabric=smoothstep(.31,.43,x+sin(local.y*4.)*.019);
-        float pleat=.5+.5*cos(x*151.);
-        c=mix(c,c*vec3(.86,.77,.72)+.063,blind*.67);
-        c*=1.-fabric*(.18+pleat*.28);
-        c*=.8+.23*smoothstep(-.48,.36,local.y);
-      }
+   vec3 reflected=reflect(d,n);
+   c=mix(c*.65,sky(reflected),(.18+.38*pow(1.-abs(dot(n,d)),3.))*smoothstep(-.15,.46,reflected.y));
+   if(mat!=9&&seed<.38){
+     float warmth=fract(seed*39.);
+     c=mix(c,mix(vec3(.98,.65,.39),vec3(.99,.9,.72),warmth),.12+night*.76);
+     glow=night*(.42+.48*fract(seed*61.));
+   }
+   if(mat==17){
+     vec2 window=abs(local)*span;
+     vec2 width=max(fwidth(local*span),vec2(.0001));
+     // Filter both glazing bars and outer frames against their projected
+     // footprint. A half-pixel bar can move without popping in and out.
+     vec2 pane=clamp((span*.5-window-.055)/width+.5,0.,1.);
+     vec2 crossbar=clamp((.021-window)/width+.5,0.,1.)-clamp((-.021-window)/width+.5,0.,1.);
+     float open=pane.x*pane.y*(1.-crossbar.x)*(1.-crossbar.y);
+     float x=abs(local.x+.018*d.x);
+     float blind=step(.51-seed*.49,local.y);
+     float fabric=smoothstep(.24+.15*seed,.42,x+sin(local.y*4.)*.019);
+     float pleat=.5+.5*cos(x*151.);
+     vec3 curtain=mix(c*vec3(1.,.904,.861)+.088,c*.53,seed);
+     c=mix(c,curtain*(1.-.32*pleat),fabric);
+     c=mix(c,c*vec3(.86,.77,.72)+.063,blind*.77);
+     c*=.74+.29*smoothstep(-.48,.36,local.y);
+     c=mix(c,streetGlass(reflected,n),.245+.36*pow(1.-abs(dot(d,n)),3.));
+     c=mix(vec3(.912,.882,.827),c,open);
+     glow*=open;
    }
  }
  if(mat==8)glow=max(room.x,smoothstep(.125,.563,night));
@@ -390,15 +474,38 @@ void main(){
    rgb+=vec3(.51,.373,.183)*light*pow(highlight,28.);
    rgb+=vec3(.92,.72,.51)*sunlit*daylight*pow(highlight,116.)*(.45+.55*wet);
  }
- if(mat==10)rgb+=vec3(.117,.081,.048)*sunlit*daylight*pow(max(0.,dot(d,sun.xyz)),4.)*pow(1.-abs(dot(n,d)),1.31);
+ if(mat==24){
+   // A soft off-axis fill keeps eyes, nose and skin tone readable in
+   // shade. Warm transmission is strongest on the ears and jaw edge.
+   vec3 key=normalize(-d+.514*up.xyz-.66*rt.xyz);
+   float wrap=clamp(.29+.71*dot(n,key),0.,1.);
+   float fill=.84+.16*max(0.,n.y);
+   float rim=pow(1.-abs(dot(n,d)),2.14);
+   float energy=mix(.58,1.,max(daylight,inside));
+   rgb+=c*vec3(.391,.316,.238)*wrap*fill*energy;
+   rgb+=vec3(.067,.045,.023)*pow(wrap,8.)*energy;
+   rgb+=vec3(.183,.072,.031)*rim*energy;
+ }
+ if(mat==10||mat==25)rgb+=vec3(.117,.081,.048)*sunlit*daylight*pow(max(0.,dot(d,sun.xyz)),4.)*pow(1.-abs(dot(n,d)),1.31);
 
+ vec3 haze=vec3(0.);
  if(night>.02||inside>0.){
     vec3 pools=vec3(0.);
-    for(int i=0;i<12;i++){
+    for(int i=0;i<16;i++){
+      if(float(i)>=room.w)break;
       vec3 b=bulbs[i].xyz-pos;
       vec3 tint=mix(vec3(1.,.606,.257),vec3(.98,.75,.51),inside);
       vec3 ldir=b*inversesqrt(max(.0001,dot(b,b)));
-      float fall=bulbs[i].w/(1.+dot(b,b)*mix(.076,.165,inside));
+      float fall=bulbs[i].w/(1.+dot(b,b)*(i>=12?.376:mix(.076,.165,inside)));
+      // In mist, every view ray collects a little scattered light near a
+      // lantern. Stop at the visible surface so walls still hide the halo.
+      if(i<12&&inside<.01&&bulbs[i].y>4.4){
+        float along=dot(b,d);
+        float lateral=max(.0,dot(b,b)-along*along);
+        float visibility=smoothstep(-.3,.54,-along)*smoothstep(0.,1.,along+dist);
+        float bloom=.183/(1.+lateral*1.78)+.6/(1.+91.*lateral);
+        haze+=tint*bloom*visibility*night*(.46+.58*wet);
+      }
       float shade=mix(.421+.579*smoothstep(.0,.8,ldir.y),1.,inside);
       pools+=tint*fall*shade*max(0.,dot(ldir,n));
       if(mat==22||mat==23||mat==6||mat==14||mat==15){
@@ -407,7 +514,8 @@ void main(){
       }
 
     }
-    rgb+=c*pools*mix(night*1.23,.708,inside);
+    rgb+=c*pools*mix(night*1.27,.708,inside);
+    if(mat==14||mat==15)rgb+=pools*night*(.06+.108*wet)*(1.-inside);
     if(mat==18&&night>.08)rgb+=c*night*.123;
 
  }
@@ -418,7 +526,7 @@ void main(){
  }
  rgb=mix(rgb,c*1.36,glow);
  rgb*=mix(.77,1.,smoothstep(0.,1.8,pos.y)+.0)*.99+.01;
- if(mat!=7 && mat!=8){
+ if(mat!=7 && mat!=8 && mat!=24 && mat!=25 && mat!=23 && mat!=22){
    float detail=1.-smoothstep(3.,19.,dist);
    rgb+=(noise(uv*124.)-.5)*.027*detail+dirt*.024*(.5+.5*detail);
  }
@@ -428,6 +536,7 @@ void main(){
    rgb=min(rgb,vec3(.738))+peak/(1.+3.46*peak);
  }
  float fog=1.-exp(-pow(dist*weather.x,1.43)*(.83+.33*wet));
+ rgb+=haze;
  vec3 air=horizon();
  air+=vec3(.48,.229,.085)*daylight*pow(max(0.,dot(d,sun.xyz)),7.)*(1.-wet*.65);
 
@@ -506,7 +615,7 @@ void main(){
    vec3 b=texture(scene,uv-vec2(0.,texel.y)).rgb;
    float contrast=length(l-r)+length(t-b);
    vec3 blur=(l+r+t+b)*.25;
-   c=mix(c,blur,.45*smoothstep(.119,.63,contrast));
+   c=mix(c,blur,.344*smoothstep(.139,.69,contrast));
    // Occlusion stays sharp enough for chair legs. Highlights
    // travel further across the lens, particularly after sunset.
    vec4 fx=texture(effects,uv)*.22;
@@ -529,13 +638,17 @@ void main(){
    vec2 world=eye.xz+z*dir.xz;
    bool river=water>.96;
    float grazing=1.-clamp(-normalize(dir).y,0.,1.);
-   vec2 ripple;
+   vec2 ripple;float crest=0.;
    if(river){
      // Long low ripples plus two currents crossing at different scales.
      vec2 a=world*vec2(.83,6.8)+vec2(.25,-.73)*env.w;
      vec2 b=world*vec2(5.1,12.6)+vec2(-.48,1.38)*env.w;
      ripple=.56*texture(grain,a/256.).rg+.30*texture(grain,b/256.).gr+.14*texture(grain,b*.023).gb-.5;
-     ripple*=vec2(.021,.082)*(.6+.72*env.z)*(.86+.14*grazing);
+     // Fold the two moving ripple trains into a broken crosswind.
+     vec2 wave=texture(grain,(world*vec2(.8,9.8)+vec2(0.,env.w*.81))/256.).gb-.5;
+     ripple+=wave*.442;
+     crest=wave.x*.52+ripple.y*.48;
+     ripple*=vec2(.029,.124)*(.78+.52*env.z)*(.86+.14*grazing);
    }else{
      ripple=texture(grain,world*.043).rg-.5;
      ripple*=vec2(.008,.033)*(.39+.87*(1.-water));
@@ -552,7 +665,12 @@ void main(){
      vec3 reflected=normalize(dir);reflected.y=-reflected.y;
      bounce=mix(horizon(),vec3(.35,.56,.69)*env.x,smoothstep(.0,.78,reflected.y))*.71;
    }
-   float strength=river?.28+.45*grazing*grazing:water*(.56+.13*env.z);
+   float strength=river?.23+.415*grazing*grazing+.18*crest:water*(.62+.156*env.z);
+   if(river){
+     bounce=mix(bounce,vec3(.077,.234,.254)*env.x,.121+.097*crest);
+     bounce+=vec3(.16,.155,.13)*env.x*crest;
+     bounce+=vec3(.59,.61,.53)*smoothstep(.227,.46,crest)*env.x;
+   }
    c=mix(c,bounce*vec3(.95,.986,1.),strength);
  }
  if(env.z>.05){
@@ -576,7 +694,7 @@ void main(){
  c=mix(c,c*vec3(1.03,1.,.951)+vec3(.015,.005,.0),env.x*.49);
  c*=vec3(1.012,1.004,.998)*(1.-.433*dot(off,off));
  c+=vec3(.004,.009,.021);
- c+=(hash(floor(gl_FragCoord.xy))-.5)*.010;
+ c+=(hash(floor(gl_FragCoord.xy))-.5)*.005;
  frag=vec4(c,1.);
 }
 `;

@@ -29,13 +29,29 @@ window.createRenderer=canvas=>{
     if(!repeat)for(let k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(tex,k,g.CLAMP_TO_EDGE);
     return t
   }
-  let ink=texture(0,4096,4096),nextLabel=0;
+  // Mip the sign atlas one label at a time. Rebuilding all 16 million
+  // texels when a new number plate comes into view causes a hitch.
+  let ink=g.createTexture(),nextLabel=0;
+  g.activeTexture(g.TEXTURE0);g.bindTexture(tex,ink);
+  g.texStorage2D(tex,6,g.RGBA8,4096,4096);
+  g.texParameteri(tex,g.TEXTURE_MAX_LEVEL,5);
+  g.texParameteri(tex,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
+  g.texParameteri(tex,g.TEXTURE_MAG_FILTER,g.LINEAR);
+  for(let k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(tex,k,g.CLAMP_TO_EDGE);
+  const anisotropic=g.getExtension('EXT_texture_filter_anisotropic');
+  if(anisotropic)g.texParameterf(tex,anisotropic.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,g.getParameter(anisotropic.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  const mips=Array.from({length:6},(_,i)=>{
+    let c=document.createElement('canvas');c.width=256>>i;c.height=64>>i;
+    return c
+  });
   const noise=new Uint8Array(256*256*4),rand=G.rand(182018);
   for(let i=0;i<noise.length;i++)noise[i]=rand()*256;
   texture(2,256,256,false,noise,true);
-  const label=document.createElement('canvas');label.width=256;label.height=64;
+  g.generateMipmap(tex);g.texParameteri(tex,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
+  const label=mips[0];
   const ctx=label.getContext('2d'),hex=n=>'#'+n.toString(16).padStart(6,'0');
   function uploadSigns(){
+    if(nextLabel===G.labels.length)return;
     g.activeTexture(g.TEXTURE0);g.bindTexture(tex,ink);
     for(;nextLabel<G.labels.length;nextLabel++){
       let [s,bg,fg]=G.labels[nextLabel];
@@ -43,12 +59,39 @@ window.createRenderer=canvas=>{
       ctx.font=(s.length>11?'600 43px ':'bold 47px ')+'Arial, sans-serif';
       ctx.fillStyle=hex(fg);ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.fillText(s,128,34,239);
-      g.texSubImage2D(tex,0,(nextLabel%16)*256,(nextLabel>>4)*64,g.RGBA,g.UNSIGNED_BYTE,label)
+      for(let i=0;i<mips.length;i++){
+        const m=mips[i];
+        if(i)m.getContext('2d').drawImage(mips[i-1],0,0,m.width,m.height);
+        g.texSubImage2D(tex,i,(nextLabel%16)*m.width,(nextLabel>>4)*m.height,g.RGBA,g.UNSIGNED_BYTE,m)
+      }
     }
   }
   let fx=g.createFramebuffer(),fxColour,fxW,fxH;
   let W=0,H=0,S=0,M=0,N=0,mirrorColour,mirrorDepth,mirror=g.createFramebuffer(),color,depth,shadow,scene=g.createFramebuffer(),light=g.createFramebuffer();
+  // Rendering into a texture means the canvas antialias switch alone
+  // cannot smooth geometry. Resolve colour AND depth for the contact pass.
+  const ms=g.createFramebuffer(),rb=g.RENDERBUFFER;
+  const depthModes=g.getInternalformatParameter(rb,g.DEPTH_COMPONENT24,g.SAMPLES);
+  const modes=Array.from(g.getInternalformatParameter(rb,g.RGBA8,g.SAMPLES))
+    .filter(n=>n>1&&n<=4&&depthModes.includes(n)).sort((a,b)=>a-b);
+  let samples=0,targets=[];
   function resize(w,h,s){
+    const count=s===1?0:(s>1600?modes[modes.length-1]:modes[0])||0;
+    if(W!==w||H!==h||S!==s){
+      g.bindFramebuffer(fb,ms);
+      for(const t of targets)g.deleteRenderbuffer(t);
+      targets=[];samples=count;
+      if(samples){
+        for(let [format,point] of [[g.RGBA8,g.COLOR_ATTACHMENT0],[g.DEPTH_COMPONENT24,g.DEPTH_ATTACHMENT]]){
+          let b=g.createRenderbuffer();targets.push(b);
+          g.bindRenderbuffer(rb,b);
+          g.renderbufferStorageMultisample(rb,samples,format,w,h);
+          g.framebufferRenderbuffer(fb,point,rb,b)
+        }
+        g.bindRenderbuffer(rb,null);
+        if(g.checkFramebufferStatus(fb)!==g.FRAMEBUFFER_COMPLETE)samples=0
+      }
+    }
     if(W!==w||H!==h){
       canvas.width=W=w;canvas.height=H=h;
       if(color){g.deleteTexture(color);g.deleteTexture(depth)}
@@ -101,12 +144,18 @@ window.createRenderer=canvas=>{
       }
       // A conservative box for every static mesh batch. Used to avoid
       // drawing the back of the street in both the direct and reflected view.
-      let bounds,water=false;
+      let bounds,water=false,shops;
       if(!dynamic){
         let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity,top=-Infinity;
         for(let i=0;i<ar.length;i+=16){
           const a=Math.abs;
           if(ar[i+15]===16)water=true;
+          if(ar[i+15]===21){
+            // Exitant light from a lit display, just outside the glass.
+            // Keep the data on the static batch, never scan it per pixel.
+            let sx=ar[i+8],sz=ar[i+10],step=1.22/(Math.hypot(sx,sz)||1);
+            (shops||(shops=[])).push([ar[i+12]-sx*step,1.95,ar[i+14]-sz*step,.94])
+          }
           let cx=ar[i+12],cz=ar[i+14],m=k==='tri'?1:.53;
           let rx=m*(a(ar[i])+a(ar[i+4])+a(ar[i+8])),rz=m*(a(ar[i+2])+a(ar[i+6])+a(ar[i+10]));
           x0=Math.min(x0,cx-rx);x1=Math.max(x1,cx+rx);
@@ -115,7 +164,7 @@ window.createRenderer=canvas=>{
         }
         bounds={x:(x0+x1)*.5,z:(z0+z1)*.5,r:Math.hypot(x1-x0,z1-z0)*.5,top}
       }
-      bytes+=ar.byteLength;list.push({k,vao,b,n:ar.length/16,verts:G.meshes[k].length/6,bounds,water})
+      bytes+=ar.byteLength;list.push({k,vao,b,n:ar.length/16,verts:G.meshes[k].length/6,bounds,water,shops})
     }
     return {list,last:serial}
   }
@@ -139,7 +188,7 @@ window.createRenderer=canvas=>{
     let sunAngle=PI*(hour-7)/10,sy=Math.max(.09,sin(sunAngle)*.67);
     let az=PI/2+PI*clamp((hour-7)/10),cx=cos(az),sz=sin(az),r=Math.sqrt(1-sy*sy);
     let f=1/Math.tan((view.fov||1.04)/2);
-    let bulbs=new Float32Array(48);
+    let bulbs=new Float32Array(64);
     lights.slice(0,12).forEach((v,i)=>bulbs.set(v,i*4));
     let cloud=clamp(.17+rain*.79),enable=detail&&day>.06&&view.indoor!==1;
     // Horizontal culling remains conservative with pitch. A single
@@ -159,6 +208,22 @@ window.createRenderer=canvas=>{
       e.mirror=e.visible&&b.top>.12&&dist<204;
       if(e.k==='tri'&&dist<120&&e.visible&&e.water)nearWater=true
     }
+    let count=Math.min(12,lights.length);
+    if(detail&&day<.966&&!view.indoor){
+      const candidates=[],chosen=[];
+      for(let e of all)if(e.shops&&e.visible)for(let l of e.shops){
+        let d=(l[0]-x)**2+(l[2]-z)**2;
+        if(d<1156)candidates.push([d,l])
+      }
+      candidates.sort((a,b)=>a[0]-b[0]);
+      for(let [d,l] of candidates){
+        if(chosen.some(m=>(m[0]-l[0])**2+(m[2]-l[2])**2<14))continue;
+        chosen.push(l);
+        bulbs.set(l,16*3+4*(chosen.length-1));
+        if(chosen.length===4)break
+      }
+      if(chosen.length)count=12+chosen.length
+    }
     const reflect=detail>0&&!view.indoor&&y>.19&&(rain>.18||nearWater);
     const span=54, texelSize=2*span/S;
     // Quantise the sunlight origin on its own texel grid, otherwise
@@ -171,7 +236,7 @@ window.createRenderer=canvas=>{
       [sz*r,sy,-cx*r,snap(cx*x+sz*z)],[cx,0,sz,span],[-sz*sy,r,cx*sy,snap(-sz*sy*x+r*y+cx*sy*z)],
       [day,clamp(1.21-Math.abs(day-.52)*2.12)*clamp(1-rain*.46)*clamp(day*5.),rain,time],
       [(2.05+rain*.98)/far,cloud,enable?1:0,detail],[w,h,S,view.interior?1:0],
-      headlights||[0,0,0,0],bulbs,[view.indoor||0,reflect?1:0,0,0]
+      headlights||[0,0,0,0],bulbs,[view.indoor||0,reflect?1:0,0,count]
     ];
     function use(name){
       let {p,loc}=programs[name];g.useProgram(p);loc.forEach((l,i)=>{if(l)g.uniform4fv(l,uni[i])})
@@ -191,13 +256,18 @@ window.createRenderer=canvas=>{
       for(const e of all)if(e.mirror&&e.k!=='shade')draw(e);
       uni[uni.length-1][2]=0;
     }
-    g.bindFramebuffer(fb,scene);g.viewport(0,0,w,h);g.clear(g.DEPTH_BUFFER_BIT);
+    g.bindFramebuffer(fb,samples?ms:scene);g.viewport(0,0,w,h);g.clear(g.DEPTH_BUFFER_BIT);
     g.disable(g.DEPTH_TEST);g.bindVertexArray(null);use('sky');g.drawArrays(g.TRIANGLES,0,3);
     g.enable(g.DEPTH_TEST);use('main');
     for(const e of all)if(e.visible&&e.k!=='shade')draw(e);
     g.enable(g.BLEND);g.depthMask(false);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ZERO,g.ONE);
     for(const e of all)if(e.visible&&e.k==='shade')draw(e);
     g.depthMask(true);g.disable(g.BLEND);g.disable(g.DEPTH_TEST);g.bindVertexArray(null);
+    if(samples){
+      g.bindFramebuffer(g.DRAW_FRAMEBUFFER,scene);
+      g.blitFramebuffer(0,0,w,h,0,0,w,h,g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT,g.NEAREST);
+      g.invalidateFramebuffer(g.READ_FRAMEBUFFER,[g.COLOR_ATTACHMENT0,g.DEPTH_ATTACHMENT])
+    }
     if(detail){
       g.bindFramebuffer(fb,fx);g.viewport(0,0,fxW,fxH);
       use('contact');g.drawArrays(g.TRIANGLES,0,3);
@@ -205,7 +275,7 @@ window.createRenderer=canvas=>{
     }
     g.bindFramebuffer(fb,null);use('post');g.drawArrays(g.TRIANGLES,0,3);
     release(dyn);
-    return {calls,parts,bytes,labels:nextLabel}
+    return {calls,parts,bytes,labels:nextLabel,samples}
   }
   return {frame,gl:g}
 }

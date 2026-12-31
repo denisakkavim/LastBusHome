@@ -17,7 +17,7 @@ function measure(){
   const S=game, q=S.query, level=Number(q.get('preset')), mode=q.get('walk');
   const send=data=>console.info('LBH_TRACK'+JSON.stringify(data)+'END_TRACK');
   window.addEventListener('error',e=>send({failure:e.message}));
-  S.load=()=>{}; S.autosave=()=>{}; S.detail=level;
+  S.title.open=()=>{}; S.save=()=>false; S.load=()=>{}; S.autosave=()=>{}; S.detail=level;
   S.autoRain=false; S.rain=S.rainTarget=mode==='wet'?.84:.17;
   if(mode==='wet')S.hour=17.4;
   S.start();
@@ -84,7 +84,7 @@ function measure(){
 const page=path.join(work,'ray-track.html');
 const original=fs.readFileSync(path.join(root,'Last Bus Home.html'),'utf8');
 const html=original.replace('<head>','<head><base href="../">')
-  .replace('<script>game.start()</script>',()=>'<script>('+measure.toString()+')()</script>');
+  .replace("<script>try{game.start()}catch(e){window.onerror(e.message,'Startup',0,0,e)}</script>",()=>'<script>('+measure.toString()+')()</script>');
 if(!html.includes('LBH_TRACK'))throw Error('Launcher changed. Check insertion point.');
 fs.writeFileSync(page,html);
 const url=pathToFileURL(page);
