@@ -5,11 +5,13 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 const rows=[],heard=[],seen=[],timers=new Map()
 let card,id=0
 const document={createElement(){return{}},querySelector(){return {append:r=>rows.push(r)}}}
+const hud={task:{},target:{},prompt:{innerHTML:'E Leave'}},pixo={attempt:1,running:false}
 const S={stage:9,choices:{},discovered:[],jobs:{},journal:[],
+  $:id=>hud[id],p:{},focus(){return this.car||this.p},
   ui:{card:(kind,sub,title,body,actions)=>{rows.length=0;card={kind,body,actions}}},
   say:m=>seen.push(m),audio:{snippet:k=>heard.push(k)}}
 const context={
-  game:S,atlas:{pois:[]},document,clearTimeout:i=>timers.delete(i),
+  game:S,atlas:{pois:[]},world:{parked:[pixo],dist:()=>100},document,clearTimeout:i=>timers.delete(i),
   setTimeout(f,delay){assert(delay>=1400);timers.set(++id,f);return id}
 }
 context.window=context
@@ -56,7 +58,7 @@ for(let branch=0;branch<64;branch++){
     assert(text.includes(c.title?'Bills Extra':'Last Bus Home'))
     assert(text.includes(c.ending?'Go on, mate.':c.copy?'The bell dies away.':'A mug touches Formica.'))
     const play=open()
-    rows[8].onclick()
+    rows.find(r=>r.textContent.includes(chapters[8].title)).onclick()
     assert(card.body.startsWith(text),'Station review differs from Continue')
     play();advance()
     assert.deepEqual(heard,[...expected.map(i=>clips[i]),ending])
@@ -73,3 +75,38 @@ assert(!timers.size,'Reopening the field book should cancel the old cue')
 heard.length=0;play();S.panel='chapter';advance()
 assert.equal(heard.at(-1),'water')
 console.log('64 story states × 401 favourite orders passed, including both ticket paths, three endings, captions, review and interrupted playback')
+
+// Turn the key before the Cathedral, then compare a player who takes the bus.
+S.panel=null;S.stage=7;S.car=pixo
+function tick(){S.story.update(1/60)}
+function tape(){
+  S.story.journal()
+  return rows.find(r=>r.textContent.includes('Pixo tape'))
+}
+tick();assert(!tape(),'A failed start is only half the take')
+pixo.attempt=2;tick();assert(!tape(),'Still cranking')
+pixo.running=true;tick();tick()
+assert.equal(S.finds.length,1)
+assert.match(chapters[7].scene(),/your tape of the Pixo/)
+assert.match(tape().textContent,/Your Pixo tape/)
+heard.length=0;tape().onclick();assert.deepEqual(heard,['car'])
+// Continue rebuilds the field book before restoring the car.
+S.finds=JSON.parse(JSON.stringify(S.finds));S.car=null;pixo.attempt=0;pixo.running=false
+S.stage=8;assert.match(chapters[7].scene(),/your tape of the Pixo/)
+S.finds=[];assert.match(chapters[7].scene(),/last winter/)
+S.car=pixo;pixo.attempt=2;pixo.running=true;tick()
+assert.match(tape().textContent,/Immy’s Pixo tape/,'A later drive must not replace Immy’s take')
+
+// The Union has multiple doors. Mal stays by the Piazza, including if Jo
+// enters via another door or walks to another floor of the building.
+const pin={name:'The Copper Rooms'}
+context.atlas.pois.push(pin)
+S.car=null;S.stage=5;S.room={anchors:[{pin}]};S.gate={pin:{name:'The Dirty Duck'}}
+tick();S.story.paint()
+assert.match(hud.task.innerHTML,/Mal outside the Piazza doors/)
+assert.equal(hud.prompt.innerHTML,'E Leave')
+assert(!S.canRecord&&hud.target.hidden)
+S.room.anchors=[];S.story.paint();assert.equal(hud.task.innerHTML,'')
+S.gate={pin};S.story.paint();assert.match(hud.task.innerHTML,/Mal outside/)
+S.free=true;S.story.paint();assert.equal(hud.task.innerHTML,'')
+console.log('Pixo take and archive, replay, late ignition and indoor story directions passed')

@@ -7,6 +7,8 @@ const castNames={Immy:24,Dev:31,Ruth:65,Mal:57};
 const options=(...x)=>x, body=(...ps)=>ps.map(p=>'<p>'+p+'</p>').join('');
 const credits='Mill Weir Studio   /   Last Bus Home';
 const alt=()=>S.choices.copy===1;
+const starter='Nissan Pixo/Second try';
+const ownTape=()=>S.finds?.includes(starter);
 const story=[
   {name:'Royal Pump Rooms',title:'The quiet bit',who:'Immy',clip:'water',tape:'The Leam under the traffic',air:'the river',task:'Find Immy outside the Pump Rooms.',
    scene:()=>body('“Hold still, Jo. You’re doing that thing with your keys.”',
@@ -34,7 +36,7 @@ const story=[
     body('A single room near the station. Bills extra. No smokers. No musical instruments. You get as far as “no” for the third time and Ruth takes the pen off you.',
       '“You’re trying to replace Dev with somebody who isn’t going to disturb his room.”',
       'She writes “The kitchen gets the morning sun” and pins it up. Somebody tears a slip off before you get to the door.'),
-   answers:()=>options('Take a photo of Ruth’s handiwork')},
+   answers:()=>options(S.choices.rent?'Pocket the beer mat':'Tear off a slip for Dev')},
   {name:'The Piazza',title:'Outside broadcast',who:'Immy',clip:'bus',tape:'Brakes at the interchange',air:'the hiss of the bus',task:'Meet Immy in the Piazza on campus.',
    scene:()=>body('A bus exhales. Two hundred people pour past you with soup. Immy stands perfectly still in the middle of it, holding up one finger.',
     '“There. That’s the sound of being late to a lecture you could have watched in bed.”',
@@ -57,8 +59,9 @@ const story=[
    scene:()=>body((S.choices.ticket?'Immy’s folding the ticket along its orange stripe.':'You give her the ticket.')+
      ' There’s no roof over the nave and you can hear a delivery trolley three streets away.',
      '“If I get it, I’ll have to go. If I don’t get it, I’ll have to come back and tell everybody I didn’t.”',
-     'Your phone lights up. The station is ready. You have room for one more sound.',
-     alt()?'You’ve got the Pixo refusing to start, and the long pause after the bell.':'You’ve got Dev putting the mug down, and the Pixo refusing to start.'),
+     'Room for one last sound. You cue up '+(alt()?'the pause after the bell.':'Dev’s mug hitting the table.'),
+     ownTape()?'You play her your tape of the Pixo. “Leave in the bit where you’re waiting for it to start.”':
+       '“I’ve still got this from last winter.” Immy plays you the Pixo starting on the second try.'),
    answers:()=>options(alt()?'End with the pause':'End with Dev’s mug','End with the Pixo'),key:'ending'},
   {name:'Royal Leamington Spa station',title:'The other platform',who:'Immy',task:'Return to Leamington station for the broadcast.',
    scene:()=>body('A tinny little radio propped against a suitcase. The title comes through. <em>'+(S.choices.title?'Bills Extra':'Last Bus Home')+'</em>. Then '+runningOrder().map(t=>t.air).join(', then ')+'.',
@@ -131,7 +134,9 @@ function interaction(){
             [['Play the edit',play],['Keep exploring',free],...(S.postscript?.entry()||[])])
         }else S.say('Side '+(S.stage<5?'A':'B')+'  /  '+current().title+'<br>'+current().task,4)
       }])
-    );S.render();return
+    );
+    if(s.key==='ending')S.audio?.snippet('car');
+    S.render();return
   }
   const p=S.near;
   if(!p)return;
@@ -181,6 +186,12 @@ function journal(){
   else actions.push(['Play the edit',play],...(S.postscript?.entry()||[]));
   if(window.homeTable)actions.push(['Home  ·  Lower Avenue',homeTable.findHome]);
   S.ui.card('journal','JO’S FIELD BOOK   /   OCTOBER 2018',scene?.title||'Tape library',content,actions);
+  if(ownTape()||S.stage>=8){
+    const row=document.createElement('button');
+    row.textContent='Play   /   '+(ownTape()?'Your Pixo tape':'Immy’s Pixo tape')+'    ·    Second try';
+    row.onclick=()=>S.audio?.snippet('car');
+    document.querySelector('.journalRows').append(row)
+  }
   for(let [i,r] of S.journal.entries()){
     let row=document.createElement('button');row.textContent=((S.mix||[]).includes(i)?'★ ':'')+(i+1)+'   /   '+r.title+'    ·    '+r.name;
     // Reopening the station after changing a favourite should describe the
@@ -194,6 +205,14 @@ function journal(){
 }
 function update(dt){
   const a=S.focus();
+  // The first key turn fails. Remember the take when the retry finishes.
+  // Finds reload before the journal, unlike the live vehicle. Once Immy has
+  // offered her recording, a later drive must not change the broadcast.
+  const pixo=world.parked[0];
+  if(S.stage<8&&S.car===pixo&&pixo.running&&pixo.attempt>=2&&!ownTape()){
+    (S.finds??=[]).push(starter);
+    S.say('There we go.   ·   J to hear the Pixo tape',3)
+  }
   let nearest=null,d=10;
   for(let q of atlas.pois){let r=world.dist(q,a);if(r<d){nearest=q;d=r}}
   if(S.room||S.p.onBridge)nearest=null;
@@ -314,6 +333,12 @@ function draw(){
       social:true,rest:2,phase:S.time*1.14,yaw,speed:0,umbrella:S.rain>.45&&who==='Ruth'},0)
   }
 }
+function insideHint(s,q){
+  if(!s?.who||S.jobs.run||S.gate?.pin!==q&&!S.room.anchors.some(g=>g.pin===q))return '';
+  const where=q.name==='The Copper Rooms'?'outside the Piazza doors':
+    S.gate?.upper?'outside at street level':'outside';
+  return '<small>'+s.title+'</small>Meet '+s.who+' '+where+'.'
+}
 function paint(){
   const s=current(),q=dest(),press=$('prompt'),t=$('task'),mark=$('target');
   t.innerHTML=S.jobs.run?'<small>Paid shift  /  '+Math.ceil(S.jobs.left)+' s</small><br>'+S.jobs.run:s?
@@ -327,7 +352,7 @@ function paint(){
     }
   }
   const receipt=S.delivery?.receipt();
-  if(S.room){t.innerHTML=receipt||'';mark.hidden=true;return}
+  if(S.room){t.innerHTML=receipt||insideHint(s,q);mark.hidden=true;return}
   if(here()){
     press.innerHTML=S.canRecord?'<b>Hold Space</b> &nbsp; Record here'+(S.take?' &nbsp; '+Math.round(S.take/1.9*100)+'%':''):'<b>F</b> &nbsp; '+(s.who?'Talk to '+s.who:'Listen')
   }else if(S.near&&!S.car&&!S.passenger&&!S.hire?.riding&&!press.innerHTML)press.innerHTML='<b>F</b> &nbsp; '+S.near.name;

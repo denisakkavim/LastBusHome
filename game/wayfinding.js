@@ -54,6 +54,9 @@ function paint(v){
   if(S.aisle?.active||S.episode||S.menu||S.panel||S.portrait||S.photo||S.$('hud').hidden)return;
   const a=S.room,list=[];
   function point(p,y,door,name,done=false){
+    // At a walk-through entrance the camera can still be on the pavement.
+    // Don't project the exit behind Jo onto the bar in front of her.
+    if(door&&a?.seamless&&(p.x-S.p.x)*sin(v.yaw)-(p.z-S.p.z)*cos(v.yaw)<0)return;
     const d=world.dist(p,v);if(d>(a?32:56)||d<1.12)return;
     const xy=project(v,p,y);
     if(!xy||!a&&!S.p.onBridge&&!visible(v,p,d))return;
