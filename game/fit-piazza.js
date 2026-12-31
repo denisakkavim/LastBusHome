@@ -50,6 +50,7 @@ path('University Road',[copper,[765,949],[774,923]],4)
 path('Health Centre Road',[[765,949],[759,986]],3.8)
 path('The Piazza',[foyer,at(470,647),plaza,grocery],7.4)
 path('Rootes Walk',[[633,1058],at(260,851),at(354,776)],4.1)
+path('The Piazza',[at(354,776),plaza],4.1)
 path('Rootes Building',[[703,1071],at(633,825),at(697,774),at(795,692),[759,986]],3.3)
 path('University Walk',[[765,949],at(976,391),lectures,at(1145,279),[828,925]],4.2)
 for(const [name,position] of [['Warwick Arts Centre',boxOffice],['The Oculus',lectures],['Rootes Grocery Store',grocery],['Students’ Union',suGate]]){
