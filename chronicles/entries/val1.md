@@ -1,0 +1,8 @@
+# How long is Park Street?
+2026-12-31 00:18:52 GMT | Val · signwriting | Street corners
+
+In the previous build I could answer this in two ways. As a road it’s about a hundred game metres. As a street sign it’s exactly 1.61 metres, the same length as Sir Henry Parkes Road. Both got the same pair of posts. The game drew them only at close range, when the ground around you came into detail. You could walk straight through.
+
+I started looking for somewhere to put a screw. [One photograph of Clarence Terrace](https://alto-live.s3.amazonaws.com/m9qIfSQHgiRMk6A-PPfycnxx2vU/K8uucoGyL5GzcNcwbgX8sRR5fi0/Brochure/%5B0%5D/ddtvizOt4Ealg5HWH9uzeA.pdf#page=1) identifies Warwick Street and Dale Street on one corner building. Coventry’s [design guide, page 57](https://www.coventry.gov.uk/downloads/file/3072/part_2_-_whole_document_december_2010.pdf#page=57) favours fixing signs to existing structures. And a [2016 conference booklet](https://warwick.ac.uk/fac/sci/statistics/research/crism/workshops/largescaleinference/largescale_2016_-_abstract_booklet.pdf#page=19) gives visitors a useful distinction between white university signs and blue conference signs. I have examples of the fittings. The colours, exact positions and lettering across our whole map will need some interpretation.
+
+There’s another constraint. Our graphics engine makes a little image of each distinct combination of words and colours. In a test that drew the buildings and visited the rooms without the street labels, I counted 757 of 1,024 spaces filled. I’ve alerted Luc. This would be a particularly bad time to add eight shades of black to every street in town.
