@@ -74,7 +74,7 @@ notes.forEach((n,i)=>{
 const people=list('contributors',/\.md$/).map(src=>{
   const [h,...rest]=read('chronicles/'+src).split(/\r?\n/);
   const [name,role]=h.replace(/^#+\s*/,'').split(/\s+[·•]\s+/);
-  const chapters=notes.filter(n=>n.author===name);
+  const chapters=notes.filter(n=>n.author.split(' and ').includes(name));
   return {name,role:role||chapters[0]?.role,chapters,body:rest.join('\n').trim(),src}
 });
 const sign=a=>a.toLowerCase().replace(/\W/g,'-');
@@ -109,6 +109,17 @@ const frame=name=>plates.find(p=>path.parse(p.src).name.replace(/^\d+-/,'')===na
 // The editors choose pairs by reading the authors’ descriptions. Do not
 // automatically align two studies merely because their filenames are similar.
 const series=[
+ ['On the way into town',[
+  ['The wrong door','clemr-awhm','clemr-bwhm','There is still something to eat at H&M. Look at the door.'],
+  ['The meeting rail','clemr-abmount','clemr-fbmount','Look past the grab rail to the shop windows.'],
+  ['Ironwork','clemr-abcamp','clemr-fbcamp','Watch for the third heart.'],
+  ['Upper floors','clemr-abill','clemr-fbill','Compare the tops of the windows at 134 and 136.'],
+  ['Canley','jane-canley-before','jane-canley-after','Follow the light in the windows along Sir Henry Parkes Road.'],
+  ['Towards Spon Street','denby-sponbefore','denby-sponafter','Look down the length of the street.'],
+  ['From the city','denby-sponebefore','denby-sponeafter','Watch the paving at the corner.'],
+  ['Wet evening','denby-spevebefore','denby-speveafter','Follow the lamps on the pavement.'],
+  ['Seventeen buttons','morgan-journal-before','morgan-journal-after','Can you reach the last line of the field book?']
+ ]],
  ['A day return',[
   ['The student paper','ballpoint','single','Both sides of the same four tickets. Read the destinations on the fronts.'],
   ['Front row','nellyp-before-deck','nellyp-tidy-deck','Sit by the bell. Which stop is next?'],
@@ -332,7 +343,10 @@ function prose(body){
 function hash(id){
   return id?`<a class="hash" href="#git-${id}">${id}</a>`:'';
 }
-function by(n){return `<b>${esc(n.author)}</b> · ${esc(n.role)}`}
+function by(n){
+  const nameLink=a=>people.some(p=>p.name===a)?'<a href="#writer-'+sign(a)+'"><b>'+esc(a)+'</b></a>':'<b>'+esc(a)+'</b>';
+  return '<span>'+n.author.split(' and ').map(nameLink).join(' and ')+' · '+esc(n.role)+'</span>';
+}
 function chip(n){return `<a href="#${n.key}" class="chip" title="${esc(n.title)}" aria-label="Chapter ${n.num}, ${esc(n.title)}">${n.num}</a>`}
 function chapter(n,i){
   const prev=notes[i-1],next=notes[i+1];
@@ -340,7 +354,7 @@ function chapter(n,i){
   <header>
    <div class="serial"><span class="code">${n.num}</span> ${esc(n.stage)} ${n.retro?' / Retrospective':''}</div>
    <h3>${esc(n.title)}</h3>
-   <div class="info">${people.some(p=>p.name===n.author)?'<a href="#writer-'+sign(n.author)+'">'+by(n)+'</a>':'<span>'+by(n)+'</span>'} <time>${esc(n.date)}</time> <button class="keep" aria-pressed="false" aria-label="Save chapter ${n.num} as reading place">Save place</button></div>
+   <div class="info">${by(n)} <time>${esc(n.date)}</time> <button class="keep" aria-pressed="false" aria-label="Save chapter ${n.num} as reading place">Save place</button></div>
   </header>
   <div class="reading" hidden></div>
   <div class="copy">${prose(n.body)}</div>
@@ -362,14 +376,14 @@ const catalog=[...notes.map(n=>[n.key,n.num+' · '+n.title,n.author+' · '+n.sta
   ...studies.map(p=>[p.key,p.alt,'Study'+(p.note?' · '+p.note.author+' · '+p.note.num:''),plateText(p)])];
 // Reading routes are small selections, distinct from the full chronology.
 const routes=[
-  ['The red car',['kit6','pip5','rex1','rex2','kit11','kit23','kit24','kit25']],
-  ['The short route',['kit5','kit6','rowan1','rex2','simi3','kit17','kit19','kit20','retro-release','norap1','barlow2','joel1','kit22','kit24','kit26','kit27']],
+  ['The red car',['kit6','pip5','rex1','rex2','kit11','kit23','kit24','kit25','kit31','kit32']],
+  ['The short route',['kit5','kit6','rowan1','rex2','simi3','kit17','kit19','kit20','retro-release','norap1','barlow2','joel1','kit22','kit24','kit26','kit27','kit31','kit32']],
   ['Where the map went wrong',['rowanw1','kit17','rowanw3','giles2','mona3','kit19','kit20']],
   ['A night at the Union',['alip1','lenm1','bessr1','barlow1','lenm2','cyh2','ren1','bessr3','barlow2','barlow3','ren2','kit21','zeph2']],
   ['The weekly shop',['noorc1','franc1','stephc1','noorc3','franc2','norap1','morgan11','norap2','norap3','halw3','giles7','ionam3','ewanc1','giles8']],
   ['Leamington on foot',['rowan1','nellie1','luc1','vera1','mae1','morgan2','joyce2','fran2','fran3','oriel2','raef1']],
   ['An hour in Kenilworth',['idris1','idris2','idris3','idris4']],
-  ['Across Coventry',['cora2','noel1','fernley1','cy2','noel2','jem1','jem3','pipc3','joel1','willem1']],
+  ['Across Coventry',['cora2','noel1','fernley1','cy2','noel2','jem1','jem3','pipc3','joel1','willem1','loue3','jane6','kit32']],
   ['Our first streets',['moss1','fern2','kit5','retro-first','rowan1','rowan2']],
   ['After hours',['dee1','dee2','nellie1','kit10','nellie3','nellie4','wyn1','wyn2','jem1','pipc3']],
   ['Behind the doors',['tess3','fen3','mona4','averyn1','finchl2','ren2','kit21','aster2']],
@@ -379,7 +393,7 @@ const routes=[
   ['Making the light',['iris1','luc1','luc3','luc4','luc5','sol1','sol2','sol3','ray4']],
   ['From the pond to row four',['kit22','edie3','beck1','beck2','willb3','retro-bank','willb4','kit26']],
   ['The top deck',['kit28','nellyp1','nellyp2','nellyp3','nellyp4','elisb2','elisb5','retro-singles','kit29']],
-  ['A tape to take home',['finlay1','veel3','maef1','maef2','kit30']],
+  ['A tape to take home',['finlay1','veel3','maef1','maef2','kit30','veel4','kit31']],
   ['A walk across Academic Square',['orlaj2','pips1','pips2','pips3','saffh3']],
   ['Most recent chapters',notes.slice(-10).map(n=>n.key)],
   ['Retrospectives',notes.filter(n=>n.retro).map(n=>n.key)],
@@ -1004,11 +1018,19 @@ if(split){
  $('#swap').onclick=()=>{[left.value,right.value]=[right.value,left.value];refresh()};
  $('#split input').oninput=e=>split.style.setProperty('--at',e.target.value+'%');
  const lookup=()=>pairs.findIndex(p=>'#'+p[3]===location.hash);
+ let pendingPair;
  function reveal(i){
    compare(i);
    // A link from a chapter or search result keeps this pair addressable.
    // Avoid creating a history entry for every turn through the contact sheet.
-   try{history.replaceState(null,'','#'+pairs[i][3])}catch{}
+   // Coalesce rapid turns. A large sheet can otherwise exhaust browser
+   // history writes and strand the next chapter link at the previous hash.
+   clearTimeout(pendingPair);
+   const from=location.hash;
+   pendingPair=setTimeout(()=>{
+     if(location.hash!==from||buttons[i]?.getAttribute('aria-pressed')!=='true')return;
+     try{history.replaceState(null,'','#'+pairs[i][3])}catch{}
+   },140)
  }
  collection.onchange=()=>reveal(pairs.findIndex(p=>p[4]===collection.value));
  scene.onchange=()=>reveal(+scene.value);
@@ -1191,7 +1213,7 @@ Mill Weir Studio</a>
 <div class="tickets">${short}
 ${playLink.replace('<a ','<a class="late" ')}
 <span class="reading-links"><a href="#${notes[0].key}" class="late" data-route="">All ${notes.length} entries ↓</a>
-<a href="#${notes.at(-1).key}" class="late">Latest entry ↘</a><a class="resume" hidden></a></span></div>
+<a href="#${notes.at(-1).key}" class="late">Latest entry ↘</a><a class="late" href="experiments/kit-roadbook.html">Ride along ↗</a><a class="resume" hidden></a></span></div>
 </div>
 <div class="film">
 <div aria-live="polite">${covers.map(jacket).join('')}</div>
@@ -1328,6 +1350,8 @@ function testReader(){
         check(b.getAttribute('aria-pressed')==='true'&&$('#then').value!==$('#now').value,'Comparison pair');
         check(all('.hint a').some(a=>document.getElementById(a.hash.slice(1))),'Missing account for '+b.textContent)
       });
+      await new Promise(resolve=>setTimeout(resolve,200));
+      check(location.hash.startsWith('#compare-')&&document.getElementById(location.hash.slice(1)),'Last comparison address');
       const selection=$('#collection');
       for(const opt of selection.options){
         selection.value=opt.value;fire(selection,'change');
@@ -1390,7 +1414,7 @@ function testReader(){
       $('.feature').click();
       check($('#rex2').hidden,'Different route hides saved chapter');
       $('.tickets .resume').click();
-      check(route.selectedIndex===1&&location.hash==='#rex2'&&!$('#rex2').hidden,'Resume the saved route');
+      check(route.selectedIndex===1&&location.hash==='#rex2'&&!$('#rex2').hidden,'Resume the saved route '+[route.selectedIndex,location.hash,$('#rex2').hidden,localStorage.getItem(key+'.route'),route.options[1].text].join(' / '));
       check($('#jump').value==='#rex2','Resume at saved stop');
       save.click();check($('.tickets .resume').hidden,'Clear bookmark');
       route.value='';fire(route,'change');
