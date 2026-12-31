@@ -182,6 +182,7 @@ for(const n of nodes){
 }
 for(const b of A.buildings){
   if(b.solid!==false)addBlock(b.x,b.z,b.w,b.d,b.yaw);
+  if(b.floodlights)lights.push(...b.floodlights)
   feature(b.x,b.z,hypot(b.w,b.d)/2,Object.assign(lod=>building(b,lod),{plot:b}))
 }
 const rng=G.rand(2018);

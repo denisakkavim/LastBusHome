@@ -11,8 +11,9 @@ S.readOptions=()=>{
   }catch{}
 };
 S.readSave=()=>{
-  let data;
-  try{data=JSON.parse(localStorage.getItem(id))}catch{return}
+  try{return prepare(JSON.parse(localStorage.getItem(id)))}catch{}
+};
+function prepare(data){
   if(!data||!coordinate(data.p)||!Number.isInteger(data.stage)||data.stage<0||data.stage>9||!Array.isArray(data.moves)||!data.choices||!data.jobs||!Array.isArray(data.discovered)||!Number.isFinite(data.hour))return;
   // A legitimate old pavement may have become a wall or a lake.
   // Recover only the position. Never discard the player's story for a map edit.
@@ -63,19 +64,22 @@ function resolve(ref){
   if(['point','street'].includes(ref.kind)&&typeof ref.name==='string')return {...ref,name:ref.name.replace(/[<>]/g,'')};
   return null
 }
-function save(){
-  if(S.menu||S.episode||disabled||S.test&&!S.query.has('save')&&!S.query.has('journey')&&!S.query.has('houseCheck')&&!S.query.has('cabDesk')&&!S.query.has('theatres')&&!S.query.has('concourse')&&!cross)return false;
+function snapshot(){
   const car=S.car,p=S.p.onBridge?S.bridge.ground:S.room?rooms.street(S):S.hire?.riding?S.hire.kerb():S.passenger?bus.nearest(S.passenger.x,S.passenger.z):window.pond?.bank(S)??S.focus();
   const data={deck:S.p.onBridge?S.bridge.position():undefined,first:S.walkView??false,...Object.fromEntries(keys.map(k=>[k,S[k]])),p:coords(p),car:world.parked.indexOf(car),bay:bays.get(car),
     moves:world.parked.flatMap((o,i)=>o.attempt?[[i,o.type,...Object.values(coords(o)),o.attempt,bays.get(o)]]:[]),
     engine:car&&{running:!!car.running,crank:Math.max(0,car.crank||0),fail:!!car.fail,lights:S.headlights},
     goalRef:reference(S.goal),busGoalRef:reference(S.busGoal),goal:S.goal===world.parked[0]?'Pixo':S.goal?.name};
-  try{localStorage.setItem(id,JSON.stringify(data));S.options();last=S.time;return true}
+  return data
+}
+function save(){
+  if(S.menu||S.episode||disabled||S.test&&!S.query.has('vault')&&!S.query.has('save')&&!S.query.has('journey')&&!S.query.has('houseCheck')&&!S.query.has('cabDesk')&&!S.query.has('theatres')&&!S.query.has('concourse')&&!cross)return false;
+  try{localStorage.setItem(id,JSON.stringify(snapshot()));S.options();last=S.time;return true}
   catch{disabled=true;S.say('Local storage unavailable. This session won’t be saved.',6);return false}
 }
 function load(){
-  if(S.test&&!S.query.has('save')&&!S.query.has('journey')&&!S.query.has('houseCheck')&&!S.query.has('cabDesk')&&!S.query.has('theatres')&&!S.query.has('concourse')&&!cross)return;
-  if((cross||S.query.has('journey'))&&!S.frames)return;
+  if(S.test&&!S.query.has('vault')&&!S.query.has('save')&&!S.query.has('journey')&&!S.query.has('houseCheck')&&!S.query.has('cabDesk')&&!S.query.has('theatres')&&!S.query.has('concourse')&&!cross)return;
+  if((cross||S.query.has('journey')||S.query.has('vault'))&&!S.frames)return;
   const data=S.readSave();if(!data)return;
   for(let k of keys)if(k in data)S[k]=data[k];
   S.readOptions();S.journal=[];
@@ -98,6 +102,30 @@ function load(){
   S.navigate('goalRef' in data?resolve(data.goalRef):data.goal==='Pixo'?world.parked[0]:atlas.pois.find(o=>o.name===data.goal)||bus.platforms.find(o=>o.name===data.goal)||S.story.dest());
   last=S.time;S.say(data.recovered?'The map has changed  ·  Resumed nearby on foot':'Welcome back  ·  J for your field book',data.recovered?6:3);
 }
+// Portable files share the exact snapshot used by autosave. Keep the live
+// tab until the replacement is durable, then silence its pagehide/blur saves.
+const previous=id+':previous';
+S.journeyStore={
+  prepare,
+  current:()=>S.menu?S.readSave():snapshot(),
+  previous(){try{return JSON.parse(localStorage.getItem(previous))}catch{}},
+  replace(data){
+    if(S.episode||disabled)return false;
+    try{
+      const old=S.menu?localStorage.getItem(id):JSON.stringify(snapshot());
+      const backup=localStorage.getItem(previous),incoming=JSON.stringify(data);
+      if(old!==null)localStorage.setItem(previous,old);
+      try{localStorage.setItem(id,incoming)}
+      catch{
+        if(backup===null)localStorage.removeItem(previous);
+        else localStorage.setItem(previous,backup);
+        return false
+      }
+      disabled=true;
+      return true
+    }catch{return false}
+  }
+};
 function restart(){
   S.ui.card('restart','Field book','Start again?','<p>This replaces the saved journey on this device, including your recordings and deliveries.</p>',[
     ['Keep playing'],['Start a new journey',()=>{disabled=true;try{localStorage.removeItem(id)}catch{}location.reload()}]

@@ -27,15 +27,17 @@ function choose(i,play=false){
   $('openingDesc').textContent=rows[selected][1];
   if(play)S.audio.click()
 }
-function show(which='home',index=0){
+function show(which='home',index=0,files){
+  if(which!=='files')S.vault?.cancel();
   page=which;
   const stage=record?.stage||0;
   rows=[];
-  if(page==='home'){
+  if(page==='files')rows=files;
+  else if(page==='home'){
     if(record)rows.push(['Continue',S.area(record.p)+'   /   '+clock(record.hour)+'   /   '+(record.free?'Free roam':stage===9?'After the broadcast':'Chapter '+(stage+1)+' of 9'),()=>start('resume')]);
     rows.push(['New game','Start Jo’s story on the Parade in Leamington Spa.',()=>record?show('replace'):start('new')],
       ['Free roam',record?'Explore your saved world with the story on hold.':'Explore at your own pace. Start the story later with J.',()=>start('roam')],
-      ['Settings','Sound, graphics and camera controls.',()=>show('settings')])
+      ['Settings','Sound, graphics, camera and journey files.',()=>show('settings')])
   }else if(page==='replace'){
     rows=[['Keep my journey','Return without changing your save.',()=>show()],
       ['Replace save','Start from the beginning. Your current journey will be lost.',()=>start('new')]]
@@ -46,6 +48,7 @@ function show(which='home',index=0){
       ['Mouse   ·   '+(S.sensitivity||1)+'×','Move the mouse to look around. No dragging needed.',cycle('sensitivity',[.5,1,1.5,2])],
       ['Frame cap   ·   '+(S.limit?'30':'Display'),'Use the lower cap for a lighter workload.',cycle('limit',[false,true])],
       ['Resolution   ·   '+(S.adaptive?'Adaptive':'Fixed'),'Adaptive trims resolution when play slows. The 30 fps cap and photo mode always use fixed resolution.',cycle('adaptive',[false,true])],
+      ...(S.vault?[['Journey files','Export or load a journey on this device.',()=>S.vault.open(()=>show('settings',5),items=>show('files',0,items))]]:[]),
       ['Back','Return to the title screen.',()=>show()]]
   }
   let nav=$('openingList');nav.replaceChildren();

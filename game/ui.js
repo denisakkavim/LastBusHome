@@ -79,7 +79,7 @@ function settings(selected=0){
   ];
   if(!S.sensitivity)S.sensitivity=1;
   S.limit=!!S.limit;
-  card('options','Pause   /   Preferences','Options','<p>Adaptive resolution trims the picture size when play slows. Photo mode and the 30 fps cap use fixed resolution.</p>',[...rows.map(([t,v,k,set],i)=>[t,()=>{selected=i;cycle(k,set)}]),['Back',help]]);
+  card('options','Pause   /   Preferences','Options','<p>Adaptive resolution trims the picture size when play slows. Photo mode and the 30 fps cap use fixed resolution.</p>',[...rows.map(([t,v,k,set],i)=>[t,()=>{selected=i;cycle(k,set)}]),...(S.vault?[['Journey files',()=>S.vault.open(()=>settings(rows.length))]]:[]),['Back',help]]);
   const btns=document.querySelectorAll('#sheet .actions button');
   for(let i=0;i<rows.length;i++){
     const x=document.createElement('span');x.textContent=rows[i][1]+'   ›';btns[i].append(x)

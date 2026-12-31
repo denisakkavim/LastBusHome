@@ -174,71 +174,55 @@ rooms.add({name:'Coventry Cathedral',aliases:['New Cathedral','St Michael'],x:15
   spots:[spot(-8.97,5.42,'Bethlehem stone','A bowl in a boulder. It came all the way from near Bethlehem. Somebody has left a single yellow mitten beside it.'),
     spot(0,32.91,'Look back','At the door you could see mostly stone. Turn round here. Ten great sheets of colour have been waiting for you to look the other way.'),
     spot(5.55,16.06,'Order of service','A biro circle around the instruction to keep silence. Someone has written “leave enough tape” in the margin.')]})
-// The ruin is its own open-air set. Retain a sky, a skyline and a way home.
-function lancet(x,y,w,h,c,thick=.27){
-  for(let s of both)for(let j=0;j<5;j++){
-    const a=j/5,b=(j+1)/5
-    line(x+s*w*(1-a*a)/2,y+h*a,0,x+s*w*(1-b*b)/2,y+h*b,0,thick,c,'stone')
-  }
+// One open-air site. The tower, aisles and all the furniture are built by
+// building() for both views. Only the collision and visit logic lives here.
+const plot=atlas.buildings.find(b=>b.type==='ruins')
+const aisle=atlas.stMichaels
+const gate={...rooms.worldPoint(plot,0,-plot.d/2-1.1),yaw:plot.yaw}
+const rubble=[
+  [0,53.9,4.7,1.95],[-10.57,13.385,10.885,13.919],
+  ...both.flatMap(s=>[
+    [s*3.9,2.799,5.408,5.598], // gate and low doorway
+    [s*4.816,9.735,4.118,9.037], // tower opens into the nave
+    [s*10.991,4.34,13.672,8.68], // behind the west walls
+    [s*12.417,53.78,9.88,8.857]  // blank corners outside the apse
+  ]),
+  ...aisle.bases.map(([x,z])=>[x,z+1.1,1.426,1.426]),
+  ...aisle.benches.map(([x,z])=>[x,z+1.1,.677,3.966]),
+  ...aisle.walls.map(([x,z,X,Z])=>[(x+X)*.5,(z+Z)*.5+1.1,hypot(X-x,Z-z)+.046,1.548,atan2(Z-z,X-x)])
+]
+const court=rooms.add({name:'Cathedral ruins',aliases:['Old Cathedral','St Michael’s','Cuckoo Lane'],...gate,
+  w:plot.w,d:plot.d+1.1,door:2.39,seamless:true,openAir:true,sound:'quiet',draw(){},
+  blocks:rubble,
+  floor(x,z){
+    if(z<2.655)return max(-.012,min(.53,(z-1.07)*.344))
+    if(abs(x)<3.597&&z>52.046&&z<55.513)return .897
+    if(abs(x)<3.865&&z>51.511&&z<55.031)return .721
+    return .53
+  },
+  spots:[spot(2.599,8.536,'Tower tickets','Somebody’s pencilled a tally of the stairs on the back of a receipt. At 180 they’ve drawn a question mark.',
+    [['Climb to the viewing gallery',()=>climb(true)],['Stay in the nave']]),spot(0,52.36,'Two timbers','Two roof timbers, found crossed in the wreckage. The cross out in the weather is a replica.'),
+    spot(-8.93,20.94,'A bench under the sky','Someone has put their scarf on the dry end of the bench to save a place. You stand here for quite a while.')]})
+// The street gate remains the save point. This small second plan is only
+// active on the parapet. The 180-odd stair treads are skipped both ways.
+function climb(up){
+  const S=game,room=up?gallery:court
+  const point=rooms.worldPoint(room,up?0:1.604,up?9.355:8.536)
+  Object.assign(S.p,point,{y:up?42.548:.53,yaw:gate.yaw+PI,speed:0,jump:0,air:0})
+  Object.assign(S,{room,yaw:S.p.yaw,pitch:up?-.413:-.094,spot:null,nearDoor:null,redraw:true})
+  S.keys.clear()
+  rooms.walk(S,false)
+  S.say(up?'Above the bells  ·  C for camera  ·  F at the stairs to go down':'Back in the nave',4)
+  if(up)S.audio?.snippet('bell')
 }
-function ruin(){
-  const r=G.rand(110014)
-  B(0,0,18,19.8,.24,37.8,0x997969,'paving')
-  for(let s of both){
-    B(1.64*s,.123,18,.42,.012,36,0x6d5145,'stone')
-    T(9.42*s,0,18,s*H)
-    B(0,.81,0,36,1.62,1.04,stone,'stone')
-    for(let j=0;j<=6;j++){
-      const x=j*6-18,height=9.94+r()*2.12
-      B(x,height/2,0,1.22,height,.99,stone,'stone')
-      B(x,.92,-.34,1.61,1.88,1.04,sand,'stone')
-      for(let y of [2.14,5.86,8.51])B(x,y,0,1.33,.19,1.27,sand,'stone')
-      if(j===6)break
-      T(x+3,0,0)
-      lancet(0,6.32,5.04,3.49,stone,.567)
-      for(let u of [-1.12,0,1.12]){
-        B(u,4.04,0,.193,4.85,.41,sand,'stone')
-        lancet(u,6.41,1.69,1.89,sand,.147)
-      }
-      B(0,10.03,0,6.01,.45,.96,stone,'stone')
-      for(let k=0;k<7;k++)B((k-3)*.81,10.39,0,.82,.22+r()*.69,.97,r()>.4?stone:0x8c5e47,'stone')
-      P()
-    }
-    P()
-    for(let i=0;i<7;i++){
-      const h=4+r()*7
-      B(s*21,h/2,i*7,8,h,6,0x815849,'brick')
-      for(let j=0;j<3;j++)B(s*16.94,2.64+j*2.25,i*7,.1,1.18,4.78,0x577081,'darkglass')
-    }
-    B(s*6.38,6,35.92,5.45,12,1.41,stone,'stone')
-    B(s*4.37,4.08,35.07,1.04,8.16,1.16,sand,'stone')
-    for(let i=0;i<2;i++)B((i+1)*s*1.18,4.45,35.91,.261,8.9,.58,stone,'stone')
-    B(s*6.32,11.5,.06,6.19,23,1.31,stone,'stone')
-    B(s*2.55,11.49,.22,2.12,22.99,1.26,0x815440,'stone')
-    B(s*5.45,.42,14,3.92,.166,.578,oak,'wood')
-    for(let k of both)B(s*5.45+k*1.59,.24,14,.27,.47,.51,iron)
-  }
-  // No ground plane outside this set. A low wall must always meet the sky.
-  B(0,1.51,35.83,10,3.02,1.1,0x9c654e,'stone')
-  T(0,0,35.91);lancet(0,7.13,7.71,5.07,stone,.62);P()
-  B(0,12.93,.09,4,20.15,1.12,stone,'stone')
-  B(0,1.5,.06,3.34,3,.63,oak,'wood')
-  B(0,1.42,.389,.08,2.86,.08,iron)
-  for(let i=0;i<4;i++)B(0,.58+.62*i,.416,3.21,.107,.08,iron)
-  plaque(0,3.23,.719,1.72,.398,'EXIT  ↓',0x286246,pale,PI)
-  B(0,.123,32.01,7,.196,3.01,sand,'stone')
-  for(let k=0;k<5;k++)for(let j=0;j<7;j++)B((j-3)*.578,.31+k*.172,32.2,.562,.153,1.19,
-    [stone,0x634944,0x7e5843,sand][floor(4*r())],'stone')
-  B(0,1.129,32.2,4.32,.145,1.46,0xc59776,'stone')
-  B(0,3.32,32.49,.259,4.31,.248,0x29241f,'bark',0,0,.022)
-  B(0,4.25,32.49,2.64,.236,.251,0x27231e,'bark',0,0,-.091)
-  plaque(0,2.62,35.231,5.69,.52,'F A T H E R    F O R G I V E',0x955f47,0xf9cb6b)
+const gallery={
+  ...court,...rooms.worldPoint(gate,0,7.89-4.834),w:9.668,d:9.668,doors:[],floor:()=>42.548,
+  blocks:[],solids:[{x:0,z:4.834,w:4.031,d:4.031,yaw:0}],lamps:[],
+  zones:[{x:0,z:4.834,r:11,name:'St Michael’s tower',sound:'quiet'}],
+  directions:()=> 'Walk round to the stairs above the cross and press F to go down',
+  spots:[spot(0,8.985,'The spiral staircase','The stone is worn on one side of each step. Everyone puts their foot in the same place.',
+    [['Go back down',()=>climb(false)],['Stay for the view']])]
 }
-rooms.add({name:'Cathedral ruins',aliases:['Old Cathedral','St Michael’s','Cuckoo Lane'],x:1466.9,z:-5927,yaw:-H,
-  w:18,d:35.48,door:2.8,openAir:true,sound:'quiet',draw:ruin,
-  blocks:[[0,32.21,4.32,1.56],[-5.45,14,3.92,.58],[5.45,14,3.92,.58],[0,35.21,18,1.42]],
-  spots:[spot(0,30.36,'Two timbers','Two roof timbers, found crossed in the wreckage. The cross out in the weather is a replica.'),
-    spot(-5.43,13.66,'A bench under the sky','Someone has put their scarf on the dry end of the bench to save a place. You stand here for quite a while.')]})
 // A misdirected envelope makes a small, persistent route through town.
 // Getters read the current journey at inspection time, including after load.
 const picturePoints=['Coventry railway station','Pool Meadow','FarGo Village']

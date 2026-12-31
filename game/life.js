@@ -538,10 +538,13 @@ function insideCar(p,c){
   const [w,l]=cast.size(c.type),sa=sin(c.yaw),ca=cos(c.yaw);
   return abs(dx*ca+dz*sa)<w*.5+.22&&abs(dz*ca-dx*sa)<l*.5+.22
 }
-function draw(S){
+function draw(S,balcony=false){
   const focus=S.focus(),h=S.hour;
   const view=S.view||focus;
   for(let p of folk){
+    // The west outlook uses a separate vertical datum. Beyond the handrail
+    // the cast must be in front of the glazing even after the camera shift.
+    if(balcony&&p.x>atlas.union.main.x-9)continue;
     if(abs(focus.x-p.x)>86||abs(focus.z-p.z)>86)continue;
     if(p.to<p.from?h<p.from&&h>=p.to:h<p.from||h>=p.to)continue;
     if(p.union&&(p.queue||p.meet)){
@@ -565,6 +568,7 @@ function draw(S){
     const lod=d<19*19?0:d<49*49?1:2;
     cast.person(p,lod);attire(p,lod)
   }
+  if(balcony)return;
   for(const [x,z,y,yaw,from,to,id] of benches){
     if(h<from||h>to||S.rain>.51)continue;
     const d=hypot(focus.x-x,focus.z-z);
@@ -577,5 +581,5 @@ function draw(S){
     flutter(f,S.time)
   }
 }
-window.life={init,draw};
+window.life={init,draw,sit};
 })();

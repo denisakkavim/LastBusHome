@@ -455,7 +455,7 @@ let lampMode=0,shotTime=-9
     if(h.box===undefined)return game.say(h.ticket===undefined?'There’s a till at the back.':'Number 38. Listen out for your chips.',3)
     const one=['a wooden fork','a string of cheese','a huge pot of garlic mayo'][h.box]
     const night=game.hour>=22||game.hour<2
-    const ending=night?'Across the road the volunteers at All Saints have got the kettle on.':'A scrap of tissue is stuck to the box. “Free tea. All Saints. Fridays after ten.”'
+    const ending=night?'Across the road the volunteers at All Saints have got the kettle on. Look left of the church door.':'A scrap of tissue is stuck to the box. “Free tea. All Saints. Fridays after ten.”'
     const saved=h.shared?'Dev’s sent you a photograph of a single chip on a saucer. “Your half.”':'Your phone vibrates on the ledge. Dev wants to know how many chips you get in a large.'
     const eat=share=>()=>{
       if(share)h.shared++
@@ -470,16 +470,55 @@ let lampMode=0,shotTime=-9
     tell('Room for one',saved+'<br><br>You wedge the box next to the bin. Seven napkins, two sachets and '+one+'. Somehow you’ve still got both elbows on the windowsill.',[
       ['Leave half for Dev',eat(true)],['Count them as you eat',eat(false)]])
   }
+  const current=()=>window.game?.jobs?.vialli
+  const ordered=()=>current()?.ticket!==undefined
+  const collected=()=>current()?.box!==undefined
+  const tillSpot={
+    x:.875,z:6.255,title:'Order chips',
+    get text(){
+      if(collected())return 'You’ve still got hot chips in your hands. There’s space on the ledge by the bin, at the curved window.'
+      if(ordered())return 'You unfold your ticket. <b>38</b>. Collection is on the right, beside the shortbread.'
+      return '“Chips, was it? What on them?” Behind you a man in a pirate hat is patiently trying to find the chip in his debit card.'
+    },
+    get actions(){
+      if(collected())return [['Head for the window']]
+      if(ordered())return [['Keep the ticket']]
+      return [['Just chips',order(0)],['Cheese',order(1)],['Garlic mayo',order(2)]]
+    }
+  }
+  const collection={
+    x:-1.247,z:6.257,title:'Collection',
+    get text(){
+      if(collected())return 'There’s a free bit of windowsill by the bin. Take the chips over before they go cold.'
+      if(!ordered())return '“Have you got a number?”<br><br>You’re at the collection end. Order at the till on the left, by the drinks fridge.'
+      return now()<current().ready?'Still on 37. You flatten the crease down the middle of your ticket.':
+        '“Thirty-eight!”<br><br>Someone’s got the same order as you. You both take a step forward.'
+    },
+    get actions(){
+      if(collected())return [['Head for the window']]
+      if(!ordered())return [['Look for the till']]
+      return [[now()<current().ready?'Check your ticket':'Collect chips',collect],['Wait here']]
+    }
+  }
+  const ledge={
+    x:2.017,z:1.618,title:'By the bin',
+    get text(){
+      if(collected())return 'You can see the crossing from the only free bit of the windowsill.'
+      return ordered()?'The orange number is by the cake cabinet. That’s where they’ll call you.':
+        'There’s space for one more here. Chips first, though. The till’s by the drinks fridge.'
+    },
+    get actions(){return collected()?[['Open your chips',finish],['Look outside']]:[['Look outside']]}
+  }
+  const seat={...spot(-2.952,2.856,'Seat by the window','A bus ticket folded into a salt cellar. The return half of a week’s shopping list. In the space for cereal somebody’s drawn a tiny map of the way home.'),radius:1.31}
   const room=rooms.add({name:shop.venue,...rooms.worldPoint(shop,0,-shop.d/2-sill),yaw:shop.yaw,w,d,door:1.72,doors:[door],
     seamless:true,sound:'cafe',draw,animate,aliases:['24 Victoria Terrace','cheesy chips','Viallis','takeaway'],
     lights:[[-1.815,2.872,1.889,.42],[1.815,2.875,4.302,.37],[.671,2.13,6.32,.659],[-1.37,2.253,6.87,.49],[0,2.484,9.296,.63]],
     blocks:[[0,10.94,8,9.218],[-3.471,3.735,1.154,4.981],[3.452,4.224,1.424,4.262],
       [2.282,1.468,.99,.899,-.418],[.491,.874,2.953,.824],[3.291,1.486,.613,1.694,-.824]],
-    spots:[spot(.875,6.255,'Number thirty-eight','“Chips, was it? What on them?” Behind you a man in a pirate hat is patiently trying to find the chip in his debit card.',[
-      ['Just chips',order(0)],['Cheese',order(1)],['Garlic mayo',order(2)]]),
-      spot(-2.952,2.856,'Seat by the window','A bus ticket folded into a salt cellar. The return half of a week’s shopping list. In the space for cereal somebody’s drawn a tiny map of the way home.'),
-      spot(-1.247,6.257,'The orange number','Someone’s got the same order as you. You both take a step forward.',[['Check your ticket',collect],['Wait here']]),
-      spot(2.017,1.618,'By the bin','You can see the crossing from the only free bit of the windowsill.',[['Open your chips',finish],['Look outside']])].map((o,i)=>({...o,radius:[1.84,1.31,1.74,1.61][i]}))})
+    // The camera can remain on the pavement for the first few steps.
+    // A marker on the back of the threshold would point straight ahead.
+    exitMarks(){return !window.game?.view||rooms.local(room,game.view).z>.18?[{x:door,z:.18}]:[]},
+    spots:[tillSpot,seat,collection,ledge]})
 }
 function backline(){
   // The microphone and a guitar on a stand wait for the next band.

@@ -27,6 +27,67 @@ function flanked(b,s) {
     Math.abs((z-a.z)*Math.cos(a.yaw)-(x-a.x)*Math.sin(a.yaw))<a.d*.5)
 }
 
+// West porch. Two intersecting arcs give the window heads their point.
+// The flattened entrance has a steeper return and a much lower crown.
+// Share these few profiles across the entire ruin, including the shadows.
+function cutStone(low,n=7){
+  const ring=[],corner=[],pane=[]
+  function quad(m,a,b,c,d){
+    const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],u=c[0]-a[0],v=c[1]-a[1],w=c[2]-a[2]
+    const n=[y*w-z*v,z*u-x*w,x*v-y*u],l=Math.hypot(...n)
+    if(l<1e-7)return
+    for(const p of d?[a,b,c,a,c,d]:[a,b,c])m.push(...p,n[0]/l,n[1]/l,n[2]/l)
+  }
+  for(const s of sides){
+    function point(t,z,scale=1){
+      const a=t*pi/3,u=1-t
+      const x=low?(u*u*u+3*u*u*t+1.47*u*t*t)*.5:Math.cos(a)-.5
+      const y=low?1.72*u*u*t+1.89*u*t*t+t*t*t:Math.sin(a)/Math.sqrt(.75)
+      return [x*s*scale,y*scale,z]
+    }
+    for(let j=0;j<n;j++){
+      const t=(j+(s<0?1:0))/n,u=t+s/n
+      const a=point(t,-.5),b=point(u,-.5),c=point(t,-.5,1.115),d=point(u,-.5,1.115)
+      const rear=p=>[p[0],p[1],.5],cap=p=>[p[0],1.022,p[2]]
+      quad(ring,a,c,d,b);quad(ring,rear(a),rear(b),rear(d),rear(c))
+      quad(ring,a,b,rear(b),rear(a));quad(ring,c,rear(c),rear(d),d)
+      quad(corner,a,cap(a),cap(b),b);quad(corner,rear(a),rear(b),cap(rear(b)),cap(rear(a)))
+      quad(corner,a,b,rear(b),rear(a));quad(pane,[0,0,-.5],b,a)
+    }
+  }
+  if(n<7){G.define('towerFoil',ring);return}
+  G.define(low?'porchRib':'towerRib',ring)
+  G.define(low?'porchHead':'towerHead',corner)
+  if(!low)G.define('towerPane',pane)
+}
+cutStone(false);cutStone(true);cutStone(false,3)
+// Register fixed light sources once. Re-recording a cell must never add bulbs.
+for(const b of atlas.buildings)if(b.type==='ruins'||b.type==='cathedral'){
+  const lamps=b.type==='ruins'
+    ?[[-5,3.6,-3,2.05],[5,3.6,-3,2.05],[0,11,-3,2.2],[-13,2.5,1.4,1.74],[13,2.5,1.4,1.74],
+      [0,4.1,9,1.25],[-21,4,24,2],[21,4,24,2],[21,4,39,2],[-21,4,39,2],[0,3,49,2.35]]
+    :[[-22.95,9.6,4.36,3.15],[-11,5.3,-3.2,2.15],[10,5.3,-3.2,2.15],[0,3.9,-2,1.6]]
+  const a=Math.cos(b.yaw),c=Math.sin(b.yaw)
+  b.floodlights=lamps.map(([x,y,z,p])=>[b.x+x*a-(z-b.d/2)*c,y,b.z+x*c+(z-b.d/2)*a,p])
+}
+// Local layout shared with the walkable nave. +X is north and +Z is east.
+// A shorter southern aisle keeps the tower off the centre line.
+const ruinPlan=atlas.stMichaels={
+  // x,z start and end, number of bays, eaves, lights per opening, glazing.
+  walls:[
+    [-15.93,6.18,-10.3,5.43,1,9.47,4,true],[-10.3,5.43,-4.01,5.43,1,12.06,4],
+    [4.01,4.95,10.69,4.95,1,12.41,5],[10.69,4.95,17.35,4.95,1,10.86,5],
+    [17.35,4.95,17.35,16.88,2,10.86,4],[17.35,16.88,17.35,29.06,2,11.43,5],
+    [17.35,29.06,17.35,47.96,3,12.7,5],
+    [17.35,47.96,8.46,47.96,1,12.7,7],[8.46,47.96,3.41,57.11,1,14.65,7],
+    [3.41,57.11,-3.41,57.11,1,14.65,5],[-3.41,57.11,-8.46,47.96,1,14.65,7],
+    [-8.46,47.96,-15.93,47.96,1,11.62,5],[-15.93,47.96,-15.93,27.21,3,11.62,5],
+    [-15.93,27.21,-15.93,18.96,1,10.56,5],[-15.93,18.96,-15.93,6.18,2,9.47,4,true]
+  ],
+  benches:[[-9.27,19.84],[9.27,19.84],[-9.27,32.18],[9.27,32.18],[-9.27,44.52],[9.27,44.52]],
+  bases:sides.flatMap(s=>[15.26,22.48,29.7,36.92,44.14].map(z=>[s*5.67,z]))
+}
+
 window.building = function (b,lod) {
   const {box:B,cyl:C,cone:K,ball:E,roof:R,push:T,pop:P,sign:S} = G
   const {w,d,h,type,name} = b, W=w/2, D=d/2, near=lod===0, far=lod===2
@@ -437,54 +498,202 @@ window.building = function (b,lod) {
     for(let i=0;i<6;i++)bar(.12+.12*i,.16,-.64+.1*i,1.72-.2*i,cement,5.14)
   }
   function saints() {
-    const c=0x98664c, detail=0xbb8a69
-    // West towers, nave, aisles and crossing.
+    // West porch in the bell tower, not the centre of the nave. The survey
+    // gives the four stages, 145 ft and the window counts. See NIGHTLIGHT.md.
+    const c=0x96674f, detail=0xb88968, arris=0xcaa27d, recess=0x523b35, bronze=0x624735
+    const centre=b.porch??-10.87, cast=0x2d3032
+    // Equilateral arch cut by two circles through the springing points.
+    // The stone roll and the infill use precisely the same sampled curve.
+    function archway(x,z,y,r,h,colour,mat,edge=.11,trim=detail,n=near?5:3){
+      const spring=y+h
+      if(colour)B(x,y+h*.5,z,2*r,h,.043,colour,mat)
+      for(const side of sides){
+        if(edge)B(x+side*r,y+h*.5,z-.034,edge,h,edge*1.18,trim,'stone')
+        let a=x+side*r,f=spring
+        for(let j=1;j<=n;j++){
+          const theta=pi*j/(3*n),u=x+side*r*(2*Math.cos(theta)-1),v=spring+2*r*Math.sin(theta)
+          if(colour){
+            const o=[x,spring,z-.0215],p=[a,f,z-.0215],q=[u,v,z-.0215]
+            G.tri(o,side>0?q:p,side>0?p:q,colour,mat)
+          }
+          if(edge)B((a+u)*.5,(f+v)*.5,z-.034,Math.hypot(a-u,f-v)+.023,edge,edge*1.18,trim,'stone',0,0,Math.atan2(v-f,u-a))
+          a=u;f=v
+        }
+      }
+    }
+    function lancets(x,z,y,width,h,n,colour,mat='darkglass'){
+      const span=width/n
+      for(let i=0;i<n;i++){
+        const u=x+X(i,n,width),rise=h-Math.abs(i-(n-1)*.5)*span*.34
+        archway(u,z,y,span*.432,rise,colour,mat,.081,detail,3)
+        if(!near)continue
+        for(let k=1;k<rise/1.31;k++){
+          B(u,y+1.31*k,z-.052,span*.864,.039,.033,iron,'metal')
+          // The small coloured lozenges catch the light after sunset.
+          B(u,y+1.31*k,z-.077,.287,.287,.045,bronze,'metal',0,0,.785)
+          B(u,y+1.31*k,z-.106,.203,.203,.028,[0x935349,0x428a85,0xc18b52][(k+i)%3],'lamp',0,0,.785)
+        }
+        B(u,y+rise*.5,z-.047,.04,rise*1.09,.022,lead,'metal')
+        B(u,y-.016,z-.065,span,.127,.22,arris,'stone')
+      }
+    }
+    function boss(x,y,z,r){
+      C(x,y,z,2*r,.1,2*r,arris,'stone',0,pi/2)
+      C(x,y,z-.059,1.72*r,.064,1.72*r,recess,'stone',0,pi/2)
+      if(!near)return
+      for(let i=0;i<4;i++){
+        const a=i*pi/2
+        C(x+.452*r*Math.cos(a),y+.452*r*Math.sin(a),z-.103,.668*r,.082,.668*r,detail,'stone',0,pi/2)
+      }
+      E(x,y,z-.14,r*.531,r*.531,.128,arris,'stone')
+    }
+    // Complete the nave, crossing and the north-west turret.
     wall(11.5,c,'stone',.55)
     wall(18.3,c,'stone',.66,d-.92,13.7)
     R(0,21.03,D,d,5.61,14.36,slate,'slate',pi/2)
     wall(16.6,c,'stone',d*.55,11.7)
     R(0,19.19,d*.55+5.85,w+.31,5.22,12.04,slate,'slate')
-    bar(11.6,.38,D,d,detail,w+.2)
-    for(const s of sides) {
-      const x=s*10.87
-      if(s<0){
-        wall(24.41,c,'stone',0,9.6,7.73,x)
-      for(const y of [12.02,17.9,24.39])bar(y,.39,4.81,10.03,detail,8.18,x)
-      for(const t of sides)for(const q of sides) {
-        const xx=x+3.56*t,z=4.79+q*4.53
-        B(xx,12.85,z,1.27,25.75,1.44,detail,'stone')
-        K(xx,27.41,z,1.71,3.71,1.71,c,'stone')
-      }
+    bar(11.6,.38,D+.43,d-.86,detail,w+.2)
+    C(10.87,9.7,2.36,3.78,19.4,3.78,c,'stone')
+    for(let y of [8,13,18.6])C(10.87,y,2.36,4.21,.32,4.21,detail,'stone')
+    K(10.87,21.31,2.36,4.23,4.12,4.23,slate,'slate')
+    // Most of the west apron is paved. End at the dropped kerb.
+    B(0,-.089,-6.01,w,.174,12.072,0xa49585,'paving')
+    B(-19.568,-.092,-5.63,7.169,.179,9.38,0xa49585,'paving')
+    // Bell stage and the four corner spires stay in the skyline at long range.
+    T(centre,0,4.8)
+    wall(39.22,c,'stone',-4.8,9.6,7.86)
+    for(const y of [11.74,18.41,24.82,37.44,39.21])
+      B(0,y,0,8.218,.374,9.975,detail,'stone')
+    for(const s of sides)for(const t of sides){
+      B(s*3.46,19.69,t*4.286,1.17,39.45,1.365,detail,'stone')
+      B(s*3.46,39.897,t*4.286,1.357,1.158,1.496,arris,'stone')
+      K(s*3.46,41.931,t*4.286,1.728,3.379,1.728,c,'stone')
+      C(s*3.46,43.687,t*4.286,.173,.941,.173,arris,'stone')
       if(far)continue
-      for(let j=0;j<4;j++){
-        T(x,0,4.8,j*pi/2)
-        for(const t of sides)arch(t*1.12,j%2?-3.92:-4.89,18.68,1.68,4.43,black,'darkglass',detail)
-        P()
+      for(let i=0;i<3;i++){
+        const y=i*5.955,h=5.74-i*.047
+        B(s*3.46,y+h*.5,t*4.604,1.671-i*.157,h,2.059-i*.384,c,'stone')
+        B(s*3.46,y+h,t*4.65,1.77-i*.165,.368,2.014-i*.38,arris,'stone',0,-t*.162)
       }
-      arch(x,-.09,1.85,2.18,7.21,glass,'glass',detail)
-      arch(x,-.092,13.28,1.16,3.83,iron,'darkglass',detail)
-      }else{
-        C(x,9.7,2.36,3.78,19.4,3.78,c,'stone')
-        for(let y of [8,13,18.6])C(x,y,2.36,4.21,.32,4.21,detail,'stone')
-        K(x,21.31,2.36,4.23,4.12,4.23,slate,'slate')
-      }
-      if(far)continue
-      T(s*W,0,D+4.94,s*pi/2)
-      for(let j=0;j<6;j++) {
-        const xx=X(j,6,d-9)
-        B(xx-2.45,5.95,-.18,.75,11.91,1.27,detail,'stone')
-        K(xx-2.45,12.92,-.18,1.11,2.07,1.11,c,'stone')
-        arch(xx,-.083,2.44,2.38,7.33,glass,'glass',detail)
-        if(j!==3&&j!==4) arch(xx,8.97,13.14,1.84,4.49,glass,'glass',detail)
+    }
+    for(let j=0;j<4;j++){
+      T(0,0,0,j*pi/2)
+      const z=j%2?-3.942:-4.815
+      if(far)B(0,31.61,z,4.4,9.036,.132,black,'stone')
+      else{
+        for(const s of sides){
+          archway(s*1.32,z-.058,26.17,1.108,8.176,black,'plain',.194,arris)
+          B(s*1.32,30.67,z-.148,.142,9.068,.18,detail,'stone')
+          if(near)for(let i=0;i<14;i++)B(s*1.32,26.41+i*.582,z-.114,1.968,.165,.156,cast,'metal',0,-.295)
+          B(s*2.061,21.37,z-.039,.338,3.06,.083,recess)
+          archway(s*.769,z-.071,13.01,.565,3.25,cast,'darkglass',.123)
+        }
+        if(near){
+          for(let i=-3;i<=3;i++)boss(i*.732,38.34,z-.047,.287)
+          B(0,25.1,z-.14,6.11,.118,.282,arris,'stone')
+        }
       }
       P()
     }
-    // Tall, narrow lights make a single stepped window behind the tracery.
-    for(let i=-2;i<=2;i++)arch(i*1.73,.54,7.16,1.3,11.31-.7*Math.abs(i)**1.52,tint,'glass',detail)
-    bar(6.68,.47,.56,.82,detail,13.9)
-    arch(0,.26,.16,4.58,6.11,oak,'wood',detail)
-    B(0,24.57,1.01,.24,2.71,.24,c,'stone')
+    P()
+    if(far)return
+    for(const s of sides){
+      T(s*W,0,D+4.94,s*pi/2)
+      for(let j=0;j<6;j++){
+        const xx=X(j,6,d-9)
+        B(xx-2.45,5.95,-.18,.75,11.91,1.27,detail,'stone')
+        K(xx-2.45,12.92,-.18,1.11,1.71,1.11,c,'stone')
+        arch(xx,-.083,2.44,2.38,7.33,glass,'darkglass',detail)
+        // Clerestory glass belongs to the set-back wall of the nave.
+        if(j!==3&&j!==4)arch(xx,9.12,13.14,1.84,4.49,glass,'darkglass',detail)
+      }
+      P()
+    }
+    // Set five individual lights, mullions and an upper fan into one deep arch.
+    B(0,9.21,.567,13.67,18.37,.262,c,'stone')
+    archway(0,.35,3.67,4.74,5.832,recess,'stone',.31,detail,7)
+    lancets(0,.267,3.87,8.86,7.99,5,tint,'darkglass')
+    bar(3.44,.32,.151,.809,detail,13.977)
+    bar(3.218,.13,.159,.72,arris,13.69)
+    bar(.279,.532,.183,.847,detail,13.97)
+    if(near){
+      archway(0,.232,3.64,4.973,5.828,null,null,.146,arris,8)
+      for(let i=-2;i<=2;i++)boss(i*1.442,13.781-.931*Math.abs(i),.096,.339)
+      boss(0,15.042,.059,.849)
+      for(let i=-3;i<=3;i++)archway(i*1.793,.357,.62,.69,1.27,bronze,'stone',.134)
+      for(let j=0;j<13;j++)B(X(j,13,13.64),18.71,.511,.64,.83,.681,detail,'stone')
+    }
+    for(const s of sides){
+      B(s*5.937,.283,-.201,1.429,.566,1.836,detail,'stone')
+      B(s*5.937,9.28,.065,1.054,18.559,1.35,detail,'stone')
+      for(let j=0;j<3;j++){
+        B(s*5.937,3.146+j*5.45,-.176,1.247-.128*j,5.592,1.747-.271*j,c,'stone')
+        B(s*5.937,5.86+j*5.45,-.226,1.356-.122*j,.34,1.884-.27*j,arris,'stone',0,.164)
+      }
+      B(s*5.937,18.51,.063,1.264,.553,1.549,arris,'stone')
+      K(s*5.937,20.04,.063,1.48,3.33,1.48,detail,'stone')
+    }
+    // Narrow windows in the west wall of the north aisle.
+    for(const x of [8.139,14.08]){
+      archway(x,.419,1.79,1.033,5.38,glass,'darkglass',.169)
+      if(near){
+        B(x,4.93,.336,.124,6.317,.225,detail,'stone')
+        for(let i=0;i<4;i++)B(x,2.271+1.323*i,.31,1.91,.074,.107,detail,'stone')
+        B(x,1.689,.329,2.378,.202,.473,detail,'stone')
+      }
+    }
+    B(11.107,.368,.279,9.764,.736,.724,detail,'stone')
+    B(11.107,.753,.154,9.793,.124,.817,arris,'stone')
+    for(let j=0;j<10;j++)B(6.992+j*.95,11.926,.654,.512,.743,.69,detail,'stone')
+    B(11.166,11.474,.661,9.987,.374,.614,detail,'stone')
+    C(0,24.57,1.01,.24,2.71,.24,c,'stone')
     B(0,25.09,1.01,1.61,.23,.24,c,'stone')
+    // South-west porch. The door and point of arrival use the same offset.
+    T(centre,0,0)
+    archway(0,-.044,.09,2.41,2.61,recess,'stone',.327,detail,7)
+    lancets(0,-.087,7.563,4.293,2.688,3,glass,'darkglass')
+    archway(0,-.104,.132,1.624,2.464,oak,'wood',.126,arris)
+    B(0,.078,-.61,4.64,.148,1.36,detail,'stone')
+    B(0,.029,-1.455,4.973,.068,.398,arris,'stone')
+    // Shallow access through the centre of the stepped plinth.
+    B(0,.073,-1.698,1.853,.095,1.462,detail,'paving',0,-.124)
+    if(near){
+      for(let s of sides)B(s*.979,.1,-1.694,.119,.161,1.456,arris,'stone',0,-.124)
+      for(let j=0;j<3;j++){
+        const r=1.804+j*.21,z=-.231-j*.172
+        archway(0,z,.121,r,2.541,null,null,.163,j===1?arris:detail,8)
+        for(const s of sides){
+          C(s*r,1.474,z-.051,.214,2.45,.214,j===1?arris:detail,'stone')
+          for(const y of [.369,2.523,2.705])C(s*r,y,z,.362,.152,.362,arris,'stone')
+        }
+      }
+      for(let i=-8;i<=8;i++){
+        const x=i*.178,h=2.449+Math.sqrt(3.248**2-(1.624+Math.abs(x))**2)
+        B(x,.154+h*.5,-.142,.162,h,.028,i%3?oak:bronze,'wood')
+      }
+      B(0,2.601,-.176,.053,4.933,.059,iron,'metal')
+      for(const s of sides){
+        for(let y of [.553,1.176,2.607]){
+          B(s*.919,y,-.19,1.268,.093,.053,cast,'metal')
+          for(let j=0;j<4;j++)C(s*(.45+.316*j),y,-.232,.059,.042,.059,brass,'metal',0,pi*.5)
+        }
+        C(s*.175,1.449,-.297,.072,.598,.072,brass,'metal')
+        for(const y of [1.182,1.711])B(s*.175,y,-.258,.068,.077,.193,brass,'metal')
+        for(let j=0;j<3;j++)boss(s*(2.115-.44*j),5.157+.578*j,-.251,.276-j*.036)
+        B(s*3.46,.311,-.385,1.821,.622,.722,detail,'stone')
+        B(s*3.46,.654,-.437,1.862,.142,.779,arris,'stone',0,.093)
+        for(let j=1;j<6;j++) B(s*3.46,1.181+j*.784,-.564,1.683,.023,.188,0x785039,'stone')
+        B(s*2.986,2.624,-.957,.247,.534,.306,0xffcc7a,'lamp')
+        for(let y of [2.341,2.892])B(s*2.986,y,-.961,.328,.075,.393,cast,'metal')
+        B(s*2.986,2.615,-.866,.039,.492,.508,cast,'metal')
+      }
+      B(0,7.284,-.254,5.137,.241,.756,arris,'stone')
+      B(0,7.046,-.184,5,.135,.621,detail,'stone')
+      B(0,3.147,-.217,2.62,.454,.051,cast)
+      S(0,3.142,-.253,2.524,.385,'ALL SAINTS',cast,cream)
+    }
+    P()
   }
   function glasshouse() {
     const c=0x46747b
@@ -935,101 +1144,843 @@ window.building = function (b,lod) {
     label(-32,6.38,-.17,20,1.46,'FOOD HALL',pale,0x15486e)
     label(32,6.38,-.17,20,1.46,'HOME & MORE',pale,red)
   }
-  // Coventry. The old west tower is visible well before the ruins.
+  // St Michael's. Keep the tower truly hollow at the bottom to frame the
+  // cross through a pair of open gates. Door origin and plot stay fixed.
   function ruins() {
-    const c=0x92614c,stoneEdge=0xb38563
-    wall(.53,c,'stone')
-    wall(25.8,c,'stone',.58,12.42,12.42)
-    B(0,32.77,6.79,10.92,15,10.92,c,'stone')
-    for(const y of [11.4,24.95,39.48]) B(0,y,6.79,y>30?12:13.48,.78,y>30?12:13.48,stoneEdge,'stone')
-    C(0,43.24,6.79,10.45,7.02,10.45,stoneEdge,'stone')
-    K(0,63.31,6.79,10.87,34.56,10.87,0x665651,'stone')
-    C(0,81.17,6.8,.26,3.54,.26,brass,'metal')
-    for(const s of sides)for(const q of sides) {
-      B(s*5.82,20,6.79+q*5.82,1.76,40.22,1.76,stoneEdge,'stone')
-      K(s*5.82,43.73,6.79+q*5.82,2.63,7.84,2.63,c,'stone')
-    }
-    const length=d-7, bays=7, step=length/bays
-    function lancet(x,y,width,height,depth) {
-      // Short straight stone members describe an arch around an actual opening.
-      const half=width*.5
-      for(const s of sides)for(let i=0;i<3;i++) {
-        const a=i/3,b=(i+1)/3,xa=s*(1-a*a)*half,xb=s*(1-b*b)*half
-        B(x+(xa+xb)*.5,y+height*(a+b)*.5,0,.78,Math.hypot(xb-xa,(b-a)*height)+.13,depth,c,'stone',0,0,Math.atan2(xa-xb,height*(b-a)))
+    const ash=0x805646, clay=0x915f51, smoke=0x644745, dust=0xa07866, buff=0xb28b72, cut=0x473537
+    const chisel=[0x875651,0x875d53,0x825243,0x684a44,0x915c4b,0x7a5144,0x795448]
+    const {sin,cos,hypot,atan2,abs,sqrt,max}=Math
+    const F=(x,y,z,w,h,d,c=ash,u=0,p=0,r=0)=>B(x,y,z,w,h,d,c,'stone',u,p,r)
+    const link=(x,y,z,a,b,c,w,d,col)=>F((a+x)/2,(b+y)/2,(c+z)/2,w,hypot(a-x,b-y,c-z)+.017,d,col,
+      atan2(c-z,a-x),0,-atan2(hypot(a-x,c-z),b-y))
+    const pillar=(x,y,z,w,h,c)=>C(x,y,z,w,h,w,c,'stone')
+    function crocket(x,y,z,r,h,col){
+      K(x,y+h*.5,z,r,h,r,col,'stone')
+      if(near){
+        F(x,y,z,r*1.04,.169,r*1.04,dust)
+        pillar(x,y+h,z,r*.172,h*.22,buff)
       }
     }
-    for(const s of sides) {
-      T((W-1.01)*s,0,7+length*.5,s*pi/2)
-      bar(1.21,2.42,0,1.41,c,length)
-      for(let i=0;i<=bays;i++) {
-        const x=length*(i/bays-.5), hh=h-.9+2.8*random()
-        B(x,hh/2,0,1.86,hh,1.63,c,'stone')
-        B(x,hh*.42,-.89,1.66,hh*.84,1.85,stoneEdge,'stone')
-        if(i!==bays&&!far){
-          lancet(x+step/2,8.63,step,4.52,1.39)
-          for(const t of sides)B(x+step*(.5+t*.135),5.71,0,.23,7.93,.58,stoneEdge,'stone')
-          if(near) {
-            for(const t of sides) B(x+step*(.5+t*.066),10.27,0,.24,2.43,.57,stoneEdge,'stone',0,0,t*.42)
-            bar(13.27,.68,0,1.61,c,step+.17,x+step*.5)
-            bar(13.75,.29,0,1.82,stoneEdge,step+.11,x+step*.5)
+    // Centre, sill, spring, rise. Return openings above real stone jambs.
+    function tracery(x,z,sill,top,rise,w,n,depth,glazed=false,large=false){
+      const mid=(sill+top)*.5
+      if(glazed){
+        B(x,mid,z,w,top-sill,.065,0x243038,'darkglass')
+        G.towerPane(x,top,z,w,rise,.065,0x243038,'darkglass')
+      }
+      G.towerRib(x,top,z-.073,w,rise,depth,dust,'stone')
+      for(const s of sides)F(x+s*w*.526,mid,z-.066,w*.056,top-sill,depth,dust)
+      F(x,sill,z,w*1.12,.184,depth+.14,dust)
+      if(far)return
+      const k=w/n
+      const apex=u=>top+rise*sqrt(max(0,1-(.5+abs(u/w))**2)/.75)
+      for(let j=1;j<n;j++){
+        const u=X(j-.5,n,w),y=near?apex(u)-.017:top+rise*.42
+        F(x+u,(sill+y)/2,z-.068,k*.16,y-sill,depth*.67,buff)
+      }
+      if(!near)return
+      if(large||glazed){
+        G.towerRib(x,top,z-.012,w*.936,rise*.924,depth*.74,smoke,'stone')
+        F(x,top,z-.061,w,.123,depth*.68,dust)
+      }
+      for(let j=0;j<n;j++){
+        const u=X(j,n,w),r=apex(u)
+        G.towerFoil(x+u,top-.18,z-.077,k*.925,k*.704,depth*.59,buff,'stone')
+        if(r-top>k*1.6)G.towerFoil(x+u,r-k*1.13,z-.079,k*.93,k*.836,depth*.623,dust,'stone')
+        if(!large)continue
+        for(let s of sides){
+          F(x+u+s*k*.364,top-k*.395,z-.108,k*.069,k*.512,depth*.38,dust,0,0,s*.438)
+          F(x+u+s*k*.414,(sill+top)*.5,z-.044,k*.082,top-sill,depth*.43,dust)
+        }
+      }
+    }
+    // Canopied niches. A tapering robe, bent arm and shadow over the head
+    // matter much more from below than an attempt at a face on a high wall.
+    function niche(x,y,z,r,col){
+      T(x,y,z)
+      F(0,1.37*r,0,.88*r,2.56*r,.11*r,cut)
+      F(0,.089*r,-.21*r,1.07*r,.265*r,.647*r,col)
+      G.towerRib(0,2.62*r,-.148*r,.86*r,.746*r,.412*r,col,'stone')
+      for(let s of sides){
+        pillar(s*.467*r,1.441*r,-.128*r,.132*r,2.677*r,col)
+        crocket(s*.457*r,2.728*r,-.128*r,.196*r,.676*r,col)
+      }
+      pillar(0,.329*r,-.232*r,.61*r,.216*r,dust)
+      K(0,1.284*r,-.215*r,.562*r,1.823*r,.496*r,dust,'stone')
+      E(0,1.64*r,-.195*r,.539*r,.775*r,.392*r,col,'stone')
+      E(.023*r,2.123*r,-.193*r,.312*r,.399*r,.337*r,buff,'stone',0,-.17,.095)
+      F(-.096*r,1.61*r,-.392*r,.127*r,.412*r,.143*r,col,0,0,-.88)
+      F(.195*r,1.414*r,-.348*r,.089*r,.784*r,.11*r,dust,0,0,-.103)
+      K(0,3.419*r,-.202*r,.751*r,1.37*r,.478*r,col,'stone')
+      P()
+    }
+    const t=6.79,L=4.57
+    // Ground up to the spring, in feet in the old survey (SANDSTONE.md).
+    wall(.53,0x957869,'paving',1.55,d-1.55,w-.34)
+    for(let k=0;k<3;k++)F(0,.072+.164*k,.307+k*.525,10.33-.08*k,.17,.531,k===2?dust:ash)
+    const front=t-L
+    // Low entry at street level opens into the base of the belfry. The
+    // high pointed arch on the nave side is open the full width above.
+    for(const s of sides){
+      F(s*3.869,7.63,t,1.402,15.26,2*L,ash)
+      F(s*2.292,2.14,front+.864,1.748,4.26,1.728,smoke)
+      F(s*2.292,2.14,front+.113,1.748,4.26,.24,clay)
+    }
+    G.porchHead(0,3.071,front+.864,2.842,1.224,1.728,smoke,'stone')
+    F(0,9.773,front+.809,6.342,11.02,1.62,ash)
+    F(0,14.778,t+.809,6.339,.96,7.522,smoke)
+    G.towerHead(0,9.648,t+3.849,6.347,4.647,1.44,ash,'stone')
+    if(!far){
+      T(0,0,t+L,pi)
+      for(let k=0;k<(near?4:1);k++){
+        const x=3.079+.132*k,a=k*.148+.063,c=[dust,smoke,ash,dust][k]
+        G.towerRib(0,9.641,-a,2*x,4.61+.133*k,.238,c,'stone')
+        for(const s of sides)pillar((x+.149)*s,4.981,-a,.288,9.356,c)
+      }
+      if(near){
+        F(0,15.976,-.158,6.905,.239,.383,dust)
+        for(let s of sides){
+          link(3.304*s,16.421,-.211,0,20.268,-.211,.21,.374,dust)
+          link(3.304*s,16.123,-.139,0,19.97,-.139,.122,.245,cut)
+          pillar(2.983*s,4.177,6.72,.402,7.73,clay)
+          pillar(2.983*s,4.177,1.78,.402,7.73,clay)
+          T(0,0,4.245,s*pi*.229)
+          G.towerRib(0,7.976,0,7.691,4.806,.237,buff,'stone')
+          P()
+        }
+        G.towerRib(0,7.976,4.245,5.951,4.806,.24,dust,'stone')
+        E(0,12.715,4.245,.557,.338,.572,dust,'stone')
+        label(0,5.083,7.52,1.53,.346,'EXIT  ↓',0x1b5549,pale)
+      }
+      P()
+    }
+    // West below the traceried five-light window. Receding orders of
+    // shafts and bands lead the eye to the ironwork either side of the way.
+    for(let k=0;k<(near?6:2);k++){
+      const u=1.39+k*.119,z=front-.07-k*.149,colour=[dust,cut,ash,smoke,buff,clay][k]
+      G.porchRib(0,3.071,z,u*2,1.09+.115*k,.355,colour,'stone')
+      for(let s of sides){
+        const x=s*(u+.077)
+        pillar(x,1.79,z,.205,2.618,colour)
+        if(near){
+          pillar(x,2.963,z,.292,.173,buff)
+          pillar(x,.789,z,.271,.54,colour)
+          pillar(x,1.084,z,.246,.094,dust)
+        }
+      }
+    }
+    if(near){
+      // Open leaves of an iron gate. The small gap under them is intentional.
+      for(let s of sides){
+        T(1.349*s,0,front+.452,-s*1.448)
+        for(let i=0;i<8;i++){
+          const x=-s*(.062+i*.168),h=2.72+i*.058
+          B(x,h/2+.617,0,.039,h,.046,iron,'metal')
+          K(x,h+.661,0,.087,.172,.075,brass,'metal')
+          if(i%2===0)B(x,1.11,0,.104,.108,.068,iron,'metal',0,0,.724)
+        }
+        for(let y of [.785,1.276,2.494,3.174])B(-s*.62,y,0,1.312,.077,.09,iron,'metal')
+        P()
+        for(let k=0;k<2;k++){
+          const z=front+.31+k*1.159
+          G.porchRib(0,3.071,z,2.68,1.057,.321,clay,'stone')
+          F(1.383*s,1.75,z,.146,2.731,.336,dust)
+        }
+        for(let j=0;j<5;j++)for(let k=0;k<2;k++){
+          const y=.71+j*.675,z=front-.015
+          F(s*(2.388+.78*k),y,z,.735,.595,.046,pick(chisel))
+        }
+        F(2.652*s,2.353,front-.17,.79,1.259,.081,0x262732)
+        label(s*2.652,2.749,front-.221,.703,.107,s>0?'CATHEDRAL':'ST MICHAEL’S',0x262732,pale)
+        label(s*2.652,2.437,front-.222,.603,.126,s>0?'Tower climb':'Ruins',0x262732,brass)
+        label(s*2.652,2.166,front-.223,.665,.089,s>0?'Tickets inside':'Please take care',0x262732,pale)
+        B(2.65*s,2.003,front-.217,.247,.018,.014,brass)
+      }
+      F(0,4.951,front-.102,8.66,.178,.357,dust)
+      F(0,5.055,front-.079,8.78,.092,.558,smoke)
+      for(let k=-8;k<=8;k++)F(k*.401,4.833,front-.152,.204,.204,.136,k%2?smoke:clay,0,0,.786)
+    }
+    for(const y of [15.24,21.34,30.48,42.1]){
+      const w=y<16?9.41:y<30?9.22:9.19
+      F(0,y,t,w,.331,w,dust)
+      if(near){
+        F(0,y-.293,t,w-.07,.11,w-.07,smoke)
+        F(0,y+.167,t,w+.136,.108,w+.136,buff)
+      }
+    }
+    for(let k=0;k<4;k++){
+      T(0,0,t,k*pi/2)
+      // Square buttresses break into shafts and paired flying arches
+      // beneath the eight faces of the lantern.
+      for(let s of sides){
+        F(s*4.076,7.095,-5.29,1.293,14.19,2.023,dust)
+        F(s*4.076,22.183,-4.992,1.168,16.257,1.746,ash)
+        F(s*4.076,36.241,-4.772,.933,12.233,1.596,dust)
+        if(s>0)crocket(5.061,42.42,-5.061,.683,4.87,dust)
+        if(far)continue
+        for(let j=0;j<4;j++){
+          const [y,z,w,q]=[[1,5.29,1.579,2.285],[7.635,5.28,1.481,2.267],[14.458,5.14,1.368,1.961],[30.34,4.917,1.258,1.773]][j]
+          F(s*4.076,y,-z,w,j?.294:.93,q,j?dust:ash)
+          F(s*4.076,y+(j?.37:.612),-z+.024,w-.082,.453,q-.141,clay,0,.244)
+        }
+        link(s*5.022,44.696,-5.066,s*2.656,45.212,-4.005,.259,.386,dust)
+        link(s*2.656,45.212,-4.005,s*1.623,46.686,-3.923,.253,.354,dust)
+        if(near){
+          for(const a of sides){
+            pillar(s*4.076+a*.438,9.033,-6.259,.127,10.089,buff)
+            pillar(s*4.076+a*.339,22.18,-5.838,.145,16.21,dust)
+            pillar(s*4.076+a*.303,36.54,-5.546,.12,11.853,buff)
+          }
+          for(let j=0;j<2;j++){
+            const y=2.038+6.128*j
+            F(s*4.076,y+2.203,-6.276,.638,4.428,.076,0x855f53)
+            G.towerRib(s*4.076,y+4.399,-6.312,.658,.672,.145,ash,'stone')
+            F(s*4.076,y+2.197,-6.335,.078,4.365,.12,clay)
+            for(let t of sides)F(s*4.076+t*.335,y+2.197,-6.331,.057,4.369,.109,ash)
+          }
+          if(!k)niche(3.009*s,5.564,-4.805,.889,dust)
+          else if(k===1||k===3)niche(3.009*s,8.12,-4.805,.738,dust)
+          niche(2.898*s,32.126,-4.46,.753,dust)
+        }
+      }
+      if(!far){
+        if(k!==2)tracery(0,-4.66,5.38,9.15,3.677,4.59,5,.384,true,true)
+        tracery(0,-4.554,16.12,18.31,1.509,1.233,1,.247,true)
+        for(let j=-1;j<=1;j++)tracery(1.609*j,-4.529,22.144,26.517,1.413,1.29,1,.297,true)
+        for(let s of sides){
+          tracery(s*1.157,-4.399,31.189,36.351,2.629,1.971,2,.309,true)
+          if(near)for(let j=0;j<14;j++)F(s*1.157,31.563+j*.338,-4.453,1.859,.166,.135,smoke,0,.392)
+        }
+
+      }
+
+      P()
+    }
+    // Lantern and spire. Eight true planes and an interrupted slender
+    // taper keep the silhouette readable on the approach across Broadgate.
+    const radius=4.218
+    C(0,45.226,t,8.182,5.43,8.182,smoke,'stone')
+    for(let j=0;j<8;j++){
+      const a=j*pi/4
+      T(0,0,t,a)
+      F(0,45.471,-3.703,3.244,5.973,.365,ash)
+      F(0,48.362,-3.775,3.493,.464,.406,dust)
+      if(!far){
+        if(j%2===0)tracery(0,-3.928,43.244,45.309,1.819,1.952,2,.229,true)
+        crocket(1.575,48.489,-3.831,.51,1.635,dust)
+        if(near){
+          F(1.575,45.298,-3.844,.268,5.407,.25,dust)
+          F(0,54.043,-3.28,.473,2.96,.25,cut,0,-.087)
+          G.towerRib(0,55.527,-3.219,.481,.694,.209,dust,'stone')
+        }
+      }
+      P()
+      const end=(i,y,r)=>[sin(a+i*pi/8)*r,y,t-cos(a+i*pi/8)*r]
+      const lo=end(-1,48.082,radius),hi=end(1,48.082,radius)
+      const tip=[0,89.8,t],col=j%2?0x644e49:0x6e5148
+      if(far)G.tri(lo,tip,hi,col,'stone')
+      else{
+        const mid=end(-1,59.824,2.668),mid2=end(1,59.824,2.668)
+        G.tri(lo,mid,hi,col,'stone');G.tri(hi,mid,mid2,col,'stone');G.tri(mid,tip,mid2,col,'stone')
+        link(...lo,...mid,.094,.103,dust)
+        link(...mid,...tip,.083,.086,ash)
+      }
+    }
+    C(0,90.17,t,.082,2.52,.082,brass,'metal')
+    B(0,90.752,t,.11,.101,.942,brass,'metal')
+    // A simple board and two racks at the foot of the tower stair. The
+    // counter sits in the north wall, within the room's solid boundary.
+    if(near){
+      T(2.871,0,7.436,-pi/2)
+      B(0,1.03,.081,2.443,1.045,.482,0x583932,'wood')
+      B(0,1.583,-.026,2.545,.092,.528,0x83604d,'wood')
+      F(0,2.684,.158,2.618,2.216,.16,smoke)
+      for(let s of sides){
+        B(s*1.169,2.51,.037,.095,1.83,.354,0x795543,'wood')
+        for(let j=0;j<3;j++)for(let i=0;i<4;i++)
+          B(s*(.14+.265*i),1.759+j*.208,-.031,.211,.186,.079,pick([0x924634,0xb88a53,0xd9c399,0x50717d]),'cloth')
+      }
+      B(0,2.457,.03,2.374,.097,.418,oak,'wood')
+      B(0,2.982,-.041,2.112,.859,.11,0x242c38)
+      label(0,3.084,-.105,1.799,.284,'TOWER CLIMB',0x242c38,pale)
+      label(0,2.782,-.105,1.564,.179,'Tickets and gifts',0x242c38,brass)
+      P()
+    }
+    // Viewing gallery. Give the visitor just over a metre between the
+    // lantern and parapet, including a way round each pinnacle.
+    F(0,42.399,t,10.587,.298,10.587,smoke)
+    for(let k=0;k<4;k++){
+      T(0,0,t,k*pi/2)
+      F(0,42.804,-5.068,10.364,.545,.345,ash)
+      if(near){
+        F(0,43.078,-5.068,10.359,.136,.422,dust)
+        for(let i=-4;i<=4;i++){
+          if(abs(i)<2)continue
+          F(i*1.176,43.394,-5.059,.603,.546,.409,ash)
+          F(i*1.176,43.67,-5.059,.69,.094,.465,dust)
+        }
+        B(0,43.689,-5.019,9.774,.032,.035,iron,'metal')
+        for(let s of sides)B(s*1.116,43.368,-5.018,.037,.651,.035,iron,'metal')
+      }
+      P()
+    }
+    if(near){
+      B(0,43.746,t+3.948,1.077,2.39,.121,0x594236,'wood')
+      for(let j=-3;j<=3;j++)B(j*.138,43.746,t+4.015,.017,2.321,.028,0x342f30,'metal')
+      label(0,44.21,t+4.049,.822,.229,'STAIRS',0x135651,pale,pi)
+      B(.376,43.661,t+4.079,.112,.087,.104,brass,'metal')
+    }
+    // The nave has no roof. Looking back on the walk from Priory Street
+    // should show the sky through more than one layer of tracery.
+    function aisle(x,z,X,Z,n,H,lites,glazed){
+      const L=hypot(X-x,Z-z),step=L/n,sill=z===57.11&&Z===z?3.61:2.23
+      const aperture=step-1.542,rise=Math.min(4.72,aperture*.714)
+      const peak=H-.695,spring=peak-rise
+      T(x,0,z,atan2(Z-z,X-x))
+      F(L*.5,sill*.5,0,L,sill,.946,ash)
+      F(L*.5,H-.167,0,L,.546,1.06,clay)
+      if(!far){
+        F(L*.5,sill-.16,0,L,.161,1.18,dust)
+        F(L*.5,H-.513,0,L,.168,1.113,dust)
+        if(near)for(let k=0;k<n*5;k++){
+          const y=.091+random()*.416
+          F((k+.5)*step/5,H+.103+y*.5,.013,step*.193,y,1,pick(chisel))
+        }
+      }
+      for(let i=0;i<n;i++){
+        const u=(i+.5)*step
+        for(let s of sides){
+          const a=u+s*(step+aperture)*.25
+          F(a,(sill+H)/2,0,.772,H-sill,.941,pick(chisel))
+        }
+        if(!far||H>14){
+          G.towerHead(u,spring,0,aperture+.001,rise,.941,clay,'stone')
+          tracery(u,glazed?-.491:0,sill,spring,rise,aperture,lites,glazed?.26:.862,glazed,H>14)
+          if(near&&H>12){
+            G.towerRib(u,spring,0,aperture*.973,rise*.953,1.147,ash,'stone')
+            F(u,spring-.045,.017,aperture,.194,.848,dust)
+          }
+          if(near&&glazed)F(u,(sill+H)/2,0,aperture+.016,H-sill,.614,ash)
+        }else{
+          F(u,H-1.33,0,aperture,2.16,.94,ash)
+          F(u,H*.5,0,.22,H-.8,.49,dust)
+        }
+        const p=i*step
+        F(p,H*.397,-.544,1.057,H*.794,1.084,ash)
+        if(!far){
+          F(p,H*.78,-.536,.944,.806,.994,dust,0,.587)
+          F(p,1.29,-.737,1.328,2.425,1.355,smoke)
+          F(p,2.636,-.65,1.317,.614,1.369,dust,0,.498)
+          if(near){
+            F(p,H*.443,-.567,1.193,.196,1.254,dust)
+            F(p,H*.907,-.279,.658,H*.233,.822,pick(chisel))
+            if(i%2===0&&H>10) {
+              F(p,H+.446,-.26,.348,.98,.481,dust)
+              crocket(p,H+.964,-.26,.442,.807,dust)
+            }
+            F(p,H*.554,.532,.447,H*.889,.324,pick(chisel))
+            F(p,1.193,.603,.786,1.377,.569,dust)
+            for(let j=0;j<3;j++){
+              const x=p+step*(.177+j*.312)
+              F(x,.992,.47,step*.207,.65,.093,pick(chisel))
+            }
           }
         }
       }
       P()
-      B(12.2*s,5.62,6.7,12.4,11.24,1.68,c,'stone')
-      if(!far)arch(12.2*s,5.77,2.89,3.56,6.75,glass,'darkglass',stoneEdge)
     }
-    for (let j=0;j<5;j++)B(X(j,5,w-2),5.9,d-.93,1.71,11.8,1.85,c,'stone')
+    for(const line of ruinPlan.walls)aisle(...line)
+    // One roofed chapel. The copper green is kept for the modern wing.
+    F(-10.38,4.738,12.389,10.31,9.436,12.856,smoke)
+    R(-10.38,10.458,12.389,12.942,2.073,10.441,slate,'slate',pi/2)
+    if(!far){
+      T(-5.177,0,12.399,pi/2)
+      for(let s of sides)tracery(3.108*s,-.063,2.54,6.164,2.62,4.199,4,.29,true)
+      P()
+      F(-10.602,4.74,18.891,10.312,9.474,.512,ash)
+      T(-10.55,0,19.26,pi)
+      tracery(0,-.011,2.33,6.051,2.56,5.49,5,.331,true)
+      P()
+    }
+    // The altar and the lettering behind it occupy separate depth planes.
+    F(0,.714,52.672,7.15,.366,3.44,dust)
+    F(0,.626,52.171,7.73,.19,3.52,ash)
+    F(0,1.367,52.979,4.358,.924,1.708,ash)
+    F(0,1.945,52.979,4.704,.194,1.818,buff)
+    B(0,4.463,53.303,.242,5.026,.308,0x30231e,'bark',0,0,.018)
+    B(0,5.706,53.279,3.098,.235,.33,0x271f1d,'bark',0,0,-.089)
+    B(0,-.136,-7.331,6.648,.259,14.901,0x9a8b81,'paving')
     if(far)return
-    for(let j=0;j<4;j++){
-      T(0,0,6.79,j*pi/2)
-      for(const s of sides){
-        arch(2.07*s,-5.56,27.08,2.61,10.73,iron,'darkglass',stoneEdge)
-        arch(2.17*s,-6.29,13.68,2.92,8.77,iron,'darkglass',stoneEdge)
+    for(let s of sides){
+      B(s*1.743,.5315,30.32,.278,.016,48.79,0xa98e7f,'stone')
+      B(s*1.941,.5334,30.305,.071,.017,48.73,0x5c4742,'stone')
+    }
+    // Truncated footings still mark out the former colonnades.
+    for(const [x,z] of ruinPlan.bases){
+      pillar(x,.684,z,1.594,.341,ash)
+      pillar(x,.922,z,1.274,.153,dust)
+      if(near){
+        pillar(x,1.082,z,1.074,.187,smoke)
+        for(let j=0;j<6;j++)pillar(x+.483*cos(j*pi/3),1.121,z+.483*sin(j*pi/3),.318,.235+random()*.22,pick(chisel))
+      }
+    }
+    for(let [x,z] of ruinPlan.benches){
+      T(x,0,z,x>0?-pi/2:pi/2)
+      for(let s of sides){
+        F(s*1.577,.742,0,.31,.44,.593,smoke)
+        F(s*1.577,.946,0,.38,.083,.645,dust)
+      }
+      if(!near)B(0,1.038,0,3.948,.12,.646,oak,'wood')
+      else{
+        for(let j=-2;j<=2;j++)B(0,1.038,j*.143,3.948,.116,.127,0x744c38,'wood')
+        if(x<0&&z<24){
+          B(.542,1.125,.037,.379,.068,.725,0x86282d,'wool',.072)
+          B(.519,.971,.384,.381,.339,.064,0x86282d,'wool',.071,-.108)
+          for(let j=0;j<10;j++)B(.347+j*.037,.776,.412,.021,.102,.02,0xad832e,'wool',0,0,j*.036-.188)
+        }
       }
       P()
     }
-    arch(0,.48,.29,5.46,9.59,oak,'wood',stoneEdge)
-    B(0,4.96,d-5,.32,8.95,.41,oak,'wood')
-    B(0,6.76,d-5,4.26,.34,.43,oak,'wood')
+    if(!near)return
+    for(let k=0;k<4;k++){
+      const n=k%2?10:7,r=4.293/n
+      for(let j=0;j<n;j++){
+        const x=(j+.5-n*.5)*r
+        F(x,1.015+.227*k,52.068+random()*.081,r-.021,.191+random()*.038,.173,pick(chisel),0,0,random()*.104-.052)
+      }
+    }
+    for(let j=0;j<6;j++)B(0,5.601+j*.045,53.235,.301,.024,.466,iron,'metal',0,0,-.113)
+    F(0,2.611,56.47,6.371,.715,.378,0x755046)
+    label(0,2.609,56.268,5.85,.507,'F A T H E R   F O R G I V E',0x755046,0xe9c171)
+    // Carry the approach edging into the churchyard wall.
+    for(let s of sides){
+      F(s*3.432,-.076,-7.331,.219,.141,14.88,smoke)
+      for(let j=0;j<6;j++){
+        const x=s*(5.347+2.123*j)
+        F(x,.267,1.327,2.093,.528,.579,pick(chisel))
+        F(x,.633,1.328,2.094,.184,.681,dust)
+      }
+    }
   }
+  // Coventry University on Priory Street. Two generated office plots stand
+  // for one low, panelled administration wing on the 2018 side of the square.
+  function prioryWing() {
+    const bronze=0x56524c,gold=0xd6af61,copper=0x4c6663,block=0x36393a
+    const main=b.x<1555, edge=w/2
+    wall(8.241,0x6c716a,'stone',.126,d-.252,w-.251)
+    B(0,8.263,D,w,.388,d,block,'metal')
+    B(0,.402,D,w-.024,.62,d-.025,slate,'stone')
+    for(let j=0;j<4;j++){
+      const size=(j%2?d:w)-.323,z=(j%2?w:d)*.5,n=j%2?7:11
+      T(0,0,D,j*pi/2)
+      for(let q=0;q<2;q++){
+        B(0,2.62+3.821*q,-z+.086,size,2.673,.121,0x385266,'darkglass')
+        B(0,1.011+3.821*q,-z+.063,size,1.04,.124,copper,'metal')
+        if(far)continue
+        B(0,3.273+3.821*q,-z+.012,size,.098,.095,bronze,'metal')
+        B(0,1.515+3.821*q,-z+.013,size,.076,.133,0x99a290,'metal')
+        if(near)for(let i=0;i<n;i++){
+          const x=X(i,n,size)
+          B(x,2.394+3.821*q,-z+.042,size/n-.14,1.63,.056,pick([0x314349,0x314754,0x434f58]),'glass')
+          B(x,2.753+3.821*q,-z-.015,.039,2.245,.055,copper,'metal')
+        }
+      }
+      if(!far)for(let i=0;i<=n;i++)B(i*size/n-size/2,4.258,-z+.025,.092,7.66,.156,copper,'metal')
+      P()
+    }
+    if(main){
+      T(-edge+.044,0,D+.43,-pi/2)
+      B(0,4.846,.802,10.946,9.686,1.696,block,'stone')
+      B(0,2.599,-.093,8.702,5.014,.103,0x1d2f3f,'darkglass')
+      if(!far){
+        // Lettering and a small original rising bird in folded brass.
+        label(0,6.102,-.056,8.816,.734,'COVENTRY UNIVERSITY',block,gold)
+        for(let s of sides)for(let k=0;k<3;k++){
+          G.tri([.023*s,7.01,-.118],[s*(1.093-k*.113),9.027-.34*k,-.118],[s*.166,7.718-.232*k,-.157],gold,'metal')
+        }
+        for(let k=-3;k<=3;k++)B(k*1.369,2.622,-.196,.079,5.057,.088,iron,'metal')
+        B(0,3.198,-.197,8.672,.107,.083,bronze,'metal')
+        B(0,5.204,-.41,9.234,.204,.944,bronze,'metal')
+        for(let k=-3;k<=3;k++)B(k*1.273,5.061,-.656,.214,.067,.111,0xfad09a,'lamp')
+      }
+      P()
+    }else{
+      B(0,4.306,.409,8.31,8.331,1.104,0x854e3e,'brick')
+      B(0,4.513,-.185,4.189,7.069,.146,0x284251,'darkglass')
+      if(!far)for(let k=-2;k<=2;k++)B(k*.943,4.513,-.251,.075,7.092,.188,bronze,'metal')
+    }
+  }
+  // Anonymous blocks around the Ring Road. Separate structural ribs
+  // survive the middle distance, where a single ribbon looked striped.
+  function ringOffice(){
+    const floors=count(h,type==='office'?3.583:3.275),dy=h/floors
+    const style=b.seed%5,grid=style===1||style===4
+    const wall=style===0?0x9a6650:style===1?0xbca68d:style===2?0x784d41:style===3?0x717575:0xad9a89
+    const trim=style===4?0x6c7e79:style===3?0x4a535a:style===2?0x93684c:0x807970
+    const mat=style===2||!style?'brick':'stone'
+    const glass=pick([0x424d56,0x384554,0x4c5255,0x435156])
+    const n=count(w,style===2?3.886:grid?2.957:4.876),bay=(w-.616)/n
+    B(0,h*.5,D,w-.467,h,d-.221,glass,'darkglass')
+    B(0,.41,D,w-.327,.839,d-.113,trim,'stone')
+    for(let i=1;i<floors;i++){
+      B(0,dy*i,D,w-.428,dy*(grid?.31:.459),d-.101,wall,mat)
+      if(near)B(0,dy*(i+.156),D,w-.432,.096,d-.052,trim,'metal')
+    }
+    for(let j=0;j<=n;j++){
+      const x=j*bay+(.616-w)*.5
+      B(x,h*.5,D,bay*(grid?.088:.179),h,d-.042,j%2&&!grid?trim:wall,mat)
+    }
+    // Lift core, vents and parapet catch the sunset above the street.
+    const x=(b.seed&1?1:-1)*w*.263
+    B(x,h*.525,D,w*.134,h*1.05,d-.024,trim,'stone')
+    B(0,h-.134,D,w,.384,d-.015,trim,'stone')
+    B(0,h+.043,D,w-.523,.089,d-.32,0x514e4d,'slate')
+    B(x,h+.613,D,w*.174,1.209,d*.373,wall,mat)
+    if(far)return
+    for(let s of sides){
+      B(s*(W-.186),h*.5,D,.211,h,d*.314,wall,mat)
+      for(let j=0;j<=3;j++)
+        B(s*(W-.126),h*.5,D+X(j,4,d)*1.278,.172,h,.569,trim,'stone')
+    }
+    B(x,h+1.294,D,w*.185,.141,d*.385,slate,'metal')
+    B(-x,h+.723,D-1.67,2.128,1.286,3.73,lead,'metal')
+    if(!near)return
+    for(let s of sides){
+      for(let i=0;i<floors;i++)for(let j=0;j<n;j++){
+        const xx=X(j,n,w-.616)
+        if(Math.abs(x-xx)<w*.078)continue
+        B(xx,dy*(i+.5),D+s*(D-.09),bay*(grid?.898:.805),dy*(grid?.658:.508),.069,pick(panes),'glass')
+      }
+      C(-x+.51*s,h+1.433,D-1.663,.877,.214,.877,0x3b4145,'metal')
+    }
+    B(0,1.518,.008,3.199,3.032,.164,iron,'metal')
+    B(0,1.552,-.091,2.925,2.819,.074,glass,'darkglass')
+    B(0,1.556,-.153,.123,2.832,.112,lead,'metal')
+    B(0,3.245,-.316,4.526,.207,1.197,trim,'metal')
+    for(let s of sides)B(s*1.387,3.131,-.621,.648,.023,.157,0xffd498,'lamp')
+  }
+
   function cathedral() {
-    const c=0x9f6750,green=0x557f72
-    wall(h,c,'stone',7.98,d-8.25,w-5.85)
-    R(0,h+2.27,D+3.9,d-6,4.65,w+.58,green,'metal',pi/2)
-    bar(h-.15,.62,D+3.91,d-7.01,green,w+.36)
-    const step=(d-8)/6
+    // From the ruins the liturgical west entrance faces south. Local -X
+    // looks out on Priory Street. Keep the vestibule at the playable door.
+    const {cos,sin,hypot,atan2}=Math,{tri}=G
+    const rose=0x895543,pink=0x996350,dun=0xb37f63,roofEdge=0x477265,
+      bronze=0x40362d,patina=0x36544f,ash=0xbab4a9,rift=0x46554f
+    const screen=3.72,dy=2.5,dx=1.4
+    function beam(x,y,z,u,v,t,width,c,material='metal'){
+      const a=u-x,b=v-y,k=t-z,len=hypot(a,b,k)
+      B((x+u)/2,(y+v)/2,(z+t)/2,len,width,width,c,material,atan2(k,a),0,Math.asin(b/len))
+    }
+    // Shallow copper-clad nave roof. An open nave gives real parallax
+    // through the plate-glass screen, including the back of the chairs.
+    B(0,.11,35.5,38,.22,71,0x716456,'paving')
+    B(0,11,70.43,36.2,22,1.14,rose,'stone')
+    B(0,21.82,37.45,36.84,.43,67.5,roofEdge,'metal')
+    B(0,21.55,37.51,29.24,.24,67.52,0x807563,'wood')
+    R(0,23.59,37.36,67.4,3.22,36.8,0x50776d,'metal',pi/2)
+    // The five pairs of vertical windows face the altar. Their returns
+    // conceal the glass from a visitor looking north down the main axis.
     for(const s of sides) {
-      for(let i=0;i<6;i++) {
-        // Saw-tooth side walls and north lights.
-        B(s*(W-2.19),h/2,8+step*(i+.5),1.57,h,step+.54,c,'stone',s*.307)
-        B(s*(W-2.06),h*.5,8+step*(i+1),3.97,h-.92,.38,tint,'glass')
-        if(!far){
-          B(s*(W-3.81),h*.51,8+step*(i+1),.29,h,.61,iron,'metal')
-          B(s*(W-.48),h*.51,8+step*(i+1),.43,h,.61,c,'stone')
+      for(let j=0;j<5;j++) {
+        const z=21+j*9.8
+        B(s*16.55,10.97,z+4.9,.95,21.94,10.72,pink,'stone',-s*.352)
+        B(s*16.68,11,z+9.8,4.37,22,.33,far?glass:0x18232d,'darkglass')
+        if(far)continue
+        B(s*18.68,11.09,z+9.8,.45,21.87,.54,rose,'stone')
+        if(!near){
+          B(s*16.69,11,z+10.03,3.53,20.85,.16,0x345775,'darkglass')
+          continue
+        }
+        const light=[0x283353,0x873737,0x3a5142,0x593859,0x815a28][j]
+        for(let i=0;i<4;i++) {
+          const x=s*(15.34+i*.877)
+          B(x,11,z+10.05,.803,20.72,.155,light,'lamp')
+          B(x+s*.431,11,z+10.11,.077,20.89,.23,ash,'stone')
+        }
+        for(let i=0;i<5;i++)B(s*16.65,4.2+i*3.44,z+10.19,3.54,.077,.145,bronze)
+      }
+      B(s*15.42,11,19.6,1.4,22,3.8,rose,'stone')
+      B(s*13.8,11,4.97,1.07,22,2.57,rose,'stone')
+    }
+    // The high concrete porch links the two cathedral axes. Three
+    // short vaults on each wing stand on eight round sandstone piers.
+    for(const s of sides){
+      B(s*13.56,10.54,1.95,1.17,21.08,3.8,rose,'stone')
+      for(let i=0;i<4;i++){
+        const x=s*(14.81+i*1.93)
+        C(x,10.1,.79,1.08,20.2,1.08,pink,'stone')
+        if(near){
+          C(x,.35,.79,1.23,.55,1.23,rose,'stone')
+          C(x,20.08,.79,1.24,.63,1.24,dun,'stone')
+          for(let j=1;j<9;j++)C(x,.42+j*2.25,.79,1.093,.027,1.093,0x74483b,'stone')
+        }
+        if(i===3||far)continue
+        for(let j=0;j<4;j++){
+          const a=j*.25,b=a+.25
+          const y=t=>20.02+2.75*t*(1-t)
+          B(x+s*(a+b)*.965,(y(a)+y(b))*.5,.34,hypot(.483,y(a)-y(b))+.03,.24,11.1,ash,'stone',
+            0,0,s*atan2(y(b)-y(a),.483))
         }
       }
     }
-    // Projecting portico between cathedral and ruins.
-    R(0,22.11,4.34,16.14,4.85,w*.84,green,'metal',pi/2)
-    for(const s of sides)B(s*W*.789,10.34,.46,1.71,20.68,2.03,stone,'stone')
-    curtain(0,7.78,.39,h-1.59,w-7.22,15,6,cement)
-    C(0,29.46,d*.72,.41,11.53,.41,brass,'metal')
-    for (const s of sides)B(0,31.52,d*.72,6.21,.32,.27,brass,'metal',s*pi*.25)
-    if(far)return
-    // Three bands of coloured glass, kept luminous after dark.
-    const panes=[0xe2ad52,0xc95836,0xd68d49,0x347e9e,0xb94434,0x529671]
-    for(let i=-3;i<=3;i++)for(let j=0;j<5;j++){
-      if(Math.abs(i)+Math.abs(j-2)>4)continue
-      B(2.38*i,5.51+2.76*j,7.64,2.19,2.49,.084,pick(panes),'lamp')
+    B(0,21.13,.35,44,.25,11.4,roofEdge,'metal')
+    if(far)B(0,20.14,0,44,1.37,11.33,rose,'stone')
+    else{
+      // A barrel vault spans the central walk. Keep the dark gap
+      // between shell and fascia so the underside reads from ground level.
+      for(let i=-10;i<10;i++){
+        const a=i/10,b=(i+1)/10,y=t=>20.69-1.64*t*t
+        const len=hypot(1.366,y(b)-y(a))+.021,t=atan2(y(b)-y(a),1.366)
+        B((a+b)*6.83,(y(a)+y(b))/2,-.6,len,.26,9.12,ash,'stone',0,0,t)
+        B((a+b)*6.83,(y(a)+y(b))/2+.071,-5.17,len+.015,.36,.32,dun,'stone',0,0,t)
+      }
+      B(0,20.82,-5.318,44,.47,.15,rose,'stone')
+      B(0,21.14,-5.38,44,.21,.19,roofEdge,'metal')
+      for(const s of sides)B(s*13.48,19.56,-.75,.77,1.92,9.48,pink,'stone')
     }
-    for(let i=-1;i<=1;i++) {
-      B(i*4,.07+2.01,7.37,3.86,4.19,.62,oak,'wood')
-      B(i*4,2.07,7.04,.067,4.04,.14,brass,'metal')
+    // Bow the 195 baptistry panes towards University Square, east of
+    // the screen. The radial design continues the colours of the room.
+    const curve=t=>[-21.52+2.78*t*t,13.95+6.46*t]
+    B(-16.19,11,4.66,5.35,22,1.92,pink,'stone',-.016)
+    B(-18.89,11,4.93,1.04,22,5.6,pink,'stone')
+    B(-16.39,11,2.97,4.64,22,1.6,rose,'stone')
+    if(!far){
+      // A short Priory Street stair at the end of the porch.
+      for(let i=0;i<8;i++)B(-21.81+.326*i,.109+i*.082,4.83,.37,.108,5.86,ash,'stone')
+      for(const s of sides){
+        const z=4.83+s*2.86
+        B(-20.55,.417,z,2.58,.85,.33,dun,'stone')
+        if(near){
+          for(let j=0;j<4;j++)B(-21.65+j*.68,1.2,z,.059,.92,.063,iron,'metal')
+          B(-20.56,1.659,z,2.23,.077,.083,bronze,'metal')
+        }
+        E(-21.48,.497,z+s*.59,.793,.811,.793,rose,'stone')
+      }
     }
-    for(let i=0;i<6;i++)bar(.11+.082*i,.144,.165+.36*i,4.09-.27*i,cement,w*.73)
-    label(0,4.77,7.18,12,.78,'COVENTRY CATHEDRAL',iron,pale)
+    B(-17.13,11,20.66,4.87,22,1.34,rose,'stone')
+    B(-17.4,21.66,13,9.17,.67,16.76,roofEdge,'metal')
+    const n=far?5:13
+    for(let i=0;i<n;i++){
+      const [x,z]=curve(2*i/n-1),[X,Z]=curve(2*(i+1)/n-1)
+      const l=hypot(X-x,Z-z)
+      T((x+X)/2,0,(z+Z)/2,atan2(Z-z,X-x))
+      B(0,11,0,l+.054,21.98,.32,glass,'darkglass')
+      if(!far)B(-l/2,11,.15,.134,21.84,.48,dun,'stone')
+      const rows=near?15:5
+      for(let j=0;j<rows;j++){
+        const r=hypot((i+.5)*13/n-6.5,(j+.5)*15/rows-7.5)+((i*7+j*11)%13)/14
+        const c=r<1.57?0xffe693:r<2.59?0xe9a334:r<3.51?0xb75222:r<4.55?0x923832:
+          [0x30497c,0x1e4470,0x235570,0x402759,0x183457][(j*7+i*13)%5]
+        B(0,.52+(j+.5)*20.84/rows,.204,l-.125,20.84/rows-.069,.06,c,'lamp')
+      }
+      P()
+    }
+    // The green slate Chapel of Unity and the laterally glazed chapel
+    // tucked into the opposite corner soften the angular nave.
+    C(16.24,4.88,12.43,10.6,9.73,10.6,rift,'slate')
+    C(16.24,9.79,12.43,10.82,.33,10.82,roofEdge,'metal')
+    B(14.77,11.06,12.66,2.38,21.9,15.54,rose,'stone')
+    C(-17.84,4.42,64.2,8.14,8.84,8.14,glass,'darkglass')
+    C(-17.84,8.86,64.2,8.31,.31,8.31,roofEdge,'metal')
+    if(!far)for(let i=0;i<10;i++){
+      T(16.24,0,12.43,i*pi/5)
+      B(0,4.91,-5.086,1.64,9.45,.19,0x425663,'darkglass')
+      for(const s of sides)B(s*.592,4.94,-5.157,.39,9.63,.706,rift,'slate',0,.052)
+      P()
+      T(-17.84,0,64.2,i*pi/5)
+      for(let j=0;j<3;j++)B((j-1)*.73,4.44,-3.93,.16,8.7,.36,ash,'stone')
+      P()
+    }
+    // Bronze lattice flèche, rising above the baptistry. The two
+    // rising blades at its crown are an original interpretation.
+    for(const s of sides) {
+      if(!far)for(const t of sides){
+        beam(.52*s,24,13+.52*t,.14*s,48.9,13+.14*t,.124,patina)
+        if(near)for(let i=0;i<11;i++){
+          const y=24.8+i*2.13,r=.5-.033*i
+          beam(s*r,y,13+r*t,-s*(r-.033),y+2.13,13+(r-.033)*t,.052,bronze)
+        }
+      }
+      beam(0,50.21,13,2.23*s,51.49,13,.29,bronze)
+      beam(0,50.22,13,0,51.51,13+2.25*s,.27,bronze)
+    }
+    C(0,38.22,13,far?.64:.18,28.49,far?.64:.18,bronze,'metal')
+    // Preserve the grid and entrance at every distance.
+    for(let i=0;i<=19;i++)B((i-9.5)*dx,10.26,screen,far?.138:.066,20.02,.127,bronze,'metal')
+    for(let j=0;j<=8;j++)B(0,.26+dy*j,screen-.062,26.6,far?.118:.058,.107,bronze,'metal')
+    B(0,1.59,2.06,5.82,2.92,4.1,bronze,'wood')
+    B(0,3.11,2.11,6.31,.25,4.82,patina,'metal')
+    if(far){
+      B(0,10.09,screen+.12,26.6,20.18,.14,glass,'darkglass')
+      T(-19.446,0,4.809,-pi/2)
+      for(const s of sides)tri([0,6.64,-.49],[2.13*s,13.41,-.96],[.36*s,10.2,-.41],patina,'metal')
+      E(0,8.33,-.79,1.16,5.8,.76,patina,'metal')
+      P()
+      return
+    }
+    // Keep the foreground threshold aligned with the entrance trigger.
+    B(0,.108,-.84,26,.102,1.36,cement,'stone')
+    B(0,.176,-.26,25.88,.098,1.36,ash,'stone')
+    if(near)for(const s of sides){
+      for(let j=0;j<3;j++){
+        B(s*2.951,1.83,.721+j*1.29,.094,1.78,1.161,glass,'darkglass')
+        B(s*2.982,1.49,.15+j*1.29,.062,2.66,.078,patina,'metal')
+      }
+    }
+    B(0,2.84,-.054,5.64,.46,.21,bronze)
+    for(const s of sides){
+      for(let i=0;i<2;i++){
+        const x=s*(.699+1.38*i)
+        B(x,1.47,-.063,1.29,2.5,.18,0x785039,'wood')
+        B(x,1.76,-.17,1.09,1.59,.099,glass,'darkglass')
+        if(near){
+          B(x-s*.48,1.22,-.273,.036,.98,.084,brass,'metal')
+          B(x,.43,-.175,1.18,.25,.038,bronze,'metal')
+        }
+      }
+      if(near){
+        B(2.92*s,1.57,-.054,.17,2.68,.27,patina,'metal')
+        B(5.57*s,3.1,3.37,.22,4.93,.28,bronze,'metal')
+        E(5.57*s,5.61,3.28,.43,.47,.45,0xffd99b,'lamp')
+        B(6.66*s,1.22,3.43,1.76,1.87,.15,patina,'metal')
+        label(6.66*s,1.84,3.334,1.56,.38,s<0?'SERVICES':'WELCOME',patina,pale)
+        const words=s<0?['Morning Prayer','Eucharist','Evensong']:['The Nave','The Chapel of Unity','The Tower']
+        for(let j=0;j<3;j++) {
+          label(s*6.66,1.436-.34*j,3.32,1.48,.254,words[j],patina,cream)
+          B(s*6.66,1.269-.34*j,3.322,1.43,.02,.043,stone)
+        }
+        B(s*1.83,3.035,-.278,.124,.054,.029,0xffcc89,'lamp')
+        B(s*1.46,1.147,-.236,.055,.174,.036,brass,'metal')
+      }
+    }
+    label(0,2.851,-.17,5.26,.386,'C O V E N T R Y   C A T H E D R A L',bronze,pale)
+    // Nineteen lights, eight bands, six pairs of ties. The openings
+    // frame the room beyond. Use reflective panes at the margins only.
+    for(const s of sides){
+      B(s*11.23,10.25,screen+.09,4.14,20,.067,0x365264,'darkglass')
+      for(let i=0;i<3;i++) {
+        const x=(i*3+1.5)*dx*s
+        beam(x,10.26,screen,x,20.96,-2.81,.04,bronze)
+        beam(x,10.26,screen,x,21.57,8.82,.04,bronze)
+        if(near)B(x,10.26,screen-.074,.118,.205,.144,brass,'metal')
+      }
+    }
+    B(0,18.991,screen+.09,18.22,2.43,.067,0x41545a,'darkglass')
+    // The far end is a much lighter model of the actual interior.
+    B(0,10.17,68.52,16.88,19.8,.22,0x284e43,'lamp')
+    for(let i=0;i<(near?8:3);i++)E(0,12,68.33-i*.095,13-i*1.17,16-i*1.69,.094,
+      [0x375851,0x9f7138,0x1b4e42][i%3],'lamp')
+    B(0,1.26,60.84,6.24,.52,1.27,pale,'lamp')
+    B(0,3.72,60.8,.18,4.56,.26,brass,'lamp')
+    B(0,4.65,60.8,3.36,.25,.22,brass,'lamp')
+    for(const s of sides){
+      B(s*12.08,10.84,57.84,4.2,19.76,3.47,bronze,'wood')
+      if(near){
+        for(let j=0;j<6;j++){
+          const z=10+j*9.35
+          beam(s*14.36,19.36,z,s*7.18,21.43,z+4.65,.169,ash,'stone')
+          beam(s*14.36,19.36,z,s*7.18,21.43,z-4.65,.169,ash,'stone')
+          B(7.33*s,12.11,z,.131,1.21,.13,0xf9d3a2,'lamp')
+          B(7.33*s,16.79,z,.024,8.02,.024,bronze,'metal')
+        }
+        for(let j=0;j<14;j++){
+          const z=14+j*2.07
+          B(s*2.4,.61,z+.21,.13,.86,.32,0x4f3021,'wood')
+        }
+      }
+      for(let i=0;i<(near?13:4);i++)
+        B(s*(10.52+i*.256),11.4,55.96,.183,12.42+2.2*sin(i*.45),.21,stone,'metal')
+      for(let i=0;i<6;i++){
+        const z=10+i*9.35
+        B(s*14.33,10.74,z,.55,21.29,.46,ash,'stone')
+        beam(s*14.32,19.36,z,0,21.48,z,.29,ash,'stone')
+        B(s*7.33,19.29,z,.34,.19,.32,0xffd495,'lamp')
+      }
+      for(let j=0;j<(near?20:6);j++) {
+        const z=14+j*2.07
+        B(6.02*s,near?.99:.73,z,7.52,near?.52:1.04,.16,j%3?oak:0x815e42,'wood')
+        if(near)B(6.02*s,.482,z+.2,7.56,.52,.62,bronze,'wood')
+      }
+    }
+    // Bronze relief on the baptistry wall. Build a folded wing on
+    // either side of a tilted shield, with a broken ring below.
+    T(-19.446,0,4.809,-pi/2)
+    const darkBronze=0x223931,verdigris=0x355346,edge=0x5d6b52
+    function limb(x,y,z,u,v,t,width,c=patina){
+      const a=u-x,b=v-y,k=t-z,len=hypot(a,b,k)
+      E((x+u)/2,(y+v)/2,(z+t)/2,len+width*.51,width,width,c,'metal',atan2(k,a),0,Math.asin(b/len))
+    }
+    for(const s of sides){
+      const a=s*.96
+      tri([0,6.64,-.49],[a*2.13,13.41,-.96],[a*.69,11.64,-.41],patina,'metal')
+      tri([0,6.64,-.48],[a*.69,11.64,-.4],[a*.12,10.33,-.34],bronze,'metal')
+      if(near)for(let i=0;i<9;i++){
+        const x=.33+i*.187,y=7.43+i*.386
+        tri([s*.21,y,-.58],[x*s,y+2.57,-.93],[s*(x+.18),y+2.79,-.91],i%2?verdigris:darkBronze,'metal')
+        beam(s*.26,y,-.61,s*x,y+2.57,-.96,.052,edge)
+      }
+    }
+    E(.202,10.86,-.923,.693,.923,.698,patina,'metal',0,0,.32)
+    E(.007,9.38,-.76,1.316,2.503,.711,darkBronze,'metal',0,0,-.186)
+    E(.13,10.04,-.845,1.712,.814,.842,verdigris,'metal',0,0,-.189)
+    for(const s of sides){
+      const k=.58*s-.23,h=.75*s+.14
+      limb(s*.37,8.37,-.78,k,6.983,-.99,.466)
+      limb(k,6.983,-.99,h,5.568+s*.14,-.89,.313)
+      limb(h,5.568+s*.14,-.89,h+s*.324,5.466+s*.14,-1.176,.201,darkBronze)
+      limb(s*.562,10.134-s*.089,-.907,s*1.08,9.38+s*.51,-1.071,.412)
+      limb(s*1.08,9.38+s*.51,-1.071,s*1.31,8.72+s*1.142,-1.17,.267)
+      tri([0,9.04,-1.19],[s*.72,7.632,-1.18],[-.23,6.766,-1.431],s===1?patina:bronze,'metal')
+      if(near){
+        E(s*1.313,8.72+s*1.142,-1.17,.223,.353,.236,edge,'metal')
+        for(let j=0;j<3;j++)beam(.174*s,8.76-j*.041,-1.12,s*(.68-j*.169)-.137,7.587-.291*j,-1.362,.034,edge)
+        tri([.21,11.212,-1.206],[.17+s*.23,10.92,-1.197],[.094,10.61,-1.297],s===1?patina:darkBronze,'metal')
+      }
+    }
+    beam(-.08,5.097,-1.106,1.866,11.998,-1.399,.089,bronze)
+    if(near){
+      tri([1.693,11.74,-1.417],[2.02,12.641,-1.427],[1.947,11.682,-1.506],edge,'metal')
+      beam(.14,11.118,-1.324,.068,10.806,-1.377,.052,edge)
+      limb(.691,10.723,-.898,.15,11.371,-.78,.324,darkBronze)
+      limb(-.367,11.113,-.799,.151,11.376,-.78,.311,darkBronze)
+    }
+    const curl=t=>[1.79*cos(t),4.793+.402*sin(t*2),-.827+.31*sin(t)]
+    const bends=near?24:12
+    for(let i=0;i<bends;i++){
+      const a=i/bends*5.43,b=(i+1)/bends*5.43
+      beam(...curl(a),...curl(b),.188,i%4?patina:edge)
+    }
+    if(near)for(let i=0;i<7;i++){
+      const [x,y,z]=curl(i*.84)
+      beam(x,y,z,x,y,-.013,.081,bronze)
+    }
+    P()
+    // Sixty-six little designs cut from a narrow palette of strokes.
+    // The silhouette and gesture vary across each row. No traced glass.
+    for(let j=1;j<=7;j++)for(let i=-9;i<=9;i++){
+      if((i+j)%2!==0||(!i&&j===2))continue
+      const x=i*dx,y=.26+(j+.5)*dy,z=screen-.033,u=.09*sin(i*7+j*2)
+      const c=[0x99a6ab,0x94a4ad,0x889ca1][(i+10+j)%3]
+      if(!near){
+        for(const s of sides)tri([x,y+.34,z],[x+s*.49,y+.11,z-.019],[x+s*.21-u,y-.76,z-.021],c)
+        continue
+      }
+      tri([x+u,y+.614,z],[x+u-.089,y+.46,z-.018],[x+u+.089,y+.46,z-.016],c)
+      tri([x+u,y+.324,z],[x+u+.089,y+.46,z-.016],[x+u-.089,y+.46,z-.018],c)
+      const sweep=sin(i*3.6+j*1.56)
+      tri([x+u,y+.37,z],[x-.117,y-.24,z-.03],[x+.11,y-.29,z-.029],c)
+      tri([x-.118,y-.24,z-.03],[x+.11,y-.29,z-.029],[x-.169*sweep,y-.96,z-.01],c)
+      for(const s of sides) {
+        const X=x+s*.57,Y=y+.24+.65*sin(i*.35+j*1.89+s*.3)
+        tri([x+u,y+.23,z],[X,Y,z-.028],[X-.16*s,Y-.15,z-.023],c)
+        tri([x+u,y+.18,z],[X-.075*s,Y-.142,z-.027],[X-.198*s,Y-.232,z-.023],c)
+        tri([x+u,y+.13,z],[X-.124*s,Y-.24,z-.031],[X-.20*s,Y-.35,z-.036],c)
+        tri([x+u,y+.19,z],[x+s*.32-u-.086*sweep,y-.76,z-.018],[x+s*.17-u,y-.82,z-.015],c)
+        if(j<4)beam(x,y+.183,z,x+s*.43,y-.383+u*s,z,.019,c,'plain')
+      }
+    }
   }
+
   function godiva() {
     const bronze=0x436459,patina=0x4c7362
     bar(.21,.4,D,3.1,cement,3.8)
@@ -1166,6 +2117,8 @@ window.building = function (b,lod) {
     case 'cannon': cannon();break
     case 'rootes':case 'jack':case 'arthur':case 'bluebell':case 'lakeside':case 'westwood':
     case 'maths':case 'dcs':case 'uni':case 'gibbet':case 'office':case 'slab':case 'halls':case 'campus':
+      if(type==='office'&&b.z===-5943&&b.x>1529&&b.x<1582){prioryWing();break}
+      if((type==='office'||type==='slab')&&!name&&b.z< -5560&&b.z> -6390&&b.x>1050&&b.x<1685){ringOffice();break}
       if(b.hallWing!==undefined)residence()
       else{academic();if(!far)academicDetail()}
       break

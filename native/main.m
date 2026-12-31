@@ -1,6 +1,7 @@
 // Mill Weir Studio • native macOS host for Last Bus Home
 #import <AppKit/AppKit.h>
 #import <WebKit/WebKit.h>
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 static NSString *const title = @"Last Bus Home";
 
@@ -10,7 +11,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *name) {
     return menu;
 }
 
-@interface Journey : NSObject <NSApplicationDelegate, WKNavigationDelegate, NSWindowDelegate, WKScriptMessageHandler>
+@interface Journey : NSObject <NSApplicationDelegate, WKNavigationDelegate, NSWindowDelegate, WKScriptMessageHandler, WKScriptMessageHandlerWithReply>
 @property (strong) NSWindow *window;
 @property (strong) WKWebView *web;
 @property (strong) NSURL *page;
@@ -93,6 +94,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *name) {
     if (self.test && ![self.test isEqual:@"seedJourney"] && ![self.test isEqual:@"resumeJourney"]) cfg.websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore;
     cfg.mediaTypesRequiringUserActionForPlayback = WKAudiovisualMediaTypeNone;
     [cfg.userContentController addScriptMessageHandler:self name:@"capture"];
+    [cfg.userContentController addScriptMessageHandlerWithReply:self contentWorld:WKContentWorld.pageWorld name:@"journeyFile"];
     if (self.test && ![self.test isEqual:@"live"]) {
         NSData *json = [NSJSONSerialization dataWithJSONObject:@[self.test] options:0 error:nil];
         NSString *arg = [[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding];
@@ -136,6 +138,79 @@ static NSMenu *submenu(NSMenu *bar, NSString *name) {
         }];
     [self.window makeFirstResponder:self.web];
     [self.web loadFileRequest:[NSURLRequest requestWithURL:page] allowingReadAccessToURL:root];
+}
+
+// The page asks for a local panel. It can never supply a path. Keep the
+// panel and the selected URL on the Cocoa side of the bridge.
+- (void)userContentController:(WKUserContentController *)controller
+      didReceiveScriptMessage:(WKScriptMessage *)message
+                 replyHandler:(void (^)(id, NSString *))reply {
+    const NSUInteger cap = 1024 * 1024;
+    NSURL *url = self.web.URL;
+    if (!message.frameInfo.isMainFrame || message.webView != self.web ||
+        !url.isFileURL || ![url.path isEqual:self.page.path] ||
+        ![message.name isEqual:@"journeyFile"] || ![message.body isKindOfClass:NSDictionary.class]) {
+        reply(nil, @"Invalid request"); return;
+    }
+    NSDictionary *request = message.body;
+    BOOL exporting = [request[@"operation"] isEqual:@"export"];
+    if (!exporting && ![request[@"operation"] isEqual:@"import"]) {
+        reply(nil, @"Invalid operation"); return;
+    }
+    NSData *data = nil;
+    if (exporting) {
+        NSString *json = request[@"data"];
+        if (![json isKindOfClass:NSString.class] || json.length > cap) {
+            reply(nil, @"Invalid copy"); return;
+        }
+        data = [json dataUsingEncoding:NSUTF8StringEncoding];
+        if (!data.length || data.length > cap) {
+            reply(nil, @"Invalid size"); return;
+        }
+    }
+    if (self.test || !NSApp.active || !self.window.keyWindow || self.quitting || self.window.attachedSheet) {
+        reply(@{@"status":@"cancel"}, nil); return;
+    }
+    [self releaseLook];
+    NSSavePanel *panel;
+    if (exporting) {
+        panel = NSSavePanel.savePanel;
+        panel.nameFieldStringValue = @"Last Bus Home - Journey.json";
+        panel.prompt = @"Export";
+    } else {
+        NSOpenPanel *picker = NSOpenPanel.openPanel;
+        picker.allowsMultipleSelection = NO;
+        picker.canChooseDirectories = NO;
+        picker.prompt = @"Review";
+        panel = picker;
+    }
+    panel.allowedContentTypes = @[UTTypeJSON];
+    panel.allowsOtherFileTypes = NO;
+    panel.title = @"Last Bus Home";
+    [panel beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse response) {
+        NSURL *file = panel.URL;
+        if (response != NSModalResponseOK || !file.isFileURL || self.quitting) {
+            reply(@{@"status":@"cancel"}, nil); return;
+        }
+        if (exporting) {
+            if (![data writeToURL:file options:NSDataWritingAtomic error:nil]) {
+                reply(nil, @"Export failed"); return;
+            }
+            reply(@{@"status":@"ok"},nil);
+            return;
+        }
+        NSNumber *regular;
+        if (![file getResourceValue:&regular forKey:NSURLIsRegularFileKey error:nil] || !regular.boolValue) {
+            reply(nil, @"Choose a regular file"); return;
+        }
+        NSFileHandle *handle = [NSFileHandle fileHandleForReadingFromURL:file error:nil];
+        NSData *input = [handle readDataUpToLength:cap+1 error:nil];
+        [handle closeAndReturnError:nil];
+        if (input.length > cap) { reply(@{@"status":@"large"}, nil); return; }
+        NSString *text = input ? [[NSString alloc] initWithData:input encoding:NSUTF8StringEncoding] : nil;
+        if (!text) { reply(nil, @"Import failed"); return; }
+        reply(@{@"status":@"ok",@"data":text},nil);
+    }];
 }
 
 // Relative mouse input is confined to our key window. Restore the cursor
@@ -271,7 +346,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *name) {
         @"if(!window.game?.frames)throw Error('No rendered frames');"
         @"const gl=game.renderer.gl,check=JSON.parse(document.body.dataset.check||'{}'),result=document.body.dataset.result||'';"
         @"if(game.query.has('audio')&&!result.startsWith('audio '))return 'wait';"
-        @"if(['pool','seedJourney','resumeJourney','smoke','story','save','bench','interiors','journey','theatres','concourse','unionWalk','northWalk','northShops','rootesWalk','unionSteps','grocerWalk','lakewalk','cabDesk','rail','houseCheck','orders','photo','after'].some(k=>game.query.has(k))&&!result&&!['view','lake'].includes(game.query.get('after')))throw Error('No test result');"
+        @"if(['vault','pool','seedJourney','resumeJourney','smoke','story','save','bench','interiors','journey','theatres','concourse','unionWalk','northWalk','northShops','rootesWalk','unionSteps','grocerWalk','lakewalk','cabDesk','rail','houseCheck','orders','photo','after'].some(k=>game.query.has(k))&&!result&&!['view','lake'].includes(game.query.get('after')))throw Error('No test result');"
         @"if(game.test&&!check.frame)throw Error('No test frame');"
         @"if(game.query.has('look')){let yaw=game.yaw;nativeLook(100,100);if(game.yaw!==yaw)throw Error('Release failed')}"
         @"if(check.error||gl.getError()||gl.isContextLost())throw Error('WebGL error');"

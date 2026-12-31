@@ -144,7 +144,7 @@ function use(){
 }
 function key(e){
   if(S.menu||e.metaKey||e.altKey||e.ctrlKey)return;
-  if(S.darkroom?.key(e)||S.after?.key(e)||S.cab?.key(e)||S.orders?.key(e)||S.activities?.key(e))return;
+  if(S.darkroom?.key(e)||S.after?.key(e)||S.cab?.key(e)||S.orders?.key(e)||S.nightlight?.key(e)||S.activities?.key(e))return;
   if(e.target?.tagName==='INPUT'&&e.code!=='Escape')return;
   if(S.panel&&e.code!=='Escape'){
     if(!e.repeat&&/^Digit[1-9]$/.test(e.code))document.querySelectorAll('#sheet button')[+e.key-1]?.click();
@@ -243,7 +243,7 @@ function update(dt){
     if(stop&&dist(stop,p)<9)S.nearStop=stop
   }
   if(S.goal&&S.time-lastRoute>.6||lastRoute===-1)reroute();
-  if(S.episode)S.after.update(dt);else {S.story?.update(dt);S.orders?.update(dt)}S.audio?.update(dt);S.autosave?.();
+  if(S.episode)S.after.update(dt);else {S.story?.update(dt);S.orders?.update(dt);S.nightlight?.update(dt)}S.audio?.update(dt);S.autosave?.();
 }
 // Trace the indoor camera along the actual horizontal part of the boom.
 // The halls have very low ceilings. Keep the eye below them when looking
@@ -378,9 +378,9 @@ function render(){
   S.story?.draw();county.trains(S);window.details?.tick(S.hour)
   }
   if(!S.menu&&a===p&&!S.portrait&&!S.first&&dist(p,v)>(S.room ? .275 : .52))cast.person(p,0);
-  rooms.actors(S);if(!S.episode)S.orders?.draw();window.kenilworth?.hands(S);
+  rooms.actors(S);if(!S.episode){S.orders?.draw();S.nightlight?.draw()}window.kenilworth?.hands(S);
   S.stats=renderer.frame(v,groups,G.end());
-  if(!S.menu){S.ui.paint();S.markers.paint(v);if(S.episode)S.after.paint();else {S.orders?.paint();S.cab?.paint()}S.darkroom?.paint()}S.frames++
+  if(!S.menu){S.ui.paint();S.markers.paint(v);if(S.episode)S.after.paint();else {S.orders?.paint();S.nightlight?.paint();S.cab?.paint()}S.darkroom?.paint()}S.frames++
 }
 // Only the 3D raster changes. Keep the selected scene detail, the HUD and
 // the photo canvas intact. Never infer load from the 30 fps cap or a pause.

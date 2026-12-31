@@ -1027,3 +1027,46 @@ if(game.query.has('grocerWalk')){
    S.render();capture();document.body.dataset.result=passed.join(' → ')
  }
 }
+// Carry one real chapter, a moved Pixo and an interrupted free roam through
+// the same JSON encoder and storage swap as the file panels. No picker opens.
+if(game.query.has('vault')){
+  const capture=runTests
+  window.runTests=async()=>{
+    const S=game,D=S.journeyStore,V=S.vault.check,passed=[]
+    const ok=(v,label)=>{if(!v)throw Error('Journey file · '+label);passed.push(label)}
+    const button=name=>[...document.querySelectorAll('#sheet button')].find(b=>b.textContent===name).click()
+    try{
+      S.ui.help();button('Options');button('Journey files')
+      ok(S.panel==='vault'&&document.querySelector('#sheet').textContent.includes('Export journey'),'pause')
+      button('Back');S.ui.close()
+      S.story.resume();S.warp(S.story.dest(),0);S.update(.01)
+      S.keys.add('Space');for(let i=0;i<125&&!S.panel;i++)S.update(1/60);S.keys.clear()
+      ok(S.panel==='chapter','record')
+      document.querySelectorAll('#sheet button')[1].click()
+      S.enter(world.parked[0]);S.car.z+=1;S.jobs.dips=2;S.mix=[0]
+      const file=V.encode(D.current()),story=V.read(file)
+      ok(story.stage===1&&story.choices.mop===1&&!story.free&&story.engine.crank>0&&story.mix[0]===0,'story file')
+      ok(!('detail' in story)&&!('volume' in story),'device settings stay')
+      const bridge=window.webkit?.messageHandlers?.journeyFile
+      if(bridge){
+        const reply=await bridge.postMessage({operation:'export',data:file})
+        ok(reply.status==='cancel','native panel suppressed')
+      }
+      S.fastTravel(atlas.pois.find(p=>p.name==='Broadgate'));S.story.free();S.jobs.dips=3
+      S.save()
+      const free=V.read(V.encode(D.current()))
+      ok(free.free&&free.car===-1&&free.p.x>900,'free roam')
+      let rejected=0
+      for(const bad of ['{',JSON.stringify({...JSON.parse(file),version:999}),file.replace('"dips":2','"dips":-2')]){
+        try{V.read(bad)}catch{rejected++}
+      }
+      ok(rejected===3&&S.readSave().free,'rejected copies')
+      ok(D.replace(story)&&!S.save()&&!S.readSave().free,'no stale save')
+      ok(D.previous().free&&D.previous().jobs.dips===3,'undo copy')
+      S.load()
+      ok(S.car===world.parked[0]&&S.stage===1&&S.journal.length===1&&!S.free&&S.jobs.dips===2,'resume')
+      S.update(.01);S.render();capture()
+      document.body.dataset.result=passed.join(' → ')
+    }catch(e){window.onerror(e.message,'Journey file',0,0,e)}
+  }
+}

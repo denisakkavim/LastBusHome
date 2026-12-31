@@ -23,7 +23,7 @@ for key in CFBundleVersion CFBundleShortVersionString; do
     plutil -replace "$key" -string "$version" "$contents/Info.plist"
 done
 plutil -lint "$contents/Info.plist"
-clang -O2 -fobjc-arc -arch arm64 -mmacosx-version-min=13 -framework Cocoa -framework WebKit native/main.m -o "$contents/MacOS/LastBusHome"
+clang -O2 -fobjc-arc -arch arm64 -mmacosx-version-min=13 -framework Cocoa -framework WebKit -framework UniformTypeIdentifiers native/main.m -o "$contents/MacOS/LastBusHome"
 clang -O2 -fobjc-arc -arch arm64 -mmacosx-version-min=13 -framework Foundation -framework CoreGraphics -framework ImageIO native/icon.m -o "$work/draw"
 mkdir "$work/Bus.iconset"
 "$work/draw" "$work/Bus.iconset"

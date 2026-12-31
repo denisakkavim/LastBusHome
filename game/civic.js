@@ -12,7 +12,9 @@ const ink=0x182831,coal=0x2e2930,teal=0x185552,aqua=0x5fa19f,green=0x367961,
 const spot=(x,z,title,text,actions)=>({x,z,title,text,actions})
 function register(type,gap,spec){
   const lot=atlas.buildings.find(b=>b.type===type)
-  const p=rooms.worldPoint(lot,0,-lot.d*.5-gap)
+  // All Saints has its main entrance through the south-west tower.
+  if(type==='saints')lot.porch=-10.87
+  const p=rooms.worldPoint(lot,lot.porch??0,-lot.d*.5-gap)
   rooms.add({name:lot.name,x:p.x,z:p.z,yaw:lot.yaw,door:2.45,sound:'hall',...spec})
 }
 function beam(x,y,z,X,Y,Z,r,c,m='metal',w=r){

@@ -4,7 +4,7 @@
 
 Double-click **Last Bus Home.app** on an Apple silicon Mac. For the portable edition open [Last Bus Home.html](Last%20Bus%20Home.html) in a WebGL 2 browser with the `game` and `tools` folders alongside. Everything plays locally. No installation, account, microphone or network required.
 
-**[Read the illustrated developer’s diary](chronicles/index.html)** · [Text archive](CHRONICLES.md) · [Share a copy](SHARE.md) · [Mac shortcuts](MAC.md)
+**[Read the illustrated developer’s diary](chronicles/index.html)** · [Text archive](CHRONICLES.md) · [Share a copy](SHARE.md) · [Mac shortcuts](MAC.md) · [Move a saved game](PORTABLE.md)
 
 ## The first afternoon
 
@@ -13,6 +13,10 @@ Choose **New game** to play Jo’s nine-part student radio story. Head down the 
 **Free roam** leaves the story on hold. Look for the mint door symbol to find places you can enter. Walk up to the threshold and follow the prompt. Inside, look for gold dots. Open **B** for a game of pool, deliveries, campus recordings, a tea round and other diversions. You can switch back to the story through **J**.
 
 Try **M**, then **/**, type a destination and press **Return**. Choose a route, hit **F** to fast travel or **H** to call a car. Try “The Satchwell”, “Zeeman” or “Broadgate”. For the slow route get on a U1 or try the little red Nissan parked near the start. If it clicks, give **I** another go.
+
+At Warwick, search for **Students’ Union** for the Atrium, **Curiositea** for the café, or **The Dirty Duck** for the Whitefields steps. Inside the Union, **E** away from an object gives directions back out. The two staircases lead to different places. Try the 11 to Cannon Park with a shopping list from **B**.
+
+**Journey files** in Settings lets you move a save from the browser to the app or to a different computer. Photos and device preferences stay behind.
 
 | Keys | In the world |
 | --- | --- |

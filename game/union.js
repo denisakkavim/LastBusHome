@@ -47,7 +47,7 @@ const hall=U.room=rooms.add({
     const eye=rooms.local(hall,S.view)
     if(!hall.canSeeOut(eye))return
     G.push(0,-1.43,7,0)
-    if(eye.z<24)piazza.screen(S)
+    if(eye.z<24){piazza.screen(S);life.draw(S,true)}
     for(const p of cast.people){
       if(world.dist(p,S.view)>83)continue
       const z=p.x-main.x
