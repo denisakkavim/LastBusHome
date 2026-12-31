@@ -362,7 +362,7 @@ function reception(){
     B(k*3.187,.141,11.262,.075,.008,3.814,red)
   }
   desk(0,11.3,3.112,1.386)
-  panel(0,.706,10.585,2.388,.271,'PROTOTYPE   /   06',ink)
+  panel(0,.706,10.585,2.388,.271,'PROTOTYPE   /   10×',ink)
   B(0,1.021,11.296,1.354,.175,1.08,ink)
   B(0,1.12,11.296,1.157,.043,.944,silver,'metal')
   for(const k of both)for(const j of both)B(.632*k,1.64,11.296+.481*j,.069,1.039,.058,silver,'metal')
@@ -422,7 +422,16 @@ function printing(t){
   B(x,1.788,z,.184,.218,.174,ink)
   B(x,1.738,z-.112,.165,.086,.057,red)
   C(x,1.582,z,.048,.227,.045,amber,'metal')
-  if(state()>=4)clip(-.833,.949,11.042,-.311)
+  if(state()>=4){
+    // The loose spare on the sheet is a tenth of the display model.
+    T(-1.058,.947,11.009,-.213)
+    B(0,.0035,0,.061,.007,.033,red)
+    for(const k of both){
+      B(k*.028,.017,0,.008,.029,.023,red)
+      B(k*.023,.031,.006,.011,.004,.016,red)
+    }
+    P()
+  }
 }
 for(const rect of [[5.65,5.27,4.931,1.538],[5.36,6.432,.562,.411],[5.993,7.492,5.39,.462],
   [0,11.3,3.112,1.42],[-2.364,12.53,.482,.478],[-2.833,11.757,.449,.475],
@@ -588,6 +597,9 @@ function sandpit(){
   B(2.213,.828,8.646,3.634,1.389,1.075,ink)
   B(2.213,1.539,8.646,3.713,.046,1.145,silver,'metal')
   panel(2.214,.912,8.062,3.051,.314,'TECHNOLOGY SANDPIT',teal)
+  panel(2.214,1.46,8.055,.421,.119,'10×',ink,ice)
+  C(2.214,1.592,8.67,.906,.054,.906,steel,'metal')
+  C(2.214,1.627,8.67,.844,.029,.844,0x4c6674)
   for(const k of both){
     T(2.213+1.273*k,1.576,8.957,.124*k)
     display(0,.522,0,1.085,blue)
@@ -619,7 +631,7 @@ for(let j=0;j<3;j++){
 block(3,6.928,7.698,.561,.47);block(3,6.192,8.283,.583,.511)
 function tryout(t){
   const ready=state()>=4
-  clip(2.213,1.575,8.67,.42*sin(t),ready?red:steel)
+  clip(2.213,1.643,8.67,.42*sin(t),ready?red:steel)
   for(let i=0;i<9;i++)B(.782+.358*i,1.223,8.089,.265,.087,.064,ready||i<t*3%10?lime:steel,'lit')
 }
 const route=['the reception printer','the first-floor boardroom','the second-floor observation room','the technology sandpit']

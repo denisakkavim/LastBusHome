@@ -3,7 +3,8 @@
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process')
 const {pathToFileURL}=require('node:url'),root=path.resolve(__dirname,'../..')
-const tmp=path.join(root,'.work','aster-bench')
+const second=process.argv.includes('--materials')
+const tmp=path.join(root,'.work',second?'aster-bench-materials':'aster-bench')
 fs.mkdirSync(tmp,{recursive:true})
 const source=fs.readFileSync(path.join(root,'Last Bus Home.html'),'utf8')
 function probe(){
@@ -11,8 +12,11 @@ function probe(){
   S.detail=1
   const metrics=[]
   S.walkView=true
-  for(const name of ['WMG · International Manufacturing Centre','Physics','Medical Teaching Centre',
-    'International Digital Laboratory','Warwick Medical School','Gibbet Hill']){
+  const doors=location.search.includes('materials')?
+    ['IIPSI','Advanced Materials Manufacturing Centre','Materials Engineering Centre','IINM']:
+    ['WMG · International Manufacturing Centre','Physics','Medical Teaching Centre',
+      'International Digital Laboratory','Warwick Medical School','Gibbet Hill']
+  for(const name of doors){
     const gate=rooms.gates.find(g=>g.name===name)
     S.fastTravel(gate.pin)
     S.update(1/60);S.use();S.update(1/60)
@@ -34,8 +38,10 @@ function probe(){
   document.body.dataset.readback=encodeURIComponent(JSON.stringify(metrics))
 }
 const runs=[]
+const replacements=second?/<script src="game\/(?:iipsi|materials)\.js"><\/script>/g:/<script src="game\/(?:labs|idl|gibbet)\.js"><\/script>/g
+if(source.match(replacements)?.length!==(second?2:3))throw Error('Missing room script')
 for(const mode of ['before','after','after','before']){
-  const raw=mode==='before'?source.replace(/<script src="game\/(?:labs|idl|gibbet)\.js"><\/script>/g,''):source
+  const raw=mode==='before'?source.replace(replacements,''):source
   const html=raw.replace('<head>','<head><base href="../../">').replace('try{game.start()}',()=>'window.runTests='+probe+';try{game.start()}')
   if(!html.includes('window.runTests=function probe'))throw Error('Launcher changed')
   const page=path.join(tmp,'measure.html')
@@ -44,7 +50,7 @@ for(const mode of ['before','after','after','before']){
     '--headless','--user-data-dir='+path.join(tmp,'profile'),'--host-resolver-rules=MAP * ~NOTFOUND',
     '--disable-background-networking','--disable-component-update','--no-first-run','--no-default-browser-check',
     '--disable-extensions','--disable-sync','--disable-breakpad','--disable-crash-reporter','--window-size=1280,800',
-    '--force-device-scale-factor=1','--hide-scrollbars','--dump-dom',pathToFileURL(page).href+'?test=1&readback'
+    '--force-device-scale-factor=1','--hide-scrollbars','--dump-dom',pathToFileURL(page).href+'?test=1&readback'+(second?'&materials':'')
   ],{encoding:'utf8',timeout:90000,maxBuffer:4*1024*1024})
   if(result.error)throw result.error
   const data=result.stdout.match(/data-readback="([^"]+)"/)?.[1]
