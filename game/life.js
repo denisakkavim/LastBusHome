@@ -164,9 +164,11 @@ function nightlife(b){
   const light=at(0,1.4);
   warm(light.x,2.6,light.z,b.venue==='Shades'?1.5:2.91);
   if(b.venue==="Vialli's"){
-    for(let i=0;i<4;i++){
-      actor(at(-2.96+i*1.027,1.03),b.yaw+PI,11+i*1.5,2.57-i*.27,{y:.036,cup:i===0});
-    }
+    // Leave the doorway clear. Two on the ledge, two stopped mid-conversation.
+    actor(at(.09,1.23), b.yaw+PI-.23,11,3.06,{y:.036,cup:true});
+    actor(at(.88,1.39), b.yaw+PI+.53,15.71,3.31,{y:.036,queue:true});
+    actor(at(1.82,1.05), b.yaw+.91,21,3.21,{y:.036,light:true});
+    actor(at(2.61,1.75), b.yaw-2.07,21.6,3.14,{y:.036,queue:true});
     chat(-4.51,96.54,3,17.18,3.53,{y:.036});
     return
   }

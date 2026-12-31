@@ -92,68 +92,174 @@ function barrier(x,z,length,lod,finish=silver){
     B(x+s*length/2,.18,z,.091,.11,.59,finish,'metal')
   }
 }
-// Victoria Terrace. The south-east corner turns past the church.
+// Victoria Terrace, No. 24. The ground-floor return now opens onto the same
+// tiled room as the door on the east. Its room supplies walls and collision.
+// The listing describes the ironwork as an elongated figure of eight.
+{
+  const mesh=[]
+  function half(side,a){
+    const x=.48*sin(2*a),y=.5*sin(a),dx=.96*cos(2*a),dy=.5*cos(a)
+    const k=side*.029/Math.hypot(.37*dx,dy)
+    return [x+k*dy,y-k*dx*.137,0]
+  }
+  for(let i=0;i<24;i++){
+    const a=i*PI/12,b=a+PI/12
+    const quad=[half(-1,a),half(1,a),half(1,b),half(-1,b)]
+    for(const face of sides)for(const j of face<0?[0,2,1,0,3,2]:[0,1,2,0,2,3])mesh.push(...quad[j],0,0,face)
+  }
+  G.define('terraceLoop',mesh)
+}
+const takeaway=A.buildings.find(b=>b.venue==="Vialli's")
+takeaway.solid=false
+takeaway.radius=takeaway.w*.205
+takeaway.entry=-takeaway.radius/2-(takeaway.w-takeaway.radius)*.199
 function viallis(lod,b){
-  const w=b.w,d=b.d,W=w/2,R=Math.min(w*.205,1.76),last=W-R
-  const red=0xd82e24,ivory=0xf7f0da,h=10.94
+  const {w,d,radius:R,entry}=b,W=w/2,last=W-R
+  const red=0xb72a2c,ruby=0x721923,chalk=0xe0d7c7,ivory=0xf2ebdf,lead=0x333135,h=10.94
   B(W+1.72,.001,d/2-1.08,3.48,.068,d+2.2,0xb1a99f,'paving')
-  B(-R/2,h/2,d/2,w-R,h,d,white,'stone')
-  B(last+R/2,h/2,(d+R)/2,R,h,d-R,white,'stone')
-  C(last,h/2,R,R*2,h,R*2,white,'stone')
+  B(last+R/2,.001,R/2,R,.068,R,0xb1a99f,'paving')
+  B(-R/2,(h+3.31)/2,d/2,w-R,h-3.31,d,white,'stone')
+  B(last+R/2,(h+3.31)/2,(d+R)/2,R,h-3.31,d-R,white,'stone')
   G.roof(0,h+.76,d*.53,w,1.52,d*.88,0x494952,'slate')
-  if(lod===2)return
-  function strip(length,n,front,arc=false){
-    B(0,1.69,-.032,length+.06,3.21,.13,red,'metal')
-    B(0,1.39,-.115,length-.06,2.22,.059,0x6d594b,'darkglass')
-    B(0,2.97,-.169,length+.01,.79,.145,red,'lamp')
-    B(0,3.54,-.29,length+.22,.21,.81,white)
-    B(0,4.09,-.663,length+.29,.93,.035,coal,'rail')
-    B(0,4.57,-.666,length+.29,.065,.071,coal)
-    B(0,10.78,-.171,length+.12,.29,.35,white)
-    if(arc)return
-    for(let i=0;i<n;i++){
-      const x=length*((i+.5)/n-.5)
-      sash(lod,x,5.08,1.44,2.74)
-      sash(lod,x,8.47,1.31,1.88)
-      if(!lod){
-        B(x,6.72,-.185,1.87,.132,.31,ivory)
-        for(const side of sides)B(x+.728*side,6.55,-.129,.17,.28,.21,ivory)
-        B(x,2.12,-.182,length/n-.2,.51,.02,ivory,'lamp')
-        B(x,1.55,-.182,length/n-.12,.098,.04,red)
-        B(x,.735,-.18,length/n-.15,.54,.07,0x856855,'wood')
-        B(x,1.01,-.194,length/n-.15,.066,.145,silver)
-        B(x,.39,-.189,length/n,.15,.098,red)
-        for(let j=0;j<5;j++){
-          let u=x+(j-2)*.24
-          C(u,1.155,-.213,.127,j%2?.224:.274,.106,[white,gold,red][j%3],'metal')
+  B(-W+.65,h+1.11,d*.387,.76,2.36,1.09,0x815244,'brick')
+  if(lod){
+    B(-R/2,1.694,d/2,w-R,3.33,d,0x624e45,'display')
+    B(last+R/2,1.694,(d+R)/2,R,3.33,d-R,0x624e45,'display')
+  }else{
+    B(-W+.65,h+2.31,d*.387,.896,.165,1.166,chalk,'stone')
+    for(const s of sides)C(-W+.65,h+2.63,d*.387+.237*s,.263,.52,.263,0x9c5c46,'brick')
+  }
+  function balustrade(l,r){
+    B(0,3.548,-.292,l+.023,.177,.81,ivory,'stone')
+    B(0,3.405,-.19,l+.01,.116,.57,chalk,'stone')
+    if(lod>1)return
+    B(0,4.552,-.658,r+.034,.068,.079,lead,'metal')
+    B(0,3.703,-.658,r+.018,.046,.043,lead,'metal')
+    B(0,10.801,-.211,l+.192,.192,.521,chalk,'stone')
+    if(lod){B(0,4.124,-.658,r,.812,.032,lead,'rail');return}
+    const n=Math.max(1,Math.round(r/.326))
+    for(let j=0;j<n;j++){
+      const x=-r/2+j*r/n
+      G.terraceLoop(x+r/(2*n),4.124,-.666,r/n-.035,.818,1,coal)
+      if(j%3===0)B(x,4.124,-.648,.028,.852,.037,lead,'metal')
+    }
+    B(0,4.634,-.656,r+.014,.022,.029,lead,'metal')
+    B(0,10.364,-.067,l+.03,.087,.248,chalk,'stone')
+    B(0,10.675,-.102,l+.049,.078,.359,ivory,'stone')
+    const teeth=Math.round(l/.27)
+    for(let i=0;i<teeth;i++)B(l*((i+.5)/teeth-.5),10.577,-.166,.154,.128,.215,chalk,'stone')
+  }
+  function column(x){
+    C(x,7.023,-.093,.486,6.652,.486,chalk,'stone')
+    if(lod)return
+    for(const [y,diam,height] of [[3.733,.695,.139],[3.85,.599,.123],[3.951,.546,.073],[9.754,.531,.092],[10.226,.727,.139]])
+      C(x,y,-.112,diam,height,diam,ivory,'stone')
+    B(x,10.321,-.106,.806,.087,.614,chalk,'stone')
+    for(let j=-2;j<=2;j++)G.ball(x+j*.13,9.99,-.332,.146,.383,.112,ivory,'stone',0,-.305,-j*.17)
+    for(const s of sides){
+      C(x+s*.294,10.164,-.308,.172,.262,.172,ivory,'stone',0,PI/2)
+      C(x+s*.294,10.164,-.445,.079,.026,.079,stone,'stone',0,PI/2)
+    }
+    B(x,11.042,-.056,.634,.268,.421,ivory,'stone')
+    for(let j=-2;j<=2;j++)G.ball(x+.105*j,11.327-.029*j*j,-.12,.111,.377,.115,chalk,'stone',0,0,-.352*j)
+  }
+  function windows(x,width,blind=false){
+    for(const high of [0,1]){
+      const y=high?8.38:5.22,v=high?1.887:2.752,top=y+v/2
+      if(lod){B(x,y,-.054,width,v,.121,blind&&!high?chalk:glass,blind&&!high?'stone':'sash');continue}
+      B(x,y,-.068,width+.22,v+.21,.166,stone,'stone')
+      B(x,y,-.159,width+.11,v+.116,.083,ivory,'stone')
+      if(!blind||high){
+        B(x,y,-.211,width,v,.033,glass,'sash')
+        for(const s of sides){
+          B(x+width*s*(high?.167:.421),y,-.239,.031,v,.038,white)
+          B(x,y+v*s*(high?.25:.276),-.243,width,.031,.041,white)
         }
       }
-    }
-    const columns=[-length/2+.24,length/2-.24]
-    for(const x of columns){
-      B(x,1.37,-.19,.17,2.45,.16,red)
-      C(x,7.12,-.101,.47,6.74,.47,ivory,'stone')
-      if(!lod){
-        for(const y of [3.84,9.97,10.27])C(x,y,-.115,.62,.16,.59,white,'stone')
-        for(const s of sides)C(x+.247*s,10.21,-.368,.18,.19,.18,white,'stone',0,PI/2)
-        B(x,10.37,-.119,.75,.116,.6,white)
+      B(x,y-v/2-.079,-.177,width+.311,.118,.38,ivory,'stone')
+      if(!high){
+        B(x,top+.149,-.172,width+.374,.139,.411,chalk,'stone')
+        B(x,top+.251,-.184,width+.557,.074,.491,ivory,'stone')
+        for(const s of sides)C(x+s*(width+.15)*.5,top+.001,-.238,.188,.123,.188,chalk,'stone',0,0,PI/2)
       }
     }
-    for(let i=1;i<n*2;i++)B((i/(2*n)-.5)*length,1.42,-.179,.068,2.36,.067,red)
-    if(front)doubleDoors(lod,-length*.199,1.64,red)
-    else if(!lod)S(0,2.16,-.228,length*.79,.325,'PIZZAS    KEBABS    BURGERS    FRIED CHICKEN    FISH & CHIPS',ivory,dark)
-    S(0,3.10,-.251,Math.min(length*.9,5.9),.48,"Vialli’s",red,white)
-    S(0,2.734,-.253,Math.min(length*.96,5.7),.21,'R E S T A U R A N T   •   T A K E - A W A Y',red,white)
-    if(!lod)for(let i=0;i<length*4;i++)B((i/4-length/2)+.125,10.529,-.235,.137,.143,.134,ivory)
+  }
+  function fascia(l){
+    B(0,3.013,-.123,l+.043,.761,.247,red,'metal')
+    if(lod>1)return
+    for(const s of sides)B(0,3.007+s*.372,-.231,l+.053,.035,.074,ruby,'metal')
+    if(!lod){
+      B(0,3.337,-.271,l+.031,.038,.141,lead,'metal')
+      B(0,3.315,-.332,l-.009,.016,.039,0xe0bf7e,'lit')
+      B(0,2.609,-.053,l+.017,.079,.163,ruby,'metal')
+      B(0,2.65,-.261,l+.013,.02,.038,0xd78b4c,'lit')
+    }
+  }
+  function panel(a,b,text){
+    const x=(a+b)/2,l=b-a
+    B(x,.31,-.028,l,.461,.142,red,'metal')
+    B(x,.559,-.047,l,.056,.178,lead,'metal')
+    B(x,1.116,-.044,l,.076,.15,red,'metal')
+    B(x,2.395,-.026,l,.381,.131,chalk)
+    B(x,2.189,-.032,l,.035,.128,ruby)
+    B(a,1.362,-.035,.094,2.58,.176,red,'metal')
+    if(!lod&&text){
+      S(x,2.392,-.101,l*.834,.235,text,chalk,coal)
+      S(x,2.392,.049,l*.812,.191,text,chalk,ruby,PI)
+    }
+  }
+  function strip(l,n,front){
+    fascia(l);balustrade(l,l)
+    if(lod===2)return
+    for(let j=0;j<n;j++)windows(l*((j+.5)/n-.5),front?1.537:1.412,!front&&j===0)
+    if(front){column(-l/2+.231);column(l/2-.235)}
+    else column(-l/2+l/n)
+    const face=front?4.091:5.247
+    S(0,3.044,-.26,face,.438,'Vialli’s',red,white)
+    S(0,2.748,-.259,face+.259,.164,'R E S T A U R A N T    •    T A K E   A W A Y',red,white)
+    if(lod)return
+    if(front){
+      const x=entry+R/2
+      panel(-l/2,x-.91,'24')
+      panel(x+.91,1.42,'PIZZAS')
+      panel(1.42,l/2,'KEBABS')
+      for(const s of sides){
+        B(x+s*.913,1.35,-.028,.088,2.573,.164,red,'metal')
+        B(x+s*.867,1.31,.016,.033,2.382,.098,ruby,'metal')
+        C(x+s*.824,1.278,-.19,.031,.653,.031,silver,'metal')
+        for(const t of sides)C(x+s*.824,1.278+t*.287,-.118,.032,.15,.032,silver,'metal',0,PI/2)
+      }
+      B(x,2.454,-.024,1.74,.31,.135,red)
+      S(x,2.45,-.1,1.443,.197,'ENTRANCE',red,white)
+      B(x,.071,-.3,1.813,.089,.615,stone,'stone')
+      B(x,.041,-.721,1.983,.046,.281,0x968980,'stone')
+    }else{
+      for(let i=0;i<6;i++)panel(l*(i/6-.5),l*((i+1)/6-.5),['PIZZAS','BURGERS','FRIED CHICKEN','FISH & CHIPS','KEBABS','WRAPS'][i])
+    }
+    B(l/2,1.362,-.035,.094,2.58,.176,red,'metal')
   }
   T(-R/2,0,0);strip(w-R,2,true);P()
-  T(W,0,(d+R)/2,PI/2);strip(d-R,Math.max(2,Math.round((d-R)/3.17)),false);P()
-  const step=PI/8
-  for(let i=0;i<4;i++){
-    const a=(i+.5)*step
-    T(last+sin(a)*R,0,R-cos(a)*R,a)
-    strip(R*step,1,false,true)
-    for(const [y,v] of [[5.14,2.63],[8.54,1.85]])B(0,y,-.064,R*step,v,.17,glass,'sash')
+  T(W,0,(d+R)/2,PI/2);strip(d-R,4,false);P()
+  const slices=lod===2?3:6,step=PI/(2*slices),rad=R*cos(step/2)
+  for(let i=0;i<slices;i++){
+    const a=(i+.5)*step,l=2*R*sin(step/2),r=2*(rad+.66)*Math.tan(step/2)
+    T(last+sin(a)*rad,0,R-cos(a)*rad,a)
+    B(0,(h+3.31)/2,rad*.5,l+.018,h-3.31,rad,white,'stone')
+    if(lod)B(0,1.69,.055,l+.015,3.32,.141,0x665749,'display')
+    else panel(-l/2,l/2)
+    fascia(l+step*.22);balustrade(l+step*.436,r)
+    if(lod!==2){
+      for(const [y,height] of [[5.22,2.752],[8.38,1.887]]){
+        B(0,y,-.081,l+.018,height,.18,glass,'darkglass')
+        B(0,y-height*.5-.078,-.148,l+.136,.125,.315,ivory,'stone')
+        B(0,y+height*.5+.079,-.145,l+.158,.144,.316,ivory,'stone')
+        if(!lod){
+          if(i%2===0)B(-l*.53,y,-.191,.038,height,.051,ivory)
+          for(let j=-1;j<=1;j++)B(0,y+j*height/4,-.189,l+.058,.033,.045,ivory)
+        }
+      }
+      if(!lod)B(0,6.856,-.2,l+.204,.09,.475,chalk,'stone')
+    }
     P()
   }
 }

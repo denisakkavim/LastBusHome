@@ -95,77 +95,392 @@ function turntable(u,y,v,length,tint,angle=0){
   P()
 }
 function spot(x,z,title,text,actions){return {x,z,title,text,actions}}
-let takeaway='',lampMode=0,shotTime=-9
-function order(s){return ()=>{takeaway=s;game.say(s+'  ·  Number 38, by the till',4)}}
-function viallis(){
-  shell(8,11,3.3,white,red)
-  flat(8,11,0xded5bd,'stone')
-  for(let j=-7;j<8;j++)B(j*.5,.125,5.5,.008,.007,11,iron)
-  for(let j=1;j<22;j++)B(0,.126,j*.5,8,.006,.01,iron)
-  for(let s of sides){
-    B(3.967*s,1.46,5.5,.081,.377,11,red)
-    B(3.929*s,.792,5.5,.149,1.122,11,0xb8afa2)
-    for(let i=1;i<5;i++){
-      B(s*3.767,2.047,i*1.374,.257,1.497,1.341,red)
-      B(s*3.642,2.047,i*1.374,.054,1.306,1.241,0x394958,'darkglass')
-      C(s*3.415,.42,i*1.173,.087,.676,.087,silver,'metal')
-      C(s*3.415,.742,i*1.173,.416,.11,.416,red)
+let lampMode=0,shotTime=-9
+// No. 24 Victoria Terrace. Keep the existing map pin 515 mm forward of
+// the glazing. The inside and outside are one mesh, even around the bend.
+{
+  const shop=atlas.buildings.find(o=>o.venue==="Vialli's")
+  const sill=.515, door=shop.entry, w=shop.w, d=shop.d+sill
+  const berry=0xa51d26, rust=0x631d24, paper=0xe2d9c2, steel=0x899395,
+    wall=0xb7b2a6, chrome=0xc1c4c3, flour=0xffefca, toast=0xe4a842, charcoal=0x292a2d
+  const menu=[['PIZZAS','Margherita','Farmhouse','Pepperoni'],['BURGERS','Quarter pound','Chicken fillet','Triple cheese'],
+    ['KEBABS','Chicken shish','Doner meat','Mixed kebab'],['CHIPS','Large chips','Cheesy chips','Nuggets']]
+  function casework(){
+    // Tiles and a dropped ceiling on a metal grid. The little strip of
+    // threshold outside the room is the lower step of the shopfront.
+    const R=shop.radius,left=w/2-R,start=R+sill,slab=0xa19a8a
+    B(-R/2,.04,(d+sill)/2,w-R,.16,d-sill,slab,'stone')
+    B(left+R/2,.04,(d+start)/2,R,.16,d-start,slab,'stone')
+    const edge=i=>[left+R*sin(i*PI/12),.12,start-R*cos(i*PI/12)]
+    for(let i=0;i<6;i++)G.tri([left,.12,start],edge(i+1),edge(i),slab,'stone')
+    for(let i=-5;i<=5;i++){
+      const x=i*.68,z=x<=left?sill:start-Math.sqrt(R*R-(x-left)**2)
+      B(x,.122,(z+11.05)/2,.008,.004,11.05-z,0x594e48)
     }
-    B(s*3.623,1.139,3.31,.75,.094,5.811,oak,'wood')
-    for(let v of [2,5.26,8.794])B(1.884*s,3.261,v,2.314,.075,.23,white,'lit')
-  }
-  B(0,.626,6.364,7.991,1.073,.942,red)
-  B(0,1.158,6.364,8,.108,1.095,silver,'metal')
-  B(0,1.866,6.617,7.987,.069,.679,white,'lit')
-  for(let i=-2;i<=2;i++)B(i*1.912,1.525,6.38,.054,.641,.051,silver,'metal')
-  for(let j=-3;j<=3;j++){
-    B(j*1.07,.693,5.889,.999,.716,.059,0xb12424)
-    B(j*1.07,1.237,6.523,.936,.067,.472,iron,'metal')
-    B(j*1.07,1.28,6.538,.856,.039,.399,[pine,gold,red,cream,brick,amber,white][j+3])
-  }
-  plaque(0,.693,5.819,2.762,.519,'Vialli’s',red,white)
-  for(let i=0;i<4;i++){
-    let u=-2.919+i*1.947
-    B(u,2.68,7.412,1.949,1.039,.17,red)
-    plaque(u,2.963,7.272,1.829,.263,['PIZZAS','BURGERS','KEBABS','CHIPS'][i],red,white)
-    for(let j=0;j<3;j++)plaque(u,2.687-j*.188,7.272,1.826,.153,[
-      ['MARGHERITA','HAWAIIAN','PEPPERONI'],['QUARTER','CHEESE','CHICKEN'],['DONER','SHISH','MIXED'],['LARGE','CHEESY CHIPS','GARLIC MAYO']
-    ][i][j],cream,ink)
-  }
-  B(0,.647,10.302,7.981,1.124,1.309,silver,'metal')
-  for(let s of sides)B(s*2.436,1.834,10.38,1.337,1.487,.654,iron,'metal')
-  for(let j=0;j<6;j++)C(-3.092+j*.269,1.366,6.054,.147,.296,.141,[red,amber,white][j%3])
-  B(2.421,1.35,6.216,.692,.319,.513,iron,'metal')
-  plaque(2.421,1.414,5.935,.565,.174,'ORDER',ink,mint)
-  mascot(.921,.12,7.574,.085,774,0)
-  mascot(-2.234,.12,4.973,2.954,611,0)
-}
-function snack(t){
-  for(let s of sides){
-    C(s*2.436,1.894,9.719,.031,1.451,.032,silver,'metal')
-    for(let j=0;j<9;j++){
-      const size=.264+.037*j
-      C(s*2.436,1.298+.118*j,9.719,size,.125,size, j%2?oak:gold,'wood',t*.727+.126*j)
+    for(let j=1;j<16;j++){
+      const z=j*.68,x=z>=start?w/2:left+Math.sqrt(R*R-(z-start)**2)
+      B((x-w/2)/2,.122,z,x+w/2,.004,.009,0x615850)
     }
-  }
-  if(takeaway){
-    T(1.731,1.226,5.998)
-    B(0,0,0,.424,.123,.331,white)
-    for(let j=0;j<19;j++)B(.146*cos(j),.066+.003*j,.102*sin(j*3),.134,.026,.027,amber,'plain',j)
-    if(takeaway==='Cheesy chips')for(let j=0;j<9;j++)B(.133*cos(j),.14,.108*sin(j*3),.098,.019,.013,cream,'plain',.555*j)
-    if(takeaway==='Chips and mayo')C(-.251,.074,0,.113,.138,.119,white)
-    B(0,.178,.14,.413,.286,.019,white,'plain',0,.388)
+    B(door,.126,.997,1.781,.012,1.293,0x464345,'cloth')
+    for(let j=0;j<12;j++)B(door,.133,.437+.1*j,1.758,.004,.013,0x343237)
+    B(0,3.309,d*.5,w,.163,d,wall)
+    for(let i=-6;i<=6;i++)B(i*.604,3.212,5.769,.019,.037,11.48,0xddd6c8)
+    for(let j=0;j<19;j++)B(0,3.208,.374+.604*j,w,.04,.019,0xd2c9bd)
+    for(let x of [-1.815,1.815])for(let z of [1.89,4.303,8.54]){
+      B(x,3.171,z,1.214,.082,.587,steel,'metal')
+      B(x,3.125,z,1.163,.024,.525,0xffe6c6,'lit')
+      for(let i=-4;i<=4;i++)B(x+.125*i,3.107,z,.017,.044,.537,chrome,'metal')
+    }
+    B(-3.969,1.656,d/2,.155,3.193,d,0xe0d8c2)
+    B(-3.861,1.514,3.63,.077,.139,6.291,berry)
+    B(-3.816,1.623,3.63,.027,.037,6.291,rust)
+    B(-3.865,.672,3.64,.088,1.086,6.314,0x9b795a,'wood')
+    B(0,1.61,11.34,w,3.221,.211,wall)
+    B(0,1.61,d-.061,w,3.221,.12,berry)
+    B(3.959,1.632,11.107,.078,3.228,8.82,0x8a8279)
+    for(let j=0;j<4;j++){
+      B(3.936,1.348,7.75+j*2.229,.122,1.791,2.172,0x42484d,'darkglass')
+      for(let i=0;i<6;i++)B(3.999,1.187+.157*i,7.75+j*2.229,.045,.027,2.146,0x776957,'metal')
+      B(3.902,.818,7.75+j*2.229,.131,.423,2.154,rust)
+    }
+    T(door,2.736,.659,PI)
+    plaque(0,0,0,1.115,.283,'EXIT ↓',pine,white)
+    P()
+    for(const [x,z,width,angle] of [[.491,.926,2.953,0],[3.609,4.443,4.323,Q]]){
+      T(x,0,z,angle)
+      B(0,.687,0,width,1.093,.19,rust)
+      B(0,1.155,.094,width,.091,.587,0xa27b53,'wood')
+      B(0,1.146,.391,width,.053,.042,chrome,'metal')
+      P()
+    }
+    B(-3.608,1.151,3.666,.599,.094,5.081,0x996c44,'wood')
+    for(const s of sides)for(let j=0;j<3;j++){
+      const x=s*(s<0?3.164:2.986),z=2.808+j*1.204
+      shade(x,.133,z,.594,.559)
+      C(x,.179,z,.338,.091,.338,iron,'metal')
+      C(x,.509,z,.079,.665,.079,silver,'metal')
+      C(x,.533,z,.263,.035,.263,steel,'metal')
+      C(x,.823,z,.418,.188,.418,berry,'cloth')
+      C(x,.789,z,.428,.022,.428,chrome,'metal')
+    }
+    // Three little framed advertisements on the party wall.
+    for(const [z,copy,price] of [[1.93,'Lunch deal','£3.50'],[3.54,'Any two','£6.95'],[5.15,'Large chips','£2.00']]){
+      T(-3.799,2.267,z,Q)
+      B(0,0,0,1.17,1.04,.054,charcoal)
+      B(0,0,-.037,1.077,.946,.029,berry)
+      S(0,.31,-.057,1.019,.216,copy,berry,white)
+      if(z<2)burger(0,.026,-.111,.46)
+      else if(z<5){
+        for(let i=0;i<2;i++){
+          T((i-.5)*.25,.02-.085*i,-.117-.039*i,0,0,.292-i*.752)
+          C(0,0,0,.414,.041,.414,toast,'plain',0,Q)
+          C(0,0,-.025,.348,.033,.348,flour,'plain',0,Q)
+          for(let j=0;j<5;j++)C(.113*sin(j*1.256),.113*cos(j*1.256),-.044,.072,.011,.072,berry,'plain',0,Q)
+          P()
+        }
+      }else{
+        for(let j=-3;j<=3;j++)B(j*.044,.066+.017*sin(9*j),-.103,.039,.291,.019,j%2?toast:cream,'plain',0,0,-j*.104)
+        B(0,-.094,-.131,.298,.206,.053,paper)
+        S(0,-.094,-.161,.245,.106,'Vialli’s',paper,berry)
+      }
+      S(0,-.341,-.057,.729,.178,price,berry,cream);P()
+    }
+    // Next to the bin at half two, with the person you've just met.
+    B(2.21,.537,1.577,.572,.817,.533,0x4a4a48,'metal',-.441)
+    B(2.21,.973,1.577,.586,.086,.544,iron,'metal',-.441)
+    B(2.21,1.017,1.577,.394,.012,.346,ink,'plain',-.441)
+    T(2.21,.79,1.577,PI-.441);S(0,0,-.275,.403,.114,'LITTER',iron,white);P()
+    B(-3.57,1.223,2.761,.232,.013,.111,flour,'plain',.337)
+    for(let i=0;i<4;i++)B(-3.64+.029*i,1.231,2.762,.006,.004,.071,0x366577,'plain',.337)
+    shaker(-3.617,1.201,2.964)
+    // Two abandoned ketchup sachets, a paper bag with a folded top, and
+    // the open box of nuggets under the window by the bin.
+    T(1.366,1.206,1.096,-.431)
+    for(const k of sides){
+      B(k*.076,0,0,.106,.009,.079,paper,'plain',k*.33)
+      B(k*.076,.006,0,.081,.009,.071,berry,'plain',k*.33)
+    }
+    P()
+    T(3.491,1.202,4.178,.203)
+    B(0,.141,0,.21,.284,.128,0xcda474,'cloth')
+    B(0,.295,-.023,.217,.059,.071,0xb68551,'cloth',0,.591)
+    S(0,.113,-.071,.189,.056,'Vialli’s',0xcda474,rust)
+    P()
+    T(1.682,1.204,1.044,.241)
+    B(0,.032,0,.279,.061,.187,paper)
+    B(0,.117,-.109,.291,.191,.016,paper,'plain',0,-.255)
+    for(let j=0;j<6;j++)E((j%3-1)*.079,.077,j<3?.043:-.043,.071,.047,.075,j%2?0xb56d2a:toast)
     P()
   }
+  function burger(x,y,z,size){
+    E(x,y+.169*size,z,size,.374*size,.089,toast)
+    for(let i=0;i<3;i++)E(x+(i-1)*size*.205,y+size*(.24+.034*sin(i)),z-.042,.024,.012,.014,cream)
+    for(const [h,c] of [[.021,0x5b793b],[-.057,red],[-.136,0x56352a],[-.245,toast]])
+      E(x,y+h*size,z-.002,size,.18*size,.094,c)
+  }
+  function shaker(x,y,z){
+    C(x,y+.071,z,.069,.142,.069,paper)
+    C(x,y+.15,z,.077,.038,.077,steel,'metal')
+    E(x,y+.168,z,.071,.027,.071,chrome,'metal')
+  }
+  function oven(){
+    B(0,.599,10.556,7.91,.959,1.241,steel,'metal')
+    B(0,1.1,10.55,7.921,.123,1.335,chrome,'metal')
+    for(let i=-5;i<=5;i++){
+      B(i*.698,1.929,11.208,.026,1.64,.022,steel,'metal')
+      B(i*.698,.655,9.894,.537,.047,.072,iron)
+    }
+    B(-2.486,1.638,10.598,2.227,.959,1.296,0x565960,'metal')
+    for(let j=0;j<2;j++){
+      const y=1.398+.432*j
+      B(-2.592,y,9.903,1.813,.342,.081,ink)
+      B(-2.588,y,9.846,1.619,.179,.032,0xc95c2b,'lit')
+      B(-2.58,y+.098,9.77,1.773,.047,.049,chrome,'metal')
+      for(let i=0;i<2;i++)C(-1.586,y+.142*i-.074,9.937,.11,.096,.11,steel,'metal',0,Q)
+    }
+    for(let j=0;j<2;j++)for(let i=0;i<10-4*j;i++){
+      B(-2.931+j*.884,2.158+i*.066,10.439,.78,.063,.78,i%2?paper:0xbd9864,'plain',.17*sin(4*i))
+    }
+    B(1.188,2.813,10.363,4.639,.511,1.615,chrome,'metal')
+    B(1.188,2.551,10.363,4.631,.078,1.656,iron)
+    for(let j=0;j<12;j++)B(-.994+j*.37,2.522,10.367,.09,.122,1.471,steel,'metal')
+    for(const x of [.091,1.328]){
+      B(x,1.816,10.984,.847,1.281,.194,iron,'metal')
+      for(let i=0;i<7;i++)B(x,1.313+i*.173,10.874,.709,.082,.033,0xe96425,'lit')
+      C(x,1.817,10.414,.043,1.355,.043,steel,'metal')
+      C(x,1.193,10.414,.67,.061,.67,steel,'metal')
+    }
+    for(let j=0;j<3;j++){
+      B(2.28+j*.527,1.182,10.421,.493,.12,.805,ink)
+      for(let k=0;k<6;k++)B(2.057+k*.088+j*.527,1.266,10.419,.026,.047,.672,steel,'metal')
+      C(2.273+j*.527,1.381,9.94,.041,.592,.041,iron,'metal',0,-.932)
+    }
+    // Stacked drink cans in a fridge facing the room.
+    T(3.497,0,8.471,-Q)
+    B(0,1.279,0,1.641,2.276,.739,0x292b30,'metal')
+    B(0,1.338,-.369,1.511,1.91,.053,0x2d3745,'darkglass')
+    S(0,2.175,-.403,1.471,.251,'COLD DRINKS',berry,white)
+    for(let j=0;j<5;j++){
+      B(0,.566+.293*j,-.475,1.457,.039,.245,steel,'metal')
+      for(let i=-5;i<=5;i++){
+        const c=[berry,pine,0x2c5a8e,0xc5722a][(j+(i>0?1:0))%4]
+        C(i*.128,.697+.293*j,-.473,.109,.219,.109,c,'metal')
+        C(i*.128,.712+.293*j,-.473,.111,.051,.111,cream)
+      }
+    }
+    P()
+  }
+  function boards(){
+    B(0,2.725,7.124,7.924,1.014,.306,iron,'metal')
+    B(0,2.25,6.929,7.933,.057,.157,berry)
+    for(let i=0;i<4;i++){
+      const x=(i-1.5)*1.95
+      B(x,2.745,6.948,1.898,.931,.074,0x322c2f)
+      S(x,3.037,6.899,1.821,.251,menu[i][0],berry,white)
+      for(let j=0;j<3;j++){
+        const y=2.79-j*.181
+        S(x+.225,y,6.899,1.227,.166,menu[i][j+1],0x322c2f,paper)
+        S(x-.656,y,6.899,.454,.151,['£3.90','£2.50','£4.25','£2.00','£2.90','£3.20'][(i+j)%6],0x322c2f,0xe6ad57)
+      }
+    }
+  }
+  function counterFront(){
+    B(0,.62,6.851,7.94,1.021,.879,rust)
+    B(0,1.12,6.849,7.981,.114,1.027,chrome,'metal')
+    B(0,1.035,6.375,7.952,.022,.086,0xffc175,'lit')
+    B(0,.19,6.41,7.937,.115,.115,steel,'metal')
+    for(let i=-5;i<=5;i++)B(i*.704,.637,6.396,.698,.762,.046,i%2?berry:0xa22025)
+    for(const s of sides)B(2.818*s,.631,6.319,.027,.757,.064,chrome,'metal')
+    plaque(0,.622,6.325,2.021,.497,'Vialli’s',berry,white)
+    // A display cabinet to the right of the main till as seen from the door.
+    B(-2.912,1.2,6.869,1.627,.081,.828,steel,'metal')
+    for(const i of sides)for(const j of sides)B(-2.912+i*.773,1.581,6.856+j*.326,.034,.748,.037,chrome,'metal')
+    B(-2.912,1.971,6.863,1.592,.101,.784,berry)
+    B(-2.912,1.911,6.888,1.507,.031,.674,0xf4d199,'lit')
+    S(-2.912,1.967,6.461,1.438,.091,'CHOCOLATE SHORTBREAD',berry,white)
+    for(let j=0;j<2;j++){
+      const y=1.259+j*.332
+      B(-2.912,y,6.864,1.53,.031,.721,chrome,'metal')
+      for(let i=0;i<8-j*2;i++){
+        const x=-3.527+.179*i
+        B(x,y+.061,6.717,.156,.088,.237,j?paper:0xa5683d)
+        B(x,y+.12,6.717,.157,.031,.241,j?0x77432b:0x4e3023)
+        if(j)B(x,y+.142,6.711,.024,.013,.222,white,'plain',.298)
+      }
+    }
+    // Stainless salad pans beneath a sneeze guard.
+    for(const x of [1.803,3.637])B(x,1.537,6.541,.048,.786,.077,steel,'metal')
+    B(2.72,1.911,6.837,1.894,.087,.673,steel,'metal')
+    B(2.72,1.857,6.812,1.773,.021,.557,0xffdbac,'lit')
+    for(let j=0;j<4;j++){
+      const x=2.057+j*.439
+      B(x,1.204,6.838,.428,.059,.538,steel,'metal')
+      B(x,1.234,6.838,.389,.029,.481,iron)
+      for(let i=0;i<7;i++)E(x+.108*sin(4*i),1.264+.026*cos(2*i),6.84+.134*cos(5*i),
+        .135,.075,.142,[0x789038,red,0x964f6a,0xc0d68f][j],'plain',.28*i)
+    }
+    for(let j=0;j<4;j++){
+      const x=1.623+j*.119
+      C(x,1.323,6.443,.098,.289,.098,[red,cream,berry,0xf1af27][j])
+      C(x,1.474,6.443,.078,.044,.078,paper)
+      G.cone(x,1.532,6.443,.034,.096,.034,red)
+    }
+    shaker(-.518,1.181,6.501)
+    shaker(-.641,1.181,6.507)
+    B(.893,1.243,6.848,.641,.131,.492,iron)
+    C(.895,1.444,6.865,.063,.421,.063,steel,'metal')
+    B(.896,1.598,6.831,.566,.314,.078,ink,'plain',0,-.18)
+    B(.896,1.598,6.789,.499,.23,.017,0x244238,'plain',0,-.18)
+    S(.899,1.585,6.751,.443,.133,'ORDER',0x244238,0x9cdb98)
+    B(.535,1.219,6.46,.143,.083,.193,iron,'metal',0,.244)
+    for(let j=0;j<4;j++)for(let i=0;i<3;i++)B(.494+i*.04,1.266-j*.007,6.39+j*.032,.033,.008,.025,j===3?[red,amber,pine][i]:steel)
+    B(.262,1.247,6.711,.244,.153,.273,ink)
+    B(.261,1.387,6.706,.151,.14,.009,white,'plain',0,.317)
+    // Enough space to see two staff moving below the serving numbers.
+    B(-1.811,1.619,6.75,.639,.439,.121,ink,'metal')
+    C(-1.811,1.31,6.75,.077,.268,.077,steel,'metal')
+    B(-1.811,1.204,6.75,.327,.04,.249,iron,'metal')
+    S(-1.811,1.756,6.679,.589,.096,'COLLECTION',ink,paper)
+    S(-1.686,.638,6.363,.971,.214,'COLLECT',berry,white)
+    S(1.636,.638,6.363,.894,.214,'ORDER',berry,white)
+  }
+  function draw(){
+    casework();oven();boards();counterFront()
+  }
+  function digits(value){
+    for(let j=0;j<2;j++){
+      const number=j?Math.floor(value/10):value%10
+      const bits=[63,6,91,79,102,109,125,7,127,111][number]
+      const x=-1.917+j*.212
+      let i=0
+      for(const [u,v] of [[0,1],[1,1],[1,-1],[0,-1],[-1,-1],[-1,1],[0,0]]){
+        const live=bits&(1<<i++)
+        B(x-u*.074,1.564+v*(u?.058:.116),6.678,u?.022:.138,u?.102:.019,.009,live?0xff941c:0x483130,live?'lit':'plain')
+      }
+    }
+  }
+  function carton(x,z,kind){
+    T(x,1.186,z,.143)
+    B(0,.041,0,.392,.092,.269,paper)
+    B(0,.17,.148,.403,.267,.016,paper,'plain',0,.341)
+    B(0,.092,0,.361,.007,.237,0xaf7535)
+    for(let j=0;j<21;j++)B(.122*cos(j*5),.116+.0019*j,.092*sin(9*j),.123,.018,.021,j%2?toast:0xedba5d,'plain',j,.157,j*.049)
+    if(kind===1)for(let j=0;j<11;j++)B(.117*cos(j),.166,.075*sin(j*3),.082,.016,.012,flour,'plain',.555*j)
+    if(kind===2){
+      C(-.27,.047,0,.121,.096,.121,paper)
+      C(-.27,.095,0,.109,.012,.109,white)
+    }
+    P()
+  }
+  function people(t,h,near){
+    const late=h>=23||h<4
+    const person=(x,z,yaw,seed,staff=false)=>{
+      cast.person({x,y:.131,z,yaw,seed,staff,phase:t+seed,rest:1,social:true},near?0:1)
+      if(staff){
+        const h=.91+(seed%18)*.009
+        T(x,.131,z,yaw-.151)
+        C(0,1.047*h,-.034,.432,.238,.295,0x22272a,'cloth')
+        B(0,1.208*h,-.155,.255,.381,.062,0x8c1d28,'cloth',0,.033)
+        for(const k of sides)B(k*.094,1.411*h,-.119,.037,.129,.055,rust,'cloth',0,.794)
+        B(.037,1.294*h,-.193,.102,.049,.012,paper)
+        P()
+      }
+    }
+    person(.227+.219*sin(.64*t),7.646,-.119+.186*sin(t*.8),229,true)
+    if(!near)return
+    if(h>16||h<3.67)person(-.861,8.891,-1.64+1.53*cos(.77*t),358,true)
+    if(h>18||h<3.41)person(2.806,1.464,-1.26+.242*sin(t),393)
+    if(late){
+      for(const s of sides){
+        const x=s*(s<0?2.895:2.734)
+        for(const z of [2.359,5.678]){
+          C(x,.639,z,.04,1.011,.04,chrome,'metal')
+          C(x,.183,z,.289,.081,.289,steel,'metal')
+        }
+        for(let i=0;i<8;i++){
+          const a=(i-3.5)/4
+          B(x,.968+a*a*.173,4.02+a*1.66,.035,.04,.426,berry,'cloth',0,-.205*a)
+        }
+      }
+      person(2.651,4.981,-2.046+.236*sin(.783*t),519)
+      person(-2.842,4.91,2.785+.161*sin(1.106*t),651)
+    }
+  }
+  const till=()=>game.jobs.vialli??={orders:0,shared:0}
+  const tell=(title,line,choices)=>game.ui.card('souvenir','Vialli’s   /   No. 24',title,'<p>'+line+'</p>',choices)
+  const now=()=>window.game?.time??0
+  let announced=-1
+  function animate(t){
+    const s=window.game,h=s?.hour??12,near=s?.room===room||s?.p&&world.dist(s.p,room)<16
+    const job=s?.jobs?.vialli
+    people(t,h,near)
+    const serving=job?.ticket!==undefined&&t>=job.ready
+    digits(serving?38:37)
+    if(serving&&announced!==job.ready&&s.room===room&&!s.panel){
+      announced=job.ready
+      s.audio?.pulse(839,832,.163,.047)
+      s.say('Number 38  ·  F at collection',3)
+    }
+    if(near){
+      for(const x of [.091,1.328])for(let j=0;j<14;j++){
+        const size=.267+.018*j+.018*sin(j*1.1)
+        const a=t*.829+j*.584
+        C(x,1.275+.081*j,10.409,size,.092,size,[0x814732,0xad6332,0x914c2c][j%3],'plain',a)
+        E(x+sin(a)*size*.473,1.283+.081*j,10.409-cos(a)*size*.473,.094,.05,.077,0x7a3f24)
+        E(x-cos(a)*size*.462,1.246+.081*j,10.409-sin(a)*size*.462,.081,.033,.096,0xbd7841)
+      }
+      if(serving)carton(-1.031,6.593,job.ticket)
+    }
+  }
+  function order(kind){
+    return ()=>{
+      const h=till()
+      if(h.ticket!==undefined)return game.say('You’ve got number 38. Check the collection board.',4)
+      if(h.box!==undefined)return game.say('You’ve still got chips. Find a space by the bin.',4)
+      h.ticket=kind;h.ready=now()+4.5
+      game.save();game.audio?.pulse(1457,253,.274,.078,'noise')
+      game.say('Your ticket is 38. Watch the orange number at collection.',5)
+    }
+  }
+  function collect(){
+    const h=till()
+    if(h.ticket===undefined)return game.say(h.box===undefined?'Choose your chips at the till.':'Got them. Eat by the bin in the curved window.',4)
+    if(h.ready>now())return game.say('Still on 37. Give it a second.',2)
+    h.box=h.ticket;delete h.ticket;delete h.ready;h.orders++
+    game.save();game.audio?.pulse(2231,415,.377,.09,'noise')
+    game.say('Number 38! Eat by the bin in the curved window.',5)
+  }
+  function finish(){
+    const h=till()
+    if(h.box===undefined)return game.say(h.ticket===undefined?'There’s a till at the back.':'Number 38. Listen out for your chips.',3)
+    const one=['a wooden fork','a string of cheese','a huge pot of garlic mayo'][h.box]
+    const night=game.hour>=22||game.hour<2
+    const ending=night?'Across the road the volunteers at All Saints have got the kettle on.':'A scrap of tissue is stuck to the box. “Free tea. All Saints. Fridays after ten.”'
+    const saved=h.shared?'Dev’s sent you a photograph of a single chip on a saucer. “Your half.”':'Your phone vibrates on the ledge. Dev wants to know how many chips you get in a large.'
+    const eat=share=>()=>{
+      if(share)h.shared++
+      delete h.box;game.save()
+      tell(share?'Half each':'A very scientific answer',share?
+        'You send the picture of the box with a line down the middle. “You’ve given me the bit with all the salt.”<br><br>'+ending:
+        '“Forty-three and a load of bits.”<br><br>“That’s very good of you to count.”<br><br>“You did ask.”<br><br>'+ending,
+        [['Fold up the ticket'],...(night&&!game.jobs.run?[['Set a route to All Saints',()=>{
+          game.navigate(atlas.pois.find(p=>p.name==='All Saints Church'));game.save()
+        }]]:[])])
+    }
+    tell('Room for one',saved+'<br><br>You wedge the box next to the bin. Seven napkins, two sachets and '+one+'. Somehow you’ve still got both elbows on the windowsill.',[
+      ['Leave half for Dev',eat(true)],['Count them as you eat',eat(false)]])
+  }
+  const room=rooms.add({name:shop.venue,...rooms.worldPoint(shop,0,-shop.d/2-sill),yaw:shop.yaw,w,d,door:1.72,doors:[door],
+    seamless:true,sound:'cafe',draw,animate,aliases:['24 Victoria Terrace','cheesy chips','Viallis','takeaway'],
+    lights:[[-1.815,2.872,1.889,.42],[1.815,2.875,4.302,.37],[.671,2.13,6.32,.659],[-1.37,2.253,6.87,.49],[0,2.484,9.296,.63]],
+    blocks:[[0,10.94,8,9.218],[-3.471,3.735,1.154,4.981],[3.452,4.224,1.424,4.262],
+      [2.282,1.468,.99,.899,-.418],[.491,.874,2.953,.824],[3.291,1.486,.613,1.694,-.824]],
+    spots:[spot(.875,6.255,'Number thirty-eight','“Chips, was it? What on them?” Behind you a man in a pirate hat is patiently trying to find the chip in his debit card.',[
+      ['Just chips',order(0)],['Cheese',order(1)],['Garlic mayo',order(2)]]),
+      spot(-2.952,2.856,'Seat by the window','A bus ticket folded into a salt cellar. The return half of a week’s shopping list. In the space for cereal somebody’s drawn a tiny map of the way home.'),
+      spot(-1.247,6.257,'The orange number','Someone’s got the same order as you. You both take a step forward.',[['Check your ticket',collect],['Wait here']]),
+      spot(2.017,1.618,'By the bin','You can see the crossing from the only free bit of the windowsill.',[['Open your chips',finish],['Look outside']])].map((o,i)=>({...o,radius:[1.84,1.31,1.74,1.61][i]}))})
 }
-add("Vialli's",w=>-w*.205/2-(w-w*.205)*.199,{
-  w:8,d:11,door:1.72,sound:'cafe',draw:viallis,animate:snack,
-  lights:[[-2,2.98,4,1.19],[2,2.98,4,1.19],[0,2.409,7.72,1.331]],
-  blocks:[[0,8.413,8,5.168],[-3.511,3.212,1.133,5.749],[3.511,3.212,1.133,5.749],[-2.234,4.973,.47,.39]],
-  spots:[spot(1.47,5.535,'Number thirty-eight','“Chips, was it? What on them?” Behind you a man in a pirate hat is patiently trying to find the chip in his debit card.',[
-    ['Just chips',order('Chips')],['Cheese',order('Cheesy chips')],['Garlic mayo',order('Chips and mayo')]]),
-    spot(-2.952,2.856,'Seat by the window','A bus ticket folded into a salt cellar. The return half of a week’s shopping list. In the space for cereal somebody’s drawn a tiny map of the way home.')],
-})
 function backline(){
   // The microphone and a guitar on a stand wait for the next band.
   T(-1.693,.579,14.376)
