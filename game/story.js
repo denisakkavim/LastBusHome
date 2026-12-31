@@ -8,25 +8,25 @@ const options=(...x)=>x, body=(...ps)=>ps.map(p=>'<p>'+p+'</p>').join('');
 const credits='Mill Weir Studio   /   Last Bus Home';
 const alt=()=>S.choices.copy===1;
 const story=[
-  {name:'Royal Pump Rooms',title:'The quiet bit',who:'Immy',clip:'water',tape:'The Leam under the traffic',task:'Find Immy outside the Pump Rooms.',
+  {name:'Royal Pump Rooms',title:'The quiet bit',who:'Immy',clip:'water',tape:'The Leam under the traffic',air:'the river',task:'Find Immy outside the Pump Rooms.',
    scene:()=>body('“Hold still, Jo. You’re doing that thing with your keys.”',
     'Immy has the student radio recorder on the end of a mop handle. Her headphones are held together with the green tape you used to mark your shelf in the fridge.',
     '“I’ve got ninety seconds after the news. I want people to know exactly where they are with their eyes shut. Stand here and listen. You can hear the river in the gaps between cars.”',
     'There’s a fresh strip of tape on the recorder. Written on it in biro is your postcode.'),
    answers:()=>options('“Do we get expenses for the mop?”','“Why’s our address on it?”'),key:'mop'},
-  {name:'River Leam',title:'Both banks',clip:'bell',tape:'A bell and a loose paving slab',task:'Walk out onto Victoria Bridge.',
+  {name:'River Leam',title:'Both banks',clip:'bell',tape:'A bell and a loose paving slab',air:'the bell across the river',task:'Walk out onto Victoria Bridge.',
    scene:()=>body(S.choices.mop?'“It’s where you return it if you find it on a bus,” she says. She won’t look at you.':'“The mop’s on a better contract than either of us.” She hands it over.',
      'The railings are cold enough to make your wrists ache. A bell sounds across the river. You let it die completely before you touch the recorder.',
      'There’s a second file. DEV_HALL_FINAL_FINAL_3. Your housemate, at your kitchen table. “Actually, I don’t think I’ll be back after Christmas.”',
      'Seven seconds of kettle. End of file.'),
    answers:()=>options('Leave the file alone','Make a private copy to ask Dev about'),key:'copy'},
-  {name:"Vialli's",title:'Salt on the mic',who:'Dev',clip:'shutter',tape:'Shutters on the Parade’s other side',task:'Catch Dev outside Vialli’s.',
+  {name:"Vialli's",title:'Salt on the mic',who:'Dev',clip:'shutter',tape:'Shutters on the Parade’s other side',air:'the shutter at Vialli’s',task:'Catch Dev outside Vialli’s.',
    scene:()=>body('Dev is shaking salt into the corner of a paper bag. The vinegar is already out the bottom.',
      alt()?'You tell him about the copy. “Oh, excellent. In stereo, was it?” He watches you delete it. You can’t quite meet his eye.':'You pass him the recorder. He finds his file straight away. “Thanks for leaving that where it was.”',
      '“Mum’s got me work in Coventry. I’m taking a year out. I did tell Immy I’d talk about it on air. Then the kettle went off and when it stopped I’d changed my mind.”',
      'There goes the ending of Immy’s piece. There goes a third of the rent.'),
    answers:()=>options('“We’ll find somebody for the room.”','“I’ll ask about picking up more shifts.”'),key:'rent'},
-  {name:()=>S.choices.rent?"Kelsey's":'The Library',title:'Small ads',who:'Ruth',clip:'room',tape:'A chair across a hard floor',task:'Meet Ruth about the rent.',
+  {name:()=>S.choices.rent?"Kelsey's":'The Library',title:'Small ads',who:'Ruth',clip:'room',tape:'A chair across a hard floor',air:'a chair scraping the floor',task:'Meet Ruth about the rent.',
    scene:()=>S.choices.rent?
     body('Ruth has been working on a rota on the back of a beer mat. Three late finishes. A morning lecture after every one.',
      '“Look, I can get you the hours. But if you do all of those, when are you going to do your degree?”',
@@ -35,32 +35,33 @@ const story=[
       '“You’re trying to replace Dev with somebody who isn’t going to disturb his room.”',
       'She writes “The kitchen gets the morning sun” and pins it up. Somebody tears a slip off before you get to the door.'),
    answers:()=>options('Take a photo of Ruth’s handiwork')},
-  {name:'The Piazza',title:'Outside broadcast',who:'Immy',clip:'bus',tape:'Brakes at the interchange',task:'Meet Immy in the Piazza on campus.',
+  {name:'The Piazza',title:'Outside broadcast',who:'Immy',clip:'bus',tape:'Brakes at the interchange',air:'the hiss of the bus',task:'Meet Immy in the Piazza on campus.',
    scene:()=>body('A bus exhales. Two hundred people pour past you with soup. Immy stands perfectly still in the middle of it, holding up one finger.',
     '“There. That’s the sound of being late to a lecture you could have watched in bed.”',
     'You tell her about Dev. She takes the headphones off. “I thought if I could make the house sound good enough, he’d stay.”',
     'An email from the producer. They need an ending and a title.'),
    answers:()=>options('“Call it Last Bus Home.”','“Call it Bills Extra.”'),key:'title'},
-  {name:'The Copper Rooms',title:'One of the regulars',who:'Mal',clip:'queue',tape:'Footsteps in the Union queue',task:'Find Mal by the Copper Rooms.',
+  {name:'The Copper Rooms',title:'One of the regulars',who:'Mal',clip:'queue',tape:'Footsteps in the Union queue',air:'the queue',task:'Find Mal by the Copper Rooms.',
    scene:()=>body('Mal is turning a box of left-behind things into a surprisingly good drum kit. Wallet. Keys. One very hard satsuma.',
     '“Can’t put the kitchen bit in if he doesn’t want you to. Put this in.” He retrieves a dented travel mug. It has the name of your street on it.',
     '“You lot have been bringing this in every Wednesday and losing it every Wednesday. I’d got quite attached.”',
     'There’s a folded rail ticket in the bottom. Coventry to somewhere a long way south. A single.'),
    answers:()=>options('Text Dev about the ticket','Put the ticket back'),key:'ticket'},
-  {name:'Gourmet Food Kitchen',title:'For one night only',who:'Dev',clip:'shutter',tape:'Roller doors at FarGo',task:'Follow Dev to FarGo Village, Coventry.',
-   scene:()=>body(S.choices.ticket?'You find Dev at FarGo with two takeaway cups. “Nice to know there’s still a bit of mystery in my life.”':'“Before you ask, the ticket’s Immy’s.” Dev slides a takeaway cup across the table.',
+  {name:'Gourmet Food Kitchen',title:'For one night only',who:'Dev',clip:'shutter',tape:'Roller doors at FarGo',air:'the roller doors at FarGo',task:'Follow Dev to FarGo Village, Coventry.',
+   scene:()=>body(S.choices.ticket?'Dev’s at FarGo with two takeaway cups. “Immy’s got her ticket back. Mal says next time she’s to lose it in something with a lid.”':'“Before you ask, the ticket’s Immy’s.” Dev slides a takeaway cup across the table.',
     '“She’s got an interview at a proper station. Going down tomorrow. She didn’t want us doing that thing where we’re all really supportive and then make it very hard to go.”',
     alt()?'He takes the recorder from you, checks that it’s off, and says, “For what it’s worth, you did tell me about the copy.”':'He hands you a short new recording. A mug being put on the table. “That one’s for the radio. That’s what I sound like coming home.”',
     'Immy has gone to the old cathedral for some quiet.'),
    answers:()=>options('Head for the ruins')},
-  {name:'Cathedral ruins',title:'Room tone',who:'Immy',clip:'room',tape:'Ten seconds of sky',task:'Meet Immy by the old cathedral.',
-   scene:()=>body('You give her the ticket. There’s no roof over the nave and you can hear a delivery trolley three streets away.',
+  {name:'Cathedral ruins',title:'Room tone',who:'Immy',clip:'room',tape:'Ten seconds of sky',air:'the quiet in the ruins',task:'Meet Immy by the old cathedral.',
+   scene:()=>body((S.choices.ticket?'Immy’s folding the ticket along its orange stripe.':'You give her the ticket.')+
+     ' There’s no roof over the nave and you can hear a delivery trolley three streets away.',
      '“If I get it, I’ll have to go. If I don’t get it, I’ll have to come back and tell everybody I didn’t.”',
      'Your phone lights up. The station is ready. You have room for one more sound.',
      alt()?'You’ve got the Pixo refusing to start, and the long pause after the bell.':'You’ve got Dev putting the mug down, and the Pixo refusing to start.'),
    answers:()=>options(alt()?'End with the pause':'End with Dev’s mug','End with the Pixo'),key:'ending'},
   {name:'Royal Leamington Spa station',title:'The other platform',who:'Immy',task:'Return to Leamington station for the broadcast.',
-   scene:()=>body('A tinny little radio propped against a suitcase. The title comes through. <em>'+(S.choices.title?'Bills Extra':'Last Bus Home')+'</em>. Then the river, then the queue, then the hiss of the bus.',
+   scene:()=>body('A tinny little radio propped against a suitcase. The title comes through. <em>'+(S.choices.title?'Bills Extra':'Last Bus Home')+'</em>. Then '+runningOrder().map(t=>t.air).join(', then ')+'.',
       S.choices.ending?'The Pixo attempts to start. From the bench behind you a stranger says, with real feeling, “Go on, mate.” The second time it catches.':alt()?'The bell dies away. Somewhere in the silence you hear Immy draw breath, about to say something. Then the news.':'A mug touches Formica. A text arrives from Dev. “I’m on the radio.” Then another. “Technically.”',
       S.choices.rent?'You set an alarm for your first shift. Dev has left his good shoes by the door for you.':'Ruth’s advert has worked. The new tenant has a cello. Immy laughs so hard she has to sit down.',
       '“Send us a tape of the new place,” you say. “How long?”',
@@ -96,7 +97,15 @@ const name=s=>typeof s.name==='function'?s.name():s.name;
 function current(){return S.free?null:story[S.stage]}
 function dest(){let scene=current();return scene&&place(name(scene))}
 function here(){return !S.p.onBridge&&!S.hire?.riding&&dest()&&world.dist(S.p,dest())<11&&!S.car&&!S.passenger}
-const takes=()=>S.journal.filter(o=>o.clip);
+// The station and the tape library use one running order. A starred
+// interchange replaces the usual bus cue. Save the last bell for the pause.
+function runningOrder(){
+  let list=(S.mix||[]).map(i=>story[i]).filter(t=>t?.clip)
+  if(!list.length)list=[story[0],story[5]]
+  if(alt()&&!S.choices.ending)list=list.filter(t=>t.clip!=='bell')
+  if(!list.some(t=>t.clip==='bus'))list.push(story[4])
+  return list
+}
 function resume(){
   S.free=false;S.navigate(place(S.jobs.run)||dest());S.save?.()
 }
@@ -142,15 +151,23 @@ function interaction(){
   }
   S.ui.card('place',p.area+'   /   '+p.kind,p.name,body(notes[p.name]||'You mark the spot in your notebook. '+S.discovered.length+' places found so far.'),actions)
 }
+let nextCue
 function play(){
-  const selections=(S.mix||[]).map(i=>S.journal[i]?.clip).filter(Boolean);
-  const list=selections.length?selections:takes().slice(0,3).map(r=>r.clip);
-  if(!list.includes('bus'))list.push('bus');
-  list.push(S.choices.ending?'car':alt()?'bell':'mug');
-  list.forEach((v,i)=>setTimeout(()=>S.audio?.snippet(v),i*1450));
-  S.say('On air   /   '+(S.choices.title?'Bills Extra':'Last Bus Home'),9)
+  clearTimeout(nextCue)
+  const list=runningOrder(),title=S.choices.title?'Bills Extra':'Last Bus Home'
+  list.push(S.choices.ending?{clip:'car',air:'the Pixo'}:alt()?{clip:'bell',air:'the pause after the bell'}:{clip:'mug',air:'Dev’s mug'})
+  const gap={water:2100,bell:1970,room:2200,bus:1990}
+  function playNext(){
+    if(S.panel||S.menu||S.episode||document.hidden)return
+    const take=list.shift()
+    S.audio?.snippet(take.clip)
+    S.say('On air   /   '+title+'<br>'+take.air,list.length?2.35:3)
+    if(list.length)nextCue=setTimeout(playNext,gap[take.clip]||1450)
+  }
+  playNext()
 }
 function journal(){
+  clearTimeout(nextCue);
   const scene=current(),loc=dest();
   let head=scene?body('<strong>'+scene.task+'</strong> '+(loc?.name||''),'On foot, hold Space near the gold marker to record. F opens the scene.'):S.stage>=story.length?body('The broadcast is complete.'):body('You’re off the clock.');
   if(S.journal.length)head+=body('Open a recording and mark up to three favourites to put in the final edit.');
@@ -163,7 +180,10 @@ function journal(){
   S.ui.card('journal','JO’S FIELD BOOK   /   OCTOBER 2018',scene?.title||'Tape library',content,actions);
   for(let [i,r] of S.journal.entries()){
     let row=document.createElement('button');row.textContent=((S.mix||[]).includes(i)?'★ ':'')+(i+1)+'   /   '+r.title+'    ·    '+r.name;
-    row.onclick=()=>S.ui.card('review',r.name,r.title,r.page+body('<em>'+r.answer+'</em>'),[...(r.clip?[[r.tape,()=>S.audio?.snippet(r.clip)],[(S.mix||[]).includes(i)?'Remove from edit':'Use in edit',()=>{
+    // Reopening the station after changing a favourite should describe the
+    // same edit as Continue, which rebuilds the journal from the choices.
+    const page=i===story.length-1?story[i].scene():r.page;
+    row.onclick=()=>S.ui.card('review',r.name,r.title,page+body('<em>'+r.answer+'</em>'),[...(r.clip?[[r.tape,()=>S.audio?.snippet(r.clip)],[(S.mix||[]).includes(i)?'Remove from edit':'Use in edit',()=>{
       S.mix=S.mix||[];S.mix=S.mix.includes(i)?S.mix.filter(q=>q!==i):[...S.mix.slice(-2),i];S.save();journal()
     }]]:[]),['Back',journal]]);
     document.querySelector('.journalRows').append(row)
