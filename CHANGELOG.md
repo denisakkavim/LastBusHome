@@ -12,3 +12,4 @@
 - v0.99 — Campus rebuilt against a common plan. New MS.01 and MS.02 interiors, hall courts, Library crossing, Kasbah, lake walk, cast, materials and indexed rendering.
 - 1.0 — Maths Pond jumping, wading and dry-bank recovery, junction and cab fixes, clearer WMG, improved wet-weather camera, adaptive resolution and tighter control over shared runtime files.
 - v1.1 — Connected SU South, SUHQ, Rootes Grocery and the Learning Grid. The Copper Rooms, Curiositea, Terrace Bar and Dirty Duck share playable floor plans. Cannon Park gained four shops and three shared meals. Six academic practicals, a seamless Vialli’s, new stairs and camera work, more sign capacity and roundabout fixes.
+- v1.2 — Portable saves, the RaW postscript, Cathedral gallery, late-night tea walk, two aisle seats, four WMG visits, new story compositions, woodland and evening lighting. The Mac and browser checks now both play the jump into Maths Pond.

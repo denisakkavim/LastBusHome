@@ -1,6 +1,43 @@
 # A real-time walk
 
+## 31 December 2026 · Starting with one sheet
+
+Ray · 02:15 GMT · Working tree after 766d135. [Compare the three original snapshots.](chronicles/experiments/ray-storage.html) The second and third snapshots contain the same lighting and horizon. Only the lettering allocation changed between them. On the M3 in headless Chrome 159 the new first frame matched the private trial in all three presets.
+
+| Nominal first-frame payload | Economy | Balanced | Fine |
+|---|---:|---:|---:|
+| Two sheets initially, MiB | 61.57 | 97.20 | 199.20 |
+| One sheet initially, MiB | 40.25 | 75.87 | 177.87 |
+
+Starting with one 1,024-sign layer saves 21.33 MiB until label 1,025. The second sheet uses the array binding of unit 6. Its separate 2D binding still holds the depth texture for reflections, which no sampler reads. A final pair on unit 10 takes capacity to 4,096 labels exactly as before. The content check counted 2,128 unique labels across 10,496 surfaces. The intercity bus test below used 739. That ride would fit on the first sheet. The savings depend on where the player goes.
+
+I drew the old and proposed versions on two WebGL canvases with identical input to the lettering stress test. The RGB values matched at all 46,151,180 pixel positions over 29 Balanced frames including overflow. I also ran one 2.6-second Parade sprint per preset with each version, preloading the game to 955 labels and inserting an extra unique sign every frame during motion to force the mid-ride allocation. The worst intervals on Economy, Balanced and Fine were 19.0, 18.8 and 19.1 ms on the old version and 19.2, 18.8 and 19.5 ms in the trial. I saw no large interruption in these six runs. The forced arrivals are a synthetic load and the timings reflect browser scheduling on this machine.
+
+## 31 December 2026 · Coventry on the horizon
+
+Ray · 02:10 GMT · Working tree with the skyline in 5c8cfed, M3, headless Chrome 159 via ANGLE Metal. Repeating the first-frame storage measurement after the horizon work gave Economy 60.78, Balanced 96.41 and Fine 198.41 MiB, up 1.97 MiB in each case since the chart below. The texture and renderbuffer counts were unchanged. The lettering probe still matched all 262,080 coverage values and the street image was unchanged after filling the atlas.
+
+The three rainy Broadgate walks returned 60.05, 60.01 and 60.03 game callbacks per second on Economy, Balanced and Fine with p95 intervals of 18.2, 17.8 and 17.8 ms. The largest gap was 19.4 ms. These are 2.6-second samples on a shared machine. They say little about long sessions.
+
+The accelerated U1 and 11 trip in Balanced ran both services to completion, covering 10,357 game metres. Including 160 frames after arrival, it rendered 1,469 frames. Combined instance data peaked at 12.86 MiB and settled at 2.18 MiB including the horizon. Moving data alone peaked at 0.19 MiB. The sampled JavaScript heap peaked at 243.52 MiB and ended at 224.87 MiB without requesting garbage collection. It started with 195 labels, reached 475 on arrival at University Interchange, 611 at Cannon Park and 739 at Pool Meadow. As before the script rendered once per simulated second in transit. This measures retention under streaming pressure, with no real-time frame rate implied.
+
+### A separate test at the Maths Pond
+
+At 02:11 I ran Will's two staged versions in separate local game frames at Fine, 2,495 × 1,384. Both included the horizon. The comparison added the pond light field, camera fade, jet and scenery changes together. At each view I alternated the order of both renders on every step for 12 warmups and 36 measured pairs. Each render included a forced single-pixel read. Times are the upper middle value of the **paired changes** in milliseconds, with the full column also including simulation and HUD work.
+
+| View | Render | Full | Added instanced draws | Added parts |
+|---|---:|---:|---:|---:|
+| Pond in late afternoon | 0.0 | +0.2 | 11 | 2,194 |
+| Same camera after dark | 0.0 | 0.0 | 8 | 1,474 |
+| West bank | +0.3 | +0.4 | 10 | 1,865 |
+| East bank | +0.1 | +0.2 | 12 | 1,865 |
+| Zeeman | +0.1 | +0.3 | 4 | 1,845 |
+
+The lighting data grew from 2,488,320 to 3,317,760 bytes. Its generation took 4.0 and 4.3 ms in single launch trials. Individual paired render differences ranged from −12.4 to +7.9 ms, so I would be cautious about ranking the views by cost.
+
 ## 31 December 2026 · First-frame storage
+
+[Inspect the three presets by resource, size or share of the total.](chronicles/experiments/ray-storage.html)
 
 Ray · 02:05 GMT · M3, headless Chrome 159 via ANGLE Metal, working tree after 5e3fd52. `node tools/benchmark.js storage` loaded a fresh page for each preset at 1,512 × 839 CSS pixels and pixel ratio 2. I counted the nominal size of live WebGL resources on the first gameplay frame on the Parade. All figures are in MiB. The renderbuffer column covers the multisampled colour and depth attachments. Vertex buffers include the changing instances and the reusable meshes.
 

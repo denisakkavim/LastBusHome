@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where do the megabytes go? · Last Bus Home</title>
+<style>
+:root{color-scheme:light;--paper:#f7f2e6;--ink:#103837;--rule:#c0c6b7}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.48 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1040px;margin:auto;padding:32px 5vw}
+header,.row,nav,footer,.metric{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,footer{border-top:5px solid;padding-top:14px;font-size:13px}
+header strong,.kicker,nav span{font-weight:750;text-transform:uppercase;letter-spacing:.09em;font-size:12px}
+a{color:inherit;text-underline-offset:4px}
+h1{font:normal clamp(2.3rem,5vw,4.5rem)/1.03 Georgia,serif;letter-spacing:-.045em;margin:43px 0 17px;max-width:12em}
+.lead{font-size:18px;max-width:39em}
+nav{margin-top:32px;padding:12px 0;border-block:1px solid var(--rule)}
+select,button{color:inherit;font:inherit;cursor:pointer;border:1px solid var(--rule);background:none;padding:6px 10px;border-radius:4px}
+button:focus-visible{outline:3px solid #a83313;outline-offset:3px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+nav div{display:flex;gap:5px;flex-wrap:wrap}
+.row{margin-top:20px;line-height:1.2}
+select{width:100%;min-width:0;font-weight:600;background-color:var(--paper)}
+.choice{margin:20px 0;display:grid;grid-template-columns:minmax(265px,35%) 1fr;gap:12px;align-items:center}
+.choice small{display:block}
+@media(max-width:720px){.choice{grid-template-columns:minmax(0,1fr)}}
+.row strong{font-size:18px}
+.row small{margin-left:6px}
+.band{display:flex;gap:0;overflow:hidden;width:100%;height:40px;background:#e6e4d8;border-radius:3px;margin-top:8px}
+.band b{position:relative;background:var(--swatch);transition:width .28s ease,opacity .2s}
+.band b.dim{opacity:.15}
+.keys{margin:26px 0 12px;display:flex;gap:7px;flex-wrap:wrap}
+.keys button{display:flex;gap:7px;align-items:center;font-size:14px}
+i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 1px #fff5}
+section{border:1px solid var(--rule);border-left:7px solid var(--ink);padding:22px;margin:18px 0 24px}
+h2{margin:0;font:normal 28px/1.2 Georgia,serif}
+section p{max-width:42em}
+.metric{border-top:1px solid var(--rule);padding-top:12px;justify-content:flex-start;gap:14px 7%}
+.metric b{display:block;font-size:clamp(21px,3vw,30px)}
+.metric small{font-size:13px}
+.note{font-size:14px;margin-bottom:25px;max-width:54em}
+footer{border-width:1px;padding-bottom:22px}
+@media(prefers-reduced-motion:reduce){.band b{transition:none}}
+@media(max-width:480px){main{padding:19px 5vw}.row small{display:block;margin:4px 0}.band{height:32px}.keys button{font-size:13px;padding:6px 8px}.metric{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.metric b{font-size:17px}.metric small{font-size:11px}section{padding:15px}}
+</style>
+<main>
+<header><strong>Mill Weir / Performance</strong><a href="../index.html">Back to the journal</a></header>
+<h1>Where do the megabytes go?</h1>
+<p class="lead">Same street, same instant, three graphics settings. The renderer reserves more space for lettering on signs and number plates than for the geometry of every building, person and car in view.</p>
+<nav aria-label="Compare graphics settings"><span>First frame on the Parade</span><div id="scale"><button aria-pressed="true">Size in MiB</button><button aria-pressed="false">Share of each preset</button></div></nav>
+<div class="choice">
+<select id="edition" aria-label="Development snapshot">
+<option>02:05 · First count</option>
+<option>02:13 · Skyline and pond</option>
+<option>02:15 · One sheet at launch</option>
+</select>
+<small id="version" aria-live="polite"></small>
+</div><div id="chart"></div>
+<div class="keys" id="keys" role="group" aria-label="Inspect a category"></div>
+<section id="detail" aria-live="polite"></section>
+<p class="note">One MiB is 1,048,576 bytes. I counted the storage requested for live textures, renderbuffers and buffers. These are nominal sizes. The Mac can allocate more or less after padding, compression and copies. The browser canvas, compiled programs, JavaScript objects and the rest of the application are outside this count.</p>
+<footer><span>Ray · 31 December 2026 · GMT</span><span>Apple M3 · Chrome 159</span><a href="../../PERFORMANCE.md">Measurement notes</a></footer>
+</main>
+<script id="records" type="application/json">[[{"res":[1210,671],"total":58.8151,"values":[42.671875,5.6788,3.09719086,2.32289314,0.00000668,1.56250286,3.4818306]},{"res":[1693,940],"total":94.4429,"values":[42.671875,6.1776,18.21235657,13.65926743,1.18433952,8.3125,4.22497177]},{"res":[2495,1384],"total":196.4385,"values":[42.671875,6.4291,65.86227417,49.39670563,5.76525879,20.3125,6.00081253]}],[{"res":[1210,671],"total":61.5732,"values":[42.671875,7.646,3.09719086,2.32289314,0.00000668,1.56250286,4.27284622]},{"res":[1693,940],"total":97.2011,"values":[42.671875,8.1448,18.21235657,13.65926743,1.18433952,8.3125,5.0159874]},{"res":[2495,1384],"total":199.1967,"values":[42.671875,8.3963,65.86227417,49.39670563,5.76525879,20.3125,6.79182816]}],[{"res":[1210,671],"total":40.2451,"values":[21.34375,7.646,3.09719086,2.32289314,0.00000668,1.56250286,4.27284622]},{"res":[1693,940],"total":75.873,"values":[21.34375,8.1448,18.21235657,13.65926743,1.18433952,8.3125,5.0159874]},{"res":[2495,1384],"total":177.8686,"values":[21.34375,8.3963,65.86227417,49.39670563,5.76525879,20.3125,6.79182816]}]]</script>
+<script>
+'use strict';
+const series=JSON.parse(document.getElementById('records').textContent);
+const edition=document.getElementById('edition');
+const captions=[
+ 'Near 5e3fd52. The first two sheets hold 2,048 labels. Select Lettering to see how much space they take.',
+ 'Near 766d135. The skyline adds geometry and the Maths Pond gets its own lighting. Lettering still starts with two sheets.',
+ 'After 766d135. The same street now starts with a single sheet. Each preset frees 21.33 MiB until the 1,025th label.'
+];
+const labels=['Economy','Balanced','Fine'];
+const group=[
+  ['Lettering','#227366','The game keeps six sizes of every line of text. The first two sheets reserve space for 2,048 labels at every preset, from bus destinations to the number plates on parked cars. Filling those sheets triggers another allocation.'],
+  ['Geometry','#e2a12c','Vertices, indices and instance data describe the visible world, including repeated details like railings. Finer settings keep more scenery in view. This count includes the static and moving buffers still in use.'],
+  ['Scene colour','#b94d2d','The scene needs one colour image for the final effects. Smoothing the edges on Balanced and Fine also requires a multisampled image. On this Mac those images used two and four samples per pixel respectively.'],
+  ['Scene depth','#495281','Depth tells us what hides what. For each colour sample in the main scene I counted a 24-bit depth sample, three bytes before any padding. Reflections and sun shadows have separate depth costs.'],
+  ['Reflections','#48a6a5','A smaller second view of the street supplies the reflections in water and on wet surfaces. These colour and depth targets are reserved even when a dry street leaves them idle. Economy keeps two one-pixel placeholders.'],
+  ['Shadows','#77557b','This includes the depth map seen from the sun and the single-channel texture for soft contact shadows around feet, tyres and walls. Economy still allocates the latter.'],
+  ['Light and effects','#8fa341','A small volume holds the evening light near selected landmarks. I grouped it with surface noise and the half-resolution image for effects.']
+];
+const chart=document.getElementById('chart'),keys=document.getElementById('keys'),detail=document.getElementById('detail');
+const fmt=n=>n.toFixed(2),pct=(n,t)=>(100*n/t).toFixed(1)+'%';
+let share=false,selection=-1;
+function render(){
+ const index=edition.selectedIndex,snapshots=series[index];
+ document.getElementById('version').textContent=captions[index];
+ const max=Math.max(...series.flat().map(s=>s.total));
+ chart.innerHTML=snapshots.map((s,i)=>{
+  const title=labels[i]+' at '+s.res.join(' by ')+', '+fmt(s.total)+' MiB';
+  const pieces=s.values.map((n,j)=>'<b class="'+(selection>=0&&selection!==j?'dim':'')+'" style="--swatch:'+group[j][1]+';width:'+100*n/(share?s.total:max)+'%"></b>').join('');
+  return '<div class="row"><div><strong>'+labels[i]+'</strong><small>'+s.res.join(' × ')+'</small></div><strong>'+fmt(s.total)+' MiB</strong></div><div role="img" aria-label="'+title+'" class="band">'+pieces+'</div>'
+ }).join('');
+ Array.from(keys.children).forEach((el,i)=>el.setAttribute('aria-pressed',selection===i-1));
+ let [name,colour,text]=selection<0?['All resources','#103837','Choose a category to compare it across the three settings. Use the scale above to compare absolute sizes or the proportion of each total.']:group[selection];
+ if(index===2&&selection===0)text='The first sheet holds 1,024 labels in six sizes. The game adds one more sheet as it fills and another pair at label 2,049. Full capacity stays at 4,096.';
+ detail.style.borderLeftColor=colour;
+ detail.innerHTML='<h2>'+name+'</h2><p>'+text+'</p><div class="metric">'+snapshots.map((s,i)=>{
+  const n=selection<0?s.total:s.values[selection];
+  return '<div><small>'+labels[i]+'</small><b>'+(n>0&&n<.005?'&lt;0.01':fmt(n))+'</b><small>MiB · '+pct(n,s.total)+'</small></div>'
+ }).join('')+'</div>'
+}
+[['All','#103837'],...group].forEach(([name,colour],i)=>{
+ const b=document.createElement('button');b.innerHTML='<i style="--swatch:'+colour+'"></i>'+name;
+ b.onclick=()=>{selection=i-1;render()};keys.appendChild(b)
+});
+edition.onchange=render;
+if(location.hash==='#after'){edition.selectedIndex=2;selection=0}
+const buttons=document.querySelectorAll('#scale button');
+buttons.forEach((b,i)=>b.onclick=()=>{share=!!i;buttons.forEach((e,j)=>e.setAttribute('aria-pressed',i===j));render()});
+render();
+</script>
+</html>

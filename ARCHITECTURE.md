@@ -49,9 +49,11 @@ Scripts run in order and share a few globals. Keep new helpers private in a func
 | Balanced | 1.8 MP | 78 / 165 m | 332 m | 1536² | ⅓ |
 | Fine | 3.5 MP | 101 / 200 m | 465 m | 2560² | ½ |
 
-Cutoffs use distance to the cell centre. Range rejection also considers cell radius. The higher presets request supported multisampling up to 4×. Daylight, weather, proximity to water and interior state gate extra passes. Check [shaders.js](game/shaders.js) for material and lighting changes. Reuse sign text and colours. The label cache admits 2,048 distinct combinations before new signs lose their lettering.
+Cutoffs use distance to the cell centre. Range rejection also considers cell radius. The higher presets request supported multisampling up to 4×. Daylight, weather, proximity to water and interior state gate extra passes. Check [shaders.js](game/shaders.js) for material and lighting changes. Reuse sign text and colours. The label cache admits 4,096 distinct combinations before new signs lose their lettering.
 
 [horizon.js](game/horizon.js) builds a second layer in 820 m cells. Three attributes hold the position, shape and paint of each tree or building. The direct and reflected views share a 0.1 m to 2 km depth range. The pass uses the game atlas beyond the street range, then blends the silhouettes into atmospheric haze. Run `node tools/check-horizon.js --browser` for the placement checks and paired captures with the skyline suppressed and enabled on each preset.
+
+The grass material uses texture unit 12. The renderer generates the seamless 512 × 512 RGBA tile at startup. Its channels store brightness, dry straw and two normal components. The vertex shader keeps fine detail relative to a 16 m grid for precision. Run `node tools/check-turf.js` to compare the same strip of turf across lateral camera moves in all three presets.
 
 `game.stats.bytes` includes retained instance buffers and the static skyline buffers. It excludes textures, render targets, the other base meshes and JavaScript memory. `parts` can count an instance in more than one pass. See [PERFORMANCE.md](PERFORMANCE.md) for measurements and repeatable camera runs.
 
@@ -92,8 +94,12 @@ Run browser captures serially because [tools/shoot](tools/shoot) shares a dispos
 
 The base room engine has optional entry, floor, boundary, door, illumination and exterior view functions. In Union South one model has two separate lists of obstacles, interactions and audio zones. The active list changes halfway up either flight. Matching height at the stair end prevents walking through a ceiling. The room test floods both reachable islands by following the actual walking code. Its exterior test also checks for a visual obstruction even where collision is disabled. See [the implementation](game/union.js) and [the checks](tools/check-union.js).
 
-Signs use a packed sequence of masks with independently stored foreground colours. A second bank is allocated only after reaching 2,048 distinct labels. Each bank holds two layers. Test the whole exterior and all interiors before extending the cast of places with `node tools/check-lettering.js`.
+Signs use a packed sequence of masks with independently stored foreground colours. One 1,024-label layer starts on texture unit 0. A second on unit 6 is allocated at label 1,025. A final pair on unit 10 appears at label 2,049. Test the whole exterior and all interiors before extending the cast of places with `node tools/check-lettering.js`.
 
 ### Freezing a candidate
 
 In a Git checkout, `tools/checkpoint 1.1` exports the committed runtime to a fresh directory under .work. It builds and tests there without replacing the app in the project root. To update the public-facing local copy, use `tools/build-app 1.1` on matching source. The two builds and the HTML all read the single launcher as their script manifest. Keep the version argument current.
+
+### Joining a footpath
+
+`onfoot.js` selects walkable approaches to the same graph used by the road and bus tools. `world.footRoute(a,b)` returns the intermediate waypoints, omitting the endpoints. It accepts a clear direct walk up to 68 m. A blocked first or last leg triggers a bounded search for another visible junction and a short sidestep if necessary. Off-graph estimates still have limits around deep courtyards, unmapped stairs and moving vehicles. The map and walking HUD must agree on endpoint handling. See `tools/check-onfoot.js`.

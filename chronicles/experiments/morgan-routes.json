@@ -1,0 +1,263 @@
+{
+  "title": "From Albany Road to Broadgate in the red Pixo",
+  "date": "2026-12-31",
+  "author": "Morgan",
+  "conditions": "Offline, headless Chrome. Private snapshots. Baseline after 80c9ce5, followed by a snapshot after 766d135 with Wynn R’s staged car navigation. Geometry and user interface represent the simulated route only.",
+  "method": "Start on Albany Road, about 2,720 m along the route from Mathematics. Read road geometry to steer with W, S, A and D at 30 updates a second. Target about 9 m/s on the straights. Read the directions text every fifth update. This tests navigation separately from the skill of interpreting a prompt or steering by hand.",
+  "selection": "Selected matched samples around each of the three turns, including the first sampled “now” prompt. Distances, angles and speeds rounded at capture. Text extracted from the direction display with its HTML tags replaced by spaces. Sample numbers refer to simulation ticks, not rendered frames.",
+  "pairedSamplesBeforeSelection": 798,
+  "fields": [
+    "route_metres_from_Mathematics",
+    "ticks_from_start_of_drive",
+    "heading_degrees",
+    "speed_metres_per_second",
+    "street",
+    "before",
+    "staged"
+  ],
+  "samples": [
+    [
+      2721,
+      0,
+      73,
+      0,
+      "Albany Road",
+      "↰  178 m · A4053 • Ring Road   Broadgate · 993 m",
+      "↰  178 m · A4053 • Ring Road   Broadgate · 1.0 km"
+    ],
+    [
+      2736,
+      100,
+      62,
+      9.1,
+      "Albany Road",
+      "↱  432 m · Corporation Street   Broadgate · 977 m",
+      "↰  162 m · A4053 • Ring Road   Broadgate · 984 m"
+    ],
+    [
+      2878,
+      570,
+      57,
+      9.1,
+      "Albany Road",
+      "↱  291 m · Corporation Street   Broadgate · 836 m",
+      "↰  20 m · A4053 • Ring Road   Broadgate · 843 m"
+    ],
+    [
+      2890,
+      610,
+      57,
+      7.6,
+      "Albany Road",
+      "↱  279 m · Corporation Street   Broadgate · 824 m",
+      "↰  9 m · A4053 • Ring Road   Broadgate · 831 m"
+    ],
+    [
+      2891,
+      615,
+      57,
+      6.9,
+      "Albany Road",
+      "↱  278 m · Corporation Street   Broadgate · 823 m",
+      "↰  now · A4053 • Ring Road   Broadgate · 830 m"
+    ],
+    [
+      2900,
+      655,
+      26,
+      3.1,
+      "A4053 • Ring Road",
+      "↱  269 m · Corporation Street   Broadgate · 814 m",
+      "↰  now · A4053 • Ring Road   Broadgate · 825 m"
+    ],
+    [
+      2901,
+      660,
+      21,
+      3.6,
+      "A4053 • Ring Road",
+      "↱  268 m · Corporation Street   Broadgate · 813 m",
+      "↰  now · A4053 • Ring Road   Broadgate · 826 m"
+    ],
+    [
+      2901,
+      665,
+      16,
+      4,
+      "A4053 • Ring Road",
+      "↱  268 m · Corporation Street   Broadgate · 813 m",
+      "↱  274 m · Corporation Street   Broadgate · 826 m"
+    ],
+    [
+      2913,
+      720,
+      -15,
+      9,
+      "A4053 • Ring Road",
+      "↱  256 m · Corporation Street   Broadgate · 801 m",
+      "↱  256 m · Corporation Street   Broadgate · 808 m"
+    ],
+    [
+      3012,
+      1050,
+      -12,
+      9,
+      "A4053 • Ring Road",
+      "↱  156 m · Corporation Street   Broadgate · 701 m",
+      "↱  156 m · Corporation Street   Broadgate · 708 m"
+    ],
+    [
+      3045,
+      1160,
+      4,
+      9,
+      "A4053 • Ring Road",
+      "↱  544 m · Bishop Street   Broadgate · 669 m",
+      "↱  124 m · Corporation Street   Broadgate · 676 m"
+    ],
+    [
+      3155,
+      1525,
+      11,
+      9.1,
+      "A4053 • Ring Road",
+      "↱  434 m · Bishop Street   Broadgate · 559 m",
+      "↱  14 m · Corporation Street   Broadgate · 566 m"
+    ],
+    [
+      3160,
+      1545,
+      11,
+      7.3,
+      "A4053 • Ring Road",
+      "↱  429 m · Bishop Street   Broadgate · 554 m",
+      "↱  9 m · Corporation Street   Broadgate · 561 m"
+    ],
+    [
+      3162,
+      1550,
+      11,
+      7,
+      "A4053 • Ring Road",
+      "↱  428 m · Bishop Street   Broadgate · 553 m",
+      "↱  now · Corporation Street   Broadgate · 560 m"
+    ],
+    [
+      3170,
+      1610,
+      52,
+      3.4,
+      "Corporation Street",
+      "↱  421 m · Bishop Street   Broadgate · 546 m",
+      "↱  now · Corporation Street   Broadgate · 553 m"
+    ],
+    [
+      3170,
+      1615,
+      56,
+      3.9,
+      "Corporation Street",
+      "↱  419 m · Bishop Street   Broadgate · 544 m",
+      "↱  419 m · Bishop Street   Broadgate · 551 m"
+    ],
+    [
+      3180,
+      1665,
+      90,
+      8.4,
+      "Corporation Street",
+      "↱  409 m · Bishop Street   Broadgate · 534 m",
+      "↱  409 m · Bishop Street   Broadgate · 541 m"
+    ],
+    [
+      3490,
+      3335,
+      90,
+      9.1,
+      "Corporation Street",
+      "↱  99 m · Bishop Street   Broadgate · 224 m",
+      "↱  99 m · Bishop Street   Broadgate · 231 m"
+    ],
+    [
+      3503,
+      3380,
+      90,
+      9.1,
+      "Corporation Street",
+      "Broadgate · 210 m",
+      "↱  85 m · Bishop Street   Broadgate · 217 m"
+    ],
+    [
+      3579,
+      3665,
+      90,
+      4.6,
+      "Corporation Street",
+      "Broadgate · 135 m",
+      "↱  10 m · Bishop Street   Broadgate · 142 m"
+    ],
+    [
+      3581,
+      3675,
+      90,
+      5.2,
+      "Corporation Street",
+      "Broadgate · 134 m",
+      "↱  9 m · Bishop Street   Broadgate · 140 m"
+    ],
+    [
+      3581,
+      3680,
+      90,
+      5.7,
+      "Corporation Street",
+      "Broadgate · 133 m",
+      "↱  now · Bishop Street   Broadgate · 140 m"
+    ],
+    [
+      3590,
+      3735,
+      133,
+      3.1,
+      "Bishop Street",
+      "Broadgate · 126 m",
+      "↱  now · Bishop Street   Broadgate · 133 m"
+    ],
+    [
+      3590,
+      3740,
+      138,
+      3.6,
+      "Bishop Street",
+      "Broadgate · 124 m",
+      "Find parking in 52 m · 79 m on foot   Broadgate · 131 m"
+    ],
+    [
+      3601,
+      3795,
+      -179,
+      7.9,
+      "Bishop Street",
+      "Broadgate · 113 m",
+      "Find parking in 41 m · 79 m on foot   Broadgate · 120 m"
+    ],
+    [
+      3623,
+      3880,
+      -180,
+      7.1,
+      "Bishop Street",
+      "Broadgate · 91 m",
+      "Find parking in 19 m · 79 m on foot   Broadgate · 98 m"
+    ],
+    [
+      3636,
+      3985,
+      180,
+      3.3,
+      "Bishop Street",
+      "Broadgate · 78 m",
+      "Find parking · 79 m on foot   Broadgate"
+    ]
+  ]
+}

@@ -123,6 +123,10 @@ const series=[
   ['Country lane','dot-lane-before','dot-lane-after','Find the new way into the field on the right.']
  ]],
  ['Warwick campus',[
+  ['Dusk over Maths','willb-bare-pond','willb-final-pond','Compare the fountain with the light in the Computing lobby.'],
+  ['On location','quinn-scenes-before','quinn-scenes-after','Nine conversations viewed side by side. Which landmarks survive the framing?'],
+  ['Leaving the bank','edie-bank','edie-leap','Release the key mid-jump and watch the other bank.'],
+  ['Arden','priyaw-before','priyaw-after','Find the change to the hot water button.'],
   ['Academic Square','pond-before','pond-after','Which way would you walk to the Maths entrance?'],
   ['The plan','giles-before','giles-after','Giles pinned both drawings through Computing. See which other buildings move.'],
   ['Sherbourne','sherbourne-before','sherbourne-after','Watch the ground at the base of the block.'],
@@ -270,6 +274,7 @@ const routes=[
   ['Inside the story',['kit6','ada1','retro-actors','cora3','wyn2','asa1']],
   ['What went wrong',['kit2','moss1','kit8','iris2','ray2','rex2','kit14','simi3','morgan7','morgan10']],
   ['Making the light',['iris1','luc1','luc3','luc4','luc5','sol1','sol2','sol3','ray4']],
+  ['From the pond to row four',['kit22','edie3','beck1','beck2','willb3','retro-bank']],
   ['Most recent chapters',notes.slice(-10).map(n=>n.key)],
   ['Retrospectives',notes.filter(n=>n.retro).map(n=>n.key)],
   ['Illustrated chapters',notes.filter(n=>n.body.includes('![')).map(n=>n.key)]

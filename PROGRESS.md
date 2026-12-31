@@ -1,10 +1,10 @@
 # Integration checkpoint · 31 December 2026
 
-**Playable baseline** — v1.1, 6d48bb2, completed both suites. The double-click application was promoted from that export. The HTML launcher follows newer source, including the tower visit, All Saints and journey file transfer. Each edition keeps a separate save. [Run and play](README.md) · [Diary](chronicles/index.html) · [Checks](TESTING.md) · [Transfer](SHARE.md).
+**Playable baseline** — v1.2, 1d9c11a, completed both suites. The double-click application was promoted from that export. The HTML launcher follows newer source. The app and the three 1.2 archives are from the same verified commit. Each edition keeps a separate save. [Run and play](README.md) · [Diary](chronicles/index.html) · [Checks](TESTING.md) · [Transfer](SHARE.md).
 
-The 1.1 game includes 72 entrances, nine story scenes, free roam, photographs, field recordings, jobs, the U1 and 11, trains, minicabs, both floors of the Union and the Cannon Park arcade. The regional map shortens distances deliberately. The [campus survey](CAMPUS-PLAN.html) uses a single projection, anchored in the academic square. References, interpreted spaces and remaining mismatches are in [Geography](GEOGRAPHY.md).
+The 1.2 game includes 72 entrances, nine story scenes, free roam, photographs, field recordings, jobs, the U1 and 11, trains, minicabs, both floors of the Union and the Cannon Park arcade, the Coventry tower walk, the radio postscript and portable saves. The regional map shortens distances deliberately. The [campus survey](CAMPUS-PLAN.html) uses a single projection, anchored in the academic square. References, interpreted spaces and remaining mismatches are in [Geography](GEOGRAPHY.md).
 
-Next up are the horizon from higher viewpoints, western planting, night lighting, mobility and a further pass through the player’s story.
+Ahead of the app are two more Westwood interiors, a new horizon, the longer step on leaving the pond, navigation work and lighting in Academic Square. Run another frozen checkpoint before promoting.
 
 ## How to pick this up
 
