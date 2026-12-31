@@ -65,7 +65,7 @@ road('Bury Road',[[-110,530],[-186,526],[-263,521]],6.5);
 road('Cashmore Avenue',[[-118,610],[-195,604],[-271,598]],6.6);
 road('Baker Avenue',[[-128,710],[-204,699],[-281,692]],6.5);
 road('Kingsway',[[-263,521],[-271,598],[-281,692],[-294,796],[-138,810]],7.6);
-pin('Charlotte Street',-62.25,500.5);pin('Tachbrook Road',-115.4,529.5);
+pin('Charlotte Street',-62.25,500.5);pin('Tachbrook Road',-115,524);
 pin('Ranelagh Terrace',-23,401);pin('Brunswick Street',49,507);
 pin('Shrubland Street',149,632);pin('Clemens Street',3.6,304);
 pin('High Street',56,222);pin('Tachbrook Street',39,805);

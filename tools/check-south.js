@@ -21,6 +21,13 @@ function clear(a,b,r,label){
     samples++
   }
 }
+// The previous pin landed in the carriageway of Bury Road. Check the
+// pavement and the short walk to it from the Charlotte Street junction.
+const tach=poi('Tachbrook Road'),kerb=world.nearestRoad(tach.x,tach.z,false);
+assert.equal(kerb.road.road.name,'Tachbrook Road');
+assert(kerb.gap>.5&&world.surface(tach.x,tach.z)>0,'Tachbrook pin off pavement');
+assert(!world.blocked(tach.x,tach.z,.5),'Obstructed Tachbrook pin');
+clear(left,tach,.3,'Charlotte to Tachbrook pin');
 function via(start,end,drive,required){
   const path=world.route(poi(start),poi(end),drive),names=[];
   for(let i=1;i<path.length;i++){
