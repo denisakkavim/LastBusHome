@@ -161,6 +161,11 @@ function print(a){
   ctx.translate(w/2,h/2);ctx.rotate(a);ctx.scale(scale(a),scale(a))
   ctx.drawImage(screen,-w/2,-h/2,w,h)
   develop(ctx,w,h)
+  return jpeg(sheet)
+}
+function jpeg(sheet){
+  const ctx=sheet.getContext('2d')
+  ctx.resetTransform()
   for(let j=0;j<4;j++){
     const img=sheet.toDataURL('image/jpeg',[.85,.73,.66,.61][j])
     if(!img.startsWith('data:image/jpeg;base64,'))throw Error()
@@ -347,7 +352,16 @@ function booth(place){
   S.audio?.pulse(750,1,.066,.18,'noise',.062)
   S.say((volatile?'This session only':'Print '+number(roll.length))+'   ·   X to see the photo',4)
 }
-S.darkroom={album,key,view,paint,booth}
+function space(){if(!roll)read();return roll.length<count}
+function strip(sheet){
+  if(!space())return S.say('Full roll  ·  X to review your prints',4)
+  let img
+  try{img=jpeg(sheet)}catch{return S.say('No picture  ·  Try again',3)}
+  roll.push({img,place:'Maths Pond',district:'University of Warwick',time:S.ui.time(),setting:'Immy’s phone · Burst'})
+  write()
+  S.say((volatile?'This session only':'“That last one’s going on the fridge.”')+'   ·   X to see the photo strip',5)
+}
+S.darkroom={album,key,view,paint,booth,space,strip}
 if(S.test&&S.query.has('photo'))S.darkroom.check=()=>{
   const pass=[]
   function assert(ok,what){if(!ok)throw Error('Camera · '+what);pass.push(what)}

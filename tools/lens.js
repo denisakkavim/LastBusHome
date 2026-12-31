@@ -1404,3 +1404,46 @@ if(game.query.has('clockface')){
     S.render();capture();document.body.dataset.result=pixoLog.dial(c)
   }
 }
+// Ask for the strip from the actual fast-travel arrival. Press the shutter
+// only through Jo's F interaction, advancing normal update and render frames.
+if(game.query.has('strip')){
+ const capture=runTests
+ window.runTests=()=>{
+  const S=game,mode=S.query.get('strip'),checks=[]
+  const ok=(ok,x)=>{if(!ok)throw Error('Burst · '+x);checks.push(x)}
+  const emit=(code,down)=>document.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,bubbles:true,cancelable:true}))
+  const tap=k=>{emit(k,1);emit(k,0)}
+  const tick=n=>{while(n-->0)S.update(1/60)}
+  function final(){
+    S.render();ok(!S.renderer.gl.getError(),'WebGL')
+    capture();document.body.dataset.result=checks.join(' / ')
+  }
+  const key='millweir:lastbus:prints:1:checks'
+  localStorage.removeItem(key)
+  S.fastTravel(atlas.pois.find(p=>p.name==='Maths Pond'));tick(3)
+  if(S.first)tap('KeyV')
+  emit('KeyW',1);tick(84);emit('KeyW',0);S.render()
+  ok(S.$('prompt').textContent.includes('Immy'),'ask')
+  tap('KeyF')
+  ok(S.panel==='souvenir','Immy')
+  if(mode==='talk')return final()
+  S.$('sheet').querySelector('button').click();S.render()
+  ok(S.$('prompt').textContent.includes('Cancel photo'),'arm')
+  tap('KeyF');S.render();ok(S.$('prompt').textContent.includes('Ask Immy'),'cancel')
+  tap('KeyF');S.$('sheet').querySelector('button').click()
+  if(mode==='first')tap('KeyV')
+  const start=S.first
+  emit('KeyW',1);tap('Space')
+  for(let i=0;i<35&&!S.wading;i++){tick(2);S.render()}
+  emit('KeyW',0);ok(S.wading,'splash')
+  for(let i=0;i<7;i++){tick(2);S.render()}
+  ok(S.first===start,'view retained')
+  const film=JSON.parse(localStorage.getItem(key)||'[]')
+  ok(film.length===1&&film[0].place==='Maths Pond','one on roll')
+  ok(film[0].img.length>5000&&film[0].img.length<=165000,'valid length')
+  if(mode==='wet')return final()
+  tap('KeyE');tick(175);ok(!S.wading,'dry bank')
+  tap('KeyX');ok(S.panel==='album','open')
+  tap('Enter');final()
+ }
+}

@@ -105,7 +105,7 @@ function arrive(){
   S.yaw=p.yaw;S.first=!!S.walkView;S.pitch=S.first?-.045:-.13;lastRoute=-1;say(c.stopName)
 }
 function warp(o,yaw=PI){
-  S.aisle?.stand();window.pond?.reset(S);
+  S.contact?.cancel();S.aisle?.stand();window.pond?.reset(S);
   S.hire?.reset();S.p.onBridge=false;
   rooms.reset(S);
   if(S.passenger){Object.assign(S.passenger,{boarded:false,waiting:false,target:null,interior:false});S.passenger=null}
@@ -169,6 +169,7 @@ function key(e){
   if(k==='KeyB')S.activities.open();
   if(k==='KeyE')use();
   if(k==='KeyF'&&S.car)window.pixoLog?.open();
+  if(k==='KeyF'&&S.contact?.offer())return;
   if(k==='KeyF'&&focus()===p)S.room?rooms.inspect(S):S.story?.interact();
   if(k==='Space'&&focus()===p&&!S.wading&&!S.canRecord&&!S.story.here()&&!p.air&&!p.jump){
     p.jump=3.95;S.audio?.pulse(164,71,.082,.06)
@@ -297,7 +298,7 @@ function update(dt){
     if(stop&&dist(stop,p)<9)S.nearStop=stop
   }
   if(S.goal&&S.time-lastRoute>.6||lastRoute===-1)reroute();
-  if(S.episode)S.after.update(dt);else {S.story?.update(dt);S.orders?.update(dt);S.nightlight?.update(dt)}S.audio?.update(dt);S.autosave?.();
+  if(S.episode)S.after.update(dt);else {S.story?.update(dt);S.orders?.update(dt);S.nightlight?.update(dt)}S.contact?.update();S.audio?.update(dt);S.autosave?.();
 }
 // Trace the indoor camera along the actual horizontal part of the boom.
 // The halls have very low ceilings. Keep the eye below them when looking
@@ -416,7 +417,12 @@ function camera(){
   return S.portrait?Object.assign(v,S.portrait):v
 }
 function render(){
-  const v=S.view=camera(),a=focus();
+  const v=camera();
+  S.contact?.capture(v,scene);
+  scene(v);
+}
+function scene(v,exposure=false){
+  const a=focus();S.view=v;
   const inside=S.room&&!S.room.seamless;
   const groups=inside?rooms.groups(S.room):world.visible(v);
   G.begin();
@@ -432,11 +438,14 @@ function render(){
   }
   for(let c of bus.cars)c.interior=S.passenger===c&&S.first;
   bus.draw(S.ctx);cast.draw(S.ctx);S.hire?.draw(S.ctx);life.draw(S);window.leam?.draw(S);window.pond?.draw(S);window.primrose?.draw(S);atlas.cannon?.draw?.(S);window.piazza?.draw(S);S.after?.draw();
+  if(!exposure)S.contact?.actor();
   S.story?.draw();county.trains(S);window.details?.tick(S.hour)
   }
-  if(!S.menu&&a===p&&!S.portrait&&!S.aisle?.active&&!S.first&&dist(p,v)>(S.room ? .275 : .52))cast.person(p,0);
+  if(!S.menu&&a===p&&!S.portrait&&!S.aisle?.active&&(!S.first||exposure)&&dist(p,v)>(S.room ? .275 : .52))cast.person(p,0);
   rooms.actors(S);if(!S.episode){S.orders?.draw();S.nightlight?.draw()}window.kenilworth?.hands(S);
-  S.stats=renderer.frame(v,groups,G.end());
+  const stats=renderer.frame(v,groups,G.end());
+  if(exposure)return;
+  S.stats=stats;
   if(!S.menu){S.ui.paint();S.markers.paint(v);if(S.episode)S.after.paint();else {S.orders?.paint();S.nightlight?.paint();S.cab?.paint()}S.darkroom?.paint()}S.frames++
 }
 // Only the 3D raster changes. Keep the selected scene detail, the HUD and

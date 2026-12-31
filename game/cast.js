@@ -473,7 +473,7 @@ function person(p,lod=0){
   const breath=idle*sin(2.21*now),weight=sin(1.3*now)*idle;
   const talk=p.social&&p.rest>0;
   const gesture=talk&&!stance?.5+.5*sin(3.72*now)*cos(1.11*now):0;
-  const phone=stance===1&&!p.umbrella&&idle>.65&&!lod;
+  const phone=p.prop==='burst'||stance===1&&!p.umbrella&&idle>.65&&!lod;
   // Follow a glance with the chin, then let the shoulders catch up.
   // Keep the head steady through the hardest part of a running stride.
   const speaking=named&&talk&&!lod;
@@ -710,7 +710,11 @@ function person(p,lod=0){
       C(x,.345*h,-.306*h,.089,.068,.089,0x9c6546);
       C(x,.421*h,-.306*h,.095,.02,.095,ink)
     }
-    if(k>0&&phone){
+    if(k>0&&prop==='burst'){
+      B(x,.381*h,-.278*h,.147,.078,.014,ink,chrome,0,-.06)
+      B(x,.381*h,-.269*h,.126,.068,.004,0x86afb5,'lamp',0,-.06)
+      E(x+.055,.402*h,-.287*h,.014,.014,.009,0x567588,'glass')
+    }else if(k>0&&phone){
       B(x,.373*h,-.285*h,.079,.142,.013,ink,chrome,.263,-.56);
       B(x-.003,.376*h,-.277*h,.066,.116,.014,0x90a7ab,'lamp',.263,-.56);
     }

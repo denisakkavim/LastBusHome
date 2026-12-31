@@ -30,3 +30,7 @@ Run `tools/shoot camera photo` from the project directory with the installed Chr
 Outside subjects use distance and a projection of the model centre into the tilted frame. A passing vehicle or other obstruction can fool that test. The remaining subjects use the current room identity. Film treatments are previewed through CSS and developed in sRGB on the shutter frame, so colour and crop can differ slightly between preview and JPEG. No permanently preserved WebGL back buffer is required.
 
 To reproduce the full six-stop check, run `tools/shoot camera-roll 'photo&reel'`. Use `tools/shoot camera-letter 'photo&reel&letter'` to stop at the open letter. These runs use fast travel and advance the clock between shots. They exercise the real shutter, room identity, saved roll and assembled reward. They are not tests of the drive or elapsed journey time.
+
+### Three pictures at Maths Pond
+
+At the bank, face the water. When the jump prompt appears, press **F** and ask Immy to take one for the fridge. Walk into the jump with **W + Space**. She takes a burst using her own camera angle on the bank. You still choose your own view with **V**. The result occupies one print on the roll, visible with **X**. The timings under the exposures follow actual game time. Press **F** again at the lip or move away to cancel. A jump without a request never adds to the album.
