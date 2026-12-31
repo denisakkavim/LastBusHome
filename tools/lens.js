@@ -1285,3 +1285,50 @@ if(game.test&&game.query.has('seven')&&(game.query.has('seedJourney')||game.quer
    document.body.dataset.postscript=encodeURIComponent(JSON.stringify(report))
  }catch(e){window.onerror(e.message,'Seven seconds',0,0,e)}
 }
+
+// A repeatable sequence at the mapped pond in the Mac app and the browser.
+// Use regular keys from the travel arrival. No assignment to the avatar,
+// jump, the wading state or the camera. The browser restart is in check-splash.
+if(game.query.has('dip')){
+  const capture=runTests
+  window.runTests=()=>{
+    const S=game,p=S.p,mode=S.query.get('dip'),passed=[]
+    const send=(code,down)=>document.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,bubbles:true}))
+    const tap=code=>{send(code,true);send(code,false)}
+    const tick=(n,until)=>{for(let i=0;i<n&&!until?.();i++)S.update(1/60)}
+    function test(ok,label){
+      if(!ok)throw Error('Maths Pond / '+label+' '+JSON.stringify([p.x,p.y,p.z]))
+      passed.push(label)
+    }
+    function frame(label){
+      S.render()
+      test(!S.renderer.gl.getError()&&!S.renderer.gl.isContextLost(),label)
+      if(mode!==label)return false
+      capture()
+      document.body.dataset.result=passed.join(' / ')
+      return true
+    }
+    const count=S.jobs.dips||0
+    S.fastTravel(atlas.pois.find(p=>p.name==='Maths Pond'));tick(3)
+    if(S.first)tap('KeyV')
+    send('KeyW',true);tick(84)
+    test(!S.wading&&pond.prompt(S).includes('Space'),'At the bank')
+    if(frame('edge'))return
+    tap('Space');tick(20)
+    test(p.air>.26&&!S.wading,'Jump')
+    if(frame('air'))return
+    tick(40,()=>S.wading);send('KeyW',false);tick(10)
+    test(S.wading&&pond.contains(p.x,p.z)&&p.y<-.2&&(S.jobs.dips||0)===count+1,'Land')
+    if(frame('splash'))return
+    send('KeyW',true);tick(45);send('KeyW',false)
+    test(!!S.wading&&S.view.y>0&&pond.bank(S)&&!pond.contains(pond.bank(S).x,pond.bank(S).z),'Dry recovery')
+    if(frame('wade'))return
+    tap('KeyV');tick(3);test(S.first,'First person')
+    if(frame('eyes'))return
+    tap('KeyV');tap('KeyE');tick(250,()=>!S.wading);tick(26)
+    test(!S.wading&&!pond.contains(p.x,p.z)&&!S.blocked(p.x,p.z,.25,true)&&!S.first,'Climb out')
+    if(frame('out'))return
+    capture()
+    document.body.dataset.result=passed.join(' / ')
+  }
+}
