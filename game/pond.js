@@ -530,5 +530,5 @@ function draw(S){
   }
   P()
 }
-window.pond={draw,outlets,contains,allows,step,land,reset,climb,bank:dryBank,prompt}
+window.pond={draw,outlets,flock:flock.map(({u,v})=>map(u,v)),contains,allows,step,land,reset,climb,bank:dryBank,prompt}
 })();

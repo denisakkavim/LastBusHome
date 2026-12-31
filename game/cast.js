@@ -1013,6 +1013,7 @@ function person(p,lod=0){
     pop();
     if(hail){pop();pop();pop();pop()}
     if(parcel)game.delivery.bag(order,x,wristY*h,wristZ*h,swing,k);
+    if(k>0&&p.grip)p.grip(wristX,wristY*h,wristZ*h);
     if(brace){pop();pop()}
     if(k>0&&pole){
       push(x,.34*h,-.242*h,0,-.27);

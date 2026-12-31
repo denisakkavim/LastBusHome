@@ -27,9 +27,11 @@ function sprig(x,y,z,w,h,yaw,lean,col){
 // A single tapered open socket. Its rings are shared by the leader, roots,
 // arms and twigs. There is no flat cap where one socket meets the next.
 {
-  const v=[],n=7
+  // Keep the middle and upper limbs curved. A six-sided socket
+  // with radial normals saves two faces on each segment.
+  const v=[],n=6
   const rim=(i,top)=>{
-    const a=2*PI*i/n+(top?.086:0),r=(top?.374:.526)*(1+.061*cos(a*3))
+    const a=2*PI*i/n+(top?.086:0),r=(top?.381:.526)*(1+.061*cos(a*3))
     return [r*cos(a),top?.5:-.5,r*sin(a),cos(a),.045,sin(a)]
   }
   for(let i=0;i<n;i++){
@@ -42,6 +44,12 @@ function limb(x,y,z,u,v,w,width,col){
   const dx=u-x,dy=v-y,dz=w-z
   G.knuckle((x+u)/2,(y+v)/2,(z+w)/2,width,hypot(dx,dy,dz)+width*.27,width,col,'bark',
     atan2(dz,dx),0,-atan2(hypot(dx,dz),dy))
+}
+// Put a kink in a long reach, with the wood narrowing after the bend.
+function crook(x,y,z,u,v,w,width,col,angle,bend){
+  const mx=x+.47*(u-x)+bend*cos(angle),my=y+.47*(v-y)+.39*abs(bend),mz=z+.47*(w-z)+bend*sin(angle)
+  limb(x,y,z,mx,my,mz,width,col)
+  limb(mx,my,mz,u,v,w,width*.761,col)
 }
 function grassTuft(x,y,z,r,width,height){
   for(let i=0;i<6;i++){
@@ -224,14 +232,15 @@ function tree(x,z,h,seed,lod){
   }
   if(lod){
     limb(0,base,0,lean,fork,0,trunk,bark)
-    limb(lean,fork,0,x3,top,z3,trunk*.53,bark)
+    limb(lean,fork,0,x1,y1,z1,trunk*.67,bark)
+    limb(x1,y1,z1,x3,top,z3,trunk*.39,bark)
   }
   else{
     limb(0,base,0,kx,ky,kz,trunk*1.18,bark)
     limb(kx,ky,kz,lean,fork,0,trunk*.87,bark)
-    limb(lean,fork,0,x1,y1,z1,trunk*.72,bark)
-    limb(x1,y1,z1,x2,y2,z2,trunk*.51,bark)
-    limb(x2,y2,z2,x3,top,z3,trunk*.26,wood)
+    crook(lean,fork,0,x1,y1,z1,trunk*.67,bark,turn+2.34,trunk*.34)
+    crook(x1,y1,z1,x2,y2,z2,trunk*.443,bark,turn-.93,trunk*.64)
+    crook(x2,y2,z2,x3,top,z3,trunk*.245,wood,turn*1.73,trunk*.70)
   }
   const count=9
   for(let i=0;i<count;i++){
@@ -246,16 +255,21 @@ function tree(x,z,h,seed,lod){
     if(!lod){
       // Each fork rises to a high elbow, separates, and turns into the
       // plume. The lime and willow keep their longest shoots below it.
-      const yr=height-y0,joint=trunk*(.434-.224*q)
-      const mx=x0+cos(a1)*d*.53,mz=z0+sin(a1)*d*.53
+      const yr=height-y0,joint=trunk*(.398-.192*q)
+      const reach=d*(.49+.112*cos(turn+i*3.47))
+      const mx=x0+cos(a1)*reach,mz=z0+sin(a1)*reach
       const my=y0+yr*(drape?.77:.38+.22*detail())
-      const nx=xo-.21*d*cos(angle-.76),nz=zo-.21*d*sin(angle-.76),ny=my+(height-my)*.52
-      limb(x0,y0,z0,mx,my,mz,joint,bark)
+      const hand=i%2?1:-1
+      const nx=xo-.21*d*cos(angle+hand*.76),nz=zo-.21*d*sin(angle+hand*.76),ny=my+(height-my)*.52
+      if(i<3)crook(x0,y0,z0,mx,my,mz,joint,bark,angle+1.57,hand*d*(.053+.023*sin(turn*2.19+i)))
+      else limb(x0,y0,z0,mx,my,mz,joint,bark)
       limb(mx,my,mz,nx,ny,nz,.636*joint,wood)
       limb(nx,ny,nz,xo,height,zo,.331*joint,wood)
-      const tx=mx+cos(angle-.89)*d*.548,tz=mz+sin(angle-.89)*d*.548,ty=height+(detail()-.54)*sizeY
-      limb(mx,my,mz,tx,ty,tz,.398*joint,wood)
-      const fray=angle+.91,fx=nx+cos(fray)*radius*.68,fz=nz+sin(fray)*radius*.68
+      const spur=angle+hand*(.671+.32*sin(turn*1.63+i*2.89))
+      const tx=mx+cos(spur)*d*.548,tz=mz+sin(spur)*d*.548,ty=height+(detail()-.54)*sizeY
+      if(i<3)crook(mx,my,mz,tx,ty,tz,.398*joint,wood,spur+1.57,-hand*d*.063)
+      else limb(mx,my,mz,tx,ty,tz,.398*joint,wood)
+      const fray=angle-hand*.91,fx=nx+cos(fray)*radius*.68,fz=nz+sin(fray)*radius*.68
       const fy=ny+sizeY*(detail()-.38)
       limb(nx,ny,nz,fx,fy,fz,.212*joint,wood)
       for(let j=0;j<4;j++){

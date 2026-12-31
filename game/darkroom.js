@@ -60,7 +60,7 @@ function open(frame){
     transform:screen.style.transform,filter:screen.style.filter,look:S.look}
   if(frame)Object.assign(S,frame)
   else if(S.focus()===S.p){S.first=true;S.pitch=-.065}
-  S.photo=true;$('hud').hidden=true
+  S.contact?.cancel();S.photo=true;$('hud').hidden=true
   finder=document.createElement('div');finder.id='viewfinder'
   finder.innerHTML='<header><b><i></i><span id="film-place"></span></b><span id="film-info"></span></header>'+
     '<div id="film-grid"><i></i><i></i><i></i><i></i></div><div id="film-focus"></div>'+

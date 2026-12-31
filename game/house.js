@@ -208,10 +208,11 @@ const spots=[
    },
    get actions(){
      const h=kitchen();
-     if(h.food)return [[h.ready?'Leave it on the hob':'Put the ingredients back',h.ready?undefined:()=>set({food:0},'Back on the shelf','room')]];
      const print=game.darkroom?.latestStrip?.();
+     const picture=print?[['Look at the photo strip',()=>game.darkroom.album(print)]]:[];
+     if(h.food)return [[h.ready?'Leave it on the hob':'Put the ingredients back',h.ready?undefined:()=>set({food:0},'Back on the shelf','room')],...picture];
      return [...recipes.map((r,i)=>[r.food,()=>set({food:i+1},'Now take the '+r.food.toLowerCase()+' to the hob','room')]),
-       ...(print?[['Look at the photo strip',()=>game.darkroom.album(print)]]:[]),['Close the fridge']]
+       ...picture,['Close the fridge']]
    }},
   {x:-2.39,z:7.66,title:'Hob',
    get text(){const h=kitchen();return h.food&&!h.ready?recipes[h.food-1].food+' for three. '+note(h):next(h)},

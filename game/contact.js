@@ -8,7 +8,11 @@ let session
 const ready=()=>!S.menu&&!S.panel&&!S.room&&!S.episode&&!S.photo&&S.focus()===p&&!S.wading
 const atEdge=()=>ready()&&!p.air&&!p.jump&&window.pond?.prompt(S).includes('Space')
 const leaflet='Maths Pond  /  Immy’s phone'
-function cancel(){session=null}
+const waiting='Immy’s ready'
+function cancel(){
+  if(session&&S.message===waiting)S.until=S.time
+  session=null
+}
 function choose(){
   // On either bank, prefer a view along the edge and slightly out from
   // the water. Try the other shoulder if the camera would be in a bush.
@@ -25,8 +29,10 @@ function choose(){
   }
 }
 function offer(){
+  // Looking away suppresses the jump prompt. Jo still has to be able to
+  // call off the picture even when the water is behind the camera.
+  if(session&&ready()&&!p.air&&!p.jump){cancel();S.say('Immy puts her phone away.');return true}
   if(!atEdge())return false
-  if(session){cancel();S.say('Immy puts her phone away.');return true}
   const place=choose()
   if(!place){S.say('No clear shot here. Try along the bank.');return true}
   if(!S.darkroom.space()){S.say('Full roll  ·  X to review your prints',4);return true}
@@ -34,10 +40,11 @@ function offer(){
   S.ui.card('souvenir',leaflet,'Keep your thumb down',
     '<p>'+line+'</p><p>“How do you get it to take loads at once?”</p><p>“Just keep your thumb down.”</p>'+
     '<p>Immy will take three pictures as you jump. The strip uses one space in your album. Walk away to cancel.</p>',
-    [['Take one for the fridge',()=>{session=place;S.say('Immy’s ready  ·  Hold W and tap Space',4)}],['I’ll keep my shoes dry']])
+    [['Take one for the fridge',()=>{session=place;S.say(waiting,3)}],['I’ll keep my shoes dry']])
   return true
 }
 function prompt(pr){
+  if(!pr&&session&&ready()&&!p.air&&!p.jump)return 'Face the pond at the edge &nbsp; <b>F</b> Cancel photo'
   if(!pr.includes('Jump in Maths Pond'))return pr
   return pr+' &nbsp; <b>F</b> '+(session?'Cancel photo':'Ask Immy for a photo')
 }
@@ -51,6 +58,11 @@ function update(){
   const q=session
   if(!q)return
   if(S.focus()!==p||S.room||S.episode||S.photo||dist(q.start)>9||dist(q)<1.45){cancel();return}
+  // A run-up can carry Jo several metres during a valid exposure. Put
+  // the phone away only if she walks back across the lawn before jumping.
+  if(!q.takeoff&&!p.air&&!p.jump&&dist(q.start)>4){
+    cancel();S.say('Immy puts her phone away.');return
+  }
   if(!q.takeoff&&(p.jump>0||p.air>0))q.takeoff=S.time
   if(q.takeoff){
     if(S.wading&&!q.splash)q.splash=S.time

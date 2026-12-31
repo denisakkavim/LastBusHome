@@ -22,6 +22,25 @@ function centres(a){
     points.push([0,1,2].map(k=>a[i+k+12]+(a[i+k]+a[i+4+k])/3))
   return points
 }
+let joints=0
+// Every bough must grow out of a previous joint. Undo the deliberate
+// overlap at both ends of the wood before comparing centre lines.
+function connected(a){
+  const ends=[]
+  for(let i=0;i<a.length;i+=16){
+    const width=Math.hypot(a[i],a[i+1],a[i+2])
+    const length=Math.hypot(a[i+4],a[i+5],a[i+6])
+    assert(length>.27*width)
+    const extent=.5*(1-.27*width/length)
+    const point=k=>[0,1,2].map(j=>a[i+12+j]+a[i+4+j]*k)
+    const start=point(-extent),end=point(extent)
+    if(i&&start[1]>.5){ // short surface roots are independent
+      assert(ends.some(p=>Math.hypot(p[0]-start[0],p[1]-start[1],p[2]-start[2])<.002),'Detached branch')
+      joints++
+    }
+    ends.push(end)
+  }
+}
 let stable=0
 const parked=world.parked.map(p=>p.seed)
 for(const [x,z,h] of [[-63.9,-162,8.43],[-33,-111,7],[99,-68,14],[214,-13,9],[-988.69,-4628.04,8],[-130,-1067,12]]){
@@ -31,6 +50,7 @@ for(const [x,z,h] of [[-63.9,-162,8.43],[-33,-111,7],[99,-68,14],[214,-13,9],[-9
       const n=cost(a)
       areaCounts[level]++
       peak[level]=Math.max(n,peak[level])
+      if(level<2)connected(a.knuckle)
       if(!level)assert(a.knuckle.length/16*G.meshes.knuckle.length/18<=800)
       return a
     })
@@ -80,4 +100,4 @@ for(const [x,z] of [[-65.46,-160.01],[-34,-93],[-984,-4628],[-1266,-4143]]){
   }
   assert(seen)
 }
-console.log({trees:areaCounts,peak,stable,beds,clearance,frames,leaves,max})
+console.log({trees:areaCounts,peak,stable,joints,beds,clearance,frames,leaves,max})

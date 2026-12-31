@@ -312,10 +312,6 @@ function upperDeck(c){
   S(-.43,3.996,-5.007,.871,.097,c.nextStop?'Next stop  •  '+c.nextStop:'Terminus',0x121517,0xffba4e,PI);
   B(-.99,3.996,-5.049,.174,.126,.046,trim);
   S(-.99,3.996,-5.022,.161,.067,c.route,trim,card,PI);
-  const stopping=c.boarded&&window.game?.deck?.stopping?.();
-  B(.227,3.996,-5.047,.367,.132,.072,rubber);
-  S(.227,3.996,-5.007,.342,.096,'STOPPING',0x230e10,stopping?0xff442e:0x541e21,PI);
-  B(.227,3.949,-5.004,.306,.007,.003,stopping?0xef3025:rubber,stopping?'lamp':'plain');
   B(-1.112,3.78,-5.067,.133,.06,.051,alu);
   S(-1.112,3.78,-5.038,.124,.051,nx?'4768':'10040',lining,rubber,PI);
   for(let i=0;i<9;i++)B(.56+i*.037,4.01,-5.056,.012,.082,.009,0x4a5257);
@@ -334,10 +330,16 @@ function upperDeck(c){
     S(x,3.132,-5.009,.091,.041,'STOP',rubber,card,PI);
   }
   B(0,3.471,-5.30,.035,1.04,.036,rubber);
-  B(-.5,2.99,-5.062,.574,.104,.024,rubber);
-  S(-.5,2.99,-5.047,.56,.092,'NO STANDING UPSTAIRS',card,0x9f2018,PI);
+  B(-.553,2.99,-5.062,.574,.104,.024,rubber);
+  S(-.553,2.99,-5.047,.56,.092,'NO STANDING UPSTAIRS',card,0x9f2018,PI);
+  // At eye height the objective card can overlap the right hand end
+  // of the header. The stop-request lamp sits under the handrail.
+  const stopping=c.boarded&&window.game?.deck?.stopping?.();
+  B(-.076,2.989,-5.063,.341,.117,.051,rubber);
+  S(-.076,2.989,-5.034,.323,.088,'STOPPING',0x230e10,stopping?0xff593b:0x541e21,PI);
+  B(-.076,2.947,-5.031,.286,.007,.003,stopping?0xef3025:rubber,stopping?'lamp':'plain');
   for(const k of [-1,1]){
-    B(-.5+k*.23,2.963,-5.069,.042,.13,.025,alu);
+    B(-.553+k*.23,2.963,-5.069,.042,.13,.025,alu);
     B(k*.87,2.716,-4.97,.4,.212,.023,rubber);
     for(let i=0;i<6;i++)B(k*.87,2.636+i*.032,-4.954,.39,.012,.015,0x535c6d);
     // Rubber trim on the cab pillars, caps on the rail elbows.
@@ -346,7 +348,11 @@ function upperDeck(c){
     B(k*1.076,3.44,-5.187,.027,1.13,.071,shell);
     C(k*1.119,3.095,-5.061,.063,.33,.063,rail,'metal');
     A(k*1.103,3.095,-5.051,.081,.07,.081,rail,'metal');
-    tube(k*1.119,3.095,.036,.035,10.25,rail);
+    // Return the rail to the front armrest, clear of the next passenger.
+    tube(k*1.119,3.095,-4.446,.035,1.268,rail);
+    C(k*1.119,3.037,-3.812,.035,.116,.035,rail,'metal');
+    A(k*1.119,3.095,-3.812,.036,.036,.036,rail,'metal');
+    C(k*1.119,2.993,-3.812,.048,.031,.048,rubber);
     for(const v of [2.954,3.237])C(k*1.119,v,-5.061,.074,.052,.074,rubber);
     tube(k*1.07,3.095,-5.08,.046,.038,rubber,true);
     tube(k*1.119,3.095,-5.017,.046,.038,rubber);

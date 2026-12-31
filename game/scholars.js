@@ -1567,10 +1567,19 @@ function install(b){
   }
   for(const [x,z,w] of planters)fit('planter',x,z,w,.893)
   if(b.name==='Mathematical Sciences')for(const k of side)fit('MSB planter',k*3.633,-1.211,.74,.74)
-  if(model.draw===digital)for(const s of side)digitalRibs(b.w,s,(u,v,w,d)=>{
-    const p=rooms.worldPoint(b,u,v-b.d*.5)
-    world.addBlock(p.x,p.z,w,d,b.yaw)
-  })
+  if(model.draw===digital){
+    // Between the ribs the sill projects 567 mm beyond the lot. When
+    // backing away from Maths Pond the camera can otherwise enter the glass.
+    const wing=(b.w-digitalEntry)/2
+    const guard=(u,v,w,d)=>{
+      const p=rooms.worldPoint(b,u,v-b.d*.5)
+      world.addBlock(p.x,p.z,w,d,b.yaw)
+    }
+    for(const s of side){
+      guard(s*(wing+digitalEntry)/2,-.284,wing,.568)
+      digitalRibs(b.w,s,guard)
+    }
+  }
   if(b.name==='Zeeman Building')fit('Zeeman cycles',14.36,-3.79,7.16,2.25)
   fits.set(b.name,(kind,u)=>placed.has(kind+u))
 }

@@ -240,7 +240,7 @@ function paint(){
   else if(S.nearDoor)pr='<b>E</b> Enter '+S.nearDoor.name;
   else if(S.nearCar)pr='<b>E</b> Drive '+labels[S.nearCar.type];
   else if(S.nearStop)pr='<b>E</b> '+S.nearStop.name+' bus stop';
-  if(!pr){pr=window.pond?.prompt(S)||'';if(pr&&S.contact)pr=S.contact.prompt(pr)}
+  if(!pr){pr=window.pond?.prompt(S)||'';if(S.contact)pr=S.contact.prompt(pr)}
   if(window.pixoLog?.own(car)&&abs(car.speed)<=.15&&!(car.crank>0))
     pr+=' &nbsp; <b>F</b> '+(pixoLog.shelf(S)?'Spare clip':'Glovebox');
   // Story may replace the action prompt as the recording point comes into reach.

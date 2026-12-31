@@ -1533,8 +1533,18 @@ if(game.query.has('strip')){
   if(mode==='talk')return final()
   S.$('sheet').querySelector('button').click();S.render()
   ok(S.$('prompt').textContent.includes('Cancel photo'),'arm')
-  tap('KeyF');S.render();ok(S.$('prompt').textContent.includes('Ask Immy'),'cancel')
-  tap('KeyF');S.$('sheet').querySelector('button').click()
+  // The pose can change before Jo presses F again. Test a real turn,
+  // including instant camera open/close with no update between events.
+  emit('ArrowRight',1);tick(98);emit('ArrowRight',0);S.render()
+  ok(S.$('prompt').textContent.includes('Cancel photo')&&!S.$('prompt').textContent.includes('Jump in'),'face away')
+  tap('KeyF');S.render()
+  ok(!S.panel&&!S.contact.watching(),'cancel facing away')
+  emit('ArrowLeft',1);tick(98);emit('ArrowLeft',0);S.render()
+  ok(S.$('prompt').textContent.includes('Ask Immy'),'turn back')
+  const arm=()=>{tap('KeyF');S.$('sheet').querySelector('button').click()}
+  arm();tap('KeyC');tap('KeyC');S.render()
+  ok(!S.contact.watching()&&!S.photo&&!S.$('notice').textContent.includes('Immy’s ready'),'instant camera')
+  arm()
   if(mode==='first')tap('KeyV')
   const start=S.first
   emit('KeyW',1);tap('Space')

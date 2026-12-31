@@ -182,7 +182,7 @@ function snippet(kind){
 }
 // Distance to the nearest bank. Pin distance alone made every garden a river.
 function surroundings(a){
-  scene.x=a.x;scene.z=a.z;scene.lake=false;
+  scene.x=a.x;scene.z=a.z;scene.lake=scene.maths=false;
   scene.bankX=a.x;scene.bankZ=a.z;
   let best=60*60;
   for(const w of atlas.water){
@@ -192,7 +192,7 @@ function surroundings(a){
       const t=clamp(((a.x-x)*u+(a.z-z)*v)/(u*u+v*v||1));
       const d=(a.x-x-u*t)**2+(a.z-z-v*t)**2;
       if(d<best){
-        best=d;scene.lake=!w.name.toLowerCase().includes('river');
+        best=d;scene.maths=w.name==='Maths Pond';scene.lake=!w.name.toLowerCase().includes('river');
         scene.bankX=x+u*t;scene.bankZ=z+v*t
       }
     }
@@ -218,6 +218,97 @@ function surroundings(a){
 function bearing(a,x,z){
   const dx=x-a.x,dz=z-a.z;
   return clamp((dx*cos(S.yaw)+dz*sin(S.yaw))/max(4,hypot(dx,dz)),-1,1)
+}
+// The two aerators at Maths Pond make separate, narrow sources. A quiet
+// wash underneath belongs to the bank. The nearer jet should move across
+// the image as you turn, even if you never come closer to the shoreline.
+const jets=[];
+function aerator(i){
+  const src=ac.createBufferSource(),pos=pan(0,street);
+  function band(f){
+    const g=gain(0,pos);
+    src.connect(filter(f,'bandpass',g,.8));
+    return g.gain
+  }
+  const jet={src,pos,body:band(471+64*i),mist:band(2690+346*i),next:.167+.052*i};
+  src.buffer=buffer;src.loop=true;src.playbackRate.value=.97+.04*i;
+  src.onended=()=>src.disconnect();
+  src.start(ac.currentTime,.918*i);
+  return jet
+}
+function spray(a,dt,transfer){
+  const outlets=window.pond?.outlets;
+  if(!scene.maths||!outlets){
+    // Fade a fast travel cut and release the loops far from campus.
+    for(const jet of jets)if(jet){
+      change(jet.body,0,.032);change(jet.mist,0,.032);
+      jet.src.stop(ac.currentTime+.23)
+    }
+    jets.length=0;
+    return
+  }
+  for(let i=0;i<outlets.length;i++){
+    const [x,z]=outlets[i],d=hypot(a.x-x,a.z-z);
+    const k=transfer*clamp((42-d)/16)/(1+.026*d*d);
+    let jet=jets[i];
+    if(!jet){
+      if(!k)continue;
+      jet=jets[i]=aerator(i)
+    }
+    if(!k){change(jet.body,0);change(jet.mist,0);continue}
+    const side=.89*bearing(a,x,z),t=S.time+i*2.33;
+    if(jet.pos.pan)change(jet.pos.pan,side,.082);
+    change(jet.body,k*(.114+.011*sin(t*3.1)+.009*sin(t*1.12)));
+    change(jet.mist,k*(.042+.008*cos(t*1.7)+.006*sin(t*3.3)));
+    if(k>.069&&(jet.next-=dt)<0){
+      jet.next=.114+.316*rng();
+      pulse(1227+781*rng(),1,.148,.112*k,'noise',0,side,.025);
+      pulse(2320+1205*rng(),1,.098,.086*k,'noise',.052,side,.019);
+      if(rng()<.48){
+        const f=521+383*rng();
+        pulse(f,f*1.51,.079,.033*k,'sine',.023,side,.004)
+      }
+    }
+  }
+}
+// Six grazing geese already turn towards a visitor. Only the nearest one
+// objects. Walking round the same group mustn't restart the call.
+let alerted=false,cool=0;
+function flock(a,dt,open){
+  cool=max(0,cool-dt);
+  if(!open||!scene.maths||!window.pond?.flock){alerted=false;return}
+  let bird,d=8;
+  for(const p of pond.flock){
+    const r=hypot(a.x-p[0],a.z-p[1]);
+    if(r<d){bird=p;d=r}
+  }
+  if(!bird){alerted=false;return}
+  if(alerted||d>3.66)return;
+  alerted=true;
+  if(cool||unfocused||!volume())return;
+  cool=12;
+  const side=bearing(a,...bird),now=ac.currentTime+.073;
+  pulse(1532,1,.144,.125,'noise',0,side,.029);
+  pulse(473,1,.253,.115,'noise',.106,side,.033);
+  pulse(986,1,.245,.123,'noise',.072,side,.032,.114);
+  // A short, rough-edged reed source through two narrow resonances.
+  const src=ac.createOscillator(),g=gain(0,pan(side,out));
+  src.type='sawtooth';
+  src.connect(filter(624,'bandpass',g,2.9));
+  src.connect(filter(1430,'bandpass',g,3.7));
+  // Add a little irregular air to the reed.
+  const air=ac.createBufferSource(),depth=gain(99,src.detune);
+  air.buffer=buffer;air.connect(filter(138,'lowpass',depth));
+  air.start(now,.732);air.stop(now+.32);
+  src.frequency.setValueAtTime(174,now);
+  for(const [t,f] of [[.043,309],[.071,264],[.092,279],[.116,249],[.139,273],
+    [.168,284],[.188,305],[.219,261],[.291,163]])src.frequency.linearRampToValueAtTime(f,now+t);
+  g.gain.setValueAtTime(0,now);
+  g.gain.linearRampToValueAtTime(.161,now+.045);
+  g.gain.linearRampToValueAtTime(.121,now+.176);
+  g.gain.exponentialRampToValueAtTime(.0001,now+.312);
+  src.start(now);src.stop(now+.32);
+  src.onended=()=>{air.disconnect();depth.disconnect();src.disconnect();g.disconnect()}
 }
 // Track two vehicle bodies independently, retaining a slot when distances cross.
 // X is east and Z south, so right is (cos yaw, sin yaw).
@@ -294,17 +385,65 @@ function propulsion(ride,v,t,r){
   }
   wipe=blade
 }
+// Face the sound stage the same way as the camera. The foot that lifts
+// when Jo walks backwards should change ears on a turn through 180°.
+const ear=(p,side)=>.18*side*cos((p.yaw||0)-(S.yaw||0));
+// One call for each accepted wet footprint. pond.js owns its exact time,
+// side, moisture and clearance. Never start another clock for the socks.
+function wetHeel(wet,side){
+  if(!ac||unfocused||!volume())return;
+  const x=ear(S.p,side),release=.065+.031*rng(),f=239+81*rng()+43*side;
+  pulse(472,1,.122,.149*wet,'noise',.002,x,.005);
+  pulse(1332+241*rng(),1,.156,.201*wet,'noise',.022,x,.016,.048);
+  // Pressure builds under the sole. A narrow, rising, noisy resonance
+  // breaks as the toe peels free. Vary the two shoes independently.
+  const src=ac.createBufferSource(),g=gain(0,pan(x,out)),now=ac.currentTime+release;
+  const b=filter(f,'bandpass',g,3.3),tail=now+.094+.031*wet;
+  src.buffer=buffer;src.connect(b);
+  b.frequency.setValueAtTime(f,now);b.frequency.exponentialRampToValueAtTime(f*5.93,tail);
+  g.gain.setValueAtTime(0,now);
+  g.gain.linearRampToValueAtTime(.421*wet,now+.036);
+  g.gain.linearRampToValueAtTime(.254*wet,now+.072);
+  g.gain.exponentialRampToValueAtTime(.0001,tail);
+  src.start(now,1.756*rng());src.stop(tail+.02);
+  src.onended=()=>{g.disconnect();src.disconnect()};
+  pulse(522+82*side+71*rng(),982+118*rng(),.078,.055*wet,'sine',release+.013,x,.014);
+  if(wet>.31)pulse(3210,1,.047,.111*wet,'noise',release+.084,x,.003)
+}
 // Land on the same half-cycle as the animated trainer.
 function steps(a,inside,zone,r){
   const n=Math.floor(((a.phase||0)+.52*Math.PI)/Math.PI);
   if(foot===n)return;
   foot=n;
   if(S.wading||a.air||a.speed<.5)return;
-  const x=(n%2?.16:-.16),ground=inside?0:world.surface(a.x,a.z);
+  const x=ear(a,n%2?-1:1),ground=inside||a.onBridge?0:world.surface(a.x,a.z);
   const leaves=ground<0,soft=leaves||zone==='quiet',effort=min(1,.5+a.speed*.105);
-  pulse(soft?572:345,1,soft?.215:.137,(soft?.15:.27)*effort,'noise',0,x);
-  pulse(97+7*rng(),51,.127,effort*(soft?.041:.086),'sine',0,x);
-  pulse(leaves?2120:1430,1,.108,effort*(leaves?.104:.053),'noise',.053,x);
+  if(a.onBridge){
+    // The Library span is a concrete deck above the road. A hollow
+    // knock, then a diffuse bounce from the two glazed landings.
+    const thump=effort*(.85+.24*rng());
+    pulse(384,1,.139,.286*thump,'noise',0,x,.004);
+    pulse(128+rng()*17,71,.169,.096*thump,'sine',0,x,.002);
+    pulse(1276,1,.072,.114*thump,'noise',.038,x,.011);
+    pulse(291,1,.225,.129*thump,'noise',.066,-x*2,.014);
+    pulse(532,1,.243,.073*thump,'noise',.093,x*3,.02)
+  }else if(!inside&&scene.maths&&scene.water>.34){
+    if(leaves){
+      // Flatten the wet grass, roll over the toe, lift the blades.
+      pulse(312+64*rng(),1,.172,.206*effort,'noise',.003,x,.012);
+      pulse(99,46,.119,.061*effort,'sine',0,x,.013);
+      pulse(1642+341*rng(),1,.173,.135*effort,'noise',.034,x,.036);
+      pulse(2741,1,.119,.084*effort,'noise',.112+.023*rng(),x,.023)
+    }else{
+      pulse(405+83*rng(),1,.106,.334*effort,'noise',0,x,.002);
+      pulse(122,51,.125,.095*effort,'sine',0,x);
+      pulse(2034+88*rng(),1,.093,.149*effort,'noise',.046,x,.008)
+    }
+  }else{
+    pulse(soft?572:345,1,soft?.215:.137,(soft?.15:.27)*effort,'noise',0,x);
+    pulse(97+7*rng(),51,.127,effort*(soft?.041:.086),'sine',0,x);
+    pulse(leaves?2120:1430,1,.108,effort*(leaves?.104:.053),'noise',.053,x)
+  }
   if(inside&&zone==='hall'){
     pulse(492,1,.39,.081*effort,'noise',.063,-x*3);
     pulse(391,1,.55,.048*effort,'noise',.139,x*2);
@@ -433,7 +572,9 @@ function update(dt){
   change(bed.rain,(inside?.008:cab?.032:.153)*r*r);
   change(bed.roof,r*(inside?.021:cab?.093:a.umbrella?.062:0));
   if(bank.pan&&scene.water)change(bank.pan,.53*bearing(a,scene.bankX,scene.bankZ),.19);
-  change(bed.water,scene.water*(scene.lake?.083:.164)*transfer);
+  change(bed.water,scene.water*(scene.maths?.018:scene.lake?.083:.164)*transfer);
+  if(scene.maths||jets.length)spray(a,dt,transfer);
+  flock(a,dt,!ride&&!inside&&a===S.p);
   change(bed.hall,inside?(packed?.228:.119):0);
   people(dt,inside,packed,zone,night);
   railPass(dt,transfer);
@@ -467,7 +608,7 @@ function update(dt){
   propulsion(ride,v,t,r);
   if(!ride)steps(a,inside,zone,r)
 }
-S.audio={unlock,update,start,snippet,pulse,
+S.audio={unlock,update,start,snippet,pulse,wetHeel,
   // Student radio desk. A generated mono take uses the same master level,
   // mute, limiter and audio clock as the street. The desk owns transport.
   listen(samples,rate){

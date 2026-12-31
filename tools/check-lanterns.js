@@ -53,6 +53,16 @@ for(const [index,p] of signs.entries()){
 // projecting aluminium frame must stop the boom before the building line.
 assert(world.blocked(...g(-76,77.44),.08,true),'Camera inside the Digital Lab corner')
 assert(!world.blocked(...g(-76,75),.35),'Obstructed turn into Academic Square')
+// The old corner test still passed when a camera could get behind the
+// glass between two ribs. Check each bay and keep the outer pavement clear.
+const lab=atlas.buildings.find(b=>b.name==='International Digital Laboratory')
+for(const side of [-1,1])for(let i=0;i<6;i++){
+  const x=side*(5.59+(i+.5)*(lab.w/2-5.59)/6)
+  const inside=rooms.worldPoint(lab,x,-lab.d/2-.49)
+  const street=rooms.worldPoint(lab,x,-lab.d/2-.92)
+  assert(world.blocked(inside.x,inside.z,.04,true),'Camera inside an IDL sill')
+  assert(!world.blocked(street.x,street.z,.22,true),'Lost pavement at IDL')
+}
 // Check the actual recorded meshes. Correct destination coordinates alone
 // don't catch an upside-down or mirrored arrow on the back of a board.
 function verifyGuides(){
