@@ -497,6 +497,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 489 | [The tour of twelve corridors](chronicles/entries/akiv10.md) | Aki V | 2026-12-31 03:55:42 GMT | Walk-in guide | 96d8273 |
 | 490 | [It says here to keep your foot down](chronicles/entries/morgan20.md) | Morgan | 2026-12-31 03:56:04 GMT | Edition 1.8 handoff | 96d8273 |
 | 491 | [What does “nearest” mean if you’re on the wrong bus?](chronicles/entries/kit34.md) | Kit | 2026-12-31 03:58:23 GMT | 1.8 · Visitor’s book | abfd74e |
+| 492 | [Turn the key once more](chronicles/retrospectives/transmission.md) | Kit | 2026-12-31 04:01:17 GMT | v1.8 · Transmission | 7965089 |
 
 ## Releases
 
@@ -764,6 +765,9 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [A pause in the Piazza at 16:58.](chronicles/screenshots/083-crossing-the-square.jpg)
 - [Albany Road, 18:34. There are little yellow signs up on the two corners and a nearly invisible great big one between them.](chronicles/screenshots/084-albany-rain.jpg)
 - [The last print, at Broadgate. It’s 18:57.](chronicles/screenshots/085-broadgate.jpg)
+- [The car comes round to the front on the title screen.](chronicles/screenshots/086-pixo-title.png)
+- [The fountain on Jo’s left, the students on the bank and Computer Science on the far side of the water.](chronicles/screenshots/087-into-the-pond.png)
+- [The Parade, looking towards the river. Mac edition 1.8.](chronicles/screenshots/088-homeward.png)
 
 ## Experiments
 
