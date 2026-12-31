@@ -525,6 +525,33 @@ function person(p,lod=0){
     }
     pop()
   }
+  const prop=p.prop;
+  // Packed for the station. Keep the wheels planted as Immy shifts her weight.
+  if(prop==='suitcase'&&!lod){
+    push(.414,0,-.113,-.195);
+    const shell=0xb14e3d,rim=0x733a31;
+    G.ruck(0,.36,0,1.246,1.38,1.24,shell,fleece);
+    G.ruck(0,.366,.012,1.27,1.414,.114,rim,fleece);
+    G.ruck(0,.31,-.092,1.108,.942,.52,0x9c4134,fleece);
+    B(0,.419,-.164,.108,.052,.012,cream);
+    B(-.022,.42,-.172,.041,.024,.008,0x2c747a);
+    for(const k of side){
+      C(.142*k,.045,.045,.075,.053,.075,ink,chrome,0,0,pi/2);
+      C(.094*k,.85,.054,.017,.56,.017,aluminiumCoat,chrome);
+      C(.094*k,.993,.054,.022,.03,.022,ink)
+    }
+    B(0,1.124,.054,.23,.044,.038,ink);
+    // Battery radio. A tuning scale, one red LED, a bent aerial.
+    push(0,.724,-.041,0,-.125);
+    B(0,0,0,.258,.153,.106,0xe6d5b9);
+    C(.053,0,-.056,.119,.012,.119,ink,chrome,0,pi/2);
+    for(let j=-3;j<=3;j++)B(.053,j*.013,-.064,.104-j*j*.005,.004,.005,0x626359,chrome);
+    B(-.061,.031,-.056,.087,.021,.008,ink);
+    B(-.05,.031,-.061,.005,.018,.004,0xf68329,'lamp');
+    for(const k of side)C(-.061+k*.024,-.024,-.064,.033,.027,.033,ink,chrome,0,pi/2);
+    C(.164,.229,.025,.008,.337,.008,aluminiumCoat,chrome,0,0,-.372);
+    pop();pop()
+  }
   const pitch=-.028-.061*amt-.171*run+nod*.3;
   const slant=named?(radio?.134:dev?-.107:ruth?.159:-.144):hero?0:.107*(stance-1.5)*idle;
   push(sway,hip*h,0,-.139*walk+slant+(speaking?.026*sin(now*1.78-.35):0),pitch,
@@ -569,12 +596,15 @@ function person(p,lod=0){
   }
   const umbrella=p.umbrella;
   const coffee=!close&&n%7===0&&!umbrella&&!phone;
+  const pole=radio&&!prop,cups=prop==='cups';
+  const paper=prop==='notice'||prop==='rota'||prop==='ticket';
   for(const k of side){
-    const x=(.219*frame+.011+.027*amt)*k,held=(radio||dev||umbrella||coffee||phone)&&k===1;
+    const x=(.219*frame+.011+.027*amt)*k;
+    const held=k===1?pole||dev||umbrella||coffee||phone||prop==='flask':cups||paper;
     const wave=k<0?(stance===2?.59*idle:gesture):0;
     const swing=(.128+.121*run)*walk*k+.009*breath;
     const elbowY=.194+run*.06+.081*abs(walk),elbowZ=held?-.016:.06-swing-.065*wave-air*.18;
-    const wristY=held?.318:-.018+.106*abs(walk)+run*.187+.276*wave+air*.125;
+    const wristY=held?(cups&&k<0?.282:.318):-.018+.106*abs(walk)+run*.187+.276*wave+air*.125;
     const wristZ=held?-.232:elbowZ-.109-.101*run-swing*.4-.118*wave;
     limb(x,elbowY,elbowZ,.446,0,.147*frame,coat,1.056);
     limb(x,wristY,wristZ,elbowY,elbowZ,.129*frame,coat,1.053);
@@ -589,7 +619,7 @@ function person(p,lod=0){
       E(-.025*k,-.032,-.038,.039,.078,.037,glove,mat,0,.203,-k*.31)
     }
     pop();
-    if(k>0&&radio){
+    if(k>0&&pole){
       push(x,.34*h,-.242*h,0,-.27);
       C(0,.21,0,.032,.69,.032,0x576466,chrome);
       C(0,-.078,0,.029,.049,.029,0x2ba77f);
@@ -601,10 +631,53 @@ function person(p,lod=0){
       for(let j=-1;j<=1;j++)C(j*.03,.082,-.063,.014,.008,.014,cream,chrome,0,pi/2);
       pop()
     }
-    if(k>0&&dev){
+    if(cups){
+      // One each at FarGo. Stagger the hands and distinguish the sleeves.
+      const colour=k>0?0xab4124:0x236b65;
+      push(x-.021*k,wristY*h+.02,wristZ*h-.087);
+      C(0,0,0,.088,.145,.088,cream);
+      C(0,.002,0,.092,.081,.092,colour);
+      C(0,.065,0,.094,.015,.094,cream);
+      C(0,.078,0,.103,.013,.103,ink);
+      C(0,.088,0,.093,.009,.093,ink);
+      B(-.011,.093,-.029,.019,.007,.018,0xcbb286);
+      C(0,.01,-.047,.028,.005,.028,cream,'plain',0,pi/2);
+      pop()
+    }else if(k>0&&dev){
       B(x,.232*h,-.331*h,.207,.258,.132,0xb89563,'cloth',0,.102);
       B(x,.341*h,-.346*h,.211,.05,.143,0xddb87c,'cloth',0,.18,.095);
       B(x,.22*h,-.404*h,.103,.074,.011,0xc5513e)
+    }
+    if(k>0&&prop==='flask'){
+      push(x-.022,.339*h,-.312,.12,-.094);
+      C(0,0,0,.087,.198,.087,0x369893,chrome);
+      C(0,-.091,0,.09,.022,.09,aluminiumCoat,chrome);
+      C(0,.09,0,.091,.022,.091,aluminiumCoat,chrome);
+      C(0,.109,0,.095,.022,.095,ink);
+      C(-.012,.125,-.013,.054,.019,.046,ink);
+      B(0,.037,-.043,.071,.032,.008,cream);
+      B(.003,.038,-.048,.05,.005,.003,ink);
+      pop()
+    }
+    if(k<0&&paper){
+      push(x+.063,.341*h,-.329,.221,-.146,.117);
+      if(prop==='ticket'){
+        // The orange bands of the old paper single.
+        B(0,0,0,.103,.069,.006,cream);
+        for(const j of side)B(0,j*.027,-.004,.102,.011,.004,0xf8842b);
+        B(0,.008,-.004,.072,.005,.003,ink);
+        B(-.016,-.007,-.004,.038,.005,.003,ink)
+      }else if(prop==='rota'){
+        B(0,0,0,.114,.114,.009,0xeacb87);
+        for(let j=-1;j<=1;j++)B(.005,j*.014,-.006,.061,.004,.003,ink);
+        B(-.029,-.029,-.006,.018,.019,.004,0xb03d27,'plain',0,0,.785)
+      }else{
+        B(.038,.016,0,.173,.201,.006,cream);
+        B(.038,.079,-.004,.129,.025,.004,0x2b606a);
+        for(let j=0;j<4;j++)B(.049,.051-j*.016,-.004,.096+.029*sin(j*4),.006,.003,ink);
+        for(let j=0;j<7;j++)B(-.033+j*.022,-.084,-.001,.017,.063,.005,cream,'plain',0,.213*sin(j))
+      }
+      pop()
     }
     if(k>0&&coffee){
       C(x,.349*h,-.306*h,.084,.127,.084,cream);
@@ -666,9 +739,12 @@ function person(p,lod=0){
     }
     pop()
   }
-  push(0,(close?.69:.668)*h,-.027,.122*walk+.054*sin(.5*t+n)+(named?.25:1)*glance-slant,
-    .036+.23*run+nod-(phone?.372:0),-.022*walk-.035*weight+.071*gesture);
-  portraitHead(p,n,hero,coat,accent,skin,locks,cap,hood,lod,now,glance*.016,gesture);
+  // Tip the chin towards the listener when offering the flask, keeping
+  // the eyes on Jo above the rim rather than following the hand.
+  const offering=prop==='flask';
+  push(0,(close?.69:.668)*h,-.027,.122*walk+.054*sin(.5*t+n)+(offering?.12:named?.25:1)*glance-slant,
+    .036+.23*run+nod-(offering?.137:phone?.372:0),-.022*walk-.035*weight+.071*gesture);
+  portraitHead(p,n,hero,coat,accent,skin,locks,cap,hood,lod,now,glance*(offering?.004:.016),gesture);
   pop();
   if(umbrella){
     push(.219*frame+.011+.027*amt,.31*h,-.292*h,0,.212+.162*run,-.047*walk+.141);
@@ -683,7 +759,8 @@ function person(p,lod=0){
       if(close)for(let i=0;i<10;i++){
         push(0,.668,0,i*tau/10-pi*.5);
         B(.15,.131,0,.35,.008,.008,aluminiumCoat,chrome,0,0,.543);
-        G.purl(.612,-.021,0,.026,.031,.025,ink,chrome);
+        // Trade the tiny end caps for Ruth's tear-off slips in the rain.
+        if(!paper)G.purl(.612,-.021,0,.026,.031,.025,ink,chrome);
         pop()
       }
     }

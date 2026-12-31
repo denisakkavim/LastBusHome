@@ -15,7 +15,7 @@ let count=0;
 const peak={};
 function inspect(p,lod,who){
   G.begin();cast.person(p,lod);
-  const desc=who+' seed='+p.seed+' speed='+p.speed+' lod='+lod;
+  const desc=who+' seed='+p.seed+' speed='+p.speed+' lod='+lod+(p.prop?' '+p.prop:'');
   let top=-Infinity,parts=0;
   for(const [mesh,a] of Object.entries(G.end())){
     const verts=G.meshes[mesh];
@@ -44,6 +44,7 @@ function inspect(p,lod,who){
   assert(top>1.35+p.air,desc+' lost head or jump height');
   peak[who][lod]=Math.max(peak[who][lod],parts);
   count++;
+  return parts;
 }
 for(const who of ['crowd',...Object.keys(castSeeds)]){
   peak[who]=[0,0,0];
@@ -54,6 +55,17 @@ for(const who of ['crowd',...Object.keys(castSeeds)]){
       role:['player','crowd'].includes(who)?undefined:who,player:who==='player',
       air:0,jump:0,...poses[i]});
     for(let lod=0;lod<3;lod++)inspect(p,lod,who);
+  }
+}
+// At dialogue distance the umbrella shares a budget with Ruth’s props.
+// Keep a hand free for each object, even when replaying the other route.
+for(const [role,prop] of [['Ruth','notice'],['Ruth','rota'],['Mal','flask'],
+                         ['Dev','cups'],['Immy','ticket'],['Immy','suitcase']]){
+  for(const umbrella of role==='Ruth'?[false,true]:[false]){
+    const p={role,seed:castSeeds[role],x:-65.3,z:-189,y:.12,phase:.5,yaw:1.27,
+             speed:0,air:0,social:true,rest:2,umbrella};
+    const ordinary=inspect(p,0,role);
+    assert.notEqual(inspect({...p,prop},0,role),ordinary,role+' missing '+prop);
   }
 }
 console.table(peak);

@@ -199,7 +199,12 @@ function speaker(q){
   if(S.portrait?.subject)return S.portrait.subject;
   const base={...q,yaw:q.yaw??0};
   // Leave a strip of daylight between the characters and the entrance.
-  const marks=q.name==='The Piazza'?[[.6,-2.7]]:q.name==='The Library'?[[2.2,1.7]]:q.name==='Royal Leamington Spa station'?[[-1.35,1.73]]:[];
+  const marks={
+    'The Piazza':[[.6,-2.7]],'The Library':[[2.2,1.7]],
+    'The Copper Rooms':[[1.36,.65]],"Vialli's":[[1.9,.49]],
+    "Kelsey's":[[2.61,.68]],'Gourmet Food Kitchen':[[-1.09,.93]],
+    'Royal Leamington Spa station':[[-1.35,8],[-1.35,5.4],[-1.35,1.73]]
+  }[q.name]||[];
   for(const [u,v] of [...marks,[1.67,0],[-1.67,0],[1.12,0],[-1.12,0]]){
     const o=rooms.worldPoint(base,u,v);
     if(!world.blocked(o.x,o.z,.36)&&world.nearestRoad(o.x,o.z,false).gap>.23)return o
@@ -218,20 +223,22 @@ function portrait(){
   // part of the exterior model. Jo stays at the threshold in simulation.
   const nave=target.name==='Cathedral ruins'&&atlas.buildings.find(b=>b.type==='ruins');
   const q=nave?{...rooms.worldPoint(nave,0,nave.d*.173),y:.53}:speaker(target);
-  // Angle from subject to camera, lens height, distance, vertical angle of view.
+  // Subject-to-camera bearing, eye height, distance, vertical field of view,
+  // target height and the speaker’s slight turn towards or away from Jo.
+  // The square and the Union doors have different orientations.
   const shots={
-    'Royal Pump Rooms':[1.86,1.25,2.09,.859],
-    "Vialli's":[.52,.95,2.3,.93],
-    'The Library':[2.29+(atlas.central?atlas.academic.yaw:0)+(atlas.central?.library?Math.PI:0),.82,2.54,.978],
-    "Kelsey's":[2.35,.97,2.24,.955],
-    'The Piazza':[2.21+(atlas.piazzaPlan?atlas.academic.yaw:0),1.25,2.19,.946],
-    'The Copper Rooms':[5.46+(atlas.piazzaPlan?atlas.academic.yaw:0),1.06,2.26,.975],
-    'Gourmet Food Kitchen':[3.48,1.14,2.22,.947],
-    'Cathedral ruins':[2.72,.91,2.38,.97],
-    'Royal Leamington Spa station':[.28,.99,2.2,.926]
+    'Royal Pump Rooms':[1.97,1.31,2.03,.891,1.35,-.086],
+    "Vialli's":[.398,.94,2.34,.901,1.27,-.105],
+    'The Library':[2.29+(atlas.central?atlas.academic.yaw:0)+(atlas.central?.library?PI:0),.82,2.54,.978,1.26,.11],
+    "Kelsey's":[2.47,1.05,2.34,.939,1.25,.06],
+    'The Piazza':[2.74,.976,2.03,.959,1.361,.14],
+    'The Copper Rooms':[4.2,1.17,2.14,.952,1.372,-.021],
+    'Gourmet Food Kitchen':[3.692,1.425,2.2,.955,1.36,.097],
+    'Cathedral ruins':[4.465,1.16,2.35,.844,1.39,-.15],
+    'Royal Leamington Spa station':[.139,.87,2.39,.868,1.41,.12]
   };
-  const [best,height,r,fov]=shots[target.name]||[atan2(S.p.x-q.x,q.z-S.p.z),1.5,2.14,.83];
-  for(const turn of [0,.25,-.25,.68,-.68,1.5,-1.5,2.2,-2.2,PI]){
+  const [best,height,r,fov,look=1.226,glance=0]=shots[target.name]||[atan2(S.p.x-q.x,q.z-S.p.z),1.5,2.14,.83];
+  for(const turn of [0,.12,-.12,.25,-.25,.68,-.68,1.5,-1.5,2.2,-2.2,PI]){
     const a=best+turn,x=q.x+sin(a)*r,z=q.z-cos(a)*r;
     if(!nave){
       if(world.blocked(x,z,.26)||world.blocked((x+q.x)*.5,(z+q.z)*.5,.15))continue;
@@ -243,25 +250,42 @@ function portrait(){
       if(S.blocked(x,z,.14,true))continue
     }
     const floor=q.y??world.surface(q.x,q.z);
-    const camera={x,z,y:floor+height,facing:a,yaw:a+PI+Math.atan(.414*innerWidth/innerHeight*Math.tan(fov*.5)),
-      pitch:atan2(1.226-height,r),fov,subject:q};
+    const camera={x,z,y:floor+height,facing:a+glance,yaw:a+PI+Math.atan(.414*innerWidth/innerHeight*Math.tan(fov*.5)),
+      pitch:atan2(look-height,r),fov,subject:q};
     if(S.hour>15.75||S.hour<8.25){
       // Preserve background lights but avoid doubling the key with a
       // sodium lamp just above the actor. Two low-power lamps replace it.
       const lamp=(angle,d,y,power)=>[q.x+sin(angle)*d,floor+y,q.z-cos(angle)*d,power];
       const dist=l=>(q.x-l[0])**2+(q.z-l[2])**2;
+      // The Coventry floodlights now pick up the altar and cross. At
+      // Leamington keep the running clock above the canopy after dark.
+      const back=[];
+      if(nave)back.push([q.x+10,4.3,q.z+1,2.19],[q.x+8,5,q.z-8,1.44],[q.x+12,7.4,q.z,2.2]);
+      if(target.name==='Royal Leamington Spa station')back.push([target.x,9.1,target.z,1.56]);
+      if(target.name==='The Piazza'&&atlas.piazzaArt){
+        const arts=atlas.piazzaArt.arts;
+        for(const u of [-16,0,16]){
+          const o=rooms.worldPoint(arts,u,-4);
+          back.push([o.x,5.4,o.z,3.07])
+        }
+      }
       camera.lights=[lamp(a+.59,2.3,2.81,.88),lamp(a-2.01,1.6,2.28,.57),
-        ...(nave?[[q.x-2,3.07,q.z-13,1.27],[q.x+11,3.41,q.z-14,1.27]]:[]),
-        ...world.lights.filter(l=>dist(l)>100&&dist(l)<5400).sort((l,r)=>dist(l)-dist(r)).slice(0,10)]
+        ...back,
+        ...world.lights.filter(l=>dist(l)>100&&dist(l)<5400).sort((l,r)=>dist(l)-dist(r)).slice(0,10-back.length)]
     }
     return camera
   }
 }
+const props={
+  'The Library':'notice',"Kelsey's":'rota','The Copper Rooms':'flask',
+  'Gourmet Food Kitchen':'cups','Cathedral ruins':'ticket','Royal Leamington Spa station':'suitcase'
+};
 function draw(){
-  const who=current()?.who,q=who&&speaker(dest());
+  const who=current()?.who,target=who&&dest(),q=who&&speaker(target);
   if(q&&who&&world.dist(S.focus(),q)<115){
     let yaw=S.portrait?.facing??atan2(S.p.x-q.x,q.z-S.p.z);
-    cast.person({x:q.x,z:q.z,y:q.y??world.surface(q.x,q.z),seed:castNames[who],role:who,social:true,rest:2,phase:S.time*1.14,yaw,speed:0,umbrella:S.rain>.45&&!['Immy','Dev'].includes(who)},0)
+    cast.person({x:q.x,z:q.z,y:q.y??world.surface(q.x,q.z),seed:castNames[who],role:who,prop:props[target.name],
+      social:true,rest:2,phase:S.time*1.14,yaw,speed:0,umbrella:S.rain>.45&&who==='Ruth'},0)
   }
 }
 function paint(){
