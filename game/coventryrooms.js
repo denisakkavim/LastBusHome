@@ -275,7 +275,7 @@ function hands(x,y,z){
   const hour=window.game?.hour??15.35
   T(x,y,z-.158)
   for(let i of [1,12]){
-    const a=hour*i*PI/6,v=i===1?.18:.29
+    const a=-hour*i*PI/6,v=i===1?.18:.29
     B(sin(a)*v,cos(a)*v,0,.051,2*v+.135,.062,black,'plain',0,0,-a)
   }
   E(0,0,-.042,.126,.126,.051,red);P()

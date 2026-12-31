@@ -1,14 +1,23 @@
-window.runTests=()=>{
+window.runTests=function capture(){
   const S=game,q=S.query;
   let pair=q.get('view')?.split(',').map(Number);
   if(pair){
+    // This one-shot lens stops on frame two. Wait for the asynchronous
+    // glass upload here only. Ordinary play keeps drawing while it decodes.
+    const image=S.renderer.atlasImage
+    if(image&&!image.complete){
+      image.addEventListener('load',capture,{once:true})
+      image.addEventListener('error',capture,{once:true})
+      return
+    }
+    document.body.dataset.foyer=image?.naturalWidth?'ready':'degraded'
     let [x,z,yaw,pitch,hour,rain,first,detail]=pair;
     S.warp({x,z},yaw);S.pitch=pitch;S.hour=hour;S.rain=rain;S.autoRain=false;S.rainTarget=rain;S.first=!!first;S.detail=detail??1;
     S.update(.001);S.render()
   }
   if(q.has('clean'))document.getElementById('hud').hidden=true;
   const gl=S.renderer.gl;
-  document.body.dataset.check=JSON.stringify({...S.stats,error:gl.getError(),frame:S.frames});
+  document.body.dataset.check=JSON.stringify({...S.stats,error:gl.getError(),frame:S.frames,foyer:document.body.dataset.foyer});
 }
 if(game.query.has('smoke')){
   const capture=runTests;

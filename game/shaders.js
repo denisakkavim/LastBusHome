@@ -90,6 +90,10 @@ void main(){
    span=vec2(pt.z,abs(norm.x));
    unitRay=vec3(dot(d,A.xyz),dot(d,B.xyz),dot(d,C.xyz));
  }else if(mat==10||mat==22||mat==25)unitRay=pt*vec3(span,length(C.xyz));
+ else if(mat>=26&&mat<=28&&abs(norm.z)>.99){
+   local=pt.xy*span+vec2((label-12000.)*.001,D.y);
+   unitRay=vec3(dot(d,A.xyz)/span.x,room.z>.5?-d.y:d.y,dot(d,normalize(C.xyz)));
+ }
  // Upright office windows on the sciences side of central campus.
  // Exclude the tall curtain walls, thin shelters and vehicle glass.
  else if((mat==5||mat==9)&&abs(norm.y)<.001&&B.y>1.44&&B.y<3.71&&
@@ -126,7 +130,7 @@ void main(){
 }
 `;
 const common=head+`
-uniform highp sampler2D palette,grain,scene,floorMap,turf;
+uniform highp sampler2D palette,grain,scene,floorMap,turf,foyerViews;
 uniform highp sampler3D spill;
 uniform vec4 spillOrigin;
 uniform highp sampler2DArray ink,middleInk,moreInk;
@@ -344,6 +348,54 @@ vec3 upstairs(vec2 p,vec2 size,float lit){
  roomColour=mix(roomColour,fabric,draw);
  return roomColour*(.726+.27*smoothstep(-.47,.333,p.y/size.y));
 }
+// The game's own ticket hall and arcade views. Shift their entire field
+// with the eye. Let the skirt of the view come closer in perspective
+// but keep the figures and far walls on their original, deeper plane.
+vec3 foyer(){
+ vec2 ray=unitRay.xy/max(.035,abs(unitRay.z));
+ float back=mat==26?8.:mat==27?8.8:14.2;
+ float height=mat==26?5.:mat==27?8.42:4.9;
+ float width=mat==26?8.5:mat==27?13.:4.;
+ float side=(width-sign(ray.x)*local.x)/max(.001,abs(ray.x));
+ float floorZ=max(.001,local.y-.12)/max(.001,-ray.y);
+ float ceilingZ=(height-local.y)/max(.001,ray.y);
+ float deep=min(min(ceilingZ,floorZ),min(side,back));
+ float t=mix(back,deep,mat==28?.48:.32);
+ vec2 p=local+t*ray;
+ vec2 screenUV=.5-(p-vec2(0.,1.66))/((t-.35)*vec2(4.4,2.2));
+ vec2 uv=clamp(screenUV,.012,.988);
+ uv.y=(float(mat-26)+uv.y)/3.;
+ vec3 scene=texture(foyerViews,uv,-.49).rgb;
+ float away=max(abs(screenUV.x-.5),abs(screenUV.y-.5));
+ float cover=smoothstep(.38,.66,away);
+ scene=mix(scene,vec3(.121,.14,.147),cover);
+ if(mat==27){
+   float window=smoothstep(.13,.31,abs(screenUV.x-.5))*smoothstep(.41,.48,scene.b);
+   scene*=mix(.775-.47*window,1.,env.x);
+ }
+ // Both dials have their ticks baked but the hands follow the same
+ // hour as the real clocks. Coordinates are in the plane of each dial.
+ if(mat!=28&&abs(screenUV.x-.5)<.026&&screenUV.y<.4){
+   bool spa=mat==26;
+   vec2 face=(screenUV-.5)*vec2(4.4,-2.2)*(spa?7.299:8.408);
+   face.y-=spa?2.507:4.77;
+   float radius=length(face);
+   if(radius<.69){
+     float d=radius-.049;
+     for(int i=0;i<2;i++){
+       float turn=fw.w*(i==0?.523598776:6.283185307);
+       float reach=spa?(i==0?.318:.463):(i==0?.427:.647);
+       vec2 axis=vec2(sin(turn),cos(turn));
+       vec2 off=face-axis*clamp(dot(axis,face),-.062,reach);
+       d=min(d,length(off)-(i==0?.023:.017));
+     }
+     vec3 detail=radius<.048?vec3(.626,.213,.044):vec3(.038,.048,.059);
+     scene=mix(scene,detail,1.-smoothstep(-.012,.012,d));
+   }
+ }
+ return scene*vec3(.89,.97,1.04);
+}
+
 // A row of workrooms behind a ribbon of glass. Light strips on the
 // ceiling follow the true ray, a desk and its monitor a nearer plane.
 // Use a different layout for each bay without adding a texture.
@@ -799,7 +851,7 @@ void main(){
    }
    c+=vec3(1.,.88,.67)*pow(max(0.,dot(ray,sun.xyz)),194.)*daylight*(1.-room.x);
  }
- if(mat==5||mat==9||mat==17){
+ if(mat==5||mat==9||mat==17||(mat>=26&&mat<=28)){
    vec3 reflected=reflect(d,n);
    // Glazing has two light paths. The interior still takes the light
    // of this facade, but a reflected sky should stay bright in shade.
@@ -827,13 +879,20 @@ void main(){
      reflectedLight+=reflection*(.272+.291*mirror+.206*upper)*(.52+.48*daylight);
    }
    float clear=0.;
-   if(room.x<.5&&mat!=17&&abs(unitRay.z)>.05&&dist<43.&&weather.w>.5){
+   if(mat>=26){
+     if(room.x<.5&&abs(unitRay.z)>.05&&dist<43.&&textureSize(foyerViews,0).x>1){
+       float visible=(1.-smoothstep(18.,43.,dist))*(1.-mirror);
+       reflectedLight*=1.-visible*(.116+.32*upper);
+       reflectedLight+=foyer()*visible*(.74-.094*daylight);
+       c*=1.-.893*visible;
+     }
+   }else if(room.x<.5&&mat!=17&&abs(unitRay.z)>.05&&dist<43.&&weather.w>.5){
      clear=(1.-smoothstep(21.,43.,dist))*(1.-mirror);
      vec3 lab=workroom(night,dist);
      c=mix(c,lab,.823*clear);
      reflectedLight+=lab*(.099+.409*night)*clear;
    }
-   if(mat!=9&&seed<.38){
+   if(mat!=9&&mat<26&&seed<.38){
      float warmth=fract(seed*39.);
      c=mix(c,mix(vec3(.98,.65,.39),vec3(.99,.9,.72),warmth),(.12+night*.76)*(1.-clear));
      glow=night*(.42+.48*fract(seed*61.))*(1.-.86*clear);

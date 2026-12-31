@@ -1,6 +1,7 @@
 // Four real Chrome launches. In the same disposable profile, use a full
 // roll, pause a jump, start over, and lose one strip at a time on the fridge.
-// Pass --bread to stop on the fridge choice after picking up ingredients.
+// Use --webkit on Mac for four page loads in an isolated native player.
+// Stop on the photo after Continue with --magnet or on the menu with --bread.
 // All writes stay in the project's hidden work area. No JPEG download.
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process')
@@ -9,7 +10,7 @@ const root=path.resolve(__dirname,'..'),base=path.join(root,'.work','contact')
 const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const launcher=path.join(root,'Last Bus Home.html')
 fs.mkdirSync(base,{recursive:true})
-const bread=process.argv.includes('--bread')
+const stop=process.argv.includes('--bread')?'&bread':process.argv.includes('--magnet')?'&magnet':''
 const work=fs.mkdtempSync(base+'/run-')
 console.log('Evidence in',path.relative(root,work))
 async function trip(){
@@ -27,8 +28,8 @@ async function trip(){
     if(!q)throw Error(label+'  @ '+[S.panel,S.room?.name,S.message,$('#prompt')?.textContent,$('#sheet')?.textContent.slice(-160)].join(' / '))
     checks++
   }
-  function send(code,down){
-    (document.activeElement||document).dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,key:code,cancelable:true,bubbles:true}))
+  function send(code,down,target=document.activeElement||document){
+    target.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,key:code,cancelable:true,bubbles:true}))
   }
   function step(n=1){while(n-->0&&!S.menu&&!S.panel)S.update(1/60)}
   function tap(code,n=0){send(code,true);step(n);send(code,false)}
@@ -38,10 +39,13 @@ async function trip(){
   }
   function travel(name,open=false){
     if(!open)tap('KeyM')
-    tap('Slash')
     const search=$('#search')
-    ok(search&&search===document.activeElement,'Search focused')
-    search.value=name;search.dispatchEvent(new Event('input',{bubbles:true}));tap('Enter')
+    // An offscreen frame inside WebKit cannot take keyboard focus. Use
+    // the real input directly there. Check the keyboard shortcut in Chrome.
+    if(S.query.has('contactChild'))ok(search&&!search.disabled,'Search available')
+    else{tap('Slash');ok(search&&search===document.activeElement,'Search focused')}
+    search.value=name;search.dispatchEvent(new Event('input',{bubbles:true}))
+    send('Enter',true,search);send('Enter',false,search)
     const item=Array.from(document.querySelectorAll('#results button')).find(b=>b.textContent.trim().startsWith(name))
     ok(item,'Find '+name)
     item.click();tap('KeyF');step(3)
@@ -177,6 +181,10 @@ async function trip(){
       ok(strips().length===count&&roll().length===10+count,'Album on restart')
       ok((S.jobs.dips||0)===(phase===1?2:0),'Continue and New game dip counts')
       fridge();await magnet()
+      if(phase===1&&S.query.has('magnet')){
+        document.body.dataset.trip=encodeURIComponent(JSON.stringify({checks,notes}))
+        return
+      }
       if(count){
         await album()
         if(phase===1){
@@ -218,25 +226,91 @@ async function trip(){
     }
     ok(S.save(),'Journey saved')
     frame()
-  }catch(e){error=e.stack}
+  }catch(e){error=(e.stack?.includes(e.message)?'':e.message+'\n')+e.stack}
   document.body.dataset.trip=encodeURIComponent(JSON.stringify({checks,notes,error}))
 }
+// Keep a single nonpersistent WKWebView and load four games in sequence.
+// The real app's postcard self-test already waits for an asynchronous
+// result. A private launcher hosts the local document in a fresh child
+// frame on each load, keeping the app's main page available to that poll.
+// Its URL path, native code, navigation policy and save bridge are unchanged.
+function pageTest(trip){
+  if(game.query.has('contactChild')){
+    window.runTests=async()=>{
+      await new Promise(resolve=>setTimeout(resolve,40))
+      await trip()
+      parent.postMessage(document.body.dataset.trip,'*')
+    }
+    return
+  }
+  if(!game.query.has('contactHost'))return
+  window.runTests=()=>{
+    const frame=document.createElement('iframe'),reports=[]
+    const stop=game.query.has('bread')?'&bread':game.query.has('magnet')?'&magnet':''
+    frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:999'
+    const next=()=>{
+      const n=reports.length
+      const suffix=(n?'resumeJourney':'seedJourney')+'&phase='+n+stop
+      frame.src='Last Bus Home.html?test=1&contactChild&'+suffix
+    }
+    addEventListener('message',event=>{
+      if(event.source!==frame.contentWindow||typeof event.data!=='string')return
+      const entry=JSON.parse(decodeURIComponent(event.data))
+      reports.push(entry)
+      if(!entry.error&&reports.length<(stop?2:4))return next()
+      document.body.dataset.check=JSON.stringify({frame:game.frames,error:game.renderer.gl.getError()})
+      document.body.dataset.result='postcard '+JSON.stringify(reports)
+    })
+    next();document.body.append(frame)
+  }
+}
+function webkit(){
+  // Only staged resources live here. In particular, never ask build-app
+  // to replace the playable title or pass a persistent Journey test mode.
+  function copy(dir,files){
+    fs.mkdirSync(path.join(work,dir))
+    for(const file of files)fs.copyFileSync(path.join(root,dir,file),path.join(work,dir,file))
+  }
+  copy('tools',['lens.js','build-app'])
+  copy('native',['main.m','icon.m','Info.plist'])
+  copy('game',fs.readdirSync(path.join(root,'game')).filter(n=>/\.(js|css)$/.test(n)))
+  const html=fs.readFileSync(launcher,'utf8').replace('try{game.start()}',()=> '('+pageTest+')('+trip+');try{game.start()}')
+  if(!html.includes('async function trip'))throw Error('Missing launcher hook')
+  fs.writeFileSync(path.join(work,'Last Bus Home.html'),html)
+  function run(program,args=[]){
+    const job=spawnSync(program,args,{cwd:work,encoding:'utf8',timeout:120000})
+    if(job.error)throw job.error
+    if(job.status!==0)throw Error(job.stderr.slice(-2000)||job.stdout.slice(-900)||'App exit '+job.signal)
+    return job.stdout
+  }
+  run('tools/build-app')
+  const out=run('./Last Bus Home.app/Contents/MacOS/LastBusHome',['--self-test','postcard&contactHost'+stop])
+  const answer=JSON.parse(out.split('\n').find(line=>line.startsWith('{'))||'{}').result
+  if(!answer?.startsWith('postcard ['))throw Error('Missing contact proof')
+  const reports=JSON.parse(answer.slice(9))
+  reports.forEach((report,i)=>verify(report,i))
+  if(!process.exitCode&&reports.length!==(stop?2:4))throw Error('Incomplete native run')
+}
+function verify({checks,notes,error},n){
+  console.log(['Seed','Continue','Replace','Continue'][n],checks,'checks',...notes)
+  if(error){console.error(error);process.exitCode=1}
+}
+if(process.argv.includes('--webkit'))return webkit()
 const page=path.join(work,'journey.html')
 let html=fs.readFileSync(launcher,'utf8').replace('<head>','<head><base href="'+pathToFileURL(root+'/').href+'">')
 html=html.replace('try{game.start()}',()=> 'window.runTests='+trip+';try{game.start()}')
 if(!html.includes('window.runTests=async function trip'))throw Error('Missing launcher hook')
 fs.writeFileSync(page,html)
-for(let n=0;n<(bread?2:4);n++){
+for(let n=0;n<(stop?2:4);n++){
   const mode=n?'resumeJourney':'seedJourney'
   const result=spawnSync(chrome,['--headless','--user-data-dir='+path.join(work,'profile'),'--host-resolver-rules=MAP * ~NOTFOUND',
     '--disable-background-networking','--disable-component-update','--no-first-run','--no-default-browser-check','--disable-extensions',
     '--disable-sync','--disable-breakpad','--disable-crash-reporter','--disable-features=OptimizationHints,MediaRouter',
-    '--window-size=1280,800','--virtual-time-budget=4500','--screenshot='+path.join(work,n+'.png'),'--dump-dom',pathToFileURL(page).href+'?test=1&'+mode+'&phase='+n+(bread?'&bread':'')],
+    '--window-size=1280,800','--virtual-time-budget=4500','--screenshot='+path.join(work,n+'.png'),'--dump-dom',pathToFileURL(page).href+'?test=1&'+mode+'&phase='+n+stop],
     {encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024})
   if(result.error)throw result.error
   const data=result.stdout.match(/data-trip="([^"]+)"/)?.[1]
   if(!data||result.status!==0)throw Error(result.stdout.match(/id="fault"[^>]*>([^<]+)/)?.[1]||result.stderr.slice(-500)||'Browser exit '+result.signal)
-  const {checks,notes,error}=JSON.parse(decodeURIComponent(data))
-  console.log(['Seed','Continue','Replace','Continue'][n],checks,'checks',...notes)
-  if(error){console.error(error);process.exitCode=1;break}
+  verify(JSON.parse(decodeURIComponent(data)),n)
+  if(process.exitCode)break
 }

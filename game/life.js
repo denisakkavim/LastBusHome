@@ -716,6 +716,7 @@ function draw(S,balcony=false){
   if(balcony)return;
   square.draw(S,focus,view);
   coventryRail.streetClock(S);
+  atlas.spaClock(S);
   for(const [x,z,y,yaw,from,to,id] of benches){
     if(h<from||h>to||S.rain>.51)continue;
     const d=hypot(focus.x-x,focus.z-z);

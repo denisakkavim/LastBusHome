@@ -2,7 +2,7 @@
 (() => {
 'use strict'
 const sin=Math.sin,cos=Math.cos,pi=Math.PI;
-const materials='plain brick stone slate wood glass metal lit lamp darkglass cloth leaf bark grass road paving water sash sign shade rail display lacquer vehicle skin wool'.split(' ');
+const materials='plain brick stone slate wood glass metal lit lamp darkglass cloth leaf bark grass road paving water sash sign shade rail display lacquer vehicle skin wool booking concourse arcade'.split(' ');
 const ids=Object.fromEntries(materials.map((m,i)=>[m,i]));
 const meshes={};
 let mesh;
@@ -80,6 +80,11 @@ const G=window.G={
     if(name in G||!vertices.length||vertices.length%18||!vertices.every(Number.isFinite))throw Error('Invalid mesh: '+name);
     meshes[name]=new Float32Array(vertices);
     G[name]=(x,y,z,w,h,d,col,mat,yaw,pitch,roll)=>put(name,transform(x,y,z,yaw,pitch,roll),w,h,d,col,mat)
+  },
+  // Door panes share the entrance's horizontal origin. Tag each pane
+  // centre in millimetres so the room continues across the uprights.
+  foyer(x,y,z,w,h,d,col,site){
+    put('box',transform(x,y,z),w,h,d,col,site,12000+Math.round(x*1000))
   },
   push(...args){stack.push(m);m=transform(...args)},pop(){m=stack.pop()},
   begin(){batch={};m=ident;stack.length=0},

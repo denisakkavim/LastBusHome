@@ -142,7 +142,7 @@ window.building=function(o,lod){
   B(0,4.68,-1.35,21.88,9.37,.38,glass,'glass')
   for(let u=-10;u<=10;u+=2)B(u,4.82,-1.64,.114,9.42,.19,iron,'metal')
   for(let y of [3.26,5.64,7.64,9.34])B(0,y,-1.63,21.89,.143,.15,iron)
-  B(0,1.58,-1.72,6.8,3.15,.13,0x283331,'darkglass')
+  G.foyer(0,1.58,-1.72,6.8,3.15,.13,0x283331,'arcade')
   B(0,3.36,-1.9,7.21,.46,.52,teal)
   L(0,3.36,-2.169,4.91,.392,'WELCOME   •   CANNON PARK',teal,milk)
   for(let u of [-3.37,-1.8,0,1.8,3.37])B(u,1.58,-1.85,.103,3.16,.17,steel,'metal')

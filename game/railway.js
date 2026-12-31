@@ -27,18 +27,19 @@ function clock(x,y,z,r,hands,hour){
   }
   if(hour!=null){
     for(let j of [0,1]){
-      T(0,0,0,0,0,-hour*(j?PI*2:PI/6));
+      T(0,0,0,0,0,hour*(j?PI*2:PI/6));
       B(0,(j?.32:.21)*r,-.134,r*(j?.04:.078),r*(j?.9:.64),.024,ink);P()
     }
     C(0,0,-.15,r*.152,.035,r*.152,brass,'metal',0,H)
   }
   P()
 }
-function glazed(x,z,w,h,trim){
+function glazed(x,z,w,h,trim,site='darkglass'){
+  const pane=site==='booking'?G.foyer:B;
   T(x,0,z);
   B(0,h*.5,0,w,h,.12,trim,'metal');
   for(let k of both){
-    B(k*w*.25,h*.525,-.064,w/2-.134,h*.83,.055,glass,'darkglass');
+    pane(k*w*.25,h*.525,-.064,w/2-.134,h*.83,.055,glass,site);
     B(k*w*.25,.87,-.097,w/2,.1,.04,trim,'metal');
     B(k*.15,1.26,-.125,.05,.46,.07,brass,'metal')
   }
@@ -85,15 +86,15 @@ function spaFront(lod){
     B(x,1.54,.92,3.54,3.07,.46,granite,'stone');B(x,1.49,.654,3.01,2.96,.1,ink,'darkglass')
   }
   B(0,1.76,-.16,6.07,3.52,.46,granite,'stone');
-  glazed(0,-.44,3.28,2.84,iron);
+  glazed(0,-.44,3.28,2.84,iron,'booking');
   for(let k of both){
-    B(k*2.12,1.66,-.442,.79,2.24,.09,glass,'glass');
+    G.foyer(k*2.12,1.66,-.442,.79,2.24,.09,glass,'booking');
     L(k*5.95,4.16,-.36,5.48,.618,'LEAMINGTON SPA',ink,ivory)
   }
   L(0,3.14,-.409,3.17,.427,'E N T R A N C E',granite,ivory);
   B(0,3.622,-1.47,19.62,.12,3.07,glass,'glass');
   B(0,3.577,-3,19.75,.187,.12,iron,'metal');
-  clock(0,8.68,-.08,.871,false,15.4);
+  clock(0,8.68,-.08,.871,false);
   if(lod)return;
   for(let j=-5;j<=5;j++){
     B(j*1.92,3.55,-1.48,.064,.15,3.12,iron,'metal');
@@ -101,6 +102,14 @@ function spaFront(lod){
   }
   poster(-12.19,.5,0,'London',0x977571);poster(24.91,.882,0,'Chiltern',0x77899a)
 }
+// Keep the face in the static facade, only move the two hands.
+atlas.spaClock=S=>{
+  const eye=S.view||S.focus();
+  if(abs(eye.z-spa.z)>86||abs(eye.x-spa.x)>86)return;
+  T(spa.x,0,spa.z,spa.yaw);
+  clock(0,8.68,-spa.d/2-.08,.871,true,S.hour);
+  P()
+};
 const original=window.building;
 window.building=(b,lod)=>{
   if(b!==spa&&b!==ken)return original(b,lod);
@@ -240,7 +249,7 @@ function stairs(){
     }
   }
 }
-function bookingHall(){
+function bookingHall(lod,unoccupied=false){
   B(0,.022,4.52,17,.196,9.04,0xc8bca8,'stone');
   for(let k of both){
     for(let d of [1.945,2.082,5.47])B(k*d,.122,4.51,.051,.008,8.97,granite);
@@ -276,7 +285,9 @@ function bookingHall(){
   B(-5.31,2.218,7.832,4.203,1.325,.234,ink);
   for(let j=0;j<4;j++)L(-5.31,2.611-.278*j,7.706,3.98,.224,
     ['DEPARTURES     Platform','Coventry via Kenilworth     4','Birmingham Moor St      3','London Marylebone      2'][j],ink,j?gold:cream);
-  traveller(5.307,.12,4.248,H,1304,true);traveller(-3.448,.12,6.28,PI,129);
+  if(!unoccupied){
+    traveller(5.307,.12,4.248,H,1304,true);traveller(-3.448,.12,6.28,PI,129)
+  }
   stairs();
   platform(0,3.48,24)
 }

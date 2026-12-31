@@ -424,13 +424,75 @@ function court(lod){
   retail(lower.x,floor,lower.z,5.677,-H,false,lod)
   machine(lod)
 }
+// The poster and the spines on the pre-owned stand share an original
+// little bus cut-out. Draw each cover with one instance of this shape.
+{
+  const outline=[]
+  const patch=(a,b,c,d)=>{
+    for(const [x,y] of [[a,b],[a,d],[c,d],[a,b],[c,d],[c,b]])outline.push(x,y,0,0,0,-1)
+  }
+  patch(-.48,.378,.48,.456)
+  patch(-.48,.051,.48,.163)
+  patch(-.48,-.331,.48,-.203)
+  for(const s of D){
+    patch(.426*s,-.294,.48*s,.397)
+    patch(.24*s,-.417,.391*s,-.309)
+    patch(.175*s,.111,.216*s,.414)
+  }
+  patch(-.034,-.276,.038,.081)
+  G.define('nightBusCover',outline)
+}
+function placard(x,y,i,game){
+  if(game){
+    const shade=[0x35546c,teal,0x3d3152][i]
+    B(x,y,-.229,.761,1.081,.046,shade)
+    G.nightBusCover(x,y+.061,-.271,.541,.624,.12,i===1?0xedae55:0xf5dbad,'plain')
+    S(x,y-.367,-.266,.668,.112,i===0?'LAST BUS':i===1?'NIGHT RUN':'EARLY SHIFT',shade,white)
+  }else{
+    const shade=i?0xe3b573:0xa0beb8
+    B(x,y,-.239,.632,.842,.056,steel,'metal')
+    B(x,y,-.274,.564,.78,.043,white)
+    B(x,y,-.305,.441,.617,.02,shade)
+    C(x-.063,y+.114,-.324,.193,.026,.193,0xf0df97,'plain',0,H)
+    G.tri([x-.217,y-.304,-.349],[x+.203,y-.304,-.349],[x+.041,y+.011,-.349],teal)
+    S(x,y-.471,-.282,.589,.094,'FRAMES',white,ink)
+  }
+}
+function product(x,y,z,j,t,k,side,game,col){
+  T(x,y,z,t*H)
+  if(game){
+    const c=side<0?0x416e96:0x668a54
+    B(0,0,0,.208,.294,.124,c,'metal',0,-.092)
+    G.panel(0,-.011,-.082,.183,.229,col,'plain')
+    if((j+k)%3===0)G.nightBusCover(0,-.012,-.087,.15,.168,.08,0xffedbf,'plain')
+    else{
+      G.panel(.007,-.012,-.088,.062,.153,white,'plain',0,0,j%2?.467:-.467)
+      G.panel(.001,-.106,-.089,.157,.026,ink,'plain')
+    }
+    G.panel(0,.119,-.082,.148,.017,ivory,'plain')
+  }else if(k===2&&side<0){
+    B(0,.017,.012,.207,.305,.122,silver,'metal')
+    G.panel(0,.023,-.063,.168,.259,chalk,'plain')
+    G.panel(0,.023,-.071,.122,.196,col,'plain')
+  }else if(k===1||side>0&&k===2){
+    const tone=(j+k)%3===0?teal:(j+k)%3===1?ivory:0xc55447
+    C(0,-.025,.003,.167,.223,.167,tone,'metal')
+    C(0,.097,.003,.169,.031,.169,silver,'metal')
+    B(0,.014,-.08,.107,.065,.016,creamLabel)
+  }else{
+    B(0,-.016,.006,.211,.238,.142,col)
+    G.panel(0,.032,-.071,.193,.054,white,'plain')
+  }
+  P()
+}
+const creamLabel=0xeadabd
 function retail(x,y,z,r,a,game,lod){
   T(x,y,z,a)
   const clr=game?0xba1a7e:0xb32324,depth=4.775
   for(const s of D){
     B(s*r,1.989,depth/2,.261,3.991,depth,white,'stone')
     B(s*(r+1.495)/2,1.946,.077,r-1.493,3.876,.196,coal)
-    B(s*(r+1.495)/2,1.682,-.084,r-1.687,2.444,.121,glass,'display')
+    B(s*(r+1.495)/2,1.682,-.084,r-1.687,2.444,.121,glass,'darkglass')
     B(s*(r+1.495)/2,1.569,.29,r-1.599,2.414,.256,clr)
     B(s*1.447,1.463,-.043,.138,2.925,.324,steel,'metal')
     if(lod===2)continue
@@ -439,7 +501,7 @@ function retail(x,y,z,r,a,game,lod){
       B(u,1.724,-.167,.955,1.587,.059,game?[teal,0xc39339,0x251549][j]:[chalk,red,white][j])
       B(u,1.812,-.203,.76,1.059,.041,game?0x784685:j===1?0xe59364:0xd9ceb7)
       if(!lod){
-        B(u,1.829,-.233,.496,.221,.024,game?white:0x87a29e,'metal')
+        placard(u,1.812,j,game)
         S(u,1.122,-.232,.691,.167,game?['PREOWNED','TRADE IN','BUNDLES'][j]:['£1','3 for 2','£2'][j],game?clr:white,game?white:red)
       }
     }
@@ -459,12 +521,11 @@ function retail(x,y,z,r,a,game,lod){
         if(!lod)for(let j=0;j<8;j++){
           const tone=[teal,0x9c426e,0xe0be8e,0x6379ac,0xede7ca,red,0x45263c]
           const col=tone[(j+3*k+(s===1?2:0))%tone.length],az=2.809+at(j,8,1.969)
-          B(dx,dy+.188,az,.182,.296,.215,col)
-          if(game)B(dx+t*.092,dy+.277,az,.02,.069,.179,silver)
+          product(dx+t*.036,dy+.188,az,j,t,k,s,game,col)
         }
       }
       B(s*2.567,3.583,2.37,4.36,.072,.284,warm,'lit')
-      S(s*2.971,1.41,1.68,.741,.158,game?'2 for £10':'Kitchen',clr,white)
+      S(s*2.971,1.41,1.68,.741,.158,game?'2 for £10':s<0?'Frames':'Kitchen',clr,white)
     }
     B(0,3.536,2.07,.29,.082,3.01,white,'lit')
     if(!lod){
@@ -486,11 +547,37 @@ function retail(x,y,z,r,a,game,lod){
         }else{
           for(let j=-1;j<=1;j++){
             const u=side*2.974,z=2.821+j*.582
+            if(side<0){
+              B(u,1.836,z,.098,.697,.472,silver,'metal')
+              G.panel(u+.058,1.838,z,.415,.625,white,'plain',H)
+              G.panel(u+.07,1.838,z,.315,.513,j<0?teal:j?creamLabel:0x759bad,'plain',H)
+              if(j===-1){
+                B(u,1.829,z-.214,.46,.674,.078,silver,'metal')
+                G.panel(u,1.838,z-.262,.391,.597,white,'plain')
+                G.nightBusCover(u,1.85,z-.275,.322,.37,.04,red,'plain')
+              }
+              continue
+            }
             C(u,1.641,z,.428,.252,.428,j!==1?0x435058:teal,'metal')
             C(u,1.783,z,.447,.055,.447,silver,'metal')
             C(u,1.851,z,.072,.086,.072,coal,'metal')
             B(u+side*.329,1.732,z,.413,.074,.064,coal)
           }
+        }
+      }
+      for(const s of D){
+        const u=s*3.904,bg=game?0x382e42:0xf0e9d7
+        B(u,2.085,depth-.226,2.082,2.715,.138,bg,'wood')
+        S(u,3.061,depth-.311,1.826,.253,game?s<0?'PRE-OWNED':'THIS WEEK':s<0?'HOME':'STUDENT',bg,game?white:clr)
+        if(game){
+          G.nightBusCover(u,2.123,depth-.312,1.158,1.289,.14,s<0?0xcd86bd:0x97c5b9,'plain')
+          S(u,1.248,depth-.319,1.65,.197,s<0?'2 FOR £10':'LAST BUS HOME',bg,white)
+        }else{
+          B(u,2.014,depth-.311,1.227,1.638,.053,steel,'metal')
+          G.panel(u,2.014,depth-.353,1.108,1.522,white,'plain')
+          G.panel(u,2.014,depth-.37,.901,1.239,0xb0c8c8,'plain')
+          G.nightBusCover(u,2.081,depth-.383,.647,.804,.041,red,'plain')
+          S(u,.998,depth-.328,1.446,.216,'Photo frames',bg,clr)
         }
       }
       if(game){
@@ -514,6 +601,11 @@ function retail(x,y,z,r,a,game,lod){
     }
     B(0,.467,4.244,2.817,.941,.738,game?ink:clr)
     B(0,.966,4.244,2.928,.058,.872,game?silver:white)
+    if(!lod)for(let i of D){
+      B(i*1.266,.587,3.832,.118,.86,.077,game?ink:chalk)
+      B(0,.22,3.828,2.571,.121,.069,game?0xba1a7e:chalk)
+      S(0,.598,3.835,1.963,.258,game?'BUY  /  SELL  /  TRADE':'wilko',game?ink:clr,white)
+    }
     B(0,1.325,4.422,2.207,1.154,.275,game?ink:clr)
     B(0,1.346,4.259,1.938,.934,.056,game?0x314674:0xe0d6ba,game?'darkglass':'wood')
     if(!lod){

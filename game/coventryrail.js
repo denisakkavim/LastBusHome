@@ -301,7 +301,8 @@ function platforms(){
 const navy=0x243858
 // Three-sided curtain wall. The glazed central lights use the real
 // street as a backdrop. Thicker lower frames prevent a missing-door look.
-function windows(lod=0){
+function windows(lod=0,street=false){
+  const pane=street?G.foyer:B
   for(let j=-7;j<=7;j++){
     const x=j*1.73
     if(abs(j)>1){
@@ -315,7 +316,7 @@ function windows(lod=0){
   B(0,1.42,0,5.221,2.744,.133,ink,'metal')
   for(let j=-2;j<=2;j++){
     const x=j*.997
-    B(x,1.391,0,.957,2.526,.153,glass,'darkglass')
+    pane(x,1.391,0,.957,2.526,.153,glass,street?'concourse':'darkglass')
     B(x,1.144,0,.967,.071,.183,steel,'metal')
     if(lod)continue
     B(x,.206,0,.983,.181,.188,steel,'metal')
@@ -613,7 +614,7 @@ function front(b,lod){
     B(s*9.968,4.232,4.389,.512,8.441,.524,pale,'stone')
   }
   if(!far){
-    windows(lod)
+    windows(lod,true)
     title()
     B(0,.039,8.11,25.963,.146,16.662,terrazzo,'stone')
     B(0,8.454,8.497,25.98,.163,17.158,agba,'wood')
@@ -708,7 +709,7 @@ const calls=[[9,'Rugby',1],[16,'Birmingham New St',3],[24,'London Euston',1],
   [26,'Birmingham New St',3],[36,'Leamington Spa',4],[45,'Manchester P.',3],[51,'London Euston',1]]
 // Display illustrative repeating departures without allocating one
 // texture per minute. Two short number fields share the sign atlas.
-function timetable(){
+function timetable(showTimes=true){
   const minutes=Math.floor((window.game?.hour??15.35)*60)
   const first=calls.findIndex(a=>a[0]>=minutes%60)
   T(4.47,3.947,7.172)
@@ -717,9 +718,11 @@ function timetable(){
     const [m,where,n]=calls[ix%calls.length]
     const h=Math.floor(minutes/60+Math.floor(ix/calls.length))%24
     const y=.388-.364*j
-    digit(Math.floor(h/10),2.214,y);digit(h%10,2.043,y)
-    digit(Math.floor(m/10),1.826,y);digit(m%10,1.655,y)
-    for(const k of both)B(1.936,y+.047*k,-.159,.026,.026,.024,amber,'lamp')
+    if(showTimes){
+      digit(Math.floor(h/10),2.214,y);digit(h%10,2.043,y)
+      digit(Math.floor(m/10),1.826,y);digit(m%10,1.655,y)
+      for(const k of both)B(1.936,y+.047*k,-.159,.026,.026,.024,amber,'lamp')
+    }
     L(.032,y,-.15,2.712,.273,where,ink,amber)
     digit(n,-1.984,y)
   }
@@ -730,7 +733,7 @@ function streetClock(S){
   if(abs(eye.z-room.z)>83||abs(eye.x-room.x)>83)return
   T(room.x,6.43,room.z+8.95)
   for(let i of [1,12]){
-    const a=S.hour*i*PI/6,v=i===1?.18:.29
+    const a=-S.hour*i*PI/6,v=i===1?.18:.29
     B(sin(a)*v,cos(a)*v,-.141,.051,2*v+.135,.054,ink,'plain',0,0,-a)
   }
   E(0,0,-.174,.113,.116,.041,red)
@@ -769,5 +772,5 @@ function reader(x,k,j,dx){
   }
   P()
 }
-window.coventryRail={hall,people,front,diesel,streetClock,reader}
+window.coventryRail={hall,people,front,diesel,streetClock,reader,timetable}
 })()

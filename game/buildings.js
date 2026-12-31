@@ -238,7 +238,7 @@ window.building = function (b,lod) {
       post(.23,1.56,pw*.27,.041,warm,'lamp')
     }
   }
-  function shop(x,u,i,text,paint,awning,pub=false) {
+  function shop(x,u,i,text,paint,awning,pub=false,fitting) {
     if (!near) {B(x,1.82,-.035,u-.08,3.63,.29,paint);pane(x,1.59,-.18,u-.52,2.34,glass,'glass');return}
     const edge=u*.5, door=Math.min(1.33,u*.25), pw=(u-.65-door)*.5
     B(x,1.82,-.08,u-.04,3.49,.29,paint,'wood')
@@ -254,7 +254,7 @@ window.building = function (b,lod) {
     for(const s of sides) {
       const xx=x+s*(door+pw+.1)*.5
       B(xx,1.46,-.303,pw+.13,2.71,.21,paint,'wood')
-      pane(xx,1.66,-.419,pw,2.02,pub?0x563929:glass,'display')
+      pane(xx,1.66,-.419,pw,2.02,pub?0x563929:glass,fitting?.pane||'display')
       bar(2.32,.074,-.483,.1,paint,pw,xx)
       bar(.6,.09,-.48,.19,paint,pw+.12,xx)
       B(xx,1.66,-.498,.059,2,.09,paint)
@@ -263,7 +263,8 @@ window.building = function (b,lod) {
         bar(1.28,.47,-.468,.04,0xaf945a,pw,xx)
         E(x+s*(edge-.125),2.19,-.55,.33,.49,.33,0xffcb85,'lamp')
         label(xx,1.31,-.507,pw-.2,.28,s>0?'REAL ALE':'SUNDAY ROAST',0xaf945a,iron)
-      } else merchandise(xx,pw,s,i,text)
+      } else if(fitting)fitting.display(xx,pw,s,i)
+      else merchandise(xx,pw,s,i,text)
     }
     if((b.seed+i)%3===1)label(x,1.69,-.367,.54,.211,'OPEN',0x2a4c42,pale)
     if (awning) {
@@ -274,7 +275,7 @@ window.building = function (b,lod) {
       const xx=x+edge-.23
       B(xx,3.59,-.94,.055,.085,1.4,black,'metal')
       B(xx,3.04,-1.01,.13,1.02,.94,paint)
-      for(const s of sides) label(xx+.086*s,3.04,-1.01,.86,.44,pub?'PUB':text.replaceAll(' ','').slice(0,5),paint,brass,pi*s/2)
+      for(const s of sides) label(xx+.086*s,3.04,-1.01,.86,.44,pub?'PUB':fitting?.blade||text.replaceAll(' ','').slice(0,5),paint,brass,pi*s/2)
     }
   }
   function street() {
@@ -315,7 +316,10 @@ window.building = function (b,lod) {
       const c=pub?paint:awnings[selection%awnings.length]
       const central=i===Math.floor(units/2)
       const text=pub&&!central?(i%2?'REAL ALES':'FREE HOUSE'):name&&central?name:words[selection]
-      if (retail) shop(x,u,i,text,c,((i+b.seed)%3)===0&&!pub,pub)
+      if (retail) {
+        const fit=type==='highstreet'&&window.streetFitting?.(b,i)
+        shop(x,u,i,fit?.name||text,fit?.paint||c,((i+b.seed)%3)===0&&!pub,pub,fit)
+      }
       else {
         const dx=x+u*.29
         arch(dx,-.11,.35,1.44,2.98,glass,'glass',trim)

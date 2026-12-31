@@ -32,6 +32,9 @@ function indexMesh(data){
   }
   return count===n?{data}:{data:new Float32Array(packed.buffer,0,count*6),refs}
 }
+// Decode our own entrance views while the remaining game modules load.
+const atlasImage=typeof Image==='function'&&window.foyerAtlas?new Image():null;
+if(atlasImage)atlasImage.src=window.foyerAtlas;
 window.createRenderer=canvas=>{
   const g=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});
   if(!g)throw Error('WebGL 2 unavailable. Open this file in Safari or Chrome with hardware acceleration enabled.');
@@ -53,7 +56,7 @@ window.createRenderer=canvas=>{
       throw Error(name+' '+[...logs,g.getProgramInfoLog(p)].join(' '))
     }
     g.useProgram(p);
-    ['ink','depthMap','grain','scene','distanceMap','reflection','middleInk','effects','palette','floorMap','moreInk','spill','turf'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
+    ['ink','depthMap','grain','scene','distanceMap','reflection','middleInk','effects','palette','floorMap','moreInk','spill','turf','foyerViews'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
     const uniforms=['eye','rt','up','fw','sun','sx','sy','env','weather','screen','beam','bulbs[0]','room','tileInfo','spillOrigin','pane[0]'];
     programs[name]={p,loc:uniforms.map(n=>g.getUniformLocation(p,n))}
   }
@@ -65,6 +68,16 @@ window.createRenderer=canvas=>{
     if(!repeat)for(let k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(tex,k,g.CLAMP_TO_EDGE);
     return t
   }
+  // The room atlas decodes off the startup path. Until it arrives,
+  // the one-pixel texture leaves the weathered door glass intact.
+  const foyer=texture(13,1,1);
+  function uploadRooms(){
+    g.activeTexture(g.TEXTURE13);g.bindTexture(tex,foyer);
+    g.texImage2D(tex,0,g.RGBA8,g.RGBA,g.UNSIGNED_BYTE,atlasImage);
+    g.generateMipmap(tex);g.texParameteri(tex,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
+  }
+  if(atlasImage?.naturalWidth)uploadRooms();
+  else atlasImage?.addEventListener('load',uploadRooms,{once:true});
   // One layer holds 16 × 64 labels at 256 × 64 pixels. Start with one,
   // then allocate one and finally two more without copying existing pages.
   const atlas=g.TEXTURE_2D_ARRAY,pigment=new Uint8Array(G.labelCapacity*4);
@@ -469,7 +482,7 @@ window.createRenderer=canvas=>{
     let uni=[
       [x,y,z,far],[cos(yaw),0,sin(yaw),f*h/w],
       [-sin(yaw)*sin(pitch),cos(pitch),cos(yaw)*sin(pitch),f],
-      [sin(yaw)*cos(pitch),sin(pitch),-cos(yaw)*cos(pitch),0],
+      [sin(yaw)*cos(pitch),sin(pitch),-cos(yaw)*cos(pitch),hour],
       [sz*r,sy,-cx*r,snap(cx*x+sz*z)],[cx,0,sz,span],[-sz*sy,r,cx*sy,snap(-sz*sy*x+r*y+cx*sy*z)],
       [day,clamp(1.21-Math.abs(day-.52)*2.12)*clamp(1-rain*.46)*clamp(day*5.),rain,time],
       [(2.05+rain*.98)/far,cloud,enable?1:0,detail],[w,h,S,view.interior?1:0],
@@ -533,7 +546,7 @@ window.createRenderer=canvas=>{
     g.bindFramebuffer(fb,null);use('post');g.drawArrays(g.TRIANGLES,0,3);
     return {calls,parts,bytes,movingBytes,movingMeshes:moving.size,labels:nextLabel,samples}
   }
-  return {frame,gl:g}
+  return {frame,gl:g,atlasImage}
 }
 window.createRenderer.indexMesh=indexMesh;
 })();
