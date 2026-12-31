@@ -80,7 +80,7 @@ function board(stop,dest){
 function stopView(o){
   const west=sin(o.yaw)<0;
   if(o.name==='University Interchange')return west?.26:.42;
-  if(o.name==='Cannon Park')return west?.89:.1;
+  if(o.name==='Cannon Park')return west?.21:bus.cars.some(c=>dist(c,o)<10)?.48:.12;
   if(o.name==='Westwood')return -.13;
   if(o.name==='Pool Meadow')return -.79;
   if(o.name==='Railway Station'&&!west)return -2.68;
@@ -168,6 +168,7 @@ function key(e){
   let k=e.code;keys.add(k);
   if(k==='KeyB')S.activities.open();
   if(k==='KeyE')use();
+  if(k==='KeyF'&&S.car)window.pixoLog?.open();
   if(k==='KeyF'&&focus()===p)S.room?rooms.inspect(S):S.story?.interact();
   if(k==='Space'&&focus()===p&&!S.wading&&!S.canRecord&&!S.story.here()&&!p.air&&!p.jump){
     p.jump=3.95;S.audio?.pulse(164,71,.082,.06)
@@ -246,8 +247,11 @@ function update(dt){
     if(gas&&!c.fail&&!c.running&&c.crank<=0)startEngine();
     c.offroad=world.nearestRoad(c.x,c.z,false).gap>1.6;
     c.wet=S.rain;c.lights=S.headlights===1||!S.headlights&&(S.hour>16.35||S.hour<7.2||S.rain>.56);
+    const previousSpeed=c.speed;
     cast.drive(c,{gas:gas&&c.running,brake:reverse&&c.running,left,right,handbrake:!c.running||down('Space')},dt,blocked);
-    S.miles+=abs(c.speed)*dt/1609.34;
+    const miles=abs(c.speed)*dt/1609.344;
+    S.miles+=miles;
+    window.pixoLog?.move(c,miles,previousSpeed);
     if(c.bump>.2&&!S.bump)S.audio?.bump();
     S.bump=c.bump>.2;
   } else if(a===p){

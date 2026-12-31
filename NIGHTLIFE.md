@@ -12,7 +12,7 @@ Five interiors in `game/nightlife.js` attach to the façades documented in [VENU
 
 ## Reconstruction limits
 
-All layouts, stairs, furniture positions, lighting cues and occupants are authored. Both club staircases lead to another space farther back in the room, with 13 visible treads and a smooth walking grade. This avoids stacking two collision floors at the same map position. All five venues stay available around the clock. The club crowds mix still and animated poses. The Smack and Neon dancers now occupy compact collision footprints, with the centre aisle and stairs kept clear. You can still clip arms and a few decorative people in other interiors. The same dancers appear in [Kasbah](KASBAH-INSIDE.md), along with the opt-in coloured lights. The pool and lighting choices are session effects. Vialli’s saves a partly completed order in `jobs.vialli`, along with the numbers collected and shared. Finds persist through the room journal. No outside imagery, recordings or media were incorporated.
+All layouts, stairs, furniture positions, lighting cues and occupants are authored. Both club staircases lead to another space farther back in the room, with 13 visible treads and a smooth walking grade. This avoids stacking two collision floors at the same map position. All five venues stay available around the clock. The dancers at Smack and Neon have individual collision footprints while they are on the floor. Their numbers change through the night, with the centre aisle and stairs kept clear. You can still clip arms and a few decorative people in other interiors. The same dancers appear in [Kasbah](KASBAH-INSIDE.md), along with the opt-in coloured lights. The pool and lighting choices are session effects. Vialli’s saves a partly completed order in `jobs.vialli`, along with the numbers collected and shared. Finds persist through the room journal. No outside imagery, recordings or media were incorporated.
 
 ## No. 24 Victoria Terrace
 
@@ -33,4 +33,25 @@ tools/shoot corner 'view=6.5,97,-.98,.125,22,.27,1,2&clean'
 tools/shoot ticket 'room=Vialli&at=0,1.85,3.142,-.04&hour=22&clean'
 tools/shoot rope 'room=Vialli&at=-2.08564,1.35,3.142,-.06&hour=2.5&clean'
 tools/shoot crossing 'room=Vialli&at=.85,2.94,1.00,-.24&hour=23&clean'
+```
+
+## Afternoon shift at Neon and Smack
+
+The clubs are open to explore at all hours. These October days repeat the student nights. The shifts below are dramatic timing, with no claim about historical opening hours.
+
+- 03:00–06:00. The work lights come up and the crew clear the floor.
+- 06:00–16:00. Lost property. Turn towards the entrance at Neon for the rail and try the ticket.
+- 16:00–19:00. Soundcheck. Approach the decks on the main floor, press F and listen. You can test the light rigs for sixteen seconds throughout the day.
+- 19:00–03:00. The night card window. Dev and Immy meet at Smack. The floor fills from 20:15, reaching thirty dancers at about 22:09 and thinning out again after about 01:50. People appear directly on their marks. In a crowded room someone waits offstage if Jo has their place.
+
+At Smack, look back towards the entrance and find the height wall. Press F and choose **Stand for a photo**. Make a solo print by day or a group print from seven. **Keep a print** uses a slot on the existing twelve-print roll, independent of the six photographs for Rae. Press X to see it. This album stays in local storage in the current app or browser, separate from the journey file.
+
+[The Boar’s student guide, 2017](https://theboar.org/2017/09/student-guide-warwick-nightlife/) describes the bright chandeliers at Neon and the ritual group photos at Smack. [A March 2017 account in The Tab](https://thetab.com/2017/03/22/coventry-students-go-leam-warwick-21872) places the wall at the entrance. [A 2015 nomination](https://thetab.com/2015/05/21/club-year-nomination-smack-every-tuesday-warwick-8643) describes the photographer. The shape of the height lines, ticket, work lights, flight case and all three friends are artistic interpretations. The curtain, LED and height-wall treatments use different eras of references.
+
+`node tools/check-clubshift.js` checks both floors over all 1,440 game minutes, their four sets of sound cues, arrival clearances and the central aisle. Add `--browser` for the two-launch offline input and album check with the project's isolated Chrome profile. Add `--preview` as well to stop at the group preview. The browser tool writes captures under `.work/club-shift/`. For matched views use the following cameras.
+
+```sh
+tools/shoot crew 'room=Neon&at=0,1.91,3.12,-.01&hour=15&clean'
+tools/shoot friday 'room=Neon&at=0,1.91,3.12,-.01&hour=23&clean'
+tools/shoot wall 'room=Smack&at=4.21,4.33,-.02,-.06&hour=22&clean'
 ```

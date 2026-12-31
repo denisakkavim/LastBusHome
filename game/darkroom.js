@@ -332,7 +332,22 @@ screen.addEventListener('wheel',e=>{
 screen.addEventListener('pointerdown',e=>{
   if(S.photo&&e.button===0)pending=true
 })
-S.darkroom={album,key,view,paint}
+// A fixed camera at the Smack height wall. Commit only on explicit
+// approval and respect the same roll, print cap and volatile storage.
+function booth(place){
+  if(!S.portrait?.heightWall||S.photo)return
+  if(!roll)read()
+  if(roll.length>=count)return S.say('Full roll  ·  X to review your prints',4)
+  S.render()
+  let img
+  try{img=print(0)}catch{return S.say('No picture  ·  Try again',3)}
+  roll.push({img,place,time:S.ui.time(),setting:stocks[film][0]+' · Height wall'})
+  write()
+  S.audio?.pulse(2900,1,.055,.28,'noise')
+  S.audio?.pulse(750,1,.066,.18,'noise',.062)
+  S.say((volatile?'This session only':'Print '+number(roll.length))+'   ·   X to see the photo',4)
+}
+S.darkroom={album,key,view,paint,booth}
 if(S.test&&S.query.has('photo'))S.darkroom.check=()=>{
   const pass=[]
   function assert(ok,what){if(!ok)throw Error('Camera · '+what);pass.push(what)}

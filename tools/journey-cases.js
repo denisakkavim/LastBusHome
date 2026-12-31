@@ -7,7 +7,7 @@ function journeyCases(base){
     visits:['Jo’s house',"Kelsey's",'Mathematics','Sherbourne','Cannon Park Shopping Centre'],
     finds:['Jo’s house/Ring binder',"Kelsey's/Pool with Fran",'Sherbourne/The kettle'],
     jobs:{
-      run:null,left:-.004,pay:18,stamps:["Kelsey's",'The Dirty Duck'],teas:['Sherbourne'],
+      pixoLog:{miles:38.17,zero:25.5,fitted:false},run:null,left:-.004,pay:18,stamps:["Kelsey's",'The Dirty Duck'],teas:['Sherbourne'],
       campus:['Mathematics','Cannon Park Shopping Centre'],cabStop:'The Piazza',
       poolLevel:2,poolWins:3,poolBest:[1,2,4],chalk:3,lucky:true,dips:1,rail:2,
       gridEdit:2,kasbahBurger:1,rotunda:3,canal:2,coventryPhoto:1,clive:4,colly:5,
@@ -38,6 +38,8 @@ function journeyCases(base){
     'late result typo':j=>j.letting.result='expired',
     'pool layout off end':j=>j.poolLevel=3,
     'scoreboard off end':j=>j.jet.ending=4,
+    'unmade shelf clip':j=>{j.pixoLog.fitted=true;j.pixoClip=2},
+    'trip from the future':j=>j.pixoLog.zero=40,
     'takeaway with no shift':j=>j.pay=0,
     'unknown receipt':j=>j.house.takeaway=5,
     'pan with no food':j=>j.house.food=0,

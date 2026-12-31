@@ -68,5 +68,25 @@ for(const [role,prop] of [['Ruth','notice'],['Ruth','rota'],['Mal','flask'],
     assert.notEqual(inspect({...p,prop},0,role),ordinary,role+' missing '+prop);
   }
 }
+// Carry the physical parcel through the same poses, including the umbrella.
+global.game={};
+require('../game/delivery.js');
+const order={colour:0x397241,reach:0};
+for(const pose of poses){
+  const p={player:true,seed:18,x:-65.3,z:-189,y:.12,phase:1.5,yaw:1.27,air:0,...pose};
+  game.delivery.carrying=()=>null;
+  const ordinary=inspect(p,0,'player');
+  game.delivery.carrying=()=>order;
+  for(const reach of [0,.6,1]){
+    order.reach=reach;
+    assert.equal(inspect(p,0,'player'),ordinary+8,'Expected one takeaway in Jo’s hand');
+  }
+}
+for(const seed of [61,88,94]){
+  const p={seed,x:-65.3,z:-189,y:.12,phase:1.5,yaw:1.27,air:0,staff:true,social:true,rest:1,speed:0};
+  const ordinary=inspect(p,0,'crowd');
+  for(const hail of [.1,.55,1])inspect({...p,hail},0,'crowd');
+  assert.equal(inspect({...p,customer:{...order,parcel:true}},0,'crowd'),ordinary+8,'Expected one collected parcel');
+}
 console.table(peak);
 console.log(count+' figure poses passed geometry bounds and part budgets');

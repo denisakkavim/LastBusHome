@@ -364,6 +364,7 @@ function roomSounds(dt,room){
   if(place!==previousZone){venue=1.23;previousZone=place}
   if(!place||(venue-=dt)>0)return;
   venue=6+rng()*8;
+  if(room?.venueSound)return room.venueSound(pulse);
   if(takeaway){
     venue=1+rng()*2;
     for(let i=0;i<4;i++)pulse(2770+rng()*1253,1,.073,.071,'noise',i*.117+rng()*.14,.51-rng(),.003)

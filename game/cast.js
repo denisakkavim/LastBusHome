@@ -599,11 +599,14 @@ function person(p,lod=0){
   const umbrella=p.umbrella;
   const coffee=!close&&n%7===0&&!umbrella&&!phone;
   const pole=radio&&!prop,cups=prop==='cups';
+  const order=!lod&&(p.customer||hero&&window.game?.delivery?.carrying());
   const paper=prop==='notice'||prop==='rota'||prop==='ticket';
   for(const k of side){
-    const x=(.219*frame+.011+.027*amt)*k;
+    const arm=order&&k===(hero?-1:1),parcel=arm&&(hero||order.parcel);
+    const reach=arm?order.reach:0;
+    const x=(.219*frame+.011+.027*amt+(parcel?.031:0))*k;
     const held=k===1?pole||dev||umbrella||coffee||phone||prop==='flask':cups||paper;
-    const wave=k<0?(stance===2?.59*idle:gesture):0;
+    const wave=k<0&&!parcel?(stance===2?.59*idle:gesture):0;
     // Rotate a free arm at the shoulder. The hand and cuff follow
     // the same arc, even if rain brings the umbrella back at the lip.
     const brace=!lod&&!held&&wade;
@@ -612,22 +615,35 @@ function person(p,lod=0){
       push(x,.446*h,0,0,0,k*brace*angle);push(-x,-.446*h,0)
     }
     const swing=(.128+.121*run-.053*wade)*walk*k+.009*breath;
-    const elbowY=.194+run*.06+.081*abs(walk)+.021*wade,elbowZ=held?-.016:.06-swing-.065*wave-air*.18;
-    const wristY=held?(cups&&k<0?.282:.318):-.018+.106*abs(walk)+run*.187+.276*wave+air*.125+.116*wade;
-    const wristZ=held?-.232:elbowZ-.109-.101*run-swing*.4-.118*wave-.062*wade;
+    let elbowY=.194+run*.06+.081*abs(walk)+.021*wade,elbowZ=held?-.016:.06-swing-.065*wave-air*.18;
+    let wristY=held?(cups&&k<0?.282:.318):-.018+.106*abs(walk)+run*.187+.276*wave+air*.125+.116*wade;
+    let wristZ=held?-.232:elbowZ-.109-.101*run-swing*.4-.118*wave-.062*wade;
+    if(reach){
+      elbowY+=(.216-elbowY)*reach;elbowZ+=(-.128-elbowZ)*reach;
+      wristY+=(.162-wristY)*reach;wristZ+=(-.394-wristZ)*reach
+    }
+    // A waiting customer raises the upper arm, then waves from the elbow.
+    const hail=!lod&&k>0&&p.hail;
+    if(hail){push(x,.446*h,0,0,0,hail*1.54);push(-x,-.446*h,0)}
     limb(x,elbowY,elbowZ,.446,0,.147*frame,coat,1.056);
+    if(hail){
+      push(x,elbowY*h,elbowZ*h,0,0,hail*(1.42+.39*sin(now*8)));
+      push(-x,-elbowY*h,-elbowZ*h)
+    }
     limb(x,wristY,wristZ,elbowY,elbowZ,.129*frame,coat,1.053);
     if(lod)continue;
     E(x,elbowY*h,elbowZ*h,.13,.131,.139,coat,fleece);
     const glove=hero?boots:skin,mat=hero?fleece:'skin';
     push(x,wristY*h,wristZ*h,-k*(.093+.47*wave),held?1.33:Math.atan2(elbowZ-wristZ,elbowY-wristY)*.73,-k*.118);
     C(0,.026,0,.108*frame,.048,.115,trim,'wool');
-    if(close)hand(k,held,wave,hero,glove,mat);
+    if(close||hail)hand(k,held||parcel,hail||wave,hero,glove,mat);
     else{
       E(0,-.035,0,.075,.13,.085,glove,mat);
       E(-.025*k,-.032,-.038,.039,.078,.037,glove,mat,0,.203,-k*.31)
     }
     pop();
+    if(hail){pop();pop();pop();pop()}
+    if(parcel)game.delivery.bag(order,x,wristY*h,wristZ*h,swing,k);
     if(brace){pop();pop()}
     if(k>0&&pole){
       push(x,.34*h,-.242*h,0,-.27);
@@ -1388,7 +1404,7 @@ function cockpit(w,h,start,van,car) {
   C(0,0,.034,.023,.009,.023,0x565960,chrome,0,pi/2);
   B(0,-.047,.026,.073,.023,.006,display,backlight);
   if(live){
-    S(0,-.047,.031,.053,.014,'071628',display,tyre,pi);
+    window.pixoLog?.draw(car,tyre);
     if(!car.running)E(.038,-.019,.033,.019,.012,.011,0xff9426,'lit');
     if(car.lights)E(-.038,-.019,.033,.013,.011,.01,0x54e497,'lit');
   }

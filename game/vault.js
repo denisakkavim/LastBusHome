@@ -54,6 +54,8 @@ const activities={
     cart:fields({},{veg:item,dry:item,chill:item})},{tracking:bool,answer:either,mugs:bool}),
   postscript:fields({source:small,start:range(0,30),keys:bool,sent:bool}),
   nightlight:fields({drink:one('tea','coffee'),step:int(1,3)},{recorded:bool}),
+  pixoLog:check(fields({miles:elapsed,zero:elapsed,fitted:bool}),o=>o.zero<=o.miles),
+  flyloft:phase,
   arden:fields({},{order:bool,amended:bool,tea:bool,alarm:one('06.53')}),relief:phase,
   aisle:fields({},{one:bit,two:bit}),
   vialli:check(fields({orders:count,shared:count},{ticket:small,ready:elapsed,box:small}),
@@ -62,7 +64,7 @@ const activities={
   waveStart:elapsed,waveFreeze:bool,mtcStory:either,idlWave:one(0,20,30),idlWhen:elapsed,
   idlPass:bool,ammcLevel:either,ammcStart:elapsed,mecAcross:bool,pixoClip:int(0,4),iinmScale:int(1,3),gibbetCup:either,tocilPrint:either
 }
-const jobs=check(fields({},activities),j=>(!j.house?.takeaway||j.pay>=9)&&(!j.run||j.left>0&&atlas.pois.some(p=>p.name===j.run)))
+const jobs=check(fields({},activities),j=>(!j.pixoLog?.fitted||j.pixoClip===4)&&(!j.house?.takeaway||j.pay>=9)&&(!j.run||j.left>0&&atlas.pois.some(p=>p.name===j.run)))
 
 const east=range(-1950,2600),south=range(-6740,900)
 const point=fields({x:east,z:south,yaw:angle})

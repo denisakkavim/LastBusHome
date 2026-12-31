@@ -140,16 +140,18 @@ function interaction(){
 
   if(afterDark.includes(p.name)){
     if(S.hour>=19||S.hour<3)actions.unshift(['Punch the night card',()=>{
-      S.jobs.stamps=[...new Set([...(S.jobs.stamps||[]),p.name])];S.say('Night card  ·  '+S.jobs.stamps.length+' / '+afterDark.length);S.save?.()
+      const previous=S.jobs.stamps||[]
+      S.jobs.stamps=[...new Set([...previous,p.name])];S.say('Night card  ·  '+S.jobs.stamps.length+' / '+afterDark.length);S.save?.()
+      if(!previous.includes(p.name)&&S.nightCard?.complete())S.nightCard.open()
     }]);else actions.unshift(['Wait until 7 pm',()=>{S.hour=19.1;interaction()}])
   }
   if(["Vialli's",'Gourmet Food Kitchen','The Dirty Duck'].includes(p.name)&&!S.jobs.run){
     const target=p.name==="Vialli's"?'Victoria Park':p.name==='The Dirty Duck'?'Lakeside':'Pool Meadow';
     actions.unshift(['Take a delivery to '+target,()=>{
-      S.jobs.run=target;S.jobs.left=210;S.navigate(place(target));S.say('Reach '+target+' in 3½ minutes.',4)
+      S.jobs.run=target;S.jobs.left=210;S.delivery?.start();S.navigate(place(target));S.say('Reach '+target+' in 3½ minutes.',4)
     }])
   }
-  S.ui.card('place',p.area+'   /   '+p.kind,p.name,body(notes[p.name]||'You mark the spot in your notebook. '+S.discovered.length+' places found so far.'),actions)
+  S.ui.card('place',p.area+'   /   '+p.kind,p.name,body(p.entryNote?.()||notes[p.name]||'You mark the spot in your notebook. '+S.discovered.length+' places found so far.'),actions)
 }
 let nextCue
 function play(){
@@ -171,7 +173,7 @@ function journal(){
   const scene=current(),loc=dest();
   let head=scene?body('<strong>'+scene.task+'</strong> '+(loc?.name||''),'On foot, hold Space near the gold marker to record. F opens the scene.'):S.stage>=story.length?body('The broadcast is complete.'):body('You’re off the clock.');
   if(S.journal.length)head+=body('Open a recording and mark up to three favourites to put in the final edit.');
-  let content=head+'<div class="journalRows"></div><p>'+S.discovered.length+' of '+atlas.pois.length+' places &nbsp; · &nbsp; '+(S.jobs.stamps?.length||0)+' of '+afterDark.length+' night stamps &nbsp; · &nbsp; £'+(S.jobs.pay||0)+' earned</p>'+
+  let content=head+'<div class="journalRows"></div><p>'+S.discovered.length+' of '+atlas.pois.length+' places &nbsp; · &nbsp; '+(S.jobs.stamps?.length||0)+' of '+afterDark.length+' night stamps &nbsp; · &nbsp; £'+(S.jobs.pay||0)+' earned &nbsp; · &nbsp; '+(S.miles||0).toFixed(1)+' mi driven</p>'+
     '<p>Take deliveries from Vialli’s, the Dirty Duck or Gourmet Food Kitchen. Collect stamps after 7 pm outside '+afterDark.join(', ')+'. Use F at a place.</p>';
   const actions=[['Close'],['Map',S.ui.map],['Find the Pixo',()=>S.navigate(world.parked[0])]];
   if(scene)actions.push(['Follow story',resume],['Free roam',free]);
@@ -199,11 +201,13 @@ function update(dt){
   if(nearest&&!S.discovered.includes(nearest.name)){
     S.discovered.push(nearest.name);if(S.time>1)S.say(nearest.name+' &nbsp;·&nbsp; '+S.discovered.length+' / '+atlas.pois.length,2)
   }
+  S.delivery?.tick(dt);
   if(S.jobs.run){
     S.jobs.left-=dt;
     if(!S.p.onBridge&&!S.room&&world.dist(a,place(S.jobs.run))<14||S.jobs.left<=0){
       const won=S.jobs.left>0;if(won)S.jobs.pay=(S.jobs.pay||0)+9;
-      S.say(won?(!window.homeTable?.paid()?'£9 earned  ·  B for supper at home':'Still hot. You earned £9.'):'Missed the delivery. Try another shift.',4);
+      if(S.delivery)S.delivery.finish(won);
+      else S.say(won?'Still hot. You earned £9.':'Missed the delivery. Try another shift.',4);
       S.jobs.run=null;S.navigate(dest());S.save?.()
     }
   }
@@ -302,6 +306,7 @@ const props={
   'Gourmet Food Kitchen':'cups','Cathedral ruins':'ticket','Royal Leamington Spa station':'suitcase'
 };
 function draw(){
+  S.delivery?.draw();
   const who=current()?.who,target=who&&dest(),q=who&&speaker(target);
   if(q&&who&&world.dist(S.focus(),q)<115){
     let yaw=S.portrait?.facing??atan2(S.p.x-q.x,q.z-S.p.z);
@@ -321,13 +326,16 @@ function paint(){
       meter.innerHTML='<small>● &nbsp; REC &nbsp; / &nbsp; '+s.tape+'</small><div>'+Array.from({length:33},(_,i)=>'<i style="height:'+Math.round(4+scale*(20+16*sin(i*1.5+S.time*14))*abs(sin(S.time*3+i*.4)))+'px;background:'+(i/33<S.take/1.9?'#ffc65a':'#638984')+'"></i>').join('')+'</div>'
     }
   }
-  if(S.room){t.innerHTML='';mark.hidden=true;return}
+  const receipt=S.delivery?.receipt();
+  if(S.room){t.innerHTML=receipt||'';mark.hidden=true;return}
   if(here()){
     press.innerHTML=S.canRecord?'<b>Hold Space</b> &nbsp; Record here'+(S.take?' &nbsp; '+Math.round(S.take/1.9*100)+'%':''):'<b>F</b> &nbsp; '+(s.who?'Talk to '+s.who:'Listen')
   }else if(S.near&&!S.car&&!S.passenger&&!S.hire?.riding&&!press.innerHTML)press.innerHTML='<b>F</b> &nbsp; '+S.near.name;
   if(!S.episode)window.housing?.paint(t,press);
+  if(receipt)t.innerHTML=receipt;
   mark.hidden=true;
   let target=S.goal||q;
+  if(receipt&&target===q)return;
   if(!target)return;
   const marker=target===q&&s.who?speaker(q):target;
   let v=S.view,dx=marker.x-v.x,dz=marker.z-v.z,dy=2.6-v.y;

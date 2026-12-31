@@ -13,6 +13,19 @@ assert(stand&&rooms.local(aldi,stand).z< -aldi.d/2,'Aldi must face its own cycle
 const [x,z]=at(0,-1.21)
 assert(world.dist(mall,{x,z})<.001,'Mismatched door')
 const platform=atlas.stops.find(o=>o.name==='Cannon Park')
+const north=atlas.roads.find(r=>r.name==='Shultern Lane footway')
+assert(north?.points.length>1,'No access from Shultern Lane')
+const [nx,nz]=north.points.at(-1)
+const aldiWalk={name:'Shultern Lane',x:nx,z:nz}
+assert(world.dist(aldi,aldiWalk)<30&&rooms.local(aldi,aldiWalk).z< -aldi.d/2,'Aldi path should reach the front')
+const [X,Y]=atlas.fit.inv(b.x,b.z)
+assert(Math.hypot(X-973,Y-416)<15,'Cannon Park outside the interpreted 2017 site')
+assert(pin.x<b.x-b.d/2&&Math.abs(pin.z-b.z)<8,'Shop doors must face the western forecourt')
+assert(platform.z>b.z+b.w/2,'Stop should be on the south approach')
+for(const kind of ['north','end','delivery']){
+  const lot=atlas.buildings.find(o=>o.type==='cannonRange'&&o.range===kind)
+  assert(lot&&world.blocked(lot.x,lot.z,.3),'Missing collision in '+kind+' wing')
+}
 let samples=0
 function path(from,to){
   const nodes=world.route(from,to,false)
@@ -29,7 +42,7 @@ function path(from,to){
   }
   return Math.round(m)
 }
-for(let from of [platform,atlas.pois.find(o=>o.name==='Claycroft'),{name:'Shultern Lane',x:-674,z:-4958}]){
+for(let from of [platform,atlas.pois.find(o=>o.name==='Claycroft'),aldiWalk]){
   const m=path(from,pin)
   assert.equal(path(pin,from),m)
   console.log(from.name+' to '+pin.name+' and back · '+m+' m each way on the game paths')

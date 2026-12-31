@@ -42,7 +42,7 @@ function shell(w,d,h,col,door,mat='plain'){
   P()
 }
 function flat(w,d,col,material='plain'){B(0,.04,d/2,w,.16,d,col,material)}
-function counter(u,y,v,span,finish,neon,angle){
+function counter(u,y,v,span,finish,neon,angle,staff=true){
   T(u,y,v,angle)
   B(0,1.227,2.131,span,2.414,.227,iron,'metal')
   B(0,.57,.139,span,1.123,.719,finish,'wood')
@@ -63,7 +63,7 @@ function counter(u,y,v,span,finish,neon,angle){
     B(a,1.367,.108,.487,.393,.179,ink,'metal',0,-.182)
     for(let j=1;j<5;j++)C(a+s*j*.211,1.257,.086,.105,.197,.098,white,'metal')
   }
-  mascot(.46,0,1.263,.133,522,0)
+  if(staff)mascot(.46,0,1.263,.133,522,0)
   P()
 }
 function banquette(x,y,z,angle,width,col){
@@ -78,7 +78,7 @@ function banquette(x,y,z,angle,width,col){
   for(let s of sides)C(s*.144,.766,-.793+s*.062,.092,.177,.091,s===1?red:amber)
   P()
 }
-function turntable(u,y,v,length,tint,angle=0){
+function turntable(u,y,v,length,tint,angle=0,staff=true){
   T(u,y,v,angle)
   B(0,.595,0,length,1.21,.931,ink)
   for(let i=0;i<3;i++)B(0,.772-i*.167,-.475,length,.059,.035,tint,'lit')
@@ -91,7 +91,7 @@ function turntable(u,y,v,length,tint,angle=0){
       C(s*(length/2+.407),.486+j*.807,-.426,.268,.067,.268,0x4d4953,'metal',0,Q)
     }
   }
-  mascot(0,0,.916,0,627,0)
+  if(staff)mascot(0,0,.916,0,627,0)
   P()
 }
 function spot(x,z,title,text,actions){return {x,z,title,text,actions}}
@@ -697,7 +697,7 @@ function club(neon){
     const a=(v%2?1:-1)*(1.496+.475*sin(j*3.87+neon*1.5))
     moving.push([a,upper?Y:y,(upper?21.738:5.108)+v*1.366,a<0?2.233:-2.091,j+(neon?32:7)])
   }
-  for(const [x,,z] of [...crowd,...moving])blocks.push([x,z,.35,.315])
+  const shift=rooms.clubShift(neon,y,Y,blocks,crowd,moving,dancer,plaque,dance,i=>{lampMode=i})
   function draw(){
     T(0,y-.12,0)
     shell(w,d,h-y+.12,neon?plum:iron,neon?plumLight:ink)
@@ -718,25 +718,15 @@ function club(neon){
       B(0,h,z-.135,2.953,.027,.025,color,'lit')
     }
     plaque(0,5.139,14.944,2.889,.44,neon?'UPSTAIRS':'↓   LED ROOM',ink,color)
-    counter(-5.253,y,6.484,7.921,ink,color,Q)
-    counter(-5.253,Y,24.641,7.726,ink,color,Q)
-    turntable(5.921,y,11.68,3.524,color,-Q)
-    turntable(0,Y,29.652,3.56,neon?violet:blue)
+    counter(-5.253,y,6.484,7.921,ink,color,Q,false)
+    counter(-5.253,Y,24.641,7.726,ink,color,Q,false)
+    turntable(5.921,y,11.68,3.524,color,-Q,false)
+    turntable(0,Y,29.652,3.56,neon?violet:blue,0,false)
     plaque(-4.218,y+2.987,14.902,4.231,.687,neon?'N E O N':'S M A C K',ink,color)
     clubFit(neon,y,Y)
-    for(const pose of crowd)dancer(...pose)
+    shift.fit()
   }
-  add(neon?'Neon':'Smack',w=>neon?0:-.122*w,{
-    w,d,draw,blocks,floor,sound:'club',
-    animate:t=>{for(const pose of moving)dancer(...pose,t);dance(t,neon,y,Y)},
-    lights:[[-2.74,y+2.85,6.1,-2.945],[3.734,y+3.181,11.62,-3.537],[-3.257,Y+3.066,23,-3.587],[0,Y+2.775,28.44,-3.09]],
-    spots:neon?[spot(4.583,10.532,'Request slip','A receipt from the church stop. On the back, “Play the one we danced to in Freshers.” The DJ turns it over, looking for a year.'),
-      spot(0,27.167,'The last coat','The cloakroom ticket is stapled to a library slip. Your book is overdue. Your coat is still here.')]:
-      [spot(3.659,11.154,'Switch the LEDs','Three light cues on a strip of white tape. The engineer presses the headset tighter to one ear.',[
-        ['Lagoon',()=>{lampMode=0}],['Cherry',()=>{lampMode=1}],['Ultraviolet',()=>{lampMode=2}]]),
-       spot(0,27.167,'Low ceiling','A hoop earring, distilled water and a strip of plasters on the shelf. “If you find the other one, put it in the till.”')],
-    zones:[{x:0,z:24.792,r:8.219,name:neon?'Neon upstairs':'Smack · LED room',sound:'club'}]
-  })
+  add(neon?'Neon':'Smack',w=>neon?0:-.122*w,{w,d,draw,blocks,floor,...shift})
 }
 // Articulated dancers. Reuse the street tailor's shirt, trainer and face
 // meshes. A soft upper cuff covers the exact elbow rather than extending
@@ -866,7 +856,7 @@ function clubFit(neon,y,Y){
     B(0,y+3.243,5.542,14.973,.441,.447,plum)
     B(0,y+3.011,5.314,14.963,.038,.048,rose,'lit')
     for(let s of sides)B(4.964*s,y+1.57,5.542,.322,3.134,.471,plum)
-    for(let j=0;j<29;j++)B(0,Y+3.191,19.743+j*.382,9.9,.043,.068,j%4?violet:rose,'lit')
+    for(let j=0;j<29;j++)B(0,Y+3.191,19.743+j*.382,9.9,.043,.068,0x392541,'metal')
     plaque(4.71,Y+2.738,30.881,3.514,.453,'NEON   /   UPSTAIRS',ink,rose)
   }else{
     // Monochrome vinyl, wireframe walls, a strip of instant photographs.
@@ -899,7 +889,8 @@ function clubFit(neon,y,Y){
 }
 function dance(t,neon,y,Y){
   if(neon){
-    T(.6,y+3.348,9.516,t*.513)
+    for(let j=0;j<29;j++)B(0,Y+3.167,19.743+j*.382,9.9,.026,.068,j%4?violet:rose,'lit')
+    T(1.322,y+3.348,9.516,t*.513)
     C(0,1.605,0,.034,3.21,.034,silver,'metal')
     E(0,0,0,.874,.874,.874,silver,'metal')
     for(let j=0;j<12;j++){

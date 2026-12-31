@@ -194,8 +194,17 @@ if(game.query.has('journey')){
   S.$('screen').dispatchEvent(new PointerEvent('pointermove',{movementX:22,movementY:1}));
   check(S.yaw>yaw,'free look');press('KeyQ');
   press('KeyW',57);press('KeyE',74);check(S.car&&!S.car.running,'Pixo click');
+  press('KeyF');check(S.panel==='souvenir'&&S.$('sheet').textContent.includes('071628'),'glovebox');
+  button('Shut the glovebox')
   press('KeyI',70);press('KeyW',82);check(S.car.speed>2,'drive');
-  press('Space',75);press('KeyE');check(!S.car,'brake and exit');
+  press('KeyF');check(!S.panel,'wait for a safe stop')
+  press('Space',75);press('KeyF')
+  check(S.panel==='souvenir'&&S.jobs.pixoLog?.miles>0,'record miles')
+  button('Reset trip counter')
+  const distance=S.jobs.pixoLog.miles
+  check(S.jobs.pixoLog.zero===distance,'reset only trip')
+  button('Shut the glovebox')
+  press('KeyE');check(!S.car,'brake and exit');
   travel('Pump Rooms','Royal Pump Rooms');press('Space',125);
   check(S.panel==='chapter','field recording');press('Digit2');
   check(S.stage===1&&S.choices.mop===1,'story choice');
@@ -211,6 +220,7 @@ if(game.query.has('journey')){
   press('KeyT');S.load();tick();
   check(Math.abs(S.hour-hour)<.01&&S.p.x< -900&&S.nearDoor&&S.journal.length===1&&S.choices.mop===1,'restore at entrance');
   travel('Pixo','red Pixo');check(S.nearCar===world.parked[0],'return to moved car');
+  check(S.jobs.pixoLog.zero===distance&&S.jobs.pixoLog.miles===distance,'skip bus mileage');
   capture();document.body.dataset.result=passes.join(' → ')
  }
 }
@@ -1376,5 +1386,21 @@ if(game.query.has('dip')){
     if(frame('out'))return
     capture()
     document.body.dataset.result=passed.join(' / ')
+  }
+}
+
+// Inspect the LCD mesh from the driving seat. Optical zoom only.
+if(game.query.has('clockface')){
+  const capture=runTests
+  window.runTests=()=>{
+    const S=game,c=world.parked[0]
+    S.enter(c)
+    for(let i=0;i<168;i++){
+      if(i===78)S.startEngine()
+      S.update(1/60)
+    }
+    if(!c.running)throw Error('Starter')
+    S.first=true;S.portrait={pitch:-.44,fov:.16}
+    S.render();capture();document.body.dataset.result=pixoLog.dial(c)
   }
 }

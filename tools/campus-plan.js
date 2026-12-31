@@ -123,8 +123,7 @@ add('University House stop',524,516,'University House','The bus calls on Kirby C
 add('Westwood stop',651,419,'EMB','Near the crossing to Westwood. The game has a single stop for both directions.',stop('Westwood'),'stop')
 add('Westwood Heath Road',413,604,'University House','Roundabout at the northwest approach.',circle('Westwood Heath'),'junction')
 add('Scarman Road',520,742,'Westwood Heath Road','Gibbet Hill Road junction near WBS.',circle('Scarman'),'junction')
-add('Kirby Corner Road',893,530,'Zeeman Building','Roundabout by the Science Park.',circle('Kirby Corner','Science Park','Lynchgate','Sir William Lyons'),'junction')
-add('Cannon Park',973,416,'Argent Court','Broad shopping centre location estimated from the 2017 and 2021 plans. The 2024 index obscures the shops. The game draws them closer to Claycroft.',centre('Cannon Park'),'area')
+add('Lynchgate Road',893,530,'Zeeman Building','Western roundabout on the southern side of the retail site, by Sir William Lyons Road.',circle('Lynchgate'),'junction')
 add('Gibbet Hill',1111,1281,'University Interchange','Life Sciences around the main court. The game marker picks out its entrance wing.',centre('Gibbet Hill'),'area')
 add('Medical Teaching Centre',1063,1312,'Gibbet Hill')
 add('Warwick Medical School',1150,1304,'Gibbet Hill')
@@ -137,6 +136,15 @@ groups.push('Water & walks')
 add('Tocil lake',921,1060,'Arthur Vick','Long curve below Arthur Vick and beside the woods.',pond('Tocil lake'),'water')
 add('Bluebell lake',805,1172,'Bluebell','The irregular body of water beyond the residence groups.',pond('Bluebell lake'),'water')
 add('Heron footbridge',374,925,'Heronbank','The cross-lake path towards the teaching buildings. Approximate crossing point.',atlas.roads.find(r=>r.name==='Heron footbridge').points,'bridge')
+group++
+groups.push('Cannon Park')
+add('Cannon Park',973,416,'Argent Court','The 2024 index obscures the shops. The 2017 and 2021 maps put the wings east of Argent Court. The game uses this anchor directly. The original arcade is shorter than the complete set of wings.',centre('Cannon Park'),'area')
+add('Kirby Corner Road',922,269,'Charter Avenue','Northern roundabout by Westwood, where Lynchgate Road branches off.',circle('Kirby Corner'),'junction')
+add('Charter Avenue',957,214,'Kirby Corner Road','Large island northeast of the last Westwood teaching blocks.',circle('Charter Avenue'),'junction')
+add('De Montfort Way',1005,509,'Cannon Park','Estimated from the east side of the earlier plan. The 2024 index covers this junction.',circle('De Montfort Way'),'junction')
+add('Lynchgate Car Park',856,630,'Claycroft','The angled car park at the end of the spur beside the stream.')
+add('Tesco petrol station',913,504,'Lynchgate Road','Compare the little building nearest the road with the kiosk in the game. Six dispensers stand between it and the car park.')
+add('Aldi',971,293,'Cannon Park','Broad site by Shultern Lane, estimated from the footprint on the 2021 sheet. The door faces its own car park.',centre('Aldi'),'area')
 const model={
   places,groups,
   lots:buildings.map(o=>{
@@ -229,7 +237,7 @@ summary{cursor:pointer}details p{margin:.8em 0;max-width:95ch}
 <footer>
 <details><summary>How to read this sheet &nbsp;·&nbsp; evidence and limits</summary>
 <p>Giles, comparative cartography. I estimated individual points by eye on the University’s <a href="https://warwick.ac.uk/about/campus-journey/interactive-map/mastercampusmap_brandcolours_jun24_webv1.pdf#page=1">June 2024 campus plan</a>. I checked the purple residential groups against the labels in its <a href="https://warwick.ac.uk/services/accommodation/students/uow_accommodation_brochure_2023_digital.pdf#page=3">2023 accommodation guide</a>. The online references are optional. The drawings here are generated locally. The sheet contains no source artwork.</p>
-<p>For Westwood I compared the <a href="https://www.sta.co.uk/wp-content/uploads/2017/07/University-of-Warwick-Main-Campus-Map.pdf#page=1">2017 sheet with Arden labelled</a> and the directory on Warwick’s <a href="https://warwick.ac.uk/fac/sci/statistics/research/crism/workshops/sparse-regression/sparse-regression-booklet.pdf#page=17">2016 statistics workshop map</a>. Turn the 2017 map a quarter turn anticlockwise. It also shows the shopping centre footprint beyond Argent Court. The <a href="https://warwick.ac.uk/fac/sci/statistics/apts/students/weeks-2122/apts-info-pack-warwick_2021_1.pdf#page=4">2021 APTS plan</a> names Cannon Park. Its shopping symbol and the building beside it are different points. I use the approximate middle of the building. These extra controls bring the compressed approach from Claycroft into view.</p>
+<p>For Westwood I compared the <a href="https://www.sta.co.uk/wp-content/uploads/2017/07/University-of-Warwick-Main-Campus-Map.pdf#page=1">2017 sheet with Arden labelled</a> and the directory on Warwick’s <a href="https://warwick.ac.uk/fac/sci/statistics/research/crism/workshops/sparse-regression/sparse-regression-booklet.pdf#page=17">2016 statistics workshop map</a>. Turn the 2017 map a quarter turn anticlockwise. It also shows the shopping centre footprint beyond Argent Court. The <a href="https://warwick.ac.uk/fac/sci/statistics/apts/students/weeks-2122/apts-info-pack-warwick_2021_1.pdf#page=4">2021 APTS plan</a> names Cannon Park. Its shopping symbol and the building beside it are different points. I use the approximate middle of the building. The retail site and its northern street now share the campus grid. The walk from Claycroft is interpreted. Matching marks can arise because the game was built from the same plan.</p>
 <p>The game layer comes from the launcher. Dark edges are custom building outlines. Other lots use their oriented rectangles. The sheet also shows paths, roads, water and active entry points. Fine architecture and collisions are omitted. A group of lots shares one marker at its average centre. A water body uses the midpoint of its bounding box. Neither point necessarily lands on a usable surface. “Plan only” means this comparison did not find a matching named lot.</p>
 <p>North stays at the top. The fixed campus grid applies one scale across all districts with its origin near Zeeman. The other options are experiments. The first place in each pair pins both sheets together. The straight line to the second sets a uniform scale. I leave their angles alone. The second pair can therefore still miss. Switch baselines to see where local stretching or compression changes the comparison. The bearing readout is independent of that scale. A large gap may follow from distant districts being compressed for play.</p>
 <p>I checked local building initials against <a href="https://warwick.ac.uk/fac/sci/wmg/about/location-facilities/">WMG’s facilities directory</a>. The Piazza and Benefactors Place sit by the Union and Rootes, as described in <a href="https://warwick.ac.uk/services/foodgroup/about/spaces/">Warwick’s outdoor bookings guide</a>. The screen mark is an interpretation of the Rootes frontage. The dates differ. This sample excludes later construction such as the Faculty of Arts. The eyes of a person arriving by bus, the bearing to the next building and the side of a lake matter more than a numerical score. The plan marks are rough, especially for large groups, and unsuitable for navigation on the real campus.</p>
@@ -388,7 +396,11 @@ if(location.hash==='#arden'||location.hash==='#emb'){
   chosen=lookup(location.hash==='#arden'?'Arden':'EMB')
   $('area').value=chosen.group;closeUp=true
 }
-project();fillList();draw()
+if(location.hash==='#cannon'){
+  chosen=lookup('Cannon Park')
+  $('area').value=chosen.group
+}
+project();fillList();choose(chosen)
 new ResizeObserver(draw).observe(svg)
 </script>
 </html>
@@ -425,7 +437,7 @@ function test(){
       }
     }
     $('area').value=-1;$('area').onchange()
-    for(const [query,count] of [['MS02',1],['msb',1],['WMG',3],['engineering management',1],['Tesco',1],['Unknown',0]]){
+    for(const [query,count] of [['MS02',1],['msb',1],['WMG',3],['engineering management',1],['Tesco',2],['Unknown',0]]){
       $('search').value=query;$('search').oninput();check($('list').childElementCount===count,'query '+query)
     }
     $('search').value=''

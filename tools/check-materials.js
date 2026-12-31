@@ -234,6 +234,20 @@ function practicals(names,stop){
   reload()
   check(names.every(n=>S.jobs.campus.includes(n)),'All recordings restored')
   check(S.jobs.iinmScale===3&&S.jobs.ammcLevel===2&&S.jobs.pixoClip===4&&S.jobs.mecAcross,'Saved interactions')
+  S.fastTravel(world.parked[0]);tick(3)
+  check(S.nearCar===world.parked[0],'Back at the red Pixo')
+  key('KeyE');tick(80)
+  check(S.car?.fail&&!S.car.running,'Original starter')
+  key('KeyF');check(S.panel==='souvenir'&&S.$('sheet').textContent.includes('Fit the red clip'),'Spare in glovebox')
+  key('Digit1');check(S.jobs.pixoLog.fitted&&!S.car.running,'Only parcel shelf repaired')
+  key('Digit1');key('KeyI');tick(80)
+  check(S.car.running,'Retry ignition')
+  key('KeyV');S.render();renders++
+  check(S.renderer.gl.getError()===0,'Odometer rendering')
+  reload()
+  check(S.jobs.pixoLog.fitted&&S.car===world.parked[0],'Clip restored in car')
+  key('KeyF');check(!S.$('sheet').textContent.includes('Fit the red clip'),'No duplicate repair')
+  key('Escape')
   check(S.$('fault').hidden,'Game fault')
   document.body.dataset.lab=names.length+' buildings, '+checks+' checks, '+updates+' simulated updates, '+renders+' verified frames'
 }
