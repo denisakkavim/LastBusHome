@@ -235,12 +235,21 @@ window.createRenderer=canvas=>{
     g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,indices[name]);g.bufferData(g.ELEMENT_ARRAY_BUFFER,refs,g.STATIC_DRAW)
   }
   g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,null);
-  let serial=0,calls=0,parts=0,bytes=0;
-  const records=new Map();
+  let serial=0,calls=0,parts=0,bytes=0,movingBytes=0;
+  const records=new Map(),moving=new Map();
   function batch(data,dynamic=false){
     const list=[];
     for(let k in data){
       let ar=data[k];if(!ar.length)continue;
+      // One streaming buffer and VAO per moving mesh. Replace the instance
+      // data every frame, retaining the layout and the shared index binding.
+      const cached=dynamic&&moving.get(k);
+      if(cached){
+        g.bindBuffer(buf,cached.b);g.bufferData(buf,ar,g.STREAM_DRAW);
+        movingBytes+=ar.byteLength-cached.n*64;
+        cached.n=ar.length/16;cached.footprints=footprints(k,ar,true);
+        list.push(cached);continue
+      }
       const vao=g.createVertexArray(),b=g.createBuffer();
       g.bindVertexArray(vao);g.bindBuffer(buf,meshes[k]);
       if(indices[k])g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,indices[k]);
@@ -273,7 +282,10 @@ window.createRenderer=canvas=>{
         }
         bounds={x:(x0+x1)*.5,z:(z0+z1)*.5,r:Math.hypot(x1-x0,z1-z0)*.5,top}
       }
-      bytes+=ar.byteLength;list.push({k,vao,b,n:ar.length/16,verts:G.meshes[k].length/6,bounds,water,shops,lanterns,footprints:footprints(k,ar,dynamic)})
+      const item={k,vao,b,n:ar.length/16,verts:G.meshes[k].length/6,bounds,water,shops,lanterns,footprints:footprints(k,ar,dynamic)};
+      if(dynamic){moving.set(k,item);movingBytes+=ar.byteLength}
+      else bytes+=ar.byteLength;
+      list.push(item)
     }
     return {list,last:serial}
   }
@@ -408,8 +420,7 @@ window.createRenderer=canvas=>{
       g.viewport(0,0,w,h)
     }
     g.bindFramebuffer(fb,null);use('post');g.drawArrays(g.TRIANGLES,0,3);
-    release(dyn);
-    return {calls,parts,bytes,labels:nextLabel,samples}
+    return {calls,parts,bytes,movingBytes,movingMeshes:moving.size,labels:nextLabel,samples}
   }
   return {frame,gl:g}
 }

@@ -26,7 +26,7 @@ const targets=['Medical Teaching Centre','Gibbet Hill','Warwick Medical School',
 let samples=0
 for(const name of targets){
   const dst=place(name)
-  if(name!==targets.at(-1))assert(dst?.entry,'Missing room '+name)
+  assert(dst?.entry,'Missing room '+name)
   for(const src of [stop,point(1048,1247),...targets.filter(q=>q!==name).map(place)]){
     const path=world.route(src,dst,false)
     assert(path.length,'No route to '+name)
@@ -42,4 +42,36 @@ for(const name of targets){
     }
   }
 }
-console.log('Gibbet Hill · '+houses.length+' blocks for visiting academics, 20 routes, '+samples+' clear walking samples')
+// Exercise the study board without a browser or persistent player save.
+const study=rooms.gates.find(q=>q.name===targets[3])
+assert(study,'Visitor study missing')
+let lastMenu,saved
+const S=global.game={p:{},jobs:{},discovered:[],nearDoor:study,say(){},
+  save(){saved=JSON.stringify(this.jobs)},
+  ui:{card(type,area,title,body,buttons){lastMenu=buttons}}}
+const draw=()=>{
+  G.begin()
+  rooms.actors(S)
+  return Object.values(G.end()).reduce((n,v)=>n+v.length/16,0)
+}
+function visit(){
+  S.nearDoor=study
+  rooms.use(S)
+  assert(S.room===study.room)
+  Object.assign(S.p,rooms.worldPoint(S.room,0,4.63))
+  rooms.walk(S,true)
+  assert.equal(S.spot?.title,'The handshake')
+  rooms.inspect(S)
+}
+visit()
+const blank=draw()
+lastMenu[0][1]()
+assert(!S.jobs.handshake)
+lastMenu[1][1]()
+assert(saved&&S.jobs.handshake)
+rooms.reset(S)
+S.jobs=JSON.parse(saved)
+visit()
+assert.equal(draw()-blank,16,'Fifteen chalk marks and a label')
+assert.equal(lastMenu.length,1,'Already completed')
+console.log('Gibbet Hill · '+houses.length+' blocks for visiting academics, 20 routes, '+samples+' clear walking samples and a solved return visit')

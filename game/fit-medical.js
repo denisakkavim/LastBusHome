@@ -46,7 +46,12 @@ ken.points=[ken.points[0],...place([[1010,1625],[1076,1627],[1133,1633],[1154,16
 const cov=find('A429 • Kenilworth Road')
 cov.points=[...place([ring[13],[1208,1528],[1244,1467],[1274,1373],[1274,1237],[1261,1162],[1223,1064]]),...cov.points.slice(3)]
 const stoney=A.roads.find(r=>r.name==='Stoneleigh Road'&&r.points[0][0]===-706)
-A.roads.push({name:'Stoneleigh Road',points:[...place([ring[2],[1220,1608],[1248,1657]]),stoney.points.at(-1)],width:7,kind:'rural'})
+// Join the four approaches once. Leaving the old spur in place made
+// drivers double back over 130 degrees on the exit from the A46.
+const lane=find('Dalehouse Lane'),join=p(1248,1657)
+stoney.points.splice(-1,1,join,lane.points.at(-1))
+lane.points.splice(-2,2,join)
+road('Stoneleigh Road',[ring[2],[1220,1608],[1248,1657]],7,'rural')
 const approach=[[893,1290],[930,1308],[978,1326],[1002,1335],[1022,1347],[1038,1359],[1070,1382],[1093,1406],[1109,1432],[1123,1472],[1142,1526],[1155,1549],ring[10]]
 road('Gibbet Hill Road',approach.slice(0,3),9,'rural')
 road('Gibbet Hill Road',approach.slice(2,7),9)

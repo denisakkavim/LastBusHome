@@ -222,7 +222,11 @@ for(const s of segments){
         if(rng()>.58||road.name==='The Parade'&&abs(z+139)<30)continue;
         let p=point(s,side*(r-.79),v);
         let type=['hatch','hatch','estate','van','taxi'][floor(rng()*5)];
-        parked.push({...p,parked:true,type,seed:floor(rng()*1e8),speed:0,yaw:yaw+(side>0?PI:0)})
+        const seed=floor(rng()*1e8);
+        // At a fork a bay along one road can stick into the next. Reserve
+        // the largest van's horizontal half diagonal, after seeding.
+        if(at(grid,50,p.x,p.z).some(q=>q!==s&&roadGap(q,p.x,p.z)<2.9))continue;
+        parked.push({...p,parked:true,type,seed,speed:0,yaw:yaw+(side>0?PI:0)})
       }
     }
     for(let [n,sign] of [[a,-1],[b,1]])if(n.signal){

@@ -10,7 +10,8 @@ const exe='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const stem='LBH_TRACK';
 const presets=['Economy','Balanced','Fine'];
 const mode=process.argv[2]||'parade';
-if(!['parade','wet','campus','drive','tour'].includes(mode))throw Error('Choose parade, wet, campus, drive or tour.');
+if(!['parade','wet','campus','drive','tour','memory'].includes(mode))throw Error('Choose parade, wet, campus, drive, tour or memory.');
+const single=mode==='tour'||mode==='memory';
 fs.mkdirSync(work,{recursive:true});
 // This code runs in the sample page. Keep the production animation loop, including the HUD.
 function measure(){
@@ -25,7 +26,7 @@ function measure(){
   const model=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
   const mb=n=>n?+(n/1048576).toFixed(2):0;
   const start=performance.now();
-  if(mode==='campus')S.warp({x:-1090,z:-4344},Math.PI/2);
+  if(mode==='campus')S.warp(atlas.pois.find(p=>p.name==='The Piazza'),1.38);
   if(mode==='drive'){
     S.enter(world.parked[0]);
     Object.assign(S.car,{running:true,fail:false,crank:0,lights:true})
@@ -36,6 +37,45 @@ function measure(){
     heapBeforeMiB:mb(performance.memory?.usedJSHeapSize),
     heapPeakMiB:0,instanceBufferPeakMiB:0,callsMax:0,intervals:[],distance:0
   };
+  // A separate, accelerated load test. Advance the production simulation in
+  // 50 ms increments, drawing one frame per simulated second of the commute.
+  // Long retention measured in render frames exaggerates streaming pressure.
+  if(mode==='memory'){
+    S.free=true;
+    const legs=[],peaks={},checkpoints=[];
+    let frames=0;
+    function sample(name){
+      const {bytes,movingBytes,movingMeshes,labels}=S.stats;
+      const snapshot={staticMiB:mb(bytes),movingMiB:mb(movingBytes),movingMeshes,
+        instancesMiB:mb(bytes+movingBytes),labels,heapMiB:mb(performance.memory?.usedJSHeapSize)};
+      for(const [k,v] of Object.entries(snapshot)){
+        if(!Number.isFinite(v))throw Error('Missing renderer measurement '+k);
+        peaks[k]=Math.max(peaks[k]||0,v)
+      }
+      if(name)checkpoints.push({name,frame:frames,...snapshot})
+    }
+    sample('Start');
+    for(const [origin,destination] of [['Parade','University Interchange'],['University Interchange','Pool Meadow']]){
+      S.board(origin,destination);
+      const c=S.passenger;
+      if(!c)throw Error('No bus from '+origin);
+      const start=c.s;
+      let ticks=0,stop;
+      while(S.passenger&&ticks<30000){
+        for(let i=0;i<20&&S.passenger;i++){S.update(.05);ticks++}
+        S.render();frames++;
+        if(c.stopName&&c.stopName!==stop){stop=c.stopName;sample(stop)}
+        else sample()
+      }
+      if(S.passenger||c.stopName!==destination)throw Error('Bus stalled before '+destination);
+      legs.push({line:c.route,origin,destination,metres:Math.round(c.s-start),seconds:ticks/20})
+    }
+    // Let old cell buffers expire after arriving in Coventry.
+    for(let i=0;i<160;i++){S.update(1/60);S.render();frames++;sample()}
+    sample('Settled');
+    if(gl.isContextLost()||gl.getError()||!S.$('fault').hidden)throw Error('Renderer fault');
+    return send({level,mode,model,pixels:result.pixels,frames,legs,peaks,checkpoints})
+  }
   let then,epoch,previous,origin,segment=-1;
   const duration=mode==='tour'?7300:2600;
   function observe(){
@@ -88,7 +128,8 @@ const html=original.replace('<head>','<head><base href="../">')
 if(!html.includes('LBH_TRACK'))throw Error('Launcher changed. Check insertion point.');
 fs.writeFileSync(page,html);
 const url=pathToFileURL(page);
-url.searchParams.set('walk',mode);url.searchParams.set('preset',mode==='tour'?1:0);
+url.searchParams.set('walk',mode);url.searchParams.set('preset',single?1:0);
+if(mode==='memory')url.searchParams.set('test','memory');
 const chrome=spawn(exe,[
   '--headless','--user-data-dir='+path.join(work,'ray-profile'),
   '--host-resolver-rules=MAP * ~NOTFOUND','--disable-background-networking','--disable-component-update',
@@ -107,11 +148,12 @@ function done(message){
   else{
     const file=path.join(work,'ray-'+mode+'.json');
     fs.writeFileSync(file,JSON.stringify(data,null,2)+'\n');
-    console.log('Frame intervals in '+path.relative(root,file))
+    console.log((mode==='memory'?'Memory samples in ':'Frame intervals in ')+path.relative(root,file))
   }
   if(chrome.exitCode===null)chrome.kill('SIGTERM')
 }
-const timer=setTimeout(()=>done('No complete sample after 25 s. '+tail.slice(-400)),25000);
+const timeout=mode==='memory'?60:25;
+const timer=setTimeout(()=>done('No complete sample after '+timeout+' s. '+tail.slice(-400)),timeout*1000);
 chrome.on('error',e=>done(e.message));
 chrome.on('exit',code=>{if(!finished)done('Chrome exited early ('+code+'). '+tail.slice(-500))});
 chrome.stderr.setEncoding('utf8');
@@ -128,7 +170,7 @@ chrome.stderr.on('data',s=>{
     data.push(result);
     const {intervals,...summary}=result;
     console.log(presets[result.level],JSON.stringify(summary));
-    if(mode==='tour'||result.level===2)return done();
+    if(single||result.level===2)return done();
   }
   tail=tail.slice(-64000);
 });

@@ -1,12 +1,41 @@
 # A real-time walk
 
+## 31 December 2026 · The interchange
+
+Ray · 01:26 GMT · Working tree after c4a0fb9 · M3, headless Chrome 159 via ANGLE Metal
+
+The campus benchmark now follows the relocated **Piazza** point of interest. Repeating the former absolute location after cb42c48 would land more than two hundred game metres away. In a 2.6-second sprint per preset, Economy, Balanced and Fine produced 60.02, 59.98 and 60.01 game callbacks per second, with p95 intervals of 17.7, 17.6 and 17.6 ms. The longest interval was 19.4 ms. These short runs measure browser scheduling at 1,512 × 839 CSS pixels and pixel ratio 2. Earlier runs used the previous layout.
+
+### Memory along both bus lines
+
+`node tools/benchmark.js memory` boards the U1 on the Parade, changes to the 11 at University Interchange and gets off at Pool Meadow. Balanced at 1,693 × 940. The game advanced in 50 ms increments, drawing once per simulated second, then 160 additional frames after arrival. This accelerates the journey and keeps more scenery resident than usual because eviction depends on the number of rendered frames. The run covered 5,074 + 5,283 game metres in 528.75 + 676.75 simulated seconds. Neither figure is real transport data. This is a memory test only.
+
+| Sample | Frames after startup | Retained static MiB | Moving MiB | Moving mesh types | Labels | Used JS heap MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Parade | 1 | 1.62 | 0.13 | 70 | 221 | 69.03 |
+| Kenilworth | 267 | 5.26 | 0.08 | 75 | 376 | 73.81 |
+| Gibbet Hill | 438 | 8.44 | 0.05 | 75 | 404 | 116.13 |
+| University Interchange, arrival | 529 | 7.84 | 0.12 | 75 | 446 | 119.71 |
+| Canley | 796 | 2.20 | 0.08 | 75 | 546 | 126.15 |
+| Earlsdon | 970 | 1.10 | 0.05 | 75 | 566 | 160.19 |
+| Pool Meadow | 1,206 | 1.94 | 0.10 | 75 | 646 | 179.35 |
+| After old cells expired | 1,366 | 0.29 | 0.09 | 75 | 646 | 183.41 |
+
+The peak combined instance payload was 10.96 MiB and fell to 0.39 MiB. The moving cache peaked at 0.19 MiB. These counters cover requested buffer payloads only. Geometry, indices, textures, frame attachments and driver allocations are separate. The browser's sampled JS heap peaked at 210.60 MiB. There was no forced garbage collection and the JS heap stayed elevated at the end. A single commute cannot establish long-term memory stability.
+
+### The price of the new materials
+
+Temporary comparison code drew the identical moving view three ways, rotating all six possible orders across 36 measured frames per place, after 12 warmup frames. In Fine, the new material shaders in 9f0a2c6 increased the median paired render plus one-pixel readback cost by 1.2 ms on the Parade, 1.0 ms there at wet dusk and 1.0 ms on the new Piazza, compared with the shaders in cb42c48.
+
+The third version kept the new materials and reused one buffer and vertex array per moving mesh type. The Parade had been creating and deleting 70 such pairs per frame. Average JavaScript submission time fell from 0.425 to 0.289 ms there, from 0.511 to 0.364 ms in the wet and from 0.256 to 0.200 ms on campus. Median paired improvements including readback were smaller than the extra cost of the materials, at 0.1, 0.4 and 0.1 ms respectively. A separate 55-frame comparison of the original and cached implementations found matching RGB at all 153,896,760 pixel positions. Instanced draw counts, instance counts and static byte counters matched as well.
+
 ## 31 December 2026 · Optional adaptive resolution
 
 **Settings → Resolution** on the title screen, or **Pause → Options → Resolution** during play, switches between Fixed and Adaptive. Fixed remains the default. Adaptive can reduce each side of the 3D raster to 94%, 88% and 82% of the selected preset. It never raises a preset or forces it below 960 × 540 if it started above that floor. The HUD, geometry, effects and simulation keep their settings. The choice persists locally. Only the preference is saved.
 
 The controller in cb42c48 smooths animation intervals over roughly 640 ms. It requires a sustained average above 20.5 ms for 1.6 seconds to step down, below 17.8 ms for 8.5 seconds to step back up, and waits three seconds after a change. A resize, long interruption, menu, inactive window or page overscroll suspends sampling. Photos and portraits use full preset resolution. The 30 fps cap and test mode bypass the controller. `node tools/check-resolution.js` exercises 30 cases with synthetic clocks. I also checked the menus, restored preference and live canvas sizes in headless Chrome at 1,512 × 839, 1,280 × 577 and 960 × 497. These were functional checks with simulated pressure.
 
-For a cost check I used a stationary wet Parade scene at 17.4 game hours in the working tree after 95f32c3, including the in-progress material shaders. I cycled four orders of the four settings in headless Chrome on the M3. Each setting had 40 timed renders after discarding two settling frames per block. Every render included the HUD and a blocking one-pixel readback. The table shows the upper middle value for warm frames and the worst first frame after a change.
+For a cost check I used a stationary wet Parade scene at 17:24 in the working tree after 95f32c3, including the material shaders later committed in 9f0a2c6. I cycled four orders of the four settings in headless Chrome on the M3. Each setting had 40 timed renders after discarding two settling frames per block. Every render included the HUD and a blocking one-pixel readback. The table shows the upper middle value for warm frames and the worst first frame after a change.
 
 | Fine scale | Raster | Warm ms | Worst switch ms |
 |---|---:|---:|---:|
@@ -107,6 +136,7 @@ node tools/benchmark.js wet
 node tools/benchmark.js campus
 node tools/benchmark.js drive
 node tools/benchmark.js tour
+node tools/benchmark.js memory
 ```
 
 Each command launches its own offline headless browser with an isolated project profile. The script writes the instrumented page, profile and raw JSON in the ignored .work directory. It exits its own browser after the trial. The archive holds the original samples, which remain unchanged on reruns. For a different question, `tools/shoot bench 'bench=48'` times a synchronous render loop with a forced one-pixel readback.

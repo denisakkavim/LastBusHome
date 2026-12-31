@@ -21,8 +21,8 @@ const note=(t,ps,actions)=>S.ui.card('after',title,t,ps.map(p=>'<p>'+p+'</p>').j
 const people=[[0,0,59],[-2.4,.6,13],[-3.44,.36,86],[.73,-1.7,21],[2,-1.29,8],[2.55,-2,10]];
 // An improvised shelter on the lawn between two paths. Keep the junction
 // clear for the player and the companion. The queue exists in 2019 only.
-const desk={x:meeting[2].x+6.16,z:meeting[2].z-1.27};
-const queue=[[5.19,-.99,15],[4.39,-.42,46],[3.83,.41,63],[3.22,1.39,29],
+const desk={x:meeting[2].x+6.45,z:meeting[2].z-2.26};
+const queue=[[5.58,-1.45,15],[4.76,-1.04,46],[4.18,-.06,63],[3.46,1.18,29],
   [2.44,2.51,14],[1.77,3.21,34],[.93,3.73,45],[1.03,4.51,54],
   [.33,5.08,8],[.48,5.81,70],[-.27,6.23,51],[-.88,6.75,2]];
 const saved=['time','hour','rain','rainTarget','autoRain','yaw','pitch','look','free','first','room','gate','spot','nearDoor','zone','near','nearCar','nearStop','canRecord','take','goal','busGoal'];
@@ -150,7 +150,7 @@ function sockets(d){
   L(0,2.32,-1.089,2.15,.201,'PHONE CHARGING',navy,cream);
   B(-.194,.817,0,2.366,.064,.87,cream);
   B(-.194,.603,-.396,2.357,.367,.042,navy,'cloth');
-  L(-.13,.613,-.42,1.21,.261,'8% each please!',cream,wire);
+  L(.254,.613,-.42,1.21,.261,'8% each please!',cream,wire);
   for(const k of side){
     for(const j of side)B(1.28+.198*k,.219,j*.192,.029,.436,.031,tin,'metal');
     B(1.28+.198*k,.563,.189,.029,.625,.031,tin,'metal')

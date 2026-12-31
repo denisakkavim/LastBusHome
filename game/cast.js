@@ -186,29 +186,54 @@ const sculpt=[
   [65,79,100,99],[83,74,89,89],[99,63,71,79],[113,42,51,60],[121,14,17,27],[122,1,1,2]
 ];
 const lobe=(u,r)=>Math.exp(-u*u/(r*r));
-tailor('portrait',48,sculpt.map(([y,x,f,b])=>[y*.001,x*.001,-f*.001,b*.001]),1,(p,c,s,j)=>{
-  if(c<=0)return;
-  const [y,w,f,b,bridge=0,ala=0,cheek=0,orbital=0]=sculpt[j];
-  const x=Math.abs(s)*w*(.46+.54*s*s),a=x/w;
-  const shape=.5*(b+f)*(1-sqrt(Math.max(0,1-a**2.35)));
-  const nose=bridge*lobe(x,y< -31?10:9)+ala*lobe(x-13,5.4);
-  const cheekbone=cheek*lobe(x-44,21);
-  const underEye=orbital*lobe(x-32,17);
-  const lipCorner=1.7*lobe(x-23,5)*lobe(y+64,8);
-  const groove=1.75*lobe(y+54,6)*(lobe(x-5,3)-lobe(x,3));
-  p[0]=Math.sign(s)*x*.001;
-  p[2]=.001*(-f+shape-nose-cheekbone*.81+underEye*.78+lipCorner-.5*groove)
-});
-// An eyebrow and a lip share a tapered line. Its centre picks up a gently
-// lit ridge and the two ends recede with the curvature of the face.
-tailor('bow',8,[-1,-.85,-.5,-.22,0,.22,.5,.85,1].map(t=>{
-  const r=Math.pow(1-t*t+.001,.65);
+// Jaw width, cheek, bridge, nostril width, chin depth and projection.
+// A radial change reaches zero near the temple, retaining glasses and hair.
+const profiles={
+  Immy:[.905,.984,.87,1.04,.98,1],Ruth:[.867,1.03,1.025,.92,.972,.95],
+  Mal:[1.071,.96,.964,.941,1.025,1.064],Dev:[1.05,1.02,1.032,1.12,1.018,1.026],
+  Jo:[.899,1.011,.96,1.09,.993,.976]
+};
+for(const [name,[jaw,cheekWidth,bridgeWidth,nostril,chin,nose]] of Object.entries(profiles)){
+  const row=sculpt.map(([y,x,f,b])=>[y*.001,x*.001,-f*.001,b*.001]);
+  tailor('portrait'+name,36,row,1,(p,c,s,j)=>{
+    const [y,w,f,b,bridge=0,ala=0,cheek=0,orbital=0]=sculpt[j];
+    const jawRatio=1+(jaw-1)*lobe(y+83,30)+(cheekWidth-1)*lobe(y+23,27);
+    p[0]*=jawRatio;
+    if(c<=0)return;
+    const a=abs(s)*(.408+.592*s*s),x=w*a;
+    const turn=.5*(b+f)*(1-sqrt(Math.max(0,1-a**2.33)));
+    const ridge=bridge*lobe(x,(y< -32?10:9)*bridgeWidth)+ala*lobe(x-13*nostril,5.4);
+    const cheekbone=cheek*lobe(x-44,21);
+    const underEye=orbital*lobe(x-32,17);
+    const lipCorner=1.7*lobe(x-23,5)*lobe(y+64,8);
+    const groove=1.75*lobe(y+54,6)*(lobe(x-5,3)-lobe(x,3));
+    p[0]=Math.sign(s)*x*.001*jawRatio;
+    p[2]=.001*(-f+turn-ridge*nose-cheekbone*.81+underEye+lipCorner-.5*groove-
+      100*(chin-1)*lobe(y+97,12)*lobe(x,31))
+  });
+  // Blend cheek and jaw normals across rings to remove horizontal bands
+  // under the side light. Retain the sharp crease between nose and cheek.
+  const verts=G.meshes['portrait'+name];
+  for(let v=0;v<verts.length;v+=6){
+    const x=verts[v],y=verts[v+1],z=verts[v+2];
+    if(z>-.04||y>.014)continue;
+    const t=(1-.95*lobe(x,.018)*lobe(y+.035,.036))*.56;
+    const a=x*12,b=(y+.014)*6,c=z*8;
+    const nx=verts[v+3]*(1-t)+a*t,ny=verts[v+4]*(1-t)+b*t,nz=verts[v+5]*(1-t)+c*t;
+    const q=1/Math.hypot(nx,ny,nz);
+    verts[v+3]=nx*q;verts[v+4]=ny*q;verts[v+5]=nz*q
+  }
+}
+// The bow mesh is a softly tapered line. Rotate around the horizontal
+// axis in opposite directions for the upper eyelid and lower lashes.
+tailor('bow',6,[-1,-.85,-.5,-.22,0,.22,.5,.85,1].map(t=>{
+  const r=Math.pow(1-t*t+.001,.62);
   return [t*.5,r*.5,-r*.5,r*.5]
 }),1,(p,c,s,j)=>{
   const t=p[1]*2;
-  p[0]+=.48*t*t;p[2]+=.5*t*t
+  p[0]+=.51*t*t;p[2]+=.39*t*t
 });
-tailor('strand',8,[-1,-.91,-.75,-.49,-.27,.06,.41,.73,.92,1].map(t=>{
+tailor('strand',7,[-1,-.91,-.75,-.49,-.27,.06,.41,.73,.92,1].map(t=>{
   const r=sqrt(1.001-t*t)*(.89+.255*t);
   return [t*.5,r*.5,-r*.5,r*.5]
 }),1,(p,c,s,j)=>{
@@ -228,7 +253,7 @@ tailor('ribKnit',32,[
 });
 // A fitted shoulder follows the line of the clavicle. Hem and seam
 // puckers pull most tightly near the waist and under the shoulder strap.
-tailor('parka',24,[
+tailor('parka',18,[
  [-.29,.028,-.02,.018],[-.285,.181,-.125,.114],[-.279,.207,-.138,.128],
  [-.262,.21,-.141,.133],[-.237,.204,-.136,.129],[-.207,.208,-.143,.133],
  [-.181,.205,-.139,.13],[-.139,.192,-.132,.126],[-.118,.19,-.13,.12],
@@ -242,7 +267,7 @@ tailor('parka',24,[
  p[0]+=s*fold;p[2]-=c*fold;
  p[1]+=s*.009+sin(a*2+j*.58)*.006
 });
-tailor('wristFold',12,[
+tailor('wristFold',9,[
  [-.168,.009,-.008,.008],[-.154,.048,-.049,.049],[-.131,.054,-.054,.054],
  [-.113,.061,-.059,.059],[-.1,.058,-.056,.056],[-.082,.061,-.06,.06],
  [-.06,.059,-.059,.059],[-.048,.065,-.064,.064],[-.04,.063,-.062,.062],
@@ -253,7 +278,7 @@ tailor('wristFold',12,[
  const a=Math.atan2(s,c);
  p[1]+=.012*sin(a+j*.68)+.004*sin(2*a-j*1.27)
 });
-tailor('snood',20,[
+tailor('snood',14,[
   [-.49,.03,-.05,.05],[-.43,.31,-.33,.33],[-.26,.46,-.45,.45],
   [-.14,.495,-.49,.49],[0,.48,-.48,.485],[.17,.5,-.5,.5],
   [.33,.453,-.46,.46],[.46,.36,-.37,.37],[.48,.103,-.13,.13]
@@ -265,38 +290,38 @@ tailor('snood',20,[
 function closeHead(p,n,hero,coat,accent,skin,locks,cap,now,gaze,gesture){
   const {box:B,ball:E,cyl:C,push,pop}=G;
   const immy=p.role==='Immy',ruth=p.role==='Ruth',dev=p.role==='Dev',mal=p.role==='Mal';
-  const width=immy?.963:dev?1.052:ruth?.963:mal?1.036:.985;
-  const lift=dev?1.028:mal?1.012:.991;
+  const width=immy?.991:dev?1.056:ruth?.964:mal?1.041:.971;
+  const lift=dev?1.05:mal?1.028:ruth?.979:hero?.997:.943;
   const rim=tintCloth(locks,.635),warm=tintCloth(skin,.61);
   const blink=(now*1.13+n*.07)%4.91;
   const open=p.role?1:clamp((abs(blink-3.28)-.017)*16,.14,1);
   const smile=(immy?.69:ruth?.58:dev?.11:mal?.08:.38)+gesture*.18;
   const lip=immy?0x964333:dev?0x804130:ruth?0x995042:mal?0x935347:0x8a4536;
-  G.portrait(0,0,0,width,lift,1,skin,'skin');
+  G['portrait'+(!hero&&Object.hasOwn(profiles,p.role)?p.role:'Jo')](0,0,0,width,lift,1,skin,'skin');
   for(const k of side){
     E(k*.079*width,-.018,.001,.03,.058,.033,skin,'skin',-.215*k,-.147,-k*.156);
     E(k*.086*width,-.015,-.007,.013,.031,.013,warm,'skin');
-    push(k*.032*width,.001,-.0964,k*.404,0,k*.051);
+    push(k*.032*width,.001,-.0968,k*.404,0,k*.051);
     E(0,0,.0006,.032,.0115*open,.008,0xded0bf);
     E(gaze-.00125*k,.0004,-.002,.012,.011*open,.005,dev?0x473424:mal?0x434a47:0x513b2d);
     E(gaze-.00125*k,.0005,-.004,.007,.008*open,.003,0x171116);
     if(open>.43)E(gaze-.00125*k-.0017,.0025,-.0056,.0023,.0022,.0014,paperLight,'lit');
-    G.bow(0,.004*open,-.0036,.0026,.032,.004,rim,'plain',0,0,pi*.5);
-    G.bow(0,-.004*open,.0001,.002,.03,.0037,tintCloth(skin,.82),'skin',0,0,-pi*.5);
-    G.bow(.0017*k,.018+gesture*(k<0?.004:.002),-.0074,dev?.007:.0055,.041,.0082,
-      rim,fleece,0,0,pi*.5-k*(.015+.061*gesture));
+    G.bow(0,.0052*open,-.0034,.0026,.032,.005,rim,'plain',0,0,-pi*.5);
+    G.bow(0,-.004*open,.0001,.002,.03,.0037,tintCloth(skin,.82),'skin',0,0,pi*.5);
+    G.bow(.0025*k,(dev?.0195:.017)+gesture*(k<0?.003:.002),-.0077,dev?.007:.0058,.041,.0082,
+      rim,fleece,0,0,-pi*.5+k*((dev?.041:ruth?-.061:.003)-.041*gesture));
     pop();
-    E(k*.009,-.0445*lift,-.118,.008,.0046,.007,warm,'skin',-.19*k,.16,k*.16);
-    G.bow(.011*k,(-.063+smile*.003)*lift,-.108,.006,.025,.006,lip,'skin',k*.203,0,pi*.5+k*smile*.35);
+    E(k*.01,-.0443*lift,-.117,.0075,.0041,.007,warm,'skin',-.19*k,.16,k*.16);
+    G.bow(.01*k,(-.063+smile*.002)*lift,-.109,.0055,.023,.007,lip,'skin',k*.17,0,-pi*.5+k*smile*.28);
   }
-  G.bow(0,-.069*lift,-.108,.0065,.037,.007,tintCloth(lip,1.19),'skin',0,0,-pi*.5);
-  G.bow(0,-.0655*lift,-.111,.0021+.001*gesture,.042,.0047,0x532923,'plain',0,0,-pi*.5);
+  G.bow(0,-.0687*lift,-.1084,.0068,.037,.007,tintCloth(lip,1.26),'skin',0,0,pi*.5);
+  G.bow(0,-.065*lift,-.111,.002+.003*smile,.042,.0055,0x6c3228,'plain',0,0,pi*.5);
   if(dev){
     E(0,-.094,-.081,.099,.057,.067,rim,fleece);
     for(const k of side){
       E(.044*k,-.078,-.053,.052,.088,.101,rim,fleece,-k*.11,-.44,-.6*k);
       G.strand(.063*k,-.057,-.049,.033,.095,.071,rim,fleece,k*.39,.07,-.449*k);
-      G.bow(.014*k,-.056,-.107,.011,.038,.013,locks,fleece,k*.264,0,pi*.5-k*.218);
+      G.bow(.012*k,-.056,-.107,.009,.032,.013,locks,fleece,k*.264,0,-pi*.5-k*.258);
     }
   }
   G.fringe(0,cap?-.006:0,0,width*.88,cap?.836:lift*.966,.91,locks,fleece);
@@ -359,7 +384,7 @@ function closeHead(p,n,hero,coat,accent,skin,locks,cap,now,gaze,gesture){
 }
 function portraitHead(p,n,hero,coat,accent,skin,locks,cap,hood,lod,now,gaze,gesture) {
   const {cyl:C,push,pop}=G;
-  const immy=p.role==='Immy',ruth=p.role==='Ruth',dev=p.role==='Dev',mal=p.role==='Mal';
+  const immy=p.role==='Immy',ruth=p.role==='Ruth',dev=p.role==='Dev';
   const curly=dev||(!cap&&!hood&&!immy&&!ruth&&n%8===0);
   const long=ruth||(!hero&&!p.role&&!cap&&!hood&&!curly&&n%4===2);
   const beard=dev||(!hero&&!p.role&&!long&&n%7===5);
@@ -516,8 +541,10 @@ function person(p,lod=0){
       B(.123*k*frame,.129*h,-.129,.026,.146,.019,trim,fleece,k*.451,.05,k*.46);
       B(.142*k*frame,.072*h,-.117,.021,.023,.017,hero?cream:ink,chrome,k*.451);
     }
-    B(0,base*h,-.144,.011,.484*h*length,.012,trim,chrome);
-    B(0,.434*h,-.154,.018,.047,.01,hero?cream:0xd2b886,chrome);
+    // Stop the zip below the knitted collar, including the longer coats.
+    const zipFrom=base-.242*length,zipTo=close?.438:base+.242*length;
+    B(0,(zipTo+zipFrom)*h/2,-.144,.011,(zipTo-zipFrom)*h,.012,trim,chrome);
+    B(0,(close?.412:.434)*h,-.154,.018,.047,.01,hero?cream:0xd2b886,chrome);
     if(hero||dev){
       for(let j=0;j<4;j++)C(0,(.117+.087*j)*h,0,(.406+.018*abs(j-1))*frame,.007,.282,trim,fleece)
     }
