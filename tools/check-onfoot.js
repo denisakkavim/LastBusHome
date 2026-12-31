@@ -64,7 +64,13 @@ function checkKerb(start,goal){
     }
   }
 }
-checkKerb({x:-1176.7,z:-4115.1},at('The Piazza'))
+// Follow the far side of the estate. Replanning here used to point
+// back to the roundabout after a few centimetres of forward motion.
+for(const [x,z] of [[-1176.7,-4115.1],[-1175.5,-4104.6],[-1175.4,-4104],[-1175.26,-4103.2]]){
+  const start={x,z},goal=at('The Piazza')
+  checkKerb(start,goal)
+  assert(world.footRoute(start,goal)[0].z>=z,'Sent back towards the roundabout')
+}
 checkKerb({x:9,z:89},at("Vialli's"))
 checkKerb({x:-102,z:-399},at('Warwick Street'))
 for(let name of ['The Albany Theatre','Abbey Fields','Kenilworth Clock Tower','Mathematical Sciences Building']){

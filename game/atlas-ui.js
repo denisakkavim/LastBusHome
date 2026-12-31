@@ -220,7 +220,10 @@ function driveDirections(a,q,path){
       break
     }
     const t=angle(bearing(b,c)-heading);
-    if(abs(t)>.55&&(road?.name!==out.name||abs(t)>2.35||abs(t)>1.3&&b.edges.filter(e=>e.road.kind!=='path').length>2)){
+    // At Dalehouse Lane, both straight ahead and the right fork
+    // are called Stoneleigh Road. A continuing name cannot decide it.
+    const fork=abs(t)>.55&&b.edges.filter(e=>e.road.kind!=='path'&&e.road.name===out.name).length>2;
+    if(abs(t)>.55&&(fork||road?.name!==out.name||abs(t)>2.35||abs(t)>1.3&&b.edges.filter(e=>e.road.kind!=='path').length>2)){
       turn=(abs(t)>2.35?'↷':t>0?'↱':'↰')+'  '+cue(d)+' · '+out.name;break
     }
     road=out

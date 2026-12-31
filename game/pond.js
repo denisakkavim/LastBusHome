@@ -347,6 +347,7 @@ const soak=(()=>{
     k.steps++;
     if(marks.length>=10)marks.shift();
     marks.push({x,z,y:ground+.014,yaw:yaw+.076*side,wet,born:S.time});
+    if(S.audio?.wetHeel)return S.audio.wetHeel(wet,side);
     const pulse=S.audio?.pulse;
     if(pulse){
       pulse(1160,1,.127,.123*wet,'noise',.021,.19*side);
@@ -400,7 +401,7 @@ function land(S){
     }
   }
   S.jobs.dips=(S.jobs.dips||0)+1;
-  S.say(S.jobs.dips===1?'Oh, brilliant. My bus pass was in there.':'The geese remember me.',2.7);
+  S.say(S.contact?.watching()?'“I’ve got your pass, Jo!”':S.jobs.dips===1?'Oh, brilliant. My bus pass was in there.':'The geese remember me.',2.7);
   return true
 }
 function step(S,dt,moved){
@@ -529,5 +530,5 @@ function draw(S){
   }
   P()
 }
-window.pond={draw,contains,allows,step,land,reset,climb,bank:dryBank,prompt}
+window.pond={draw,outlets,contains,allows,step,land,reset,climb,bank:dryBank,prompt}
 })();

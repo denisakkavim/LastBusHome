@@ -56,6 +56,16 @@ const lane=(a,b,d)=>{
   const l=world.dist(a,b),dx=(b.x-a.x)/l,dz=(b.z-a.z)/l
   return {x:b.x-dx*d+1.54*dz,z:b.z-dz*d-1.54*dx,yaw:Math.atan2(dx,-dz)}
 }
+// The driver must leave the straight branch of Stoneleigh Road for
+// the identically named right fork on the way to Gibbet Hill.
+const dale=world.nodes.find(n=>n.edges.some(e=>e.road.name==='Dalehouse Lane')&&n.edges.filter(e=>e.road.name==='Stoneleigh Road').length===3)
+const approach=dale.edges.find(e=>e.to.x>dale.x+50).to
+for(const d of [164,92,35,14,7,4]){
+  const cue=read(lane(approach,dale,d),piazza)
+  assert.match(cue,/↱.*Stoneleigh Road/)
+  if(d<8)assert(cue.includes('now'))
+  turns++
+}
 for(const [from,to,turn] of [
   ['Albany Road','A4053 • Ring Road','↰'],['A4053 • Ring Road','Corporation Street','↱'],
   ['Corporation Street','Bishop Street','↱']

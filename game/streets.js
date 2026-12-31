@@ -5,6 +5,32 @@ const {box:B,cyl:C,cone:K,ball:E,push:T,pop:P,sign:S}=G;
 const {PI,abs,min,max,sin,cos,floor,ceil}=Math, sides=[-1,1];
 const iron=0x2e3739,cream=0xeae2cb,yellow=0xe4af31;
 const paint=(u,v,w,d,col=cream)=>B(u,.009,v,w,.009,d,col);
+// A side road can meet the carriageway at a very shallow angle.
+// Project each rail onto the crossing arm. A single half-width cut
+// leaves the outer barrier across Croft Road even with trim applied.
+function railSpan(s,k,r=s.w*.5+.31){
+  const side=k*r
+  function trim(n,through){
+    let length=0
+    for(const e of n.edges){
+      const {kind,width}=e.road
+      if(kind==='path'||kind==='motorway')continue
+      // Only the outgoing arc is listed on a one-way roundabout.
+      // Set the rail back from the incoming arc and its turning lane.
+      length=max(length,n.trim,kind==='roundabout'?width+1:0)
+      const x=(e.to.x-n.x)/e.len,z=(e.to.z-n.z)/e.len
+      const across=x*s.cos+z*s.sin,along=(x*(through.x-n.x)+z*(through.z-n.z))/s.l
+      if(abs(across)<.0001)continue
+      // At distance t along our road the perpendicular distance from
+      // this barrier to the other arm is |side*along - t*across|.
+      const apron=width*.5+(kind==='street'||kind==='bridge'?2.93:.5)
+      const end=(apron+Math.sign(across)*side*along)/abs(across)
+      if(side*across+end*along>=-.45)length=max(length,end)
+    }
+    return length
+  }
+  return {lo:-s.l*.5+trim(s.b,s.a),hi:s.l*.5-trim(s.a,s.b)}
+}
 function street(s,lod){
   const {x,z,yaw,l,w,road,a,b,paved,path}=s,r=w/2,near=lod===0;
   T(x,0,z,yaw);
@@ -66,11 +92,18 @@ function street(s,lod){
     }
   }
   if(motorway||rural)for(let k of sides){
-    longBox(k*(r-.26),.013,0,.13,.01,l,cream);
     if(motorway){
-      longBox(k*(r+.31),.62,0,.11,.47,l,0x939b9b,'metal');
-      longBox(k*.33,.36,0,.12,.71,l,0x9da6a3,'metal')
-    } else if(span>20&&!worldArt.verges){
+      const outer=railSpan(s,k),centre=railSpan(s,k,.33)
+      if(outer.hi>outer.lo){
+        const mid=(outer.lo+outer.hi)*.5,len=outer.hi-outer.lo
+        longBox(k*(r-.26),.013,mid,.13,.01,len,cream)
+        longBox(k*(r+.31),.62,mid,.11,.47,len,0x939b9b,'metal')
+      }
+      if(centre.hi>centre.lo)longBox(k*.33,.36,(centre.lo+centre.hi)*.5,.12,.71,centre.hi-centre.lo,0x9da6a3,'metal')
+      continue
+    }
+    longBox(k*(r-.26),.013,0,.13,.01,l,cream);
+    if(span>20&&!worldArt.verges){
       longBox(k*(r+2.65),.63,mid,1.8,1.58,span-9,0x515a2c,'leaf');
       if(lod<2)for(let v=lo+6;v<hi-6;v+=3.8)E(k*(r+2.65),1.04,v,2.35,1.61+sin(v)*.48,5.3,0x6a6b33,'leaf')
     }
@@ -214,5 +247,5 @@ function land(o,kind,tris,lod){
     B((x+a)/2,-.12,(z+b)/2,.55,.23,Math.hypot(x-a,z-b),0x79684f,'stone',Math.atan2(a-x,z-b))
   }
 }
-window.worldArt={stop,street,tree,land,signalPost,shelter,postbox,lamp}
+window.worldArt={stop,street,railSpan,tree,land,signalPost,shelter,postbox,lamp}
 })();

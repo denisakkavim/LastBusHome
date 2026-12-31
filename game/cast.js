@@ -1842,53 +1842,159 @@ function cockpit(w,h,start,van,car) {
   }
   pop();
 }
+// The window frames, mirrors, stamped metalwork and grilles have no
+// moving parts. Press each finish into one mesh before renderer startup.
+function busTrim(){
+  const [w,l,h]=size('bus'),W=w/2,L=l/2;
+  const frame=[],detail=[],steel=[],unit=G.meshes.box;
+  function stamp(list,x,y,z,width,height,depth){
+    for(let i=0;i<unit.length;i+=6)list.push(x+unit[i]*width,y+unit[i+1]*height,z+unit[i+2]*depth,
+      unit[i+3],unit[i+4],unit[i+5]);
+  }
+  stamp(frame,0,2.549,-L,.022+w,.492,.041);
+  stamp(frame,0,.694,-L,.884,.259,.036);
+  stamp(frame,0,3.45,L-.044,w-.26,1.173,.088);
+  stamp(frame,.802,3.456,L,.576,.54,.057);
+  for(const k of side){
+    stamp(frame,(W-.203)*k,.717,L+.009,.208,.861,.062);
+    for(let i=0;i<6;i++)stamp(frame,k*(W-.034),2.576,-L+1.65+i*1.481,.077,2.92,.075);
+    stamp(detail,k*(W+.13),2.215,-L+.13,.362,.044,.059);
+    stamp(detail,k*(W+.236),2.039,-L+.126,.167,.351,.135);
+    stamp(detail,k*.876,.68,-L-.018,.473,.238,.063);
+    for(let i=0;i<7;i++)stamp(detail,k*W,1.323,L-.937+i*.084,.015,.659,.04);
+    for(let j=0;j<2;j++)stamp(steel,k*W,2.103+j*1.719,0,.011,.039,l-.093);
+    stamp(steel,0,h-.002,k*2.466,.802,.041,.973);
+    for(const a of side)stamp(steel,a*.237,h+.059,k*2.89,.115,.04,.083);
+  }
+  stamp(detail,0,3.458,-L+.007,.043,1.042,.042);
+  stamp(detail,0,3.992,-L+.001,2.322,.058,.045);
+  stamp(detail,-.282,3.801,L+.019,1.555,.029,.014);
+  stamp(detail,-.285,3.423,L+.021,.033,.879,.017);
+  stamp(detail,0,.548,L+.023,.614,.15,.039);
+  for(let i=0;i<3;i++)stamp(detail,-W-.015,1.249,-L+.33+.586*i,.037,2.051,.062);
+  for(let i=0;i<4;i++)stamp(steel,0,.265+.046*i,L+.009,1.827,.023,.039);
+  for(let i=0;i<8;i++)stamp(steel,0,1.303+.078*i,L+.045,1.704,.039,.024);
+  stamp(steel,-.646,3.005,L+.021,.219,.061,.02);
+  stamp(steel,0,.775,L+.018,1.798,.042,.015);
+  G.define('bus_frame',frame);
+  G.define('bus_detail',detail);
+  G.define('bus_steel',steel);
+}
+busTrim();
 function doubleDecker(car,lod,w,l,h,paint) {
-  const {box:B,sign:S}=G;
-  const W=w/2,L=l/2, blue=0x184171, orange=0xef8137;
+  const {box:B,sign:S,cyl:C}=G;
+  const W=w/2,L=l/2,nx=car.route==='11',number=car.route||'U1';
+  const blue=nx?0x1c628c:0x163a67,sash=nx?0x6dc2de:0xef8137,flash=nx?0x163d65:0xc3242a;
+  const fleet=nx?'4768':'10040',tail=car.brake?0xff4329:0xa72924,tm=car.brake||car.lights?'lit':chrome;
+  // Smoked glazing, waist and header, with a rolled shoulder on the
+  // upper deck. Leave the full-size wheel positions and glass datum alone.
+  G.bus_frame(0,0,0,1,1,1,tyre);
+  if(!lod){
+    G.bus_detail(0,0,0,1,1,1,tyre);
+    G.bus_steel(0,0,0,1,1,1,rim,chrome);
+  }
   B(0,.739,0,w,1.023,l,blue,chrome);
   B(0,1.774,0,w-.025,1.19,l-.034,glass,dark);
   B(0,2.564,0,w,.549,l,paint,chrome);
-  B(0,3.437,0,w-.024,1.303,l-.029,glass,dark);
-  B(0,4.107,0,w,.212,l,paint,chrome);
-  B(0,.84,0,w+.021,.15,l+.021,orange);
+  B(0,3.437,0,w-.024,1.292,l-.029,glass,dark);
+  B(0,.84,0,w+.021,.15,l+.021,sash);
   B(0,1.03,0,w+.022,.184,l+.019,paint);
-  B(0,2.549,-L,.022+w,.492,.041,tyre);
-  B(0,.694,-L,.884,.259,.036,tyre);
-  B(0,2.618,L-.064,w+.013,2.762,.162,paint,chrome);
-  B(0,1.748,L+.012,1.371,.729,.033,blue);
+  B(0,4.112,0,w-.242,.2,l,paint,chrome);
+  B(0,4.021,0,w,.103,l,paint,chrome);
+  // The rear reflects the upper-deck escape window. The route occupies
+  // the offside corner of the glazing, above the engine access panel.
+  B(0,2.054,L-.064,w+.01,1.63,.162,paint,chrome);
+  B(-.284,3.456,L,1.558,.934,.032,glass,dark);
+  B(0,2.59,L+.019,w-.187,.498,.037,blue);
+  B(0,1.576,L+.021,1.786,.732,.032,blue);
+  B(0,1.18,L+.012,w+.01,.122,.031,flash);
   for(const k of side){
+    C(k*(W-.129),h-.14,0,.262,l,.268,paint,chrome,0,pi/2);
+    C(k*(W-.098),3.447,L-.086,.214,1.244,.214,paint,chrome);
     B((W-.273)*k,.673,-L,.416,.212,.066,car.lights?cream:hub,car.lights?'lit':chrome);
-    B((W-.195)*k,.726,L,.183,.443,.039,car.brake?0xff4329:0xa72924,car.brake||car.lights?'lit':chrome);
+    if(lod)B((W-.203)*k,.699,L+.038,.162,.364,.036,tail,tm);
     B(k*(W-.049),2.61,-L+.043,.126,2.92,.143,blue,chrome);
-    for(let i=0;i<6;i++) B(k*(W-.034),2.576,-L+1.65+i*1.481,.077,2.92,.075,blue,chrome);
     if(!lod) {
       // Passengers seen through smoked glass, just inside each mullion.
       for(let seat=0;seat<10;seat++){
-        const seed=(car.seed||0)+seat*11+(k+1)*3;
+        const seed=(car.seed||0)+seat*7+(k+1)*3+(seat<5?0:2);
         if(seed%5>2)continue;
-        const z=-L+2.181+(seat%5)*1.481, y=seat<5?1.72:3.412;
-        G.ball(k*(W-.011),y,z,.026,.258,.29,0x202b36,dark);
-        G.ball(k*(W-.012),y-.187,z,.026,.215,.423,seed%2?0x405066:0x283648,dark);
+        const z=-L+2.181+(seat%5)*1.481, y=(seat<5?1.769:3.46)+.017*(seed%4);
+        G.ball(k*(W-.011),y,z,.026,.256,.241,seed%3?0x1e2630:0x303441);
+        G.ball(k*(W-.012),y-.402,z+.037,.026,.669,.396,seed%2?0x334056:0x222c38);
       }
-      B(k*(W+.13),2.215,-L+.13,.362,.044,.059,tyre);
-      B(k*(W+.236),2.039,-L+.126,.167,.351,.135,tyre);
-      for(let j=0;j<2;j++) B(k*W,2.103+j*1.719,0,.011,.039,l-.093,rim,chrome);
-      for(let i=0;i<7;i++) B(k*W,1.323,L-.937+i*.084,.015,.659,.04,tyre);
-      S(k*(W+.016),2.568,.3,5.6,.394,'your campus • your town',blue,cream,k*-pi/2);
+      // A dark wheel well around each tyre and side marker lights.
+      for(const a of side){
+        C(k*(W+.008),.659,.49+2.94*a,.908,.015,1.212,tyre,'plain',0,0,pi/2);
+        B(k*(W+.02),.547,a<0?-5.137:4.131,.021,.056,.113,0xe39525,car.lights?'lit':chrome);
+      }
+      // Side lettering faces out, just clear of the mullions.
+      B(k*(W+.011),2.563,0,.023,.477,l,blue);
+      S(k*(W+.027),2.568,-.49,nx?5.68:3.09,.411,nx?'National Express Coventry':'U N I B U S',blue,cream,k*pi/2);
+      S(k*(W+.028),2.567,-L+.872,.631,.392,number,tyre,0xffbd44,k*pi/2);
+      B(k*(W+.025),2.564,L-.948,.018,.464,1.91,sash);
+      B(k*(W+.036),2.564,L-1.815,.019,.421,.29,flash,'plain',0,.54);
+      B(k*(W+.044),2.564,L-1.516,.02,.421,.238,sash,'plain',0,.54);
+      // Upper marker and the separate brake, direction and reversing lamps.
+      B(k*1.012,3.967,L+.013,.205,.056,.039,car.lights?0xf63121:0x971819,car.lights?'lit':chrome);
+      for(let j=0;j<4;j++){
+        const blink=car.blink===k&&j===3;
+        C(k*(W-.203),.426+j*.195,L+.063,.154,.023,.154,
+          j===3?0xe79023:j===0?hub:tail,blink?'lit':j===3||!j?chrome:tm,0,pi/2);
+      }
+      // Rain gutters and the two shallow roof ventilators with seals.
+      B(k*.983,h-.006,0,.033,.051,l-.139,0xb4b3a9,chrome);
+      B(0,h+.025,k*2.466,.737,.058,.898,paint,chrome);
+      B(0,h+.051,k*2.466,.628,.014,.734,0xbbbdaf);
+      B(k*.962,1.845,L+.022,.078,.343,.038,0xe7d7a3);
     }
   }
-  B(-W,.993,-L+.928,.033,1.49,1.242,glass,dark);
+  B(-W,1.258,-L+.928,.033,2.028,1.242,glass,dark);
   if(!lod){
-    for(let i=0;i<3;i++) B(-W-.015,1.249,-L+.33+.586*i,.037,2.051,.062,tyre);
-    for(let i=0;i<4;i++) B(0,.265+.046*i,L+.009,1.827,.023,.039,rim,chrome);
-    B(.57,1.412,-L,.416,.34,.046,0x24384c);
-    G.ball(.57,1.689,-L,.219,.278,.087,0x966a50);
+    G.ruck(.57,1.417,-L,1.41,.895,.43,0x263c51,'cloth');
+    G.ball(.57,1.69,-L,.211,.262,.087,0x8d684f);
+    G.ball(.57,1.772,-L,.224,.127,.093,0x25232a);
+    B(.57,1.504,-L-.036,.384,.033,.05,tyre);
     for(const k of side) B(.57*k,1.429,-L-.03,.923,.032,.025,tyre,'plain',0,0,.211*k);
-    S(0,2.539,-L-.028,2.19,.379,(car.route||'U1')+'  '+(car.destination||'University'),tyre,0xffbd44);
-    S(.784,3.456,L+.024,.711,.404,car.route||'U1',tyre,0xffbd44,pi);
-    S(0,1.748,L+.031,1.311,.603,'give way',blue,cream,pi);
+    for(const k of side){
+      B(k*(W+.236),2.039,-L+.197,.137,.307,.014,0x75878b,dark);
+      B(k*1.149,.68,-L-.029,.088,.136,.061,0xe79822,car.blink===k?'lit':chrome);
+      if(car.boarded){
+        G.ruck(k*.494,3.285,-L+.012,1.203,.899,.207,k<0?0x3d3440:0x203344);
+        G.ball(k*.494,3.541,-L+.006,.216,.261,.035,0x50423e);
+        G.ball(k*.494,3.606,-L+.004,.23,.172,.038,k<0?0x26232e:0x232832);
+      }
+      B(k*1.025,4.087,-L-.008,.141,.04,.032,cream,car.lights?'lit':chrome);
+      for(let j=0;j<2;j++)C(k*(.797+.182*j),.684,-L-.049,.153,.038,.153,
+        car.lights?cream:hub,car.lights?'lit':chrome,0,pi/2);
+    }
+    B(0,3.104,-L+.002,2.19,.026,.031,nx?0xc6ab20:0xac6728,chrome);
+    S(0,2.539,-L-.028,2.19,.379,number+'  '+(car.destination||'University'),tyre,0xffbd44);
+    // On the rear blind the close chase view can resolve individual
+    // strokes. Three segments form the U, a stem and flag form a 1.
+    const led=(x,y,a,b,r=0)=>B(x,y,L+.039,a,b,.011,0xffb73a,'lit',0,0,r);
+    if(number==='U1'){
+      led(.633,3.453,.029,.212);led(.772,3.453,.029,.212);
+      led(.702,3.349,.161,.029);
+    }
+    if(number!=='U1'&&!nx)S(.802,3.456,L+.035,.547,.331,number,tyre,0xffbd44,pi);
+    else for(const x of nx?[.696,.929]:[.929]){
+      led(x,3.448,.031,.224);led(x-.026,3.53,.03,.083,-.8);
+    }
+    // Seat silhouettes under the escape window.
+    for(const x of [-.834,-.487,.041,.359]){
+      B(x,3.154,L+.021,.267,.223,.009,0x1b2733,dark);
+      B(x,3.277,L+.02,.224,.026,.012,nx?0x726a48:0x765444,chrome);
+    }
+    S(0,2.594,L+.041,2.09,.363,nx?'National Express Coventry':'U N I B U S',blue,cream,pi);
+    S(-.096,2.17,L+.024,1.546,.201,'Please let buses out',paint,blue,pi);
+    S(.976,2.174,L+.024,.36,.129,fleet,paint,blue,pi);
+    // Transverse joints on the white roof and the third stop light.
+    for(let i=-2;i<=2;i++)B(0,h-.007,2*i,w-.371,.014,.023,0x9a9a8f,chrome);
+    B(0,4.024,L+.021,.501,.059,.027,tail,tm);
   }
 }
+
 // wheelbase, standing acceleration, drag-limited speed, service brake, front lock, spring rate
 const tune={pixo:[2.36,3.11,34,8.5,.658,10],hatch:[2.48,4.31,41,9.7,.598,11],estate:[2.82,4.66,48,9.4,.567,9],
   taxi:[2.73,3.82,43,8.9,.64,9],van:[3.24,3.26,35,8.1,.52,8],bus:[5.88,1.86,25,6,.5,6]};

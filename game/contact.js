@@ -121,6 +121,6 @@ function fridge(){
   G.ball(.15,.106,-.023,.049,.048,.026,0xc92825,'metal')
   G.pop();G.pop()
 }
-S.contact={offer,prompt,actor,update,cancel,capture,fridge,develop}
+S.contact={watching:()=>!!session,offer,prompt,actor,update,cancel,capture,fridge,develop}
 
 })()

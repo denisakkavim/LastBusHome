@@ -13,6 +13,12 @@ function walkable(a,b){
 function anchor(p){
   const best=W.nearest(p,false)
   if(!best||best===p||walkable(p,best))return {node:best}
+  // A nearby car and a post can hide the same corner. Before
+  // suggesting a distant junction, try walking round the car.
+  if(dist(p,best)<80){
+    const car=obstacle(p,best),detour=car&&around(p,best,car)
+    if(detour)return {node:best,detour}
+  }
   // Look for another visible junction before trying to go around a
   // nearby trunk, bollard, parked cycle, bench or corner.
   const nearby=[]
@@ -65,7 +71,7 @@ function around(a,b,car){
   const {x,z,yaw}=car,c=Math.cos(yaw),s=Math.sin(yaw),[w,l]=cast.size(car.type)
   const point=(u,v)=>({x:x+c*u-s*v,z:z+s*u+c*v})
   let best=Infinity,route
-  const u=w/2+.81,v=l/2+.81
+  const u=w/2+.89,v=l/2+.89
   const corners=[point(u,v),point(u,-v),point(-u,-v),point(-u,v)]
   for(let j=0;j<4;j++){
     const ends=[corners[j],corners[(j+1)%4]].sort((p,q)=>dist(p,a)-dist(q,a))
@@ -105,10 +111,13 @@ function route(a,b){
   if(!start.node||!end.node)return []
   const chain=W.route(start.node,end.node,false)
   if(!chain.length)return []
+  if(start.detour)chain.unshift(...start.detour)
+  if(end.detour)chain.push(...end.detour.reverse())
+  if(start.detour||end.detour)chain.pavement=true
   if(start.via)chain.unshift(start.via)
   if(end.via)chain.push(end.via)
   // Never cut a bend just because the next leg is getting shorter.
-  if(chain.length>1&&dist(a,chain[1])<dist(chain[0],chain[1])&&walkable(a,chain[1]))chain.shift()
+  if(chain.length>1&&dist(a,chain[1])<dist(chain[0],chain[1])&&clear(a,chain[1]))chain.shift()
   return chain
 }
 W.walkable=walkable
