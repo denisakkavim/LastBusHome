@@ -1,0 +1,219 @@
+{
+  "hz": 48000,
+  "sec": 1.25,
+  "result": {
+    "muted": {
+      "peak": 0,
+      "left": 0,
+      "right": 0,
+      "difference": 0
+    },
+    "parade": {
+      "peak": 0.02071005,
+      "left": 0.005341,
+      "right": 0.005371,
+      "difference": 0.007576
+    },
+    "river": {
+      "peak": 0.04822052,
+      "left": 0.011655,
+      "right": 0.011654,
+      "difference": 0.016371
+    },
+    "lakeside": {
+      "peak": 0.03005493,
+      "left": 0.007085,
+      "right": 0.006483,
+      "difference": 0.008517
+    },
+    "rain": {
+      "peak": 0.08255327,
+      "left": 0.021096,
+      "right": 0.021384,
+      "difference": 0.030056
+    },
+    "reading": {
+      "peak": 0.03029799,
+      "left": 0.002928,
+      "right": 0.002985,
+      "difference": 0.004139
+    },
+    "pub": {
+      "peak": 0.05082822,
+      "left": 0.011161,
+      "right": 0.010965,
+      "difference": 0.015701
+    },
+    "left": {
+      "peak": 0.04902101,
+      "left": 0.014583,
+      "right": 0.00549,
+      "difference": 0.014546
+    },
+    "right": {
+      "peak": 0.04668748,
+      "left": 0.005409,
+      "right": 0.014859,
+      "difference": 0.015036
+    },
+    "pixo": {
+      "peak": 0.1111564,
+      "left": 0.024583,
+      "right": 0.025179,
+      "difference": 0.012809
+    },
+    "bus": {
+      "peak": 0.06903374,
+      "left": 0.02522,
+      "right": 0.025289,
+      "difference": 0.010197
+    },
+    "starter": {
+      "peak": 0.1095167,
+      "left": 0.005371,
+      "right": 0.005437,
+      "difference": 0.007576
+    },
+    "stress": {
+      "peak": 0.3279401,
+      "left": 0.076574,
+      "right": 0.07301,
+      "difference": 0.069521
+    },
+    "titleMute": {
+      "peak": 0,
+      "left": 0,
+      "right": 0,
+      "difference": 0
+    },
+    "titleUnmute": {
+      "peak": 0.003096461,
+      "left": 0,
+      "right": 0,
+      "difference": 0
+    },
+    "pileup": {
+      "peak": 0.8745346,
+      "left": 0.00971,
+      "right": 0.009765,
+      "difference": 0.013774
+    },
+    "dispatch": {
+      "peak": 0.04553229,
+      "left": 0.005439,
+      "right": 0.012724,
+      "difference": 0.012927
+    },
+    "taxi": {
+      "peak": 0.0978663,
+      "left": 0.024181,
+      "right": 0.024151,
+      "difference": 0.007411
+    },
+    "platform": {
+      "peak": 0.03955472,
+      "left": 0.006569,
+      "right": 0.006524,
+      "difference": 0.008977
+    },
+    "kettle": {
+      "peak": 0.05982077,
+      "left": 0.006633,
+      "right": 0.007279,
+      "difference": 0.008609
+    },
+    "takeaway": {
+      "peak": 0.05266172,
+      "left": 0.011953,
+      "right": 0.011736,
+      "difference": 0.016802
+    }
+  },
+  "trip": {
+    "approach": {
+      "peak": 0.04401159,
+      "left": 0.013346,
+      "right": 0.00587,
+      "difference": 0.012347
+    },
+    "pass": {
+      "peak": 0.04079437,
+      "left": 0.006582,
+      "right": 0.014995,
+      "difference": 0.012904
+    },
+    "turn": {
+      "peak": 0.02774918,
+      "left": 0.009811,
+      "right": 0.005146,
+      "difference": 0.010369
+    },
+    "downpour": {
+      "peak": 0.07419688,
+      "left": 0.021364,
+      "right": 0.021261,
+      "difference": 0.030087
+    },
+    "shelter": {
+      "peak": 0.01513124,
+      "left": 0.003432,
+      "right": 0.003474,
+      "difference": 0.004892
+    },
+    "hall": {
+      "peak": 0.03324628,
+      "left": 0.005086,
+      "right": 0.004336,
+      "difference": 0.004956
+    },
+    "start": {
+      "peak": 0.1251345,
+      "left": 0.023297,
+      "right": 0.02382,
+      "difference": 0.02827
+    },
+    "drive": {
+      "peak": 0.07504237,
+      "left": 0.021927,
+      "right": 0.021841,
+      "difference": 0.013398
+    },
+    "muted": {
+      "peak": 0,
+      "left": 0,
+      "right": 0,
+      "difference": 0
+    },
+    "resume": {
+      "peak": 0.08902895,
+      "left": 0.022018,
+      "right": 0.022179,
+      "difference": 0.014772
+    },
+    "entry": {
+      "peak": 0.1251345,
+      "left": 0.024181,
+      "right": 0.031142,
+      "difference": 0.028576
+    },
+    "turnKey": {
+      "peak": 0.1111965,
+      "left": 0.025002,
+      "right": 0.024746,
+      "difference": 0.029696
+    },
+    "exit": {
+      "peak": 0.1184725,
+      "left": 0.026782,
+      "right": 0.033521,
+      "difference": 0.029544
+    },
+    "outside": {
+      "peak": 0.07319093,
+      "left": 0.021054,
+      "right": 0.021261,
+      "difference": 0.030106
+    }
+  },
+  "failures": []
+}

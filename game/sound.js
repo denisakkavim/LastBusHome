@@ -4,11 +4,13 @@
 'use strict'
 const S=game,{min,max,abs,sin,cos,hypot}=Math,rng=G.rand(429);
 const clamp=(n,a=0,b=1)=>min(b,max(a,n));
+const upshift=[7,13,20,28],downshift=[0,5.7,11.4,18.3,25.4];
 const volume=()=>clamp(S.volume??.55)*.72;
 let ac,out,street,buffer,wide,bank,unfocused=false,live=false;
 const bed={},motors=[],passing=[],lastValue=new WeakMap();
 let foot=0,lastRide=null,lastHold=false,lastRoom=null,wipe=0;
 let ambience=.65,drip=.37,chatter=.38,rail=0,locationAge=1,previousHour;
+let venue=0,previousZone,blink=0,gear=0;
 const scene={x:0,z:0};
 function gain(value,dest=out){
   const node=ac.createGain();node.gain.value=value;node.connect(dest);return node
@@ -83,6 +85,7 @@ function unlock(offline){
   bed.roof=hiss(820,true,street,'bandpass');bed.water=hiss(1170,true,bank,'bandpass');
   bed.hall=hiss(148,true);bed.voices=hiss(465,true,street,'bandpass');
   bed.tyres=hiss(2220,true,street,'bandpass');bed.train=hiss(360,true,street,'bandpass');
+  bed.heater=hiss(467,true);bed.grill=hiss(3664,true,street,'bandpass');
   motors.push(rotor(30,'sawtooth'),rotor(60,'triangle'),rotor(120,'triangle',street,760));
   for(let j=0;j<2;j++){
     const pos=pan(0,street);
@@ -98,7 +101,7 @@ function unlock(offline){
 }
 // The public six arguments still serve the field book, collision and pool cues.
 // Optional pan and attack let a distant event have a softer leading edge.
-function pulse(f,end,len,vol,type='sine',delay=0,x=0,rise=.008){
+function pulse(f,end,len,vol,type='sine',delay=0,x=0,rise=.008,hold=0){
   if(!ac||unfocused||vol<=0||volume()===0)return;
   const t=ac.currentTime+delay,pos=x?pan(clamp(x,-1,1),out):out,g=gain(0,pos);
   const noise=type==='noise',b=noise?ac.createBufferSource():ac.createOscillator();
@@ -108,11 +111,42 @@ function pulse(f,end,len,vol,type='sine',delay=0,x=0,rise=.008){
     b.type=type;b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(end,t+len);b.connect(g)
   }
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+min(len*.35,rise));
+  if(hold>rise&&hold<len)g.gain.linearRampToValueAtTime(vol*.67,t+hold);
   g.gain.exponentialRampToValueAtTime(.0001,t+len);
   if(noise)b.start(t,rng()*1.37);else b.start(t);
   b.stop(t+len+.03);b.onended=()=>{g.disconnect();b.disconnect();if(pos!==out)pos.disconnect()}
 }
+// Handle, rubber seal, outer panel and loose bits of glass and trim.
+// The door is on the driver's right. A hire passenger boards at the kerb.
+function carDoor(enter,taxi){
+  const x=(taxi?-1:1)*(enter?.46:.29),at=enter?.165:.274;
+  pulse(3670,1,.062,.268,'noise',0,x,.002);
+  pulse(1065,604,.079,.094,'triangle',.032,x,.003);
+  pulse(1630,1,.214,.112,'noise',.041,x,.059);
+  pulse(423,1,.218,.401,'noise',at,x,.003);
+  pulse(taxi?104:134,66,.337,.198,'sine',at,x*.61,.005);
+  pulse(206,169,.255,.092,'sine',at+.009,x,.004);
+  pulse(2581,1,.094,.27,'noise',at+.019,x,.002);
+  pulse(669,628,.108,.058,'triangle',at+.042,x,.002);
+  pulse(3211,1,.078,.145,'noise',at+.079,x,.002);
+  if(taxi&&enter){
+    // Coat on the rear seat, then a little squelch from the cab radio.
+    pulse(932,1,.43,.127,'noise',.26,-.62,.105);
+    pulse(2012,1,.241,.092,'noise',.67,.36,.023,.091);
+    pulse(712,279,.048,.049,'triangle',.791,.32)
+  }
+}
 function start(fail,offset=0){
+  // The first key turn arrives before the first update in the car.
+  // Leave room for that door. Later attempts and archive clips fire directly.
+  if(S.car&&S.car!==lastRide){
+    if(S.car.type!=='pixo'){
+      pulse(1971,1,.099,.193,'noise',offset+.262,-.19);
+      pulse(93,126,.228,.104,'triangle',offset+.291);
+      return
+    }
+    offset+=.409
+  }
   pulse(1830,1,.076,.29,'noise',offset,-.15);
   pulse(392,119,.081,.124,'triangle',offset);
   for(let i=0;i<(fail?3:6);i++){
@@ -126,6 +160,16 @@ function start(fail,offset=0){
 function snippet(kind){
   if(kind==='car'){start(true);start(false,1.01)}
   if(kind==='mug'){
+    if(S.room?.spots?.some(o=>o.title==='The kettle')){
+      // A switch trips, the stream hits the cup and air leaves the spout.
+      pulse(1696,1,.062,.161,'noise',0,.41,.002);
+      pulse(743,1,.957,.182,'noise',.067,.37,.095,.586);
+      for(let j=0;j<8;j++){
+        const f=369+j*37+77*rng();
+        pulse(f,f*1.19,.116,.042,'sine',.129+j*.067,.25-j*.021,.006)
+      }
+      pulse(2234,1,.239,.135,'noise',.663,.09,.019)
+    }
     pulse(723,560,.103,.19,'noise');pulse(1291,1234,.292,.052,'sine');
     pulse(2110,2099,.144,.041,'sine',.062);pulse(140,93,.123,.105,'sine')
   }
@@ -179,7 +223,9 @@ function bearing(a,x,z){
 // X is east and Z south, so right is (cos yaw, sin yaw).
 function traffic(a,transfer,rain){
   let b1=null,b2=null,first=0,second=0;
-  for(const list of [cast.traffic,bus.cars])for(const o of list){
+  const fleets=[cast.traffic,bus.cars];
+  if(S.hire?.car)fleets.push([S.hire.car]);
+  for(const list of fleets)for(const o of list){
     if(o===a)continue;
     const r2=(o.x-a.x)**2+(o.z-a.z)**2;
     if(r2>44*44)continue;
@@ -209,8 +255,11 @@ function traffic(a,transfer,rain){
 function propulsion(ride,v,t,r){
   const diesel=ride?.type==='bus'||ride?.type==='van',pixo=ride?.type==='pixo';
   const running=ride&&(ride.running||S.passenger),cab=!!ride&&S.first;
-  const load=running&&!ride.brake&&(S.keys.has('KeyW')||S.keys.has('KeyS')||S.passenger&&v>0);
-  const gear=v<7?0:v<13?1:v<20?2:v<28?3:4;
+  const load=running&&!ride.brake&&(S.keys.has('KeyW')||S.keys.has('KeyS')||ride!==S.car&&v>0);
+  // Allow overlap so cruising near a shift speed does not hunt between gears.
+  if(ride!==lastRide)gear=0;
+  while(gear<upshift.length&&v>upshift[gear])gear++;
+  while(gear&&v<downshift[gear])gear--;
   const wobble=sin(t*11.9+.28*sin(t*4.5))+sin(t*6.4)*.7;
   const rpm=(diesel?645:855)+min(4350,v*[480,276,183,135,108][gear])*(diesel?.55:1)
     +(load?173:0)+wobble*(pixo?31:13);
@@ -221,21 +270,23 @@ function propulsion(ride,v,t,r){
   motors[2].set(firing*3.01,amp*(pixo?.63:.41)*(cab?.73:1));
   const skid=ride?clamp(abs(ride.slip||0)*2+(ride.handbrake?.72:0)):0;
   change(bed.tyres,ride?min(1,v/24)*(.098+r*.095+skid*.15+(ride.offroad?.035:0))*(cab?.45:1):0);
+  change(bed.heater,cab&&running?.052+r*.035:0);
   if(ride!==lastRide){
     if(ride?.type==='bus'||lastRide?.type==='bus'){
       pulse(3630,1,.78,.116,'noise',0,-.39,.1);
       pulse(390,124,.25,.124,'noise',.4,-.31)
-    }else{
-      pulse(1054,1,.11,.15,'noise',.03,.34);
-      pulse(101,55,.34,.138,'triangle',.086,.27);
-      pulse(327,1,.21,.198,'noise',.1,.41)
-    }
+    }else carDoor(!!ride,(ride||lastRide).type==='taxi');
     lastRide=ride
+  }
+  const indicator=cab&&ride.blink||0;
+  if(indicator!==blink){
+    pulse(indicator?1181:756,436,.067,.039,'triangle',0,.25,.002);
+    pulse(2181,1,.061,.076,'noise',.002,.21,.002);blink=indicator
   }
   const held=!!(S.passenger&&ride.hold>0);
   if(held&&!lastHold)pulse(2958,1,.77,.126,'noise',.07,-.5,.078);
   lastHold=held;
-  const blade=cab&&S.car&&r>.17?Math.floor(t*(.72+r*.56)*2):-1;
+  const blade=cab&&ride.type!=='bus'&&r>.17?Math.floor(t*(.72+r*.56)*2):-1;
   if(blade!==wipe&&blade>=0){
     const x=blade%2?.28:-.27;
     pulse(957,1,.282,.057,'noise',0,x,.073);
@@ -256,12 +307,17 @@ function steps(a,inside,zone,r){
   pulse(leaves?2120:1430,1,.108,effort*(leaves?.104:.053),'noise',.053,x);
   if(inside&&zone==='hall'){
     pulse(492,1,.39,.081*effort,'noise',.063,-x*3);
-    pulse(391,1,.55,.048*effort,'noise',.139,x*2)
+    pulse(391,1,.55,.048*effort,'noise',.139,x*2);
+    if(S.zone?.name==='Turkish baths'||S.room.name==='Coventry Cathedral'){
+      // A third diffuse bounce off the tiles or the nave.
+      pulse(713,1,.72,.061*effort,'noise',.11,-x*2,.077);
+      pulse(273,1,1.41,.047*effort,'noise',.153,x*3,.14)
+    }
   }else if(!inside&&r>.11)pulse(3341,1,.17,r*.146,'noise',.034,x)
 }
 // Diffuse activity is separate from speech. Nobody says recognisable words.
 function people(dt,inside,packed,zone,night){
-  const active=inside?(packed?1:0):max(scene.crowd*.44,night?scene.night*.72:scene.square*.44,scene.station*(night?.14:.37));
+  const active=inside?(packed?(S.zone?.name?.endsWith(' kitchen')?.23:1):0):max(scene.crowd*.44,night?scene.night*.72:scene.square*.44,scene.station*(night?.14:.37));
   change(bed.voices,active*(zone==='club'?.247:.197));
   if((chatter-=dt)>0)return;
   const side=(rng()-.5)*1.68;
@@ -289,6 +345,56 @@ function people(dt,inside,packed,zone,night){
     }
   }
 }
+function roomSounds(dt,room){
+  const place=room&&(S.zone?.name||room.name);
+  if(room!==lastRoom){
+    // Soft closer and latch, with a hinge rubbing in the older buildings.
+    const name=(room||lastRoom).name;
+    pulse(920,1,.148,.092,'noise',.082,-.26);
+    if(name==='Royal Pump Rooms'||name==="Kelsey's"||name==='The Benjamin Satchwell'){
+      pulse(518,418,.327,.023,'triangle',.067,-.42,.054,.188);
+      pulse(1362,1085,.244,.015,'sine',.118,-.42,.043)
+    }
+    pulse(131,61,.284,.076,'triangle',.255,-.36);
+    pulse(328,1,.346,.153,'noise',.266,-.4);
+    pulse(2534,1,.088,.123,'noise',.294,-.42,.002);lastRoom=room
+  }
+  const takeaway=place==="Vialli's"||place==='Gourmet Food Kitchen';
+  change(bed.grill,takeaway?.046+.012*sin(S.time*1.46):0);
+  if(place!==previousZone){venue=1.23;previousZone=place}
+  if(!place||(venue-=dt)>0)return;
+  venue=6+rng()*8;
+  if(takeaway){
+    venue=1+rng()*2;
+    for(let i=0;i<4;i++)pulse(2770+rng()*1253,1,.073,.071,'noise',i*.117+rng()*.14,.51-rng(),.003)
+  }else if(place.endsWith(' kitchen')){
+    pulse(432,1,1.51,.114,'noise',0,.46,.319,.713);
+    pulse(2204,1,.073,.112,'noise',.789,.41,.002);
+    pulse(716,352,.082,.038,'triangle',.822,.39,.003)
+  }else if(place==="Kelsey's"){
+    for(const [d,x] of [[0,.39],[.128,.13],[.181,-.19]]){
+      pulse(1409,657,.089,.045,'triangle',d,x,.002);
+      pulse(1974,1,.104,.094,'noise',d+.002,x,.002)
+    }
+  }else if(place==='The Library'){
+    pulse(1841,1,.377,.083,'noise',0,-.6,.086,.14);
+    pulse(2916,1,.179,.059,'noise',.158,-.42,.032);
+    pulse(241,1,.262,.132,'noise',.516,-.36,.018)
+  }
+}
+function railPass(dt,transfer){
+  const covered=/station/i.test(S.room?.name||'');
+  const train=clamp(1-(S.trainDistance??500)/96)*(covered?.49:transfer);
+  change(bed.train,train*.298);
+  if(train<.15||(rail-=dt)>0)return;
+  // Two bogies per 18.93 m carriage in county.js, moving at 19 m/s.
+  rail=18.93/19;
+  for(const at of [0,.718]){
+    pulse(240,1,.23,.287*train,'noise',at);
+    pulse(621,1,.18,.244*train,'noise',at+.093);
+    pulse(117,79,.31,.064*train,'sine',at+.102)
+  }
+}
 // A single strike near All Saints. A winding mechanism near Broadgate.
 // Cross the hour naturally so a time skip never queues a volley of bells.
 function clocks(a,transfer){
@@ -311,7 +417,7 @@ function clocks(a,transfer){
 function update(dt){
   if(!ac)return;
   level();change(street.gain,S.panel?.16:1,.066);
-  const a=S.focus(),ride=S.car||S.passenger||null,v=abs(a.speed||0),t=S.time,r=S.rain;
+  const a=S.focus(),ride=S.car||S.passenger||S.hire?.riding||null,v=abs(a.speed||0),t=S.time,r=S.rain;
   const inside=!!S.room&&!S.room.openAir,cab=!!ride&&S.first,night=S.hour>18||S.hour<6;
   const zone=S.zone?.sound||S.room?.sound,packed=['cafe','club','pub'].includes(zone);
   if((locationAge+=dt)>.34||hypot(a.x-scene.x,a.z-scene.z)>31){
@@ -329,17 +435,16 @@ function update(dt){
   change(bed.water,scene.water*(scene.lake?.083:.164)*transfer);
   change(bed.hall,inside?(packed?.228:.119):0);
   people(dt,inside,packed,zone,night);
-  const train=clamp(1-(S.trainDistance??500)/96)*transfer;
-  change(bed.train,train*.298);
-  if(train>.15&&(rail-=dt)<=0){
-    rail=.44;
-    pulse(240,1,.23,.287*train,'noise');
-    pulse(621,1,.18,.244*train,'noise',.093)
-  }
+  railPass(dt,transfer);
   if(r>.17&&(drip-=dt)<=0){
     drip=(.086+rng()*.207)/r;
-    const shelter=inside||cab||a.umbrella;
-    pulse(shelter?1342:3257,1,.126,r*(inside?.053:shelter?.137:.1),'noise',0,rng()*1.87-.93)
+    const shelter=inside||cab||a.umbrella,x=rng()*1.87-.93;
+    pulse(shelter?1342:3257,1,.126,r*(inside?.053:shelter?.137:.1),'noise',0,x);
+    if(cab){
+      const f=307+rng()*416;
+      pulse(f,f*.87,.123,r*.044,'sine',0,x,.002);
+      pulse(1731+rng()*1768,1,.085,r*.113,'noise',rng()*.097,-x,.002)
+    }
   }
   if((ambience-=dt)<=0){
     ambience=7.2+rng()*15;
@@ -357,12 +462,7 @@ function update(dt){
       pulse(f*1.17,f*.91,.21,.016,'sine',.181,x,.046)
     }
   }
-  const room=inside?S.room:null;
-  if(room!==lastRoom){
-    pulse(920,1,.148,.092,'noise',.082,-.26);
-    pulse(131,61,.284,.076,'triangle',.17,-.36);
-    pulse(328,1,.346,.153,'noise',.181,-.4);lastRoom=room
-  }
+  roomSounds(dt,inside?S.room:null);
   propulsion(ride,v,t,r);
   if(!ride)steps(a,inside,zone,r)
 }

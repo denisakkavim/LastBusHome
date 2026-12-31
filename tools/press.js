@@ -94,7 +94,7 @@ function dimensions(src){
 function inline(s){
   return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
     .replace(/\*([^*\n]+)\*/g,'<em>$1</em>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g,(_,caption,src)=>`<a href="${link(src)}">${caption}</a>`);
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g,(_,caption,src)=>src.endsWith(".wav")?`<strong>${caption}</strong> <audio aria-label="${caption}" controls preload="none" src="${link(src)}"></audio>`:`<a href="${link(src)}">${caption}</a>`);
 }
 const book=new Map(notes.map(n=>[n.key,n]));
 const frame=name=>pictures.find(p=>p.src.replace(/^screenshots\/\d+-/,'').replace(/\.png$/,'')===name);
@@ -223,6 +223,7 @@ html{scroll-padding-top:94px;background:var(--paper);color:var(--ink);font-famil
 body,h1,h2,h3,h4,figure,p,ul{margin:0}a,button{color:inherit;text-underline-offset:3px}a{text-decoration:none}button,select,input{font:inherit}
 button{border:none;background:none;cursor:pointer;padding:0}img,svg{display:block;max-width:100%}img{width:100%}::selection{background:#f4c364;color:#1d3835}
 :is(a,button):hover{color:var(--red)}:focus-visible{outline:3px solid #c6822e;outline-offset:4px}
+audio{display:block;max-width:100%;margin:.5em 0}
 .wrap{width:min(1340px,90vw);margin-inline:auto}
 .sr{clip-path:inset(100%);position:absolute;overflow:hidden;width:1px;height:1px}
 #mast{position:sticky;top:0;z-index:4;background:var(--paper);border-top:5px solid var(--ink);border-bottom:1px solid var(--edge)}

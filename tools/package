@@ -45,7 +45,7 @@ function assemble(root,work,revision){
   }
   for(const file of src.keys()){
     requireOK(file==='.gitignore'||(!/(^|\/)\./.test(file)&&
-      (/\.(md|m|plist|js|css|html|json|png|jpe?g|txt|svg)$/i.test(file)||/^tools\/[\w-]+$/.test(file))),
+      (/\.(md|m|plist|js|css|html|json|png|jpe?g|wav|txt|svg)$/i.test(file)||/^tools\/[\w-]+$/.test(file))),
       'Review unexpected file before distributing: '+file)
   }
   const runtime=new Map([...src].filter(([f])=>f===html||f===lens||f.startsWith('game/')))
