@@ -24,6 +24,11 @@ function test(){
   check(hashes.size>60,'Distinct charts '+hashes.size)
   function query(value){$('query').value=value;$('query').dispatchEvent(new Event('input'))}
   query('zeeman');check(current.name==='Mathematics','Zeeman alias')
+  for(const l of ['U1','11']){
+   $('line').value=l;$('line').dispatchEvent(new Event('change'))
+   check(current.name==='Mathematics'&&current.path.lines.includes(l),'Maths '+l)
+  }
+  $('reset').click()
   query('pub');check(subset.some(p=>p.name.includes('Satchwell')),'Pub')
   query('zzzzzz');check(!$('empty').hidden,'No results')
   $('reset').click();$('area').value='Coventry';$('line').value='11';$('line').dispatchEvent(new Event('change'))

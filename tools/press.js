@@ -386,10 +386,10 @@ const routes=[
   ['Across Coventry',['cora2','noel1','fernley1','cy2','noel2','jem1','jem3','pipc3','joel1','willem1','loue3','jane6','kit32']],
   ['Our first streets',['moss1','fern2','kit5','retro-first','rowan1','rowan2']],
   ['After hours',['dee1','dee2','nellie1','kit10','nellie3','nellie4','wyn1','wyn2','jem1','pipc3']],
-  ['Behind the doors',['tess3','fen3','mona4','averyn1','finchl2','ren2','kit21','aster2']],
+  ['Behind the doors',['tess3','fen3','mona4','averyn1','finchl2','ren2','kit21','aster2','akiv10','kit34']],
   ['A walk across campus',['mo1','mo2','tess2','tess3','tess4','kit12','kit13','fen2','mona4','vera4']],
   ['Inside the story',['kit6','ada1','retro-actors','cora3','wyn2','asa1']],
-  ['What went wrong',['kit2','moss1','kit8','iris2','ray2','rex2','kit14','simi3','morgan7','morgan10','kit23','kit24','kit25','megi1']],
+  ['What went wrong',['kit2','moss1','kit8','iris2','ray2','rex2','kit14','simi3','morgan7','morgan10','kit23','kit24','kit25','megi1','kit33','morgan20']],
   ['Making the light',['iris1','luc1','luc3','luc4','luc5','sol1','sol2','sol3','ray4']],
   ['From the pond to row four',['kit22','edie3','beck1','beck2','willb3','retro-bank','willb4','kit26']],
   ['The top deck',['kit28','nellyp1','nellyp2','nellyp3','nellyp4','elisb2','elisb5','retro-singles','kit29']],
@@ -1213,7 +1213,7 @@ Mill Weir Studio</a>
 <div class="tickets">${short}
 ${playLink.replace('<a ','<a class="late" ')}
 <span class="reading-links"><a href="#${notes[0].key}" class="late" data-route="">All ${notes.length} entries ↓</a>
-<a href="#${notes.at(-1).key}" class="late">Latest entry ↘</a><a class="late" href="experiments/kit-roadbook.html">Ride along ↗</a><a class="resume" hidden></a></span></div>
+<a href="#${notes.at(-1).key}" class="late">Latest entry ↘</a><a class="late" href="experiments/kit-roadbook.html">Ride along ↗</a><a class="late" href="experiments/kit-walks.html">Visitor’s book ↗</a><a class="resume" hidden></a></span></div>
 </div>
 <div class="film">
 <div aria-live="polite">${covers.map(jacket).join('')}</div>

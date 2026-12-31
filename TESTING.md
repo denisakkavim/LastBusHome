@@ -55,6 +55,7 @@ Each row completed the data, Mac and browser runners. The journey column gives c
 | v1.5 | 79d64e6 | 29 + 847 | 74 | 15 |
 | v1.6 | 499ee8f | 29 + 863 | 76 | 15 |
 | v1.7 | 80778fb | 29 + 863 | 76 | 15 |
+| v1.8 | c6c69f1 | 29 + 863 | 76 | 15 |
 
 The rejected 1.6 run lost Railway Station behind a search filter. The second candidate fixed that and Train Station. The 1.6 tag also includes the reader at 99c9362. All runtime files and the native source match the test. The share tool re-extracted all three 1.6 ZIPs and compared their contents with that release.
 
@@ -63,3 +64,13 @@ The 1.7 run included 38 self-test reports in the native runner. The earlier frid
 ### Longer optional routes
 
 Run `node tools/check-commute.js --browser --coventry` to operate the red car from the Parade, park on campus, walk to the Piazza, return and continue to Broadgate. Its scripted driver uses the road graph and simulated traffic state. Inspect the sixteen frames and trace under `.work/commute`. This is a reproducible trip, with no implication that traffic can never block a drive. Run `node tools/check-railspan.js --traffic` for extra barrier clearance checks. Use `node tools/visits.js --check` from a full checkout to compare the printed list of entrances with the world.
+
+### 1.8 handoff · 31 December 2026
+
+`tools/checkpoint 1.8` first stopped at the stale campus sheet on 061a36d. That export’s comparison drawing omitted the new lots at the Canley boundary. Regenerating the sheet changed one line. A fresh source export at c6c69f1 passed the complete run, including both data passes and 41 named Mac reports in addition to the builder’s launch gate. Browser checks include the full story journey, 15 stops, 76 mapped entrances, cab, delivery, shift, contact strip, kitchen print after reload, water, starter and the WAV desk. Use `node tools/campus-plan.js --check` before a long run. The accepted bundle passed strict code signature verification before replacing the local player.
+
+The first 1.8 packaging pass was unpacked again under a new path containing spaces. The copied app and browser both ran the `strip` scenario, including cancellation while facing away, retrying, the jump, one print in the album, dry bank, walk home and opening the fridge. This is an isolated game session. It does not test consent panels, actual file picker use, compatibility with a different Mac or physical audio output.
+
+- `node tools/check-roadbook.js` passed 223 browser checks of 68 pictures, scrubber, stop links, map marker, enlargement, playback and controls. The journey used 39,002 updates, two reversals, no registered impacts and no sampled excursion of the car centre off the road. The script controls the car by reading its route.
+- `node tools/walks.js --check` recomputes 76 routes and 123 service choices. The generator made 667,604 position probes across candidate walks including parked vehicles. `node tools/check-walks.js 29` and `node tools/check-walks.js 54` each passed 318 checks in Chrome. A separate native WebKit view selected Mathematics via U1 and Kasbah via search. The same viewer followed the road book from Chesford to an enlarged Broadgate frame.
+- The diary preview gained a check on the last comparison’s address after rapid turns. It passed 472 checks at 1280 pixels in both Chrome and WebKit on the 487-chapter proof. No test result here implies a sustained foreground frame rate. [Performance evidence](PERFORMANCE.md) describes the sampling conditions.

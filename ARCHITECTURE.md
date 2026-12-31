@@ -85,7 +85,7 @@ NODE
 | Geometry, roads or rooms | `tools/verify data` |
 | Campus layout | `node tools/campus-plan.js` then `node tools/campus-plan.js --check` |
 | A playable interaction | Add a focused input test to [tools/lens.js](tools/lens.js). Require the result in both hosts and register it in [tools/verify](tools/verify). Run `tools/verify browser`. |
-| The Mac player or any runtime file | Quit the player, run `tools/build-app 1.0` with the intended numeric version, then `tools/verify`. The builder checks a signed candidate before replacing the root app. |
+| The Mac player or any runtime file | Quit the player, run `tools/build-app 1.8` with the intended numeric version, then `tools/verify`. The builder checks a signed candidate before replacing the root app. |
 | A release | Commit manuscripts before `node tools/press.js`. Commit updated indexes and run `tools/package` with matching Mac resources. See [SHARE.md](SHARE.md). |
 
 Run browser captures serially because [tools/shoot](tools/shoot) shares a disposable profile. Run native self-tests serially because they share a snapshot path. Check [TESTING.md](TESTING.md) for scenarios and [MAC.md](MAC.md) for the platform boundary.
@@ -98,8 +98,15 @@ Signs use a packed sequence of masks with independently stored foreground colour
 
 ### Freezing a candidate
 
-In a Git checkout, `tools/checkpoint 1.1` exports the committed runtime to a fresh directory under .work. It builds and tests there without replacing the app in the project root. To update the public-facing local copy, use `tools/build-app 1.1` on matching source. The two builds and the HTML all read the single launcher as their script manifest. Keep the version argument current.
+In a Git checkout, `tools/checkpoint 1.8` exports the committed runtime to a fresh directory under .work. It builds and tests there without replacing the app in the project root. To update the public-facing local copy, use `tools/build-app 1.1` on matching source. The two builds and the HTML all read the single launcher as their script manifest. Keep the version argument current.
 
 ### Joining a footpath
 
 `onfoot.js` selects walkable approaches to the same graph used by the road and bus tools. `world.footRoute(a,b)` returns the intermediate waypoints, omitting the endpoints. It accepts a clear direct walk up to 68 m. A blocked first or last leg triggers a bounded search for another visible junction and a short sidestep if necessary. Off-graph estimates still have limits around deep courtyards, unmapped stairs and moving vehicles. The map and walking HUD must agree on endpoint handling. See `tools/check-onfoot.js`.
+
+### The 1.8 release desk
+
+- [contact.js](game/contact.js) coordinates the optional camera by Maths Pond, the delayed print and the kitchen display. The save holds a compressed photograph. A decoded image can arrive after the fridge has been built. The WebKit test loads the saved scene repeatedly and samples the actual texture. Keep this test when changing image lifetimes.
+- [tape.js](game/tape.js) schedules the sound cues separately from live playback. A master is generated on demand. [SOUND.md](SOUND.md) covers the 24 kHz WAV. A journey file carries choices. The desk can reconstruct the master from them.
+- [Foyers](FOYERS.md) are views of game interiors from selected doors. Moving visitors and some live detail appear on entry. [Performance](PERFORMANCE.md) records the limitations of the background timing harness.
+- The two photographic books run independently of the game. `node tools/record-trip.js` uses the scripted drive in Chrome and writes its proof under .work/longway. Inspect every indexed caption before replacing an edition. `node tools/capture-guide.js` captures the interiors into .work/akiv-guide. `node tools/walks.js --check` recomputes every walk using the bound edition’s pictures and text. Use `node tools/walks.js --photos .work/akiv-guide` to replace the plates. For a new room, pass `--tips PATH` with a JSON array in room order too. Use [the map sheet](CAMPUS-PLAN.html) and both guides for regressions after moving buildings.

@@ -32,15 +32,19 @@ function pair(pt){assert(pt.every(Number.isFinite));return pt.map(n=>round(n*100
 const pins=atlas.pois.filter(p=>p.entry)
 const walks=pins.map(p=>{
  const candidates=bus.platforms.slice().sort((a,b)=>metres(p,a)-metres(p,b))
- let best
+ const choices={}
+ const services={Leamington:['U1'],Kenilworth:['U1'],Warwick:['11','U1'],Coventry:['11']}[p.area]
  for(const s of candidates){
-  if(best&&metres(s,p)>best.length+1)break
+  const available=s.lines.filter(line=>services.includes(line)&&(!choices[line]||metres(s,p)<=choices[line].length+1))
+  if(!available.length)continue
   const next=walk(s,p)
-  if(next&&(!best||next.length<best.length))best=next
+  if(next)for(const line of available)if(!choices[line]||next.length<choices[line].length)choices[line]=next
  }
+ for(const service of services)assert(choices[service],service+' at '+p.name)
+ const best=Object.values(choices).sort((a,b)=>a.length-b.length)[0]
  const gate=rooms.gates.find(g=>g.pin===p)
  if(!best)console.warn('No clear route',p.name)
- return {id:rooms.all.indexOf(gate.room),name:p.name,town:p.area,path:best,aliases:gate.room.aliases||[],spots:gate.room.spots.map(s=>s.title)}
+ return {id:rooms.all.indexOf(gate.room),name:p.name,town:p.area,path:best,choices,aliases:gate.room.aliases||[],spots:gate.room.spots.map(s=>s.title)}
 }).sort((a,b)=>a.name.replace(/^The /,'').localeCompare(b.name.replace(/^The /,''),'en'))
 assert.equal(new Set(walks.map(p=>p.id)).size,rooms.all.length)
 assert(walks.every(k=>k.id>=0&&k.path))
@@ -53,6 +57,7 @@ const roads=atlas.roads.map(o=>[o.kind,o.width,o.points.map(pair)])
 const ponds=atlas.water.map(o=>o.points.map(pair)),green=atlas.parks.map(o=>o.points.map(pair))
 const total=walks.reduce((t,p)=>t+p.path.length,0)
 console.log('Checked',walks.length,'routes through',samples,'walking samples,',total,'game metres')
+console.log('Including service-specific choices',walks.reduce((n,p)=>n+Object.keys(p.choices).length,0))
 if(!process.argv.includes('--routes')){
  const old=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8').split('<!--PLATES-->')[1]):null
  const from=process.argv.indexOf('--photos')

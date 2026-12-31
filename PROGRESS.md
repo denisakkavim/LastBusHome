@@ -1,10 +1,10 @@
 # Integration checkpoint · 31 December 2026
 
-**Playable baseline** — v1.7, 80778fb, completed both suites. The double-click application was promoted from that export. The HTML launcher follows newer source. The 1.6 archives are a previous verified build. Each edition keeps a separate save. [Run and play](README.md) · [Diary](chronicles/index.html) · [Checks](TESTING.md) · [Transfer](SHARE.md).
+**Playable baseline** · 1.8. Both suites passed on the frozen export c6c69f1. The local Apple silicon app is the signed, tested bundle from that export. All later changes in this edition are in the diary, field guides, packaging and tests. Mac and browser saves are separate. [Play](README.md) · [Diary](chronicles/index.html) · [Checks](TESTING.md) · [Transfer](SHARE.md).
 
-The 1.7 game includes 77 thresholds at 76 map pins, nine story scenes, free roam, photographs, field recordings, jobs, the U1 and 11, trains, minicabs, both floors of the Union and the Cannon Park arcade, the Coventry tower walk, the radio postscript and portable saves. The regional map shortens distances deliberately. The [campus survey](CAMPUS-PLAN.html) uses a single projection, anchored in the academic square. References, interpreted spaces and remaining mismatches are in [Geography](GEOGRAPHY.md).
+The game includes nine story scenes, free roam, 77 thresholds at 76 map pins, 73 interiors, jobs, photographs, a radio edit you can save, U1 and 11 journeys, trains, minicabs, both floors of the Union and the Cannon Park arcade. The regional map shortens distances deliberately. The [campus sheet](CAMPUS-PLAN.html) uses one projection anchored in Academic Square. See [Geography](GEOGRAPHY.md) for outstanding mismatches.
 
-The corrected Cannon Park and the approach from Claycroft, the Albany, Earlsdon, Lower Avenue, the Pixo’s glovebox, delivery work and the night card are in the app. The app also includes both new galleries in Royal Priors, the complete four-ticket bus journey, the contact strip, the railway walk and the restored picture after Continue. The field recorder export and the latest street changes are in the HTML player for testing.
+The [visitor’s book](chronicles/experiments/kit-walks.html) has photographs of all 73 playable interiors, with illustrated walks from bus shelters. The [road book](chronicles/experiments/kit-roadbook.html) follows a continuous drive to Broadgate through Warwick. The [Studio archive](SHARE.md) contains both, the game, the illustrated diary and source.
 
 ## How to pick this up
 

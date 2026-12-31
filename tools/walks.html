@@ -89,7 +89,7 @@ footer{border-top:2px solid var(--pine);padding:20px 0 40px}
 </div>
 <div class="row"><div id="total" role="status" class="label"></div><button id="reset">Clear</button></div>
 <div id="list" aria-label="Accessible places"></div>
-<p class="hint">Press / to search. Use ↑ and ↓ for the previous or next place.</p>
+<p class="hint">Press / to search. Use ↑ and ↓ for the previous or next place. Select U1 or 11 to change the campus approach.</p>
 </aside>
 <section>
 <p id="empty" hidden>Try a different name or clear the filters. Some places are in the outdoor world.</p>
@@ -112,9 +112,9 @@ footer{border-top:2px solid var(--pine);padding:20px 0 40px}
 </article>
 </section></div>
 <details class="how"><summary>Which door, which stop?</summary>
-<p>The Mint door symbol marks places you can enter. The two Benjamin Satchwell doors share a pin. Four routes lead to the Students’ Union. Once inside the Atrium, try the stairs to the Terrace Bar. Outside this directory, the Royal Priors galleries, the Piazza and Maths Pond are places you can visit directly in the open world.</p>
+<p>The mint door symbol marks places you can enter. The two Benjamin Satchwell doors share a pin. Four routes lead to the Students’ Union. Once inside the Atrium, try the stairs to the Terrace Bar. Outside this directory, the Royal Priors galleries, the Piazza and Maths Pond are places you can visit directly in the open world.</p>
 <p>These photographs are from the game. Some venues share a building and show the same room here. The room at the far end of a building can look quite different from the entrance. What’s open is our playable interpretation of each site in 2018.</p>
-<p>The line on each map uses the game’s walking directions from a bus shelter to the destination pin. The suggested shelter has the shortest clear route we found from the modelled platforms. The return bus might leave you on another kerb. Traffic moves, so check before you cross. Distances are in game metres. These maps are for play only.</p>
+<p>The line on each map uses the game’s walking directions from a bus shelter to the destination pin. Choose U1 or 11 to see the walk from that service. The suggested shelter has the shortest clear route we found from the platforms serving that district. The return bus might leave you on another kerb. Traffic moves, so check before you cross. Distances are in game metres. These maps are for play only.</p>
 </details>
 </main>
 <footer class="wrap row"><small>Mill Weir Studio · October 2018</small><a href="../index.html#front">Back to the diary ↗</a></footer>
@@ -139,9 +139,9 @@ function chart(){
  surface.width=Math.round(w*ratio);surface.height=Math.round(h*ratio)
  const xs=points.map(p=>p[0]),zs=points.map(p=>p[1])
  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...zs),bottom=Math.max(...zs)
- const mag=Math.min((w-52)/Math.max(64,right-left),(h-52)/Math.max(52,bottom-top))
+ const mag=Math.min((w-55)/Math.max(64,right-left),(h-84)/Math.max(52,bottom-top))
  const midX=(left+right)/2,midZ=(top+bottom)/2
- const X=x=>w/2+(x-midX)*mag,Y=z=>h/2+(z-midZ)*mag
+ const X=x=>w/2+(x-midX)*mag,Y=z=>h/2-8+(z-midZ)*mag
  ctx.setTransform(ratio,0,0,ratio,0,0)
  ctx.lineJoin='round';ctx.lineCap='round'
  function line(path,colour,thick=0){
@@ -156,6 +156,12 @@ function chart(){
  blocks.forEach(p=>line(p,'#c6bdad'))
  line(points,'#fffdf5',7)
  line(points,'#b93b21',3.6)
+ const bar=[1,2,5,10,20,50,100,200].filter(n=>n*mag<w*.22).at(-1)
+ if(bar){
+  ctx.fillStyle='#faf5e9ea';ctx.fillRect(5,h-37,Math.max(47,bar*mag+14),32)
+  ctx.fillStyle='#103931';ctx.font='bold 11px system-ui';ctx.textAlign='left'
+  ctx.fillText(bar+' m',12,h-20);ctx.fillRect(12,h-16,bar*mag,2)
+ }
  const [ax,az]=points[0],[bx,bz]=points.at(-1)
  ctx.fillStyle='#103931';ctx.fillRect(X(ax)-11,Y(az)-11,22,22)
  ctx.fillStyle='white';ctx.font='bold 14px system-ui';ctx.textAlign='center'
@@ -165,6 +171,7 @@ function chart(){
  surface.setAttribute('aria-label','From '+current.path.stop+' to '+current.name+' · '+current.path.length+' game metres')
 }
 function openPin(p,move=true){
+ p=subset.find(t=>t.key===p.key)||p
  current=p
  const pos=subset.indexOf(p),id=p.id,plate=plates[id]
  $('town').textContent=named[p.town]
@@ -194,18 +201,18 @@ function openPin(p,move=true){
 }
 function search(){
  const words=$('query').value.trim().split(/\s+/).map(normal)
- subset=all.filter(p=>(!$('line').value||p.path.lines.includes($('line').value))&&(!$('area').value||p.town===$('area').value)&&words.every(s=>p.find.includes(s)))
+ subset=all.filter(p=>(!$('line').value||p.choices[$('line').value])&&(!$('area').value||p.town===$('area').value)&&words.every(s=>p.find.includes(s))).map(p=>({...p,path:p.choices[$('line').value]||p.path}))
  $('total').textContent=subset.length+' / '+all.length+' map pins'
  $('empty').hidden=!!subset.length
  document.querySelector('article').hidden=!subset.length
  $('list').replaceChildren(...subset.map(p=>{
    const btn=document.createElement('button'),label=document.createElement('span'),picture=document.createElement('img'),where=document.createElement('small')
    btn.dataset.i=p.key;picture.src=plates[p.id].src;picture.alt=''
-   label.textContent=p.name;where.textContent=p.town+' · '+p.path.lines.join(' / ')
+   label.textContent=p.name;where.textContent=p.town+' · '+Object.keys(p.choices).sort().reverse().join(' / ')
    label.append(where);btn.append(picture,label);btn.onclick=()=>openPin(p,false)
    return btn
  }))
- if(subset.length)openPin(subset.includes(current)?current:subset[0])
+ if(subset.length)openPin(subset.find(p=>p.key===current.key)||subset[0])
 }
 function step(n){if(subset.length)openPin(subset[(subset.indexOf(current)+n+subset.length)%subset.length])}
 $('previous').onclick=()=>step(-1)

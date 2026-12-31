@@ -73,3 +73,9 @@ After the first build, the player supplied [Warwick’s June 2024 master plan](h
 - [Cannon Park survey](CANNON-FIT.md), [Claycroft](CLAYCROFT.md), [the shopping frontage](RETAIL.md) and [the interior](CANNON.md) give the dated evidence and corrections to the road, store, petrol station and pedestrian approach. The route through the stores is condensed.
 - See [the east pavement of the Parade](PARADE-EAST.md), [Regent Street](REGENCY.md), [Earlsdon](EARLSDON.md) and [Albany Road](ALBANY.md) for decisions about frontage lengths and individual elevations.
 - [The city centre](CROSSCHEAPING.md) and [Pool Meadow](DISPATCH.md) include an invented empty bay, a 2018 interpretation of the entrance and fictional drop-offs.
+
+## The 1.8 approaches
+
+- [Canley and the A45](CHESFORD.md) fill the gaps along the drive from Cannon Park. The 64 pairs of houses and six additional lots are procedural frontage. [Spon Street](SPON.md) interprets the historic rows and reinstated buildings. [Bath Street](BATH.md) explains the changed side-road names and pavement placement at Tachbrook Road.
+- The [campus comparison](CAMPUS-PLAN.html) now counts 97 locations, 94 paired, including the boundary towards Canley. WMG Academy, The Beehive and Cryfield Sports Pavilion are plan-only in the comparison. A pair records a correspondence, with deviations recorded on the sheet. The user-supplied plan dates to 2024 and includes buildings and changes outside the autumn 2018 setting.
+- [The illustrated guide](chronicles/experiments/kit-walks.html) uses the actual game street coordinates and walking network. The best shelter by walking distance can differ from the nearest straight-line stop listed in [VISIT.md](VISIT.md). Both describe the simulated routes. The 6.09-mile [drive](chronicles/experiments/kit-roadbook.html) is also measured in-game.
