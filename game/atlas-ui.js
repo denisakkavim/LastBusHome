@@ -4,14 +4,21 @@
 const S=game,{$}=S,U=S.ui,{dist}=world,{abs,min,max,hypot,PI,round,atan2}=Math;
 const key=p=>p===world.parked[0]?'My red Pixo':p.name;
 const district=p=>p.lines?'Bus stop · '+p.lines.join(' / '):p.area||S.area(p);
-const districts=[['All',120,-2880,7770],['Leamington',-60,120,1560],['Kenilworth',-923,-2480,1110],['Warwick',-1020,-4420,1140],['Coventry',1370,-5900,1470]];
+// Keep the whole fitted campus in view without shrinking the town maps.
+// Leave the lower strip clear for the destination and travel controls.
+const warwick=atlas.fit?['Warwick',...atlas.fit.p(660,806),1620]:['Warwick',-1020,-4420,1140];
+const districts=[['All',120,-2880,7770],['Leamington',-60,120,1560],['Kenilworth',-923,-2480,1110],warwick,['Coventry',1370,-5900,1470]];
 // Local shorthand should put a useful arrival point ahead of a district-wide match.
 const aliases={
   'The Benjamin Satchwell':['the satchwell','spoons','wetherspoons'],
   'The Piazza':['university of warwick','warwick uni','warwick university','central campus','campus','warwick campus','main campus','uni of warwick'],
   'Students’ Union':['su','the su','warwick su','student union','the students union'],
   'Computer Science':['cs','dcs','comp sci'],
-  'Mathematics':['maths','zeeman','zeeman building'],
+  'Mathematics':['maths','zeeman','zeeman building','ms 01','ms 02','ms01','ms02','maths building'],
+  'Mathematical Sciences Building':['statistics','stats','msb','new stats','new mathematical sciences'],
+  'WMG · International Manufacturing Centre':['wmg','imc'],
+  'International Digital Laboratory':['idl','digital lab'],
+  'Warwick Business School':['wbs'],
   'Maths Pond':['maths pond','zeeman pond','academic square pond'],
   'Royal Leamington Spa station':['leamington station','leam station','train station','leamington train station','leamington spa train station','royal leamington spa railway station'],
   'The Parade':['leamington spa','royal leamington spa','leamington town centre','town centre'],
@@ -178,6 +185,11 @@ function map(){
   }
   function chooseRegion([name,x,z,range]){
     view={x,z};px=min(canvas.clientWidth,canvas.clientHeight)/range;
+    if(atlas.fit&&name==='Warwick'){
+      const inset=min(92,canvas.clientHeight*.13);
+      px=min(canvas.clientWidth/range,(canvas.clientHeight-inset)/range);
+      view.z+=inset/(2*px)
+    }
     region=name;search.value='';
     for(let b of $('regions').children)b.classList.toggle('hot',b.textContent===name);
     refresh();

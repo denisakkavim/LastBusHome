@@ -211,27 +211,61 @@ function leam(){
   }
 }
 function campus(){
-  handcart(-1060,-.034,-4341.64,-.08,plum,'society');
-  handcart(-1094,-.013,-4360.47,PI+.11,pine,'brew');
-  for(let [x,z,n] of [[-1069,-4340,4],[-1078,-4347,3],[-1046.3,-4345,4],
-    [-1041,-4358,3],[-1055,-4354,2],[-1026,-4344,3],[-1019,-4356,4],[-1113,-4346,3],
-    [-968,-4352,5],[-1070,-4434,3],[-1083,-4429,2],[-1094,-4268,3]]){
+  const {su,arts,oculus,rootes,bays,benches:seats}=atlas.piazzaArt;
+  const {copper,duck}=atlas.buildings.find(b=>b.type==='su').entrances;
+  // Roll the carts aside when a changed route runs through their pitches.
+  function pitch(frame,u,v,offset,palette,kind){
+    const yaw=frame.yaw+offset;
+    for(let du of [0,2,-2,4,-4,7,-7])for(let dv of [0,-3,3]){
+      const {x,z}=local(frame,u+du,v+dv);
+      if(!world.furniture('cart',x,z,2.7,1.32,yaw,true))continue;
+      handcart(x,streetHeight(x,z),z,yaw,palette,kind);
+      return
+    }
+  }
+  pitch(su,-6,-11.14,-.08,plum,'society');
+  pitch(arts,21,-8.03,.11,pine,'brew');
+  for(let [frame,u,v,n] of [[su,-15,-9.5,4],[su,-24,-16.5,3],[su,7.7,-14.5,4],
+    [su,13,-27.5,3],[arts,8,-11.5,2],[su,28,-13.5,3],[rootes,16,-25.5,4],
+    [rootes,-10,-15.5,3],[oculus,1,-12.5,5],[rootes,-16,-5,3]]){
+      const {x,z}=local(frame,u,v);
       chat(x,z,n,7.86+rng()*3,18.48+rng()*4)
   }
-  for(let j=0;j<7;j++){
-    actor({x:-1066-j*.71,z:-4332.21-.36*rng()},PI+.72*rng(),11.24+j*1.21,23.45-j*.11,{y:-.014,cup:j===3});
-    actor({x:-1029+j*.69,z:-4333.61-.41*rng()},PI+.91*rng(),18.48+j*.269,1.88-j*.104,{y:-.014,queue:true});
-    actor({x:-1097+j*.89,z:-4332.12-.55*rng()},PI-.31+.48*rng(),10.26+j*.62,21.51-j*.168,{y:-.014,cup:j===5})
+  // The concourse uses the same NE bearing as Library Road.
+  for(const [u,v,n] of [[-287,106,3],[-240,100,2],[-253,174,3]]){
+    const [x,z]=atlas.academic.point(u,v);
+    chat(x,z,n,8.15+rng()*2,17.5+rng()*4)
   }
-  for(let j of [-1,1])for(let t of atlas.interchangeBays){
-    const bay={x:-1135+6.51*j,z:-4350+t,yaw:j<0?PI/2:-PI/2};
+  for(let j=0;j<7;j++){
+    actor(local(su,duck-.61-j*.71,-1.71-.36*rng()),su.yaw+PI+.72*rng(),11.24+j*1.21,23.45-j*.11,{cup:j===3});
+    actor(local(su,copper+1.5+j*.69,-3.11-.41*rng()),su.yaw+PI+.91*rng(),18.48+j*.269,1.88-j*.104,{queue:true});
+    actor(local(rootes,6+j*.89,-1.62-.55*rng()),rootes.yaw+PI-.31+.48*rng(),10.26+j*.62,21.51-j*.168,{cup:j===5})
+  }
+  for(const bay of bays){
     warm(bay.x,2.3,bay.z,1.05);
     fixture(bay.x,0,bay.z,bay.yaw,3,lod=>B(0,2.432,-.165,4.82,.043,.224,0xffe8bc,'lamp'));
     for(let i=0;i<6;i++)actor(local(bay,-2.14+i*.86,-.32),bay.yaw+.464-.94*rng(),6.54+i*.45,22.63-i*.42,{covered:true,cup:i===2})
   }
-  for(const [x,z] of [[-1031,-4332],[-1067,-4332],[-1097,-4332],[-1074,-4366]])warm(x,3.12,z,2.14);
-  flock(-1052,-4347,4);
-  for(let [x,z] of [[-1049,-4338],[-1085,-4359],[-1104,-4337],[-1027,-4358]])bin(x,z,0)
+  for(const [frame,u,v] of [[su,copper,-1.5],[su,duck,-1.5],[rootes,6,-1.5],[arts,1,-2.5]]){
+    const {x,z}=local(frame,u,v);
+    warm(x,3.12,z,2.14)
+  }
+  const square=local(rootes,2,-16.5);
+  flock(square.x,square.z,4);
+  for(const [frame,u,v] of [[su,5,-7.5],[arts,12,-9.5],[rootes,-5,-6.5],[su,27,-27.5]]){
+    const {x,z}=local(frame,u,v);
+    if(world.furniture('bin',x,z,.58,.58,frame.yaw))bin(x,z,frame.yaw)
+  }
+  for(let i=0;i<seats.length;i++){
+    const b=seats[i],{x,z}=local(b,i%2?-.52:.61,0);
+    benches.push([x,z,.55,b.yaw+(i%3-1)*.17,7.51+i*.67,15.94+i*.67,i%4])
+  }
+  // Students sit on the actual arc of each step, looking at the screen.
+  for(const [row,angle,from,to,id] of [[0,-.159,11.27,15.9,3],[0,-.117,10.48,15.86,0],
+    [2,-.159,9.71,16.2,1],[1,.075,12.4,18.1,1],[1,.117,12.83,17.9,2]]){
+    const r=27.49+.96*row,{x,z}=local(rootes,r*sin(angle),-r*cos(angle));
+    benches.push([x,z,.47+.45*row,rootes.yaw+PI+angle,from,to,id])
+  }
 }
 function city(){
   const y=.06;
@@ -252,17 +286,7 @@ function city(){
 }
 // Knees at the table or facing out to the square. The same seated figure can
 // fit a backless timber bench and FarGo's picnic seats with a different yaw.
-const benches=[
-  [-1080.36,-4359,.55,PI,7.51,16.9,0],[-1081.62,-4359,.55,PI-.19,10.78,18.23,1],
-  [-1113.39,-4341,.55,.1,9.21,17.22,1],[-1006,-4359,.55,PI,8.62,14.71,2],
-  [-1006.76,-4341,.55,.22,12.16,17.53,3],[-1005.7,-4341,.55,-.31,10.62,18.06,0],
-  [-1081.51,-4341,.55,.37,11.18,16.79,2],
-  // On the Piazza steps facing the screen. The overnight and wet-weather
-  // rules for the other benches also apply here.
-  [-1107.21,-4357.35,.47,PI-.13,11.27,15.9,3],[-1106.25,-4357.48,.47,PI-.1,10.48,15.86,0],
-  [-1108.21,-4359.13,1.37,PI-.18,9.71,16.2,1],[-1100.38,-4358.50,.92,PI+.1,12.4,18.1,1],
-  [-1099.32,-4358.39,.92,PI+.16,12.83,17.9,2]
-];
+const benches=[];
 const picnic={x:2094-67/7,z:-5852+.392+3.292,yaw:PI+.21};
 for(const k of sides){
   const p=local(picnic,k*.28,k*.77);

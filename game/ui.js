@@ -92,6 +92,24 @@ function buses(p){
   }
   actions.push(['Stay here']);card('buses','Bus stop  /  '+p.lines.join(' • '),p.name,'<p>Choose a stop. V takes you upstairs. E skips to your stop.</p>',actions)
 }
+// Campus polygons share the same world axes as water and road segments.
+// Cache the irregular paths once and cull by their actual reach. A wing
+// can still be on the radar after the main block has left the screen.
+const outlines=new WeakMap();
+function footprint(b){
+  let shape=outlines.get(b.outline);
+  if(shape)return shape;
+  const path=new Path2D();
+  let reach=0;
+  for(const [x,z] of b.outline){
+    path.lineTo(x,z);
+    reach=max(reach,abs(x-b.x),abs(z-b.z))
+  }
+  path.closePath();
+  shape={path,reach};
+  outlines.set(b.outline,shape);
+  return shape
+}
 function plot(ctx,o,k,rot,mini){
   const w=ctx.canvas.width,h=ctx.canvas.height,span=hypot(w,h)/(2*k);
   const ok=(p,r)=>abs(p.x-o.x)<span+r&&abs(p.z-o.z)<span+r;
@@ -105,8 +123,17 @@ function plot(ctx,o,k,rot,mini){
   for(let p of atlas.parks)line(p.points,mini?'#244644':'#1e453e');
   for(let p of atlas.water)line(p.points,mini?'#225679':'#225b77');
   ctx.fillStyle=mini?'#283f45':'#2a4247';
-  for(let b of atlas.buildings)if(ok(b,60)){
-    ctx.save();ctx.translate(b.x,b.z);ctx.rotate(b.yaw);ctx.fillRect(-b.w/2,-b.d/2,b.w,b.d);ctx.restore()
+  for(let b of atlas.buildings){
+    if(b.outline?.length>=3){
+      const {path,reach}=footprint(b);
+      if(!ok(b,reach))continue;
+      ctx.fill(path);
+      if(k>.52){
+        ctx.lineWidth=1/k;ctx.strokeStyle=mini?'#456266':'#4a686c';ctx.stroke(path)
+      }
+    }else if(ok(b,max(60,b.w,b.d))){
+      ctx.save();ctx.translate(b.x,b.z);ctx.rotate(b.yaw);ctx.fillRect(-b.w/2,-b.d/2,b.w,b.d);ctx.restore()
+    }
   }
   ctx.lineCap='round';ctx.lineJoin='round';
   for(let s of world.segments)if(ok(s,s.l/2)){

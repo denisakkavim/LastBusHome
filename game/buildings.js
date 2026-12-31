@@ -591,19 +591,6 @@ window.building = function (b,lod) {
     bar(10.61,.34,D,d+1.77,iron,25.8,-W+12.64)
     curtain(12.48,1.91,.16,6.82,w-25.42,13,2,iron)
     for(let k=0;k<=6;k++)B((w-25)*(k/6)-W+25,3.64,-.54,.26,7.31,.31,iron,'metal')
-    // A ruled surface between four anchors gives the Piazza its saddle silhouette.
-    const cloth=(u,v)=>[(u-.5)*28,6.14+4.32*(2*u-1)*(2*v-1)+2.41*(u-.5)**2+2.41*(v-.5)**2,-19+(v-.5)*24]
-    for(const i of [0,1])for(const j of [0,1]) {
-      const [x,y,z]=cloth(i,j)
-      C(x,y*.5+.65,z,.26,y+1.32,.26,cream,'metal')
-      C(x,.42,z,.57,.83,.57,lead,'metal')
-    }
-    const n=far?2:near?10:5
-    for(let i=0;i<n;i++)for(let j=0;j<n;j++) {
-      const a=cloth(i/n,j/n),b=cloth((i+1)/n,j/n),c=cloth(i/n,(j+1)/n),e=cloth((i+1)/n,(j+1)/n)
-      G.tri(a,b,c,0xf0ede0,'cloth')
-      G.tri(b,e,c,0xf0ede0,'cloth')
-    }
     if(far)return
     campusDoor(-W+12.5,-.07,null,iron,9)
     campusDoor(W-9,1.62,null,0x835139,7)
@@ -727,7 +714,7 @@ window.building = function (b,lod) {
       bar(h+.39,.43,-1.37,5.32,iron,ext+.61)
       for(const s of sides)B(s*ext*.5,h*.5,-.76,.45,h,1.78,accent,'metal')
     }
-    if(name==='Rootes Building')return // One shopfront, supplied by campus.js and piazza.js.
+    if(name==='Rootes Building')return // One shopfront, supplied by piazza.js.
     if(name) campusDoor(0,(type==='maths'||type==='uni')?-1.56:-.27,name,accent,Math.min(8,w*.6))
     else if(near) {
       B(0,1.48,-.21,2.56,2.96,.28,black,'metal')

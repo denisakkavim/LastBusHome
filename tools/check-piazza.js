@@ -21,16 +21,25 @@ for(const name of doors){
     }
   }
 }
-for(let s of [-1,1])for(let t of atlas.interchangeBays){
-  const z=-4350+t
-  assert.ok(world.blocked(-1135+s*6.98,z,.15),'Missing shelter seat at '+z)
+const {bays,rootes,sail,benches}=atlas.piazzaArt
+assert.equal(bays.length,6,'Expected six Interchange bays')
+assert.equal(benches.length,6,'Expected six seating locations')
+for(const bay of bays){
+  const back=rooms.worldPoint(bay,0,.47)
+  assert.ok(world.blocked(back.x,back.z,.15),'Missing shelter seat at '+JSON.stringify(bay))
   for(let end of [-3,0,3]){
-    assert.ok(world.nearestRoad(-1135+s*6.51,z+end,false).gap>0,'Shelter in the road at '+z)
+    const p=rooms.worldPoint(bay,end,0)
+    assert.ok(world.nearestRoad(p.x,p.z,false).gap>0,'Shelter in road at '+JSON.stringify(p))
   }
+}
+for(const bench of benches)assert.ok(world.blocked(bench.x,bench.z,.15),'Open bench')
+for(let s of [-1,1])for(let t of [-1,1]){
+  const p=rooms.worldPoint(sail,14*s,12*t)
+  assert.ok(world.blocked(p.x,p.z,.1),'Missing mast at '+JSON.stringify(p))
 }
 const atScreen=time=>{
   G.begin()
-  piazza.draw({view:{x:-1103,z:-4350},time})
+  piazza.draw({view:rooms.worldPoint(rootes,0,-19.5),time})
   return G.end()
 }
 // Animated material must reuse its limited set of glyph atlas slots.
@@ -48,7 +57,7 @@ G.begin()
 piazza.draw({view:{x:0,z:0},time:1})
 assert.deepEqual(G.end(),{},'Screen still drawing in town')
 let batches=0
-for(let c of world.cells.values())if(c.x< -915&&c.x> -1185&&c.z< -4250&&c.z> -4530){
+for(let c of world.cells.values())if(world.dist(c,rootes)<260){
   for(const lod of [0,1,2]){
     const draw=()=>{G.begin();for(let f of c.models)f(lod);return G.end()}
     const initial=draw()

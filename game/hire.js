@@ -173,7 +173,8 @@ function trace(edges,fromKerb,toKerb){
     const delta=angle(next.yaw-e.yaw),turn=abs(delta);
     const h=cut(e,next),p=points.at(-1),q=lanes[i+1].at(h);
     const arm=turn>2.6?max(2.4,h*.86):dist(p,q)*.375;
-    if(e.b.signal||e.b.junction||turn>.6)gates.push({s:length+h-8,node:e.b,yaw:e.yaw,turn:turn>.6?Math.sign(delta):0,signal:e.b.signal});
+    const entering=e.road.kind!=='roundabout'&&next.road.kind==='roundabout';
+    if(entering||e.b.signal||e.b.junction||turn>.6)gates.push({s:length+h-8,node:e.b,yaw:e.yaw,turn:turn>.6?Math.sign(delta):0,signal:e.b.signal,entering});
     const speed=min(l.speed,lanes[i+1].speed,turn>2.6?2.8:turn>.89?4.65:turn>.37?7.5:19);
     for(let k=1;k<=10;k++){
       const t=k/10,r=1-t;
@@ -315,6 +316,10 @@ function advance(t,dt,ctx){
     if(ahead< -1||ahead>58)continue;
     if(ahead<13&&g.turn&&S.time%.74<.38)c.blink=g.turn;
     if(ahead<-.02)continue;
+    // Circulating traffic never bids for a junction. Give way at the
+    // entry line, with the same clear radius as the ambient drivers.
+    if(g.entering&&ahead<32&&cast.traffic.some(o=>o.e?.ring&&
+       (o.x-g.node.x)**2+(o.z-g.node.z)**2<132))room=min(room,max(0,ahead));
     if(!g.signal){
       // Yield at the line to a car which has already claimed the junction.
       // Waiting until both bumpers reach the bend can lock the two lanes.

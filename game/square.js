@@ -46,9 +46,13 @@ window.makeSquare=function(A,lot,road,path,point){
     A.water.push({name:'Maths Pond',points:shore.map(p=>g(...p))})
   }
   function departments(){
-    academic('maths','Zeeman Building',0,1,56,56,16).solid=false
+    const maths=academic('maths','Zeeman Building',0,1,56,56,16)
+    maths.solid=false // scholars.js fits collision to the angled return.
+    maths.outline=[[-28,-27],[21.38,-27],[21.38,-7.94],[34.37,-8.55],
+      [38.17,1.82],[35.22,20.45],[27.06,28.82],[-28,29]].map(p=>g(...p))
     academic('dcs','Computer Science',-55,18,38,28,13)
-    academic('msb','Mathematical Sciences',-54,-20,36,46,21,W)
+    const msb=academic('msb','Mathematical Sciences',-54,-20,36,46,21,W)
+    msb.outline=[[-77,-30],[-69,-38],[-31,-38],[-31,-10],[-39,-2],[-77,-2]].map(p=>g(...p))
   }
   function pins(){
     point('Mathematics',...g(0,33))
@@ -62,7 +66,9 @@ window.makeSquare=function(A,lot,road,path,point){
   function industry(){
     academic('campus','IMC',-110,18,52,80,14)
     academic('campus','International Digital Laboratory',-31,93.5,90,31,13,N)
-    academic('campus','IIPSI',36,50,40,20,15,W)
+    const iipsi=academic('campus','IIPSI',36,50,40,20,15,W)
+    iipsi.outline=[[26,30],[46,30],[46,70],[30.45,70],[28.75,69.34],
+      [27.32,68.38],[26.36,66.95],[26,65.25]].map(p=>g(...p))
     academic('campus','MEC',51.5,97.5,36,39,13.25,W)
     academic('campus','IINM',70,54,27,33,10.5,W)
     academic('campus','Phytobiology Facility',24.3,139.2,39,17,11,-yaw)

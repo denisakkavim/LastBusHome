@@ -103,8 +103,8 @@ function warp(o,yaw=PI){
 }
 function fastTravel(o){
   if(S.jobs.run)return say('Finish the delivery to fast travel');
-  const car=o===world.parked[0],square=o.name==='The Piazza',yaw=square?1.64:o.lines?stopView(o):o.yaw??(o.area==='Warwick'?-.2:PI);
-  const base=square?{x:o.x-8,z:o.z+1.2}:car?{x:o.x+cos(yaw)*1.66,z:o.z+sin(yaw)*1.66}:o;
+  const car=o===world.parked[0],square=o.name==='The Piazza',yaw=square?1.64+(atlas.piazzaPlan?atlas.academic.yaw:0):o.lines?stopView(o):o.yaw??(o.area==='Warwick'?-.2:PI);
+  const base=square?(atlas.piazzaPlan?rooms.worldPoint({...o,yaw:atlas.academic.yaw},-7.5,1):{x:o.x-8,z:o.z+1.2}):car?{x:o.x+cos(yaw)*1.66,z:o.z+sin(yaw)*1.66}:o;
   function clear(x,z){
     if(world.blocked(x,z,.3))return false;
     for(let v of [...world.parked,...cast.traffic,...bus.cars]){
@@ -288,7 +288,6 @@ function render(){
   if(v.z< -160&&v.z> -4350){
     for(let j=-58;j<=58;j++)G.box(v.x,-.224,Math.floor(v.z/9)*9+j*9,1200,.20,9.009,0x808941,'grass');
   }else G.box(v.x,-.208,v.z,1200,.20,1200,0x808941,'grass');
-  G.box(-1050,-.101,-4350,98,.132,53,0xb2a691,'paving');
   G.box(1400,-.101,-5940,123,.132,106,0xa19487,'paving');
   for(let o of world.fixtures)if(dist(o,a)<110)worldArt.signalPost(o,S.hour);
   for(let c of S.local){

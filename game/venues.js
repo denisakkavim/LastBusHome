@@ -33,8 +33,16 @@ place("Vialli's",'Leamington','food',-6.6,94,-17,81.25,viallis)
 place("Kelsey's",'Leamington','pub',-44,211,-41.5,220,kelsey)
 place('Shades','Leamington','club',-30,199,-33.75,190,shades)
 place('Gourmet Food Kitchen','Coventry','food',2084,-5846,2094,-5873,gfk)
-place('The Copper Rooms','Warwick','club',-1030,-4335,-1054,-4313,copperRooms)
-place('The Dirty Duck','Warwick','pub',-1066,-4335,-1054,-4313,duck)
+// All three signs, triggers and pins share the same frontage coordinates.
+// campusrooms.js moves each pin to the pavement at the selected door.
+const union=A.buildings.find(b=>b.type==='su')
+const gates=union.entrances={main:-20,copper:union.w/2-9,duck:-11.39}
+function unionPlace(name,kind,u,model){
+  const {x,z,yaw}=union,d=union.d/2+3.4
+  place(name,'Warwick',kind,x+u*cos(yaw)+d*sin(yaw),z+u*sin(yaw)-d*cos(yaw),x,z,model)
+}
+unionPlace('The Copper Rooms','club',gates.copper,copperRooms)
+unionPlace('The Dirty Duck','pub',gates.duck,duck)
 window.building=function(b,lod){
   const models=anchors.get(b)
   if(!models)return standard(b,lod)
@@ -353,7 +361,7 @@ function gfk(lod,b){
 }
 function copperRooms(lod,b){
   const brown=0x773d2b
-  T(b.w/2-9,0,-.82)
+  T(b.entrances.copper,0,-.82)
   B(0,3.747,-.12,8.371,.856,.61,brown,'metal')
   S(0,3.747,-.433,7.983,.677,'THE COPPER ROOMS',brown,white)
   B(0,3.349,-.392,8.239,.04,.127,0xffaa54,'lamp')
@@ -368,7 +376,7 @@ function copperRooms(lod,b){
 }
 function duck(lod,b){
   const pine=0x25352e
-  T(-11.39,0,-.62)
+  T(b.entrances.duck,0,-.62)
   B(0,1.525,.202,6.49,3.121,.413,pine,'wood')
   S(0,2.825,-.199,6.09,.548,'The Dirty Duck',pine,0xfceec8)
   doubleDoors(lod,0,1.721,pine)

@@ -213,8 +213,7 @@ for(let i=0;i<9;i++){
   b.sher=i+1
 }
 point('Sherbourne',-1546,-4499,'halls')
-// Extra street elevations and forecourt furniture, rendered in world space.
-// The operating stop is supplied by bus.js; these give it its adjacent bays.
+// Extra street elevations. The operating stop is in bus.js and its bays in piazza.js.
 const standard=window.building
 window.building=function(b,lod){
   const {box:B,cyl:C,sign:L}=G, dark=0x343f46,glass=0x43616c,ivory=0xf2eedf,plum=0x512c60
@@ -265,36 +264,5 @@ window.building=function(b,lod){
     return
   }
   standard?.(b,lod)
-  if(lod===2)return
-  if(b.type==='arts'){
-    // A slice of the 20:20 site, leaving box office and Piazza walk clear.
-    for(let i=0;i<9;i++){
-      const x=-1105.5+2.5*i
-      B(x,1.22,-4365,2.48,2.48,.19,i%3===0?0xdeb84d:plum,'metal')
-      B(x,2.49,-4365,2.51,.09,.21,ivory)
-      if(!lod&&i%3!==0)L(x,1.49,-4364.88,2.28,.59,i%3===1?'20:20':'ARTS CENTRE',plum,ivory,S)
-    }
-    for(const side of [-1,1])for(const t of A.interchangeBays){
-      const x=-1135+side*6.51,z=-4350+t
-      G.push(x,0,z,side<0?E:W)
-      B(0,2.53,0,6.1,.132,1.65,dark,'metal')
-      B(0,2.35,-.74,6.01,.26,.15,plum,'metal')
-      B(0,.58,.31,4.8,.13,.42,0x8b7560,'wood')
-      for(let j=-3;j<=3;j++)C(j,1.28,.58,.066,2.49,.066,dark,'metal')
-      B(0,1.3,.63,5.94,.18,.04,0xafe1dd,'glass')
-      if(!lod)L(0,2.33,-.839,5.53,.25,'UNIVERSITY OF WARWICK    /    UW'+(1+(side<0?0:3)+A.interchangeBays.indexOf(t)),plum,ivory)
-      G.pop()
-    }
-    for(const x of A.piazzaBenches)for(const z of [-4359,-4341]){
-      B(x,.46,z,3.1,.18,.79,0x84604b,'wood')
-      for(const i of [-1,1])B(x+i,.24,z,.25,.49,.72,dark,'metal')
-    }
-  }
-  if(b.name==='Rootes Building'){
-    B(-1103,2,-4330.55,23,3.62,.34,glass,'glass')
-    B(-1103,4.34,-4330.67,23,1.05,.45,plum)
-    L(-1103,4.34,-4330.94,15,.85,'Rootes Grocery Store',plum,ivory)
-    for(let i=-5;i<=5;i++)B(-1103+i*2,2,-4330.82,.105,3.69,.13,dark,'metal')
-  }
 }
 })()

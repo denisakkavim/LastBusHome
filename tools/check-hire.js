@@ -39,10 +39,8 @@ for(const origin of commute?[start,piazza,station,pond]:[start]){
     assert(world.dist(q.approach.points.at(-1),q.pickup)<4.5);
     assert(world.dist(q.route.points[0],q.approach.points.at(-1))<.1);
     assert(world.dist(q.route.points.at(-1),q.drop)<4.5);
-    if(goal===pond||goal.name==='Lakeside'||goal.name==='Sherbourne'){
-      assert(clearWalk(q.drop,goal)||clearWalk(q.drop,world.nearest(q.drop,false)),goal.name+' pond approach');
-      assert(world.route(q.drop,goal,false).length>0);
-    }
+    assert(clearWalk(q.drop,goal)||clearWalk(q.drop,world.nearest(q.drop,false)),goal.name+' onward walk');
+    assert(world.route(q.drop,goal,false).length>0);
     for(const path of [q.route,q.approach]){
       let s=-1;
       for(const p of path.points){

@@ -1,6 +1,6 @@
-/* Mill Weir • June. Daily life between the interchange and the Library.
-   See PIAZZA.md for the period sources. Coordinates below refer to the
-   fronts in campus.js, so that the doors still belong to the original lots. */
+/* Mill Weir • June and Will B. Daily life between the interchange and the Library.
+   See PIAZZA.md for the period sources. The surface, fixtures, seats and queues share
+   these local frames and follow the lots in fit-piazza.js. */
 (() => {
 'use strict'
 const {box:B,cyl:C,ball:E,push:T,pop:P,sign:L}=G
@@ -16,6 +16,24 @@ function add(x,z,yaw,r,model){
     P()
   })
 }
+// All detail associated with a place is drawn in its own local coordinates.
+// X is along the front of the lot, negative Z faces out towards the square.
+function shift(frame,u,v,angle=0){
+  return {...rooms.worldPoint(frame,u,v),yaw:frame.yaw+angle}
+}
+function front(name){
+  const b=atlas.buildings.find(b=>b.name===name)
+  return shift(b,0,-b.d/2)
+}
+function panel(frame,r,model){add(frame.x,frame.z,frame.yaw,r,model)}
+const arts=front('Warwick Arts Centre'),su=front('Students’ Union'),
+  rootes=front('Rootes Building'),oculus=front('The Oculus')
+const sail=shift(atlas.fit?rootes:su,0,-19), screen=shift(rootes,0,-1.05)
+const stop=atlas.stops.find(s=>s.name==='University Interchange')
+const interchange={x:stop.x,z:stop.z,yaw:atlas.fit?atan2(-7,14):0}
+const bays=[],benches=[]
+atlas.piazzaArt={arts,su,rootes,oculus,sail,bays,benches,screen,interchange}
+
 // Tangent to the horizontal projection, then rise. Useful for the steel
 // ties on the membrane, the scaffolding and the glulam at the Oculus.
 function beam([x,y,z],[X,Y,Z],h,d,col,mat='metal'){
@@ -43,10 +61,10 @@ const slides=[
 ]
 function draw(S){
   const eye=S.view||S.focus()
-  if(eye.z> -4331||hypot(eye.x+1103,eye.z+4331)>95)return
+  if(hypot(eye.x-screen.x,eye.z-screen.z)>95||rooms.local(screen,eye).z>.4)return
   const phase=S.time%28, index=phase<8||phase>=14&&phase<21?0:phase<14?1:2
   const [bg,accent,title,strap,line]=slides[index]
-  T(-1103,7.29,-4331.55)
+  T(screen.x,7.29,screen.z,screen.yaw)
   B(0,0,0,5.58,3.11,.044,bg,'lit')
   L(.93,.45,-.051,3.37,1.04,title,bg,white)
   L(.93,-.46,-.051,3.37,.57,strap,bg,accent)
@@ -67,7 +85,11 @@ function draw(S){
   P()
 }
 
-add(-1103,-4330.5,0,20,near=>{
+panel(rootes,30,near=>{
+  B(0,2,-.05,23,3.62,.34,glass,'glass')
+  B(0,4.34,-.17,23,1.05,.45,plum)
+  L(0,4.34,-.44,15,.85,'Rootes Grocery Store',plum,cream)
+  for(let i=-5;i<=5;i++)B(i*2,2,-.32,.105,3.69,.13,ink,'metal')
   B(0,7.54,-.293,25.07,5.49,.27,cream,'stone')
   B(0,10.12,-.4,25.22,.29,.74,alloy,'metal')
   for(let s of sides){
@@ -105,11 +127,11 @@ add(-1103,-4330.5,0,20,near=>{
     if(!i)C(x,.875,-4.16,.091,.155,.091,0x8b1d3a)
   }
 })
-world.furniture('café',-1111.2,-4334.66,4.21,1.71)
+footing(rootes,'café',-8.2,-4.16,4.21,1.71)
 
 // The Piazza's red bands and pale aggregate seating have a common centre.
 // The chord length keeps the joints closed even in the lower-detail mesh.
-add(-1103,-4344,0,49,near=>{
+panel(shift(rootes,0,-13.5),49,near=>{
   B(35,-.059,-5,120,.102,38.97,0xb38566,'paving')
   B(0,-.018,0,33,.092,27.12,0xb07251,'paving')
   const n=near?40:22
@@ -133,7 +155,7 @@ add(-1103,-4344,0,49,near=>{
   }
 })
 // Two curved banks clear of The Piazza path. Only the banks are solid.
-add(-1103,-4358.7,0,9,near=>{
+panel(shift(rootes,0,-28.2),9,near=>{
   for(const s of sides){
     for(let i=0;i<3;i++)for(let k=0;k<5;k++){
       const a=s*(.075+k*.042), r=27.49+i*.96, h=.47+.45*i
@@ -154,11 +176,29 @@ add(-1103,-4358.7,0,9,near=>{
 })
 for(const s of sides)for(let j=0;j<3;j++){
   const a=s*(.089+.07*j),r=28.43
-  world.furniture('step',-1103+r*sin(a),-4330.5-r*cos(a),1.96,2.85,a)
+  footing(shift(rootes,0,0,a),'step',0,-r,1.96,2.85)
 }
 
-// Tensioned perimeter designed around the four anchors in buildings.js.
-add(-1054,-4349.5,0,24,near=>{
+// The membrane, cables and mast footings use the same local frame.
+world.feature(sail.x,sail.z,24,lod=>{
+    const far=lod===2,near=lod===0
+    T(sail.x,0,sail.z,sail.yaw)
+    // A ruled surface between four anchors gives the Piazza its saddle silhouette.
+    const cloth=(u,v)=>[(u-.5)*28,6.14+4.32*(2*u-1)*(2*v-1)+2.41*(u-.5)**2+2.41*(v-.5)**2,(v-.5)*24]
+    for(const i of [0,1])for(const j of [0,1]) {
+      const [x,y,z]=cloth(i,j)
+      C(x,y*.5+.65,z,.26,y+1.32,.26,cream,'metal')
+      C(x,.42,z,.57,.83,.57,iron,'metal')
+    }
+    const n=far?2:near?10:5
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++) {
+      const a=cloth(i/n,j/n),b=cloth((i+1)/n,j/n),c=cloth(i/n,(j+1)/n),e=cloth((i+1)/n,(j+1)/n)
+      G.tri(a,b,c,0xf0ede0,'cloth')
+      G.tri(b,e,c,0xf0ede0,'cloth')
+    }
+    P()
+})
+panel(sail,24,near=>{
   const edge=(u,v)=>[14*u,6.14+4.32*u*v+.6025*(u*u+v*v),12*v]
   for(let a of sides)for(let b of sides){
     const [x,y,z]=edge(a,b)
@@ -187,7 +227,7 @@ add(-1054,-4349.5,0,24,near=>{
 // The Union. Keep the existing Dirty Duck and Copper Rooms portals open.
 // The upper and ground-floor cafés share the western half of a glazed
 // frontage. Bursts of copper at the eastern end frame the club entrance.
-add(-1054,-4330.5,0,39,near=>{
+panel(su,39,near=>{
   const tile=0x694332,china=0xece9de,teal=0x185664
   // Tall sign tower, glazed seam and the pitched strip of tile below it.
   B(-4.07,8.5,4.18,9.48,12.72,9.31,china,'stone')
@@ -252,7 +292,13 @@ add(-1054,-4330.5,0,39,near=>{
 
 // Arts Centre during 20:20. The temporary steelwork sits behind the
 // existing hoardings at the west end. The box office is still in service.
-add(-1073,-4368.5,PI,40,near=>{
+panel(arts,40,near=>{
+  for(let i=0;i<9;i++){
+    const x=32.5-2.5*i
+    B(x,1.22,-3.5,2.48,2.48,.19,i%3===0?0xdeb84d:plum,'metal')
+    B(x,2.49,-3.5,2.51,.09,.21,cream)
+    if(near&&i%3!==0)L(x,1.49,-3.62,2.28,.59,i%3===1?'20:20':'ARTS CENTRE',plum,cream)
+  }
   const paint=0x296e6f
   for(let x of [14.24,18.78,23.32,27.86,32.4]){
     B(x,7.315,-1.11,.191,14.63,.241,alloy,'metal')
@@ -330,7 +376,7 @@ add(-1073,-4368.5,PI,40,near=>{
 // Follow the projected arch in buildings.js, then carry the roof forwards,
 // broad at the centre and narrow at the ends. The fall under the projecting
 // canopy leaves the steel perimeter exposed above the entrance.
-add(-967,-4364.5,PI,33,near=>{
+panel(oculus,33,near=>{
   const ash=0xca8b4b,heart=0x9c6032,dark=0x713d25
   const point=(x,t,sag=0)=>{
     const rise=sqrt(Math.max(0,1-(x/26.25)**2))
@@ -428,7 +474,130 @@ function blade(x){
     y-=1.523
   }
 }
-add(face.x,face.z,face.yaw,44,near=>{
+// The 1960s stack, the bridge lobby and the shorter extension are
+// independent solids. Crossing the threshold skips the internal stairs.
+const fitted=!!atlas.central?.library,blueRail=0x2672a2,libraryRed=0x973539
+if(fitted){
+  const prior=window.building
+  window.building=(b,lod)=>{
+    const main=b.type==='stacks',mrc=b.type==='archive',foyer=b===library
+    if(!main&&!mrc&&!foyer)return prior(b,lod)
+    const {w,h,d}=b,near=lod===0,rand=G.rand(b.seed),stone=0xb9b3a5,bronze=0x565855
+    T(b.x,0,b.z,b.yaw)
+    B(0,h/2,0,w,h,d,main?0xcccbc2:stone,'stone')
+    B(0,h+.22,0,w+.41,.5,d+.32,cream,'stone')
+    B(0,h+.69,0,w*.482,1.41,d*.47,iron,'metal')
+    // Deep-set dark window bands and warm blinds, with the foyer
+    // projecting into the central bays of the long slab.
+    for(const s of sides){
+      T(0,0,-s*d/2,s<0?PI:0)
+      const bandWidth=w-(foyer?1.8:7.7),bays=foyer?9:18,bay=bandWidth/bays
+      const n=main?5:3
+      for(let j=0;j<n;j++){
+        const y=(j+.5)*h/n
+        B(0,y,-.109,bandWidth,h/n-.82,.19,j%2?0x425561:0x384c56,'darkglass')
+        if(lod>=2)continue
+        B(0,y+h/n/2-.16,-.207,bandWidth+.447,.381,.488,cream,'stone')
+        for(let i=0;i<=bays;i++){
+          const x=(i-bays*.5)*bay
+          B(x,y,-.227,.191,h/n,.271,stone,'stone')
+          if(!near||i===bays)continue
+          const shade=rand()
+          B(x+bay*.5,y,-.238,.061,h/n-.82,.081,bronze,'metal')
+          if(j>0&&shade>.46){
+            const drop=.29+3.78*(shade-.46)
+            B(x+bay*.25,y+h/n*.5-.42-drop*.5,-.217,bay*.46,drop,.024,shade>.72?0xa09482:0x827d70,'cloth')
+          }
+        }
+        B(0,y+.55,-.264,bandWidth,.098,.078,bronze,'metal')
+      }
+      if(!foyer){
+        for(const k of sides){
+          B(k*(w/2-1.91),h/2,-.093,3.66,h,.24,0xb69677,'brick')
+          B(k*(w/2-1.91),h/2,-.251,1.354,h-.39,.154,0x354c54,'glass')
+        }
+        if(main&&s>0&&lod<2){
+          B(27.11,9.695,-.611,1.692,11.62,.324,plum,'metal')
+          if(near)blade(27.11)
+        }
+      }
+      P()
+      T(s*w/2,0,0,s*PI/2)
+      B(0,h/2,-.096,d-.11,h,.146,0xb49679,'brick')
+      if(lod<2)for(let j=0;j<n;j++){
+        B(0,(j+.49)*h/n,-.21,d*.5,2.94,.152,glass,'glass')
+        B(0,(j+.49)*h/n-1.51,-.31,d*.51,.193,.269,cream,'stone')
+      }
+      P()
+    }
+    if(main){
+      // Glazed upper gallery to 2X. The delivery lane stays open below.
+      B(5,8.58,16,6.69,7.66,12.12,0x426372,'darkglass')
+      for(let y of [4.7,8.6,12.44])B(5,y,16,7.11,.457,12.21,cream,'stone')
+      if(lod<2)for(let j=-3;j<=3;j++)B(5,8.58,16+j*1.72,6.814,7.62,.104,alloy,'metal')
+    }
+    if(mrc&&lod<2){
+      T(0,0,-d/2)
+      B(0,2.1,-.431,12.88,4.27,.619,ink,'metal')
+      for(let j=-3;j<=3;j++)B(j*1.786,1.925,-.791,1.697,3.67,.126,0x446575,'glass')
+      C(0,1.619,-1.572,2.9,3.24,2.9,glass,'darkglass')
+      for(let y of [.139,3.231])C(0,y,-1.572,2.99,.231,2.99,iron,'metal')
+      B(0,3.92,-1.726,14.2,.412,3.96,bronze,'metal')
+      L(0,3.936,-3.805,6.92,.391,'MODERN RECORDS CENTRE',ink,white)
+      B(0,-.031,-3.142,19,.104,6.57,concrete,'paving')
+      if(near)L(0,1.696,-3.035,1.76,.633,'MRC',iron,white)
+      P()
+      T(0,0,d/2,PI)
+      B(3.42,2.075,-.43,5.78,4.15,.543,iron,'metal')
+      B(3.42,1.958,-.749,5.127,3.915,.135,alloy,'metal')
+      if(near)for(let i=0;i<17;i++)B(3.42,.18+i*.221,-.826,5.139,.033,.037,bronze,'metal')
+      L(3.42,4.254,-.729,4.125,.37,'MRC    /    DELIVERIES',ink,white)
+      P()
+    }
+    P()
+  }
+  add(face.x,face.z,face.yaw,20,near=>{
+    // Lobby at street level below the bridge. The two steel stair runs
+    // and first-floor landing are scenery, with a solid flight at street level.
+    B(0,-.073,-4.23,46,.179,8.694,concrete,'paving')
+    B(0,1.923,-.415,10.073,3.936,.421,ink,'metal')
+    doubleDoors(0,-.738,3.44)
+    for(let s of sides){
+      B(s*3.454,1.583,-.711,3.129,2.925,.123,0x3d5660,'glass')
+      B(s*3.712,1.782,-2.96,.236,3.543,.177,iron,'metal')
+      B(s*5.319,1.27,-1.567,1.196,2.53,.232,ink,'metal')
+      L(s*5.319,1.918,-1.711,1.102,.437,'24 / 7',ink,cream)
+      L(s*5.319,1.412,-1.711,1.081,.202,'CARD ACCESS',ink,cream)
+      B(s*2.225,3.244,-2.194,2.16,.07,.276,warm,'lamp')
+    }
+    B(0,3.567,-1.975,9.846,.269,3.774,iron,'metal')
+    L(0,3.208,-3.879,5.06,.654,'The Library',libraryRed,white)
+    L(9.79,3.71,-.509,5.842,.621,'Library Coffee Bar',0x6c2f35,white)
+    for(let j=0;j<5;j++)B(7.102+j*1.385,1.723,-.415,1.276,2.825,.174,iron,'display')
+    // Two equal flights, 32 risers. The upper landing meets the bridge.
+    const run=5.306,climb=2.671
+    for(let j=0;j<2;j++){
+      const x=-17.324+j*(run+1.713),y=climb*j
+      for(let i=0;i<16;i++){
+        const d=run/16,u=x+d*(i+.5),h=y+(i+1)*climb/16
+        B(u,h/2,-2.21,d+.002,h,2.826,0xa6a19a,'stone')
+        if(near)B(u-d/2+.024,h+.01,-2.21,.075,.022,2.735,cream)
+      }
+      for(let s of sides){
+        const z=-2.21+s*1.336
+        B(x+run/2,y+climb/2+1.05,z,hypot(run,climb)+.11,.099,.11,blueRail,'metal',0,0,atan2(climb,run))
+        for(let i=0;i<=5;i++)B(x+i*run/5,y+i*climb/5+.536,z,.097,1.109,.097,blueRail,'metal')
+      }
+    }
+    B(-11.161,climb/2,-2.21,1.713,climb,2.826,concrete,'stone')
+    B(-3.74,5.129,-2.21,2.538,.426,2.826,concrete,'stone')
+    for(const s of sides){
+      B(-11.161,climb+1.05,-2.21+s*1.336,1.713,.099,.11,blueRail,'metal')
+      B(-3.74,5.342+1.05,-2.21+s*1.336,2.538,.099,.11,blueRail,'metal')
+    }
+  })
+}
+else add(face.x,face.z,face.yaw,44,near=>{
   B(0,20.231,-.338,67.384,1.169,.222,concrete,'stone')
   B(0,19.675,-.433,67.478,.196,.483,cream,'stone')
   for(const s of sides){
@@ -480,7 +649,7 @@ add(face.x,face.z,face.yaw,44,near=>{
   }
 })
 
-// The 25.5 m span has local +Z facing the Library. Each pier and its
+// The road span has local +Z facing the Library. Each pier and its
 // collision shape share this road frame. The path stays at ground level.
 const [bx,bz,turn]=atlas.central?.bridge||[-1104,-4488.75,0]
 const bridge={x:bx,z:bz,yaw:turn}
@@ -488,25 +657,28 @@ const spans=atlas.central?.bridge?[-7.62,7.62]:[-6,7.62]
 // In the revised plan a double-decker can pass beneath. Lift the slab
 // with its rails and landings, lengthen just the two pairs of supports.
 const lift=atlas.central?.bridge?1.25:0
-add(bx,bz,turn,16,near=>{
+const span=fitted?30:25.5, railTone=fitted?blueRail:cream
+add(bx,bz,turn,18,near=>{
   for(let s of sides)for(let z of spans){
     B(s*1.928,1.838+lift/2,z,.571,3.681+lift,.591,concrete,'stone')
     B(s*1.928,.263,z,.777,.538,.772,iron,'metal')
   }
   T(0,lift,0)
-  B(0,3.842,0,5.156,.501,25.646,concrete,'stone')
-  B(0,4.047,0,4.913,.09,25.477,0xb0a599,'paving')
+  B(0,3.842,0,5.156,.501,span+.146,concrete,'stone')
+  B(0,4.047,0,4.913,.09,span-.023,0xb0a599,'paving')
   for(let s of sides){
-    B(s*2.53,5.193,0,.097,.092,25.612,cream,'metal')
-    B(s*2.53,4.206,0,.087,.116,25.56,cream,'metal')
-    B(s*2.53,4.681,0,25.531,.971,.06,alloy,'rail',PI/2)
-    B(s*2.53,3.768,0,.096,.257,25.56,ink,'metal')
-    for(let j=-6;j<=6;j++){
-      B(s*2.53,4.653,j*1.956,.125,1.1,.134,cream,'metal')
+    const gap=fitted&&s<0?3.65:0,rail=span-gap
+    B(s*2.53,5.193,-gap/2,.097,.092,rail+.112,railTone,'metal')
+    B(s*2.53,4.206,-gap/2,.087,.116,rail+.06,railTone,'metal')
+    B(s*2.53,4.681,-gap/2,rail+.031,.971,.06,fitted?blueRail:alloy,'rail',PI/2)
+    B(s*2.53,3.768,0,.096,.257,span+.06,ink,'metal')
+    const postCount=Math.ceil(rail/1.98)
+    for(let j=0;j<=postCount;j++){
+      B(s*2.53,4.653,-span/2+.09+j*(rail-.18)/postCount,.125,1.1,.134,railTone,'metal')
     }
     if(near){
       // The old trough for services runs under the outside of the deck.
-      B(s*2.316,3.526,0,.129,.16,25.39,iron,'metal')
+      B(s*2.316,3.526,0,.129,.16,span-.11,iron,'metal')
       for(let i=-4;i<=4;i++)B(s*2.316,3.517,i*2.644,.196,.184,.074,alloy,'metal')
       T(s*2.615,4.682,1.751,s*PI/2)
       B(0,0,0,1.151,.709,.054,white,'metal')
@@ -519,13 +691,13 @@ add(bx,bz,turn,16,near=>{
   }
   for(let z of spans)B(0,3.477,z,4.751,.321,.783,concrete,'stone')
   for(let z of [-9,-3,3,9])B(0,3.539,z,2.268,.081,.21,warm,'lamp')
-  T(0,4.099,12.332,0)
+  T(0,4.099,span/2-.418,0)
   B(0,1.573,0,5.16,3.336,.66,iron,'metal')
   doubleDoors(0,-.43,4.683)
-  L(0,3.18,-.429,4.814,.51,'LIBRARY',plum,cream)
+  L(0,3.18,-.429,4.814,.51,fitted?'The Library':'LIBRARY',fitted?libraryRed:plum,cream)
   P()
   if(atlas.central?.bridge){
-    T(0,4.099,-12.332,PI)
+    T(0,4.099,.418-span/2,PI)
     B(0,1.568,.078,6.418,3.916,.967,ink,'metal')
     doubleDoors(0,-.51,4.718)
     for(let s of sides){
@@ -541,29 +713,69 @@ add(bx,bz,turn,16,near=>{
 
 // Solid bases, registered once. Keep these separate from visual LOD
 // callbacks, which can execute more than once as the renderer streams.
-for(let x of atlas.piazzaBenches)for(let z of [-4359,-4341])world.furniture('bench',x,z,3.1,.76)
-for(let x of [-32.166,-24.73,-15.33,-8.252])world.furniture('column',-1054+x,-4333.03,.15,.167)
-world.furniture('hoarding',-1095.5,-4365,22.5,.19)
+const anchors=atlas.fit?[
+  [rootes,-21,-14,PI/2],[rootes,-15,-26,.32*PI],
+  [rootes,17,-16,-PI/2],[su,-25,-10,.7],[su,21,-12,-.65],[arts,-23,-11,-.5]
+]:atlas.piazzaBenches.flatMap(x=>[-4359,-4341].map(z=>[{x,z,yaw:z===-4359?PI:0},0,0,0]))
+for(const [frame,x,z,angle] of anchors){
+  const target=shift(frame,x,z,angle)
+  // Reserve a small range on each flank for a clear seat, out of through routes.
+  for(let n of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6]){
+    const seat=shift(target,n*.86,0)
+    if(!footing(seat,'bench',0,0,3.1,.76))continue
+    benches.push(seat)
+    panel(seat,3,near=>{
+      B(0,.46,0,3.1,.18,.79,0x84604b,'wood')
+      for(const i of sides)B(i,.24,0,.25,.49,.72,iron,'metal')
+      if(near)for(let i=-1;i<=1;i++)B(0,.551,.201*i,3.104,.012,.013,ink,'metal')
+    })
+    break
+  }
+}
+for(let x of [-32.166,-24.73,-15.33,-8.252])footing(su,'column',x,-2.53,.15,.167)
+footing(arts,'hoarding',22.5,-3.5,22.5,.19)
 function footing(frame,kind,u,v,w,d){
   const {x,z}=rooms.worldPoint(frame,u,v)
-  world.furniture(kind,x,z,w,d,frame.yaw)
+  return world.furniture(kind,x,z,w,d,frame.yaw)
 }
 for(let s of sides){
-  for(let t of sides)world.furniture('column',-1054+s*14,-4349.5+t*12,.52,.52)
-  world.furniture('column',-1068+s*4.34,-4367.317,.2,.2)
-  world.furniture('wall',-967+s*18.78,-4363.793,10.86,1.282)
-  for(let x of [5.61,11.48])world.furniture('column',-967+s*x,-4363.324,.661,.717)
+  for(let t of sides)footing(sail,'column',s*14,t*12,.52,.52)
+  footing(arts,'column',-5+s*4.34,-1.183,.2,.2)
+  footing(oculus,'wall',s*18.78,-.707,10.86,1.282)
+  for(let x of [5.61,11.48])footing(oculus,'column',s*x,-1.176,.661,.717)
   for(let z of spans)footing(bridge,'pier',s*1.928,z,.777,.772)
-  footing(face,'totem',s*13.27,-1.567,1.196,.232)
-  footing(face,'column',s*10.512,-2.86,.214,.195)
+  footing(face,'totem',s*(fitted?5.319:13.27),-1.567,1.196,.232)
+  if(fitted)footing(face,'column',s*3.712,-2.96,.236,.177)
+  else footing(face,'column',s*10.512,-2.86,.214,.195)
+}
+if(fitted){
+  const base=rooms.worldPoint(face,-11.161,-2.21)
+  world.addBlock(base.x,base.z,12.325,2.826,face.yaw)
+  const archive=atlas.buildings.find(b=>b.type==='archive')
+  const drum=rooms.worldPoint(archive,0,-archive.d/2-1.572)
+  world.addBlock(drum.x,drum.z,2.918,2.918,archive.yaw)
 }
 
 // The six existing bays share their locations with the passenger queues.
 // Wire-edged roofs, etched bands and a map frame facing the pavement.
-for(let s of sides)for(let t of atlas.interchangeBays){
-  const z=-4350+t,bay=1+(s<0?0:3)+atlas.interchangeBays.indexOf(t)
-  world.furniture('shelter',-1135+s*6.98,z,.661,5.945)
-  add(-1135+s*6.51,z,-s*PI/2,6,near=>{
+for(let s of sides)for(let t of (atlas.fit?[-38,-24,-11]:atlas.interchangeBays)){
+  // Find the actual tangent at this bay. The road bends south of the shelters.
+  const aim=shift(interchange,0,t)
+  const road=world.nearestRoad(aim.x,aim.z,false).road
+  const yaw=road?road.yaw+(cos(road.yaw-interchange.yaw)<0?PI:0):interchange.yaw
+  const centre=road?shift(road,0,rooms.local(road,aim).z):aim
+  centre.yaw=yaw
+  const frame=shift(centre,s*((road?.w||10)/2+1.51),0,-s*PI/2)
+  bays.push(frame)
+  const bay=bays.length
+  footing(frame,'shelter',0,.47,5.945,.661)
+  panel(frame,6,near=>{
+    B(0,2.53,0,6.1,.132,1.65,ink,'metal')
+    B(0,2.35,-.74,6.01,.26,.15,plum,'metal')
+    B(0,.58,.31,4.8,.13,.42,0x8b7560,'wood')
+    for(let j=-3;j<=3;j++)C(j,1.28,.58,.066,2.49,.066,ink,'metal')
+    B(0,1.3,.63,5.94,.18,.04,0xafe1dd,'glass')
+    if(near)L(0,2.33,-.839,5.53,.25,'UNIVERSITY OF WARWICK    /    UW'+bay,plum,cream)
     B(0,2.618,0,6.217,.078,1.749,alloy,'metal')
     B(0,2.414,.688,6.141,.305,.089,ink,'metal')
     for(let k of sides){
@@ -612,8 +824,9 @@ function bike(x,z,colour,angle){
 }
 
 // A compressed version of the long cycle shelter west of the road.
-if(world.furniture('cycle stand',-1146.93,-4349,2.66,19.44)){
-  add(-1146.93,-4349,0,13,near=>{
+const cycle=shift(interchange,-11.93,-12)
+if(footing(cycle,'cycle stand',0,0,2.66,19.44)){
+  panel(cycle,13,near=>{
     B(2.083,.002,0,7.386,.209,22.611,0xbdb095,'paving')
     for(let s of sides){
       B(.694*s,2.531,0,1.557,.078,20.021,0x687f84,'darkglass',0,0,-.14*s)
