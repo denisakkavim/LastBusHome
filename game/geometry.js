@@ -98,6 +98,11 @@ const G=window.G={
   panel(x,y,z,w,h,col,material,yaw,pitch,roll){
     put('sign',transform(x,y,z,yaw,pitch,roll),w,h,1,col,material)
   },
+  // A flat glazed opening. Encode glazing bars in the otherwise unused
+  // sash payload (3 x 4 for a six-over-six window). No atlas slot.
+  sash(x,y,z,w,h,cols,rows,col,yaw=0){
+    put('sign',transform(x,y,z,yaw),w,h,1,col,'sash',10*cols+rows)
+  },
   labelRequests:0,
   sign(x,y,z,w,h,text,bg,fg,yaw=0){
     ++G.labelRequests;

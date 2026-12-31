@@ -28,3 +28,13 @@ sh tools/shoot parade-shops 'view=-65,-212,-1.57,.12,15.45,.06,1,2&clean'
 sh tools/shoot parade-bank 'view=-68,-186,-1.584,.18,15.45,.06,1,2&clean'
 sh tools/shoot parade-department 'view=-65,-325,-1.54,.15,15.45,.06,1,2&clean'
 ```
+
+## Windows from the U1
+
+I used [66 and 68](https://historicengland.org.uk/listing/the-list/list-entry/1381416), [74](https://historicengland.org.uk/listing/the-list/list-entry/1381421), [98–104](https://historicengland.org.uk/listing/the-list/list-entry/1381425), [112–120](https://historicengland.org.uk/listing/the-list/list-entry/1381426), [122–124](https://historicengland.org.uk/listing/the-list/list-entry/1381427), [132](https://historicengland.org.uk/listing/the-list/list-entry/1381429), [134–136](https://historicengland.org.uk/listing/the-list/list-entry/1381430) and [138](https://historicengland.org.uk/listing/the-list/list-entry/1381431) for sash patterns. Look above the entertainment exchange, the stationery shop and the two outdoor shops. Some panes are split in three, others have a single meeting rail. The stone courses appear on the first floor at 100, 132 and 138. I interpreted the order at 98–104 to place the keystones at 100. The older description mentions a clock bracket there. I couldn’t date it to our October and left it out.
+
+The balcony patterns, colours, reinstated window surrounds, contents of the rooms, displays and individual sale notices are artistic choices. I used the double-heart panel from Regent Street on selected balconies. The west-side clothing, shoe and toiletries cases share furniture with [the east side](PARADE-EAST.md). All are display fronts.
+
+Run `node tools/check-west.js` to check seven lots in three levels of detail. Each of 92 measured sash openings sends a single quad with the pane arrangement in the unused part of the sash material data. Existing two-over-two sashes retain the old default. This leaves lettered sign and foyer data separate.
+
+For a reproducible upstairs view, try `tools/shoot coats 'upperTrip=-263&low&clean'` or `tools/shoot dusk 'upperTrip=-209&dark&clean'`. The Mac runner accepts the same query after `--self-test`. The test boards the U1 at Bath Street and rides towards University Interchange until the centre of the bus reaches the supplied Parade z. It records the number of simulation steps at 30 Hz, bus and eye positions, yaw, pitch and graphics preset. Add `&bearing=-1.398&tilt=.241` to set the camera in radians. Select a z between −80 and −475. Other traffic and signal changes can affect the exact last position. [Eight paired views on foot](chronicles/experiments/clemr-west.json) use the [frozen scene method](REGENCY.md).

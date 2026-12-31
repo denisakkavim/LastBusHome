@@ -13,7 +13,7 @@ The old Coventry IKEA is a useful marker for this exact period. The [February 20
 
 ## Fitting the playable streets
 
-[The model](game/croft.js) occupies a compressed 68 × 95 game-metre plot centred on (1042, −5869.5), between the Ring Road and the Lower Precinct. It faces the pub across the road and stands north of the Croft Road approach. The map still calls the eastern return Croft Road. In Coventry that side is Queen Victoria Road and Corporation Street. There is less space for the plaza here. The paved link past the tree is a hint of the real route. The Skydome, Odeon and Spon Street frontage are absent from this patch.
+[The model](game/croft.js) occupies a compressed 68 × 95 game-metre plot centred on (1042, −5869.5), between the Ring Road and the Lower Precinct. It faces the pub across the road and stands north of the Croft Road approach. The map still calls the eastern return Croft Road. In Coventry that side is Queen Victoria Road and Corporation Street. There is less space for the plaza here. The paved link past the tree is a hint of the real route. The Skydome and Odeon are absent. The [Spon Street pass](SPON.md) extends the walk behind the car park to Court 7 and St John’s.
 
 We worked from documents and indexed descriptions. We could not inspect the full photographic record. The corner angles, exact positions, materials, colour values, flag designs, door grouping, lighting, trolley park, posters, shutters and condition of the signs are interpretations. The store and its car park are exteriors. There is no interior or spending mechanic. The traffic graph, existing trees, vehicles and bus routes were left intact.
 

@@ -347,3 +347,55 @@ I moved the starting position along each route, asking for a new guide path at 2
 A short walk across town showed little benefit. The simpler score change captured most of the improvement on long journeys. The heap saved less than another tenth of a millisecond per query in these batches, so it stayed in the experiment.
 
 Every version returned matching waypoint coordinates for all 112 plans on each host. An independent Node comparison also matched the exact sequence of node references in 636 calls, including all 30 route requests made at bus initialisation. `node tools/check-directions.js` compares the current planner with a separate least-cost search on 60 road and foot routes and checks one-way links, equal scores and temporary nodes.
+
+## Repeating the Mac measurements
+
+Ray · 31 December 2026 · Apple silicon
+
+Run these commands from the checkout. The tests use Node. The timing modes also use Apple's installed compiler, local signing tools and macOS 14 or later for the screen clock. No extra tooling is required to play the game.
+
+```sh
+node tools/mac-timing.js smoke
+node tools/mac-timing.js linked doors 1 eab1212
+node tools/mac-timing.js linked doors 1 3fe50a0
+node tools/mac-timing.js linked walk 1 HEAD
+node tools/mac-timing.js linked u1 1 HEAD
+```
+
+- **Smoke** uses the actual packaged executable with `--self-test live`. It checks startup and saves one screenshot. A single title frame is enough to pass. The packaged player may predate changes in the source checkout.
+- **Linked** builds a separate, locally signed test application using the selected game's native host and scripts. Its window stays in the background. A display link on that window's screen requests a game frame via the WebKit bridge when the previous request has returned. The extra trip into WebKit and the scheduling of a covered window affect these intervals. This mode can run when WebKit has suspended ordinary page callbacks.
+- **Visible** is for a maintainer at the Mac. To try ordinary page animation callbacks, run `node tools/mac-timing.js visible walk 1 HEAD`, select the Timing window by its title bar within 15 seconds and leave it in front, at the original size. The run rejects loss of focus or visibility, a resize, menus or a render failure. I deliberately left this mode unrun to keep the foreground available during the hackathon.
+
+The last three arguments select a scene, graphics level and source. Use 0 for Economy, 1 for Balanced or 2 for Fine. Choose `work` for the current files, `HEAD` or a local commit hash for a specific revision. The defaults are `doors 1 work`. The probe reads committed sources through Git without changing the checkout. It expects the current launcher convention and native host interfaces. In the timing modes, saving, sound, the title, the 30 Hz cap and automatic resolution adjustment are disabled. The host uses a nonpersistent data store.
+
+Each invocation prints the name of a fresh ignored folder under `.work/timings`. For a timing run it holds the temporary app, copied native source and `timing.json`. Each row in `samples` records the gap between game loop entries, synchronous work, timestamp gap, retained instance bytes, prepared labels and draw calls. Times are in milliseconds. `busyTicksIncludingWarmup` counts screen ticks when a linked request was still outstanding, including each warmup. The first 1.4 seconds of each view are excluded from the reported rates.
+
+### Looking through the glass
+
+At 03:30 I compared the last revision before the new station and Cannon Park doors, `eab1212`, with `3fe50a0`. I repeated in reverse order. Both use 1,280 × 800, pixel ratio 1 and Balanced, with the player on foot looking through each entrance in first person. The three cameras follow Aki's positions in [the doorway study](chronicles/experiments/akiv-doors.json). Each starts at 15:00 and pans slowly through ±0.14 radians. The new player decoded the 1,280 × 1,920 foyer image. The packaged smoke test, run separately, returned one title frame with WebGL 2.
+
+| Revision, attempt | Door | Intervals | Submissions/s | Entry p95 / max ms | Work p95 ms | Peak instances MiB |
+| --- | --- | ---: | ---: | --- | ---: | ---: |
+| eab1212, 1 | Leamington | 298 | 59.60 | 21 / 45 | 3 | 3.43 |
+| eab1212, 1 | Coventry | 300 | 59.98 | 18 / 28 | 2 | 2.24 |
+| eab1212, 1 | Cannon Park | 299 | 59.80 | 20 / 29 | 2 | 2.36 |
+| 3fe50a0, 1 | Leamington | 299 | 59.80 | 18 / 30 | 2 | 3.44 |
+| 3fe50a0, 1 | Coventry | 300 | 60.00 | 18 / 21 | 2 | 2.25 |
+| 3fe50a0, 1 | Cannon Park | 300 | 60.00 | 18 / 21 | 2 | 2.36 |
+| 3fe50a0, 2 | Leamington | 300 | 59.99 | 18 / 26 | 2 | 3.43 |
+| 3fe50a0, 2 | Coventry | 300 | 60.00 | 18 / 26 | 3 | 2.25 |
+| 3fe50a0, 2 | Cannon Park | 301 | 60.02 | 18 / 20 | 2 | 2.36 |
+| eab1212, 2 | Leamington | 299 | 59.80 | 18 / 29 | 3 | 3.42 |
+| eab1212, 2 | Coventry | 300 | 60.00 | 19 / 21 | 3 | 2.24 |
+| eab1212, 2 | Cannon Park | 299 | 59.80 | 18 / 32 | 2 | 2.36 |
+
+[All 3,595 intervals, in capture order](chronicles/experiments/ray-doors.json) · Each view ran for five seconds after settling. The first report predates the fields recording the door name and decoded image size. I added those checks before the remaining three runs. The six readings with the new glass had an entry p95 of 18 ms. The earlier revision ranged from 18 to 21 ms. The largest gap was on the first Leamington pass. The apparent difference is small compared with the variation between runs.
+
+These are **background linked submissions**, subject to WebKit scheduling, competing load and the extra bridge trip. The revision also changes Bath Street and the Priors. The comparison cannot isolate the cost of the glass shader. The resource column counts instance buffers only, so it excludes the new image texture. The refresh period and the timer's millisecond granularity can put a five-second rate just above or below 60. No readings here establish displayed frame rate.
+
+I also tested both motion commands on `07cecad` with the same background clock and graphics settings. The walk holds forward in the rain. The U1 seeks 4,500 simulated metres before settling for the measured approach. This maintained version omits the earlier synthetic camera turns.
+
+| Scene | Intervals | Seconds | Submissions/s | Entry p95 / max ms | Work p95 ms | Peak instances MiB |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| Parade walk | 840 | 14.001 | 60.00 | 18 / 22 | 3 | 3.17 |
+| U1 approach | 1,078 | 18.000 | 59.89 | 19 / 33 | 2 | 4.56 |

@@ -64,6 +64,14 @@ for(const row of rows.values())for(const [n,,name,bg,fg] of row){
   if(face)lettering.set(name+'|'+bg+'|'+fg,face)
 }
 G.paradeTypeface=(text,bg,fg)=>lettering.get(text+'|'+bg+'|'+fg)
+// Panes across, then panes up in both sashes together. See PARADE.md
+// for Historic England descriptions and the order assumed at 98–104.
+const panes={
+  66:[34,33],68:[34,31],74:[34,34,32],98:[36,34,32],
+  100:[34,34,32],102:[12,12,32],104:[34,24,32],116:[34,34,32],
+  118:[34,34,32],120:[34,34,32],122:[34,34,32],124:[34,34,32],
+  132:[34,34,32],134:[34,34,32],136:[34,34,32],138:[34,34,32]
+}
 const standard=window.building
 window.building=function(b,lod){
   const row=rows.get(Math.round(b.z*10))
@@ -104,19 +112,14 @@ function lot(unit,w,d,lod){
       for(const [cy,hh] of [[5.68,2.57],[8.79,2.1],[11.43+(h-13)*.58,1.22]]){
         if(cy>10&&h<11.2)continue
         const tall=cy===5.68
-        B(a,cy,-.097,width,hh,.072,glass,'sash')
+        const count=panes[n]?.[tall?0:cy===8.79?1:2]
+        if(count)G.sash(a,cy,-.053,width,hh,Math.floor(count/10),count%10,glass)
+        else B(a,cy,-.097,width,hh,.072,glass,'sash')
         if(!near)continue
-        B(a,cy,-.034,width+.17,hh+.19,.084,0x887868,'stone')
+        if(count)reveal(n,a,cy,width,hh,wall)
+        else B(a,cy,-.034,width+.17,hh+.19,.084,0x887868,'stone')
         B(a,cy-hh/2-.06,-.113,width+.38,.138,.35,chalk,'stone')
         B(a,cy,d+.024,width*.82,hh*.91,.06,0x394352,'sash')
-        if(n===74||n===138||n===136||n===134){
-          // 3/3 in the roof storey, 6/6 beneath. Preserve the centre meeting rail.
-          B(a,cy,-.137,width-.1,hh-.1,.027,glass,'glass')
-          for(let s of sides)B(a+s*width*.16,cy,-.161,.028,hh,.039,chalk)
-          B(a,cy,-.163,width,.065,.047,chalk)
-          if(cy===8.79)for(let s of sides)B(a,cy+s*.53,-.155,width,.029,.036,chalk)
-          if(n!==74)B(a,cy+hh/2+.167,-.123,.223,.286,.238,cream,'stone')
-        }
         if(cy===8.79&&[98,110,116,122,132].includes(n)&&j===(n/2)%2){
           const drop=n===116?1.29:.834
           for(let k=0;k<6;k++)B(a,cy+1-(k+.5)*drop/6,-.145,width-.137,drop*.14,.022,
@@ -124,7 +127,7 @@ function lot(unit,w,d,lod){
         }
         if(tall){
           B(a,cy+hh/2+.14,-.12,width+.43,.152,.33,chalk,'stone')
-          for(let s of sides)B(a,cy+s*.64,-.14,width,.034,.023,chalk)
+          if(!count)for(let s of sides)B(a,cy+s*.64,-.14,width,.034,.023,chalk)
           if(n===118||n===110||n===94){
             G.roof(a,cy+hh/2+.39,-.102,.33,.39,width+.47,chalk,'stone',H)
             for(let s of sides)B(a+s*(width*.5+.119),cy,-.097,.14,hh+.18,.197,chalk,'stone')
@@ -135,7 +138,11 @@ function lot(unit,w,d,lod){
     if(n===68)B(0,4.281,-.246,w,.86,.603,chalk,'stone')
     if(balcony){
       B(0,4.22,-.302,w-.16,.177,.84,chalk,'stone')
-      B(0,4.726,-.637,w-.202,.89,.052,ink,'rail')
+      if(near&&n!==128){
+        const bars=Math.round(w/.519),pitch=(w-.19)/bars
+        for(let j=0;j<bars;j++)G.anthemion((j-(bars-1)/2)*pitch,4.777,-.641,pitch,.681,.041,ink,'metal')
+        B(0,5.091,-.638,w-.187,.045,.063,iron,'metal')
+      }else B(0,4.726,-.637,w-.202,.89,.052,ink,'rail')
       B(0,5.158,-.637,w-.16,.072,.09,ink,'metal')
       if(near){
         B(0,4.44,-.637,w-.16,.041,.084,ink,'metal')
@@ -143,7 +150,13 @@ function lot(unit,w,d,lod){
       }
     }
     if(near){
-      B(0,7.518,-.063,w,.12,.224,chalk,'stone')
+      if(n!==118)B(0,7.518,-.063,w,.12,.224,chalk,'stone')
+      if([100,132,138].includes(n)){
+        for(let j=0;j<8;j++){
+          const y=4.051+j*.409
+          G.panel(0,y,-.022,w-.031,.023,0xbcb09e,'plain')
+        }
+      }
       B(0,h+.033,-.017,w,.1,.42,cream,'stone')
       B(0,h-.563,-.016,w,.086,.28,lintel,'stone')
       C(w/2-.087,(h+3.78)/2,-.123,.086,h-3.76,.086,iron,'metal')
@@ -154,6 +167,28 @@ function lot(unit,w,d,lod){
     if(n===94||n===88||n===140) returnWall(w,d,near,n,name,bg,fg,h)
   }
   shop(n,w,name,bg,fg,trim,near)
+}
+function reveal(n,x,y,w,h,wall){
+  // Project the architrave past the sash, with the shaded inside edge
+  // visible to passengers looking along the street in either direction.
+  const dressed=[74,118,122,132,134,136,138].includes(n)
+  const tone=dressed?chalk:wall,slim=dressed?.128:.083
+  for(const s of sides){
+    B(x+s*(w+slim)*.5,y,-.077,slim,h+.141,.202,tone,'stone')
+    B(x+s*(w*.5+.008),y,-.092,.021,h,.063,0xb4ab9b,'stone')
+    if(dressed)B(x+s*(w*.5+slim-.014),y,-.182,.042,h+.144,.069,cream,'stone')
+  }
+  B(x,y+h*.5+.053,-.092,w+.129,.126,.161,tone,'stone')
+  B(x,y-h*.5+.014,-.151,w+.074,.042,.233,white,'wood')
+  if([98,100,102,104,132,134,136,138].includes(n)){
+    const y0=y+h*.5+.216
+    const colour=wall===clay?0xd4b191:tone
+    B(x,y0,-.193,w+.317,.241,.092,colour,'stone')
+    for(let j=-2;j<=2;j++){
+      B(x+j*w*.214,y0,-.245,.017,.234,.013,wall===clay?0x956d58:0xb6a992,'plain',0,0,-j*.116)
+    }
+    if(![98,104].includes(n))B(x,y0+.023,-.267,.204,.338,.105,cream,'stone')
+  }
 }
 // Projecting modern shop fronts built into a Regency terrace.
 function department(n,w,d,lod,h){
@@ -261,13 +296,24 @@ function returnWall(w,d,near,n,name,bg,fg,h){
   if(near)S(-side*3.1,3.32,-.29,n===94?5.8:3.424,.398,name,bg,fg)
   P()
 }
+// Same casework as the opposite side. Keep the shop-specific centre
+// signs, blade signs, far geometry, recessed doors and fascia positions.
+const cases={
+  60:[23,35],66:[15,0],70:[35,37],74:[77,83],88:[39,41],
+  94:[35,37],102:[67,23],104:[0,15],108:[0,35],110:[37,49],
+  132:[45,0],136:[15,0]
+}
 function shop(n,w,name,bg,fg,trim,near){
   const vacant=n===124, gift=n===118, ce=n===116, pub=n===130, exchange=n===120||n===128, finance=n===122||n===106
   // Set the doors between glazed projecting display bays. Some units have
   // side entries, leaving one wide window for the second-hand handsets.
   const left=gift||n===98, right=ce||n===104||n===122, edge=w/2-.257
   const dw=Math.min(1.74,w*.256), door=(left?1:right?-1:0)*(edge-dw/2)
-  B(0,1.46,-.126,w-.018,2.94,.28,trim,'wood')
+  const casework=near&&G.paradeDisplay&&cases[n]
+  if(casework){
+    B(0,.231,-.127,w-.018,.487,.28,trim,'wood')
+    B(0,2.731,-.136,w-.018,.439,.28,trim,'wood')
+  }else B(0,1.46,-.126,w-.018,2.94,.28,trim,'wood')
   B(0,3.302,-.22,w-.022,.808,.517,bg)
   if(!near){
     B(0,1.62,-.29,w-.62,2.24,.096,vacant?0x967854:glass,vacant?'wood':exchange?'darkglass':'glass')
@@ -293,7 +339,18 @@ function shop(n,w,name,bg,fg,trim,near){
   }
   if(n===120||finance)B(0,2.971,-.488,w-.074,.115,.061,n===122?0x61bbea:ruby)
   B(door,1.531,-.275,dw,2.658,.092,iron,'metal')
-  B(door,1.586,-.328,dw-.143,2.252,.063,glass,exchange?'darkglass':'display')
+  B(door,1.586,-.328,dw-.143,2.252,.063,glass,exchange||casework?'darkglass':'display')
+  if(casework){
+    B(door,.56,-.383,dw-.135,.089,.043,trim,'metal')
+    G.panel(door,1.867,-.369,dw-.197,.653,n%4?0x614636:0x393638,'lit')
+    G.panel(door,1.849,-.373,dw-.251,.518,0x1d2831,'darkglass')
+    B(door,2.192,-.37,dw-.154,.034,.021,0xffdfbc,'lit')
+    B(door,1.339,-.367,dw*.897,.038,.024,0x999490,'metal')
+    if(n%4===2){
+      G.panel(door,1.873,-.382,.341,.213,white,'plain')
+      for(let j=-1;j<=1;j++)G.panel(door,1.879+j*.048,-.387,.254,.021,ink,'plain')
+    }
+  }
   B(door,2.31,-.389,dw,.066,.099,trim)
   B(door,.189,-.396,dw,.158,.483,lintel,'stone')
   B(door+dw*.324,1.174,-.394,.045,.596,.073,pub||gift?gold:0xb5b4a7,'metal')
@@ -304,12 +361,57 @@ function shop(n,w,name,bg,fg,trim,near){
     B(s*(edge+.121),1.505,-.301,.211,2.752,.406,trim,'wood')
     if(width<.1)continue
     const z=n===108?-.621:-.47
+    const pattern=casework&&casework[s===1?1:0]
+    if(pattern&&width>1.2){
+      T(x,0,Math.min(-.53,z))
+      G.paradeDisplay(pattern,width-.055,s>0?1:0,trim,fg)
+      B(0,2.67,.173,width,.279,.39,trim,'wood')
+      B(0,.365,.121,width,.364,.329,trim,'wood')
+      B(0,.548,.057,width,.07,.186,trim,'wood')
+      P()
+      continue
+    }
     B(x,1.47,z*.72,width,2.71,-z*.49,trim,'wood')
     B(x,1.633,z,width-.12,2.194,.078,glass,exchange||finance?'darkglass':'display')
     B(x,2.39,z-.065,width,.077,.083,trim)
     B(x,.486,z-.036,width,.123,.186,trim)
     if(width>2.48)B(x,1.642,z-.05,.062,2.271,.089,trim)
-    if(pub){
+    if(n===98||n===100){
+      const paper=n===98
+      T(x,0,z)
+      if(s>0||paper){
+        B(0,1.618,-.093,width-.149,1.482,.079,n===98?white:petrol)
+        B(0,1.947,-.139,width-.226,.617,.044,bg)
+        S(0,1.927,-.186,Math.min(1.781,width-.291),.283,paper?'3 FOR 2':'WINTER SUN',bg,fg)
+        if(paper){
+          for(let k=-2;k<=2;k++){
+            const dx=k*width*.166
+            B(dx,1.236,-.174,width*.158,.594,.066,[plum,ink,ruby,jade,petrol][k+2])
+            B(dx,1.346,-.224,width*.099,.159,.027,white)
+            C(dx,1.153,-.228,.067,.043,.067,cream,'metal',0,H)
+          }
+        }else{
+          B(0,1.256,-.147,width-.267,.679,.057,0x5e91ac)
+          B(0,1.029,-.187,width-.268,.225,.049,0xe7c291)
+          C(-width*.219,1.36,-.201,.291,.039,.291,gold,'plain',0,H)
+        }
+      }else{
+        for(let k=-1;k<=1;k++){
+          B(k*width*.237,1.578,-.093,.016,1.492,.023,iron,'metal')
+          for(let j=0;j<3;j++){
+            const dx=k*width*.237,y=1.052+j*.459
+            B(dx,y,-.117,width*.205,.376,.033,white)
+            G.panel(dx,y+.053,-.139,width*.166,.176,[jade,0xac6546,0x458cbb][j],'plain')
+            G.panel(dx,y-.099,-.139,width*.126,.035,iron,'plain')
+          }
+        }
+      }
+      P()
+    }else if(finance&&s<0){
+      B(x,1.526,z-.094,width-.153,1.258,.059,bg)
+      S(x,1.704,z-.137,width-.196,.225,'SAVINGS',bg,white)
+      S(x,1.365,z-.137,width-.252,.131,'ASK INSIDE',bg,white)
+    }else if(pub){
       B(x,1.173,z-.079,width-.12,.377,.048,0xc9b992)
       S(x,1.173,z-.118,width-.34,.193,s===1?'ALES  &  LAGER':'LIVE MUSIC',0xc9b992,ink)
       E(x+s*width*.45,2.126,z-.222,.267,.39,.294,0xffc16c,'lamp')
@@ -344,8 +446,8 @@ function shop(n,w,name,bg,fg,trim,near){
       C(x,1.231,z-.186,.531,.077,.536,ink,'darkglass',0,H)
       B(x,1.797,z-.146,.311,.113,.028,ink)
     }
-    else if(exchange||n===100&&s===1||n===98){
-      const text=n===120?'LIVE ODDS':n===128?'BINGO':n===100?'WINTER SUN':'A4   3 FOR 2'
+    else if(exchange){
+      const text=n===120?'LIVE ODDS':'BINGO'
       B(x,1.588,z-.082,width-.133,1.117,.054,bg)
       S(x,1.605,z-.13,Math.min(1.84,width-.24),.359,text,bg,fg)
       B(x,1.125,z-.13,width-.143,.129,.025,n===128?gold:0xd04737)

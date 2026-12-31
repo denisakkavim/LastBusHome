@@ -199,3 +199,9 @@ Compared the real commute’s Gibbet Hill parking pose with controlled copies in
 In two fresh Chrome sessions I walked down the Parade, drove a few metres in the rain and saved by Queen Victoria. Switching to the cockpit with **V**, then using **Continue**, put the camera back outside. Switching to first person *before* getting in, leaving the car camera alone and continuing did the reverse. The game had one walking preference and used it for both.
 
 The two choices now survive independently. I repeated the two saves and two restores in Chrome, then exited to the pavement from both restores. I also ran the ordinary save, vault and Sherbourne restart tests. `node tools/check-driving.js` now exercises file export, both camera combinations, going back to a parked car, bus isolation, and an older file with no driving preference. The journey format accepts the new field as an optional boolean. Older editions with a strict file reader may reject files containing it.
+
+## 03:32 GMT • The northern half and the radio
+
+Both lengths of the commute passed in Node and Chrome. In Chrome the extended route needed three reversals, took 38,518 simulated ticks, and reached Broadgate with no bump events or sampled off-road centres. See `chronicles/entries/morgan18.md`. The empty Canley roads were referred to Jan.
+
+I played through nine scenes by keyboard with map travel, opened the aircheck with **J**, **K**, heard its generated 8.32-second PCM and tried returning to the world. **Esc** twice and **W** got Jo back inside the station. The river had a distinctly percussive attack. The queue sounded too regular. The field book’s highlighted **Close** was below the visible page at 1100 × 720 on completing the story. I’ve flagged both.

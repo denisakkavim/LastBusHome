@@ -1880,3 +1880,25 @@ if(game.test&&game.query.has('tape')){
     .finally(()=>{HTMLAnchorElement.prototype.click=click;URL.createObjectURL=maker})
  }
 }
+
+// Reproducible U1 sightlines over the shop fascias on the Parade.
+if(game.query.has('upperTrip')){
+  const prev=runTests
+  window.runTests=()=>{
+    const S=game,Z=Number(S.query.get('upperTrip'))
+    if(!Number.isFinite(Z)||Z> -80||Z< -475)throw Error('Use upperTrip=-263 or another Parade z between -80 and -475')
+    const p=bus.platforms.find(q=>q.name==='Bath Street')
+    S.warp(p);S.hour=game.query.has('dark')?17.15:15.485;S.rain=.12;S.rainTarget=.12;S.autoRain=false;S.detail=game.query.has('low')?0:2
+    S.update(.001);S.board(p,'University Interchange')
+    const c=S.passenger
+    if(!c?.boarded)throw Error('Bus')
+    S.first=true
+    let ticks=0
+    while(c.z>Z&&ticks<5300){S.update(1/30);ticks++}
+    S.yaw=Number(S.query.get('bearing')||-1.331);S.pitch=Number(S.query.get('tilt')||.209)
+    S.render()
+    if(!S.first||S.view.y!==3.48||!S.passenger||ticks===5300)throw Error('Upper deck')
+    document.body.dataset.result=JSON.stringify([ticks,c.x,c.z,S.view.x,S.view.z,S.view.yaw,S.view.pitch,S.detail])
+    prev()
+  }
+}

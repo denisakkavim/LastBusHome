@@ -904,6 +904,19 @@ void main(){
      // footprint. A half-pixel bar can move without popping in and out.
      vec2 pane=clamp((span*.5-window-.055)/width+.5,0.,1.);
      vec2 crossbar=clamp((.021-window)/width+.5,0.,1.)-clamp((-.021-window)/width+.5,0.,1.);
+     if(label>.5){
+       // Explicit pane counts only on measured sashes. Cell boundaries
+       // follow the original window UVs so the interior ray stays intact.
+       vec2 count=vec2(floor(label*.1),mod(label,10.));
+       // At 66 and 68 the upper and lower lights have different grids.
+       if(count.y==3.)count.y=local.y>0.?2.:4.;
+       if(count.y==1.)count=vec2(local.y>0.?3.:1.,2.);
+       vec2 cell=span/count;
+       vec2 offset=abs(fract((local+.5)*count+.5)-.5)*cell;
+       vec2 radius=vec2(.0135);
+       if(window.y<.25*cell.y)radius.y=.032;
+       crossbar=clamp((radius-offset)/width+.5,0.,1.)-clamp((-radius-offset)/width+.5,0.,1.);
+     }
      float open=pane.x*pane.y*(1.-crossbar.x)*(1.-crossbar.y);
      vec3 silhouette=upstairs(local*span,span,step(seed,.38)*night);
      float close=1.-smoothstep(23.,78.,dist);

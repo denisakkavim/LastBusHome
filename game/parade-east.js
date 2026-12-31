@@ -144,6 +144,7 @@ window.building=(b,lod)=>{
 // Shallow display cases fit between the existing pilasters and the
 // rear shell, which starts .696 m behind the front face. Signs stay on
 // the front plane. All the fittings are within the original footprint.
+G.paradeDisplay=dressWindow
 function dressWindow(n,pw,i,bg,fg){
   const silver=0xbac4bf, brass=0xd2aa67, rose=0xdc8495, lilac=0x716789, tan=0xb07746
   const panel=G.panel
