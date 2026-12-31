@@ -109,9 +109,10 @@ function bin(x,z,yaw){
     L(0,.584,-.302,.351,.115,'LITTER',pine,ivory)
   })
 }
-function shelter(p){
+function shelter(platform){
+  const p=platform.shelter?{...platform,...platform.shelter}:platform;
   warm(p.x,2.2,p.z,1.2);
-  fixture(p.x,0,p.z,p.yaw,3,lod=>{
+  if(platform.shelter)fixture(p.x,0,p.z,p.yaw,3,lod=>{
     B(0,2.398,-.213,3.5,.045,.193,0xffdfab,'lamp');
     if(lod)return;
     B(1.29,1.38,.61,.846,1.53,.06,ink,'metal');
@@ -124,10 +125,10 @@ function shelter(p){
   const busy=['Parade','University Interchange','Coventry Station','Pool Meadow'].includes(p.name);
   for(let j=0;j<(busy?9:5);j++){
     const u=(j<4?-1.38+j*.852:2.54+(j-4)*.934)+.093*sin(1.62*j);
-    const waiting=local(p,u,j<4?-.381+.389*rng():-.57+.79*rng()+.122*sin(j));
+    const waiting=local(p,p.dx<0?-u:u,j<4?-.381+.389*rng():-.57+.79*rng()+.122*sin(j));
     const look=j===4||j===6?1.35:j===5||j===7?-1.44:0;
     actor(waiting,p.yaw+look+(rng()-.5)*1.07,5.53+j*.594,23.48-.784*j,
-      {bus:p,covered:j<4,rank:j,cup:j===1,travel:j===4&&busy})
+      {bus:platform,covered:!!platform.shelter&&j<4,rank:j,cup:j===1,travel:j===4&&busy})
   }
 }
 function station(b){

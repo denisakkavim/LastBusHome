@@ -68,10 +68,17 @@ function board(stop,dest){
   c.boarded=true;S.passenger=c;S.yaw=c.yaw;S.pitch=-.22;S.first=false;
   say(c.route+'  /  '+dest)
 }
+// The platform normal points into the road. Look along the kerb to leave
+// the camera clear of the shelter, the bus and the cycle racks behind Jo.
+function stopView(o){
+  if(o.name==='University Interchange')return sin(o.yaw)<0?PI-.106:.75;
+  // On the return kerb the shop awnings can overhang most of the pavement.
+  return o.yaw+(o.shelter?Math.sign(o.shelter.dx)*1.04:-1.38)
+}
 function arrive(){
   let c=S.passenger;
   c.boarded=false;S.passenger=null;
-  p.x=c.exit.x;p.z=c.exit.z;p.yaw=c.stopName==='University Interchange'?PI/2:c.exit.yaw;p.y=world.surface(p.x,p.z);p.speed=0;
+  p.x=c.exit.x;p.z=c.exit.z;p.yaw=stopView(c.exit);p.y=world.surface(p.x,p.z);p.speed=0;
   S.redraw=true;
   if(S.busGoal){
     const target=bus.nearest(S.busGoal.x,S.busGoal.z);
@@ -92,7 +99,7 @@ function warp(o,yaw=PI){
 }
 function fastTravel(o){
   if(S.jobs.run)return say('Finish the delivery to fast travel');
-  const car=o===world.parked[0],square=o.name==='The Piazza',yaw=square?1.64:o.yaw??(o.area==='Warwick'?-.2:PI);
+  const car=o===world.parked[0],square=o.name==='The Piazza',yaw=square?1.64:o.lines?stopView(o):o.yaw??(o.area==='Warwick'?-.2:PI);
   const base=square?{x:o.x-8,z:o.z+1.2}:car?{x:o.x+cos(yaw)*1.66,z:o.z+sin(yaw)*1.66}:o;
   function clear(x,z){
     if(world.blocked(x,z,.3))return false;
@@ -209,7 +216,7 @@ function update(dt){
   cast.update(dt,{...ctx,nearby:ctx.nearby.concat(bus.cars.filter(o=>dist(o,a)<250))});
   S.ctx=ctx;
   if(S.passenger?.arrived)arrive();
-  if(a!==p&&!S.look){
+  else if(a!==p&&!S.look){
     S.yaw+=angle(a.yaw-S.yaw)*min(1,dt*(S.first?18:5.8));
     if(S.first)S.yaw=a.yaw
   }

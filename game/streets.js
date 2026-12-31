@@ -121,11 +121,11 @@ function postbox(x,z,lod){
     B(x+k*.274,1.09,z,.036,.076,.28,0x171519);B(x+k*.278,.84,z,.02,.21,.14,cream)
   }
 }
-// The platform itself is a safe drop-off. Offset the furniture along
-// the kerb if a street corner or the final walk to a door needs it.
+// Leave room for a person at the front doors and a sightline along the
+// pavement. The seat, queue and poster all use this one shelter origin.
 function stop(pl){
   const bases=[[0,.65,3.88,.155],[.49,.38,2.6,.5],[-2.25,0,.1,.1]];
-  for(const dx of [1.45,1.8,-2.65,-3,3,-4,4]){
+  for(const dx of [-3.9,3.9,-3.4,3.4,-4.5,4.5,-2.85,2.85]){
     const p={...pl,...rooms.worldPoint(pl,dx,0)};
     const parts=bases.map(([u,v,w,d])=>{
       const a=rooms.worldPoint(p,u,v);
@@ -133,6 +133,7 @@ function stop(pl){
     });
     if(parts.some(args=>!world.furniture(...args,true)))continue;
     for(const args of parts)world.furniture(...args);
+    pl.shelter={x:p.x,z:p.z,dx};
     world.feature(p.x,p.z,4,lod=>shelter(p,lod));return
   }
   // At very tight stops a single flag replaces the full shelter.
@@ -150,9 +151,14 @@ function shelter(p,lod){
   for(let k of sides){
     C(k*1.91,1.28,.54,.093,2.4,.093,iron);
     B(k*1.91,1.32,.18,.081,.11,1.21,yellow)
+    B(k*1.91,1.25,-.404,.065,2.22,.065,iron)
   }
   B(0,2.5,.04,4.22,.154,1.65,iron);B(0,2.34,-.639,4.15,.19,.13,yellow);
   B(0,1.28,.69,3.8,1.96,.043,0x55747d,'darkglass');
+  if(!lod){
+    B(0,1.29,.726,3.83,.058,.028,yellow);
+    S(0,2.252,.745,3.84,.33,p.name,iron,cream,PI)
+  }
   B(.49,.58,.4,2.6,.14,.48,0xa12b1c);
   B(-1.42,1.33,.57,.82,1.52,.095,cream);
   B(-2.25,1.66,0,.08,3.18,.08,iron);
