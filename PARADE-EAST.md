@@ -1,6 +1,6 @@
 # The east pavement in autumn 2018
 
-Walking south from Clarendon Avenue, look left. Five original anonymous shop plots now carry the east Parade from the northern terrace to Regent Court. The code lives in [parade-east.js](game/parade-east.js). The [west pavement](PARADE.md), named landmarks, Royal Priors interior approach and Regent Street have separate models. These five plots are scenery. A light in a shop window does not indicate an entrance or a usable cash machine.
+Walking south from Clarendon Avenue, look left. Five original anonymous shop plots now carry the east Parade from the northern terrace to Regent Court. The code lives in [parade-east.js](game/parade-east.js). The [west pavement](PARADE.md), named landmarks, [Royal Priors](PRIORS.md) and Regent Street have separate models. Walk through to the shopping centre under the NatWest sign between O₂ and Santander. Individual displays and cash machines on this street are scenery.
 
 ## Evidence, north to south
 
@@ -10,16 +10,27 @@ Walking south from Clarendon Avenue, look left. Five original anonymous shop plo
 - **49–71.** Historic England records [six columns for a shared porch](https://historicengland.org.uk/listing/the-list/list-entry/1381410), [the next three addresses](https://historicengland.org.uk/listing/the-list/list-entry/1381411), the lower eaves at [63](https://historicengland.org.uk/listing/the-list/list-entry/1381414) and [71](https://historicengland.org.uk/listing/the-list/list-entry/1381418). See [Gohil + Grey at 53](https://find-open.co.uk/leamington-spa/gohil-grey-opticians-1874406) and the [1 February 2019 plan, page 2](https://www.greenandpartners.co.uk/UserFiles/Properties/687/particulars/Leamington_Spa_77_The_Parade.pdf#page=2) for names. Two later plans disagree about some plot numbers.
 - **73–87.** [The bank listing](https://historicengland.org.uk/listing/the-list/list-entry/1381419) and [the local history group](https://leamingtonhistory.co.uk/lloyds-bank-no-73-parade/) informed Lloyds' five bays and its second frontage on Regent Street. The February plan places Clarks next to Nationwide. [The Regent Street Project](https://regentstreetproject.wordpress.com/key-to-numbering/) gives Timpson at 66–68 Regent Street beside L’Occitane at 70. The 2019 retail plan also places Timpson at 75 Parade.
 
+## Two more approaches to the shopping centre
+
+[Priors Gate](https://www.leamingtonspa.org.uk/local/Shopping/Book_Shops/) faces Warwick Street. The [upper plan](https://www.royalpriors.com/wp-content/uploads/2018/08/Royal-Priors-Interactive-Pdf-v4.pdf#page=5), dated November 2016 despite the August 2018 upload, gives [Waterstones](https://ratings.food.gov.uk/business/241462) and [Starbucks](https://www.starbucks.co.uk/store-locator/26114-243606) in this area. The game puts the coffee shop on the opposite corner to the bookshop and extends each window display right into the passage. The glazed crest, projecting cup, fittings and exterior bay sizes are my impressions. I could establish a later [change of tenant on Warwick Street](https://wareingandcompany.co.uk/leamington-holds-up-well-in-choppy-retail-waters/) but could not confirm the exact 2018 fascia on the western corner.
+
+For the second Parade entrance, use the [lower plan](https://www.royalpriors.com/wp-content/uploads/2018/08/Royal-Priors-Interactive-Pdf-v4.pdf#page=6) together with the two 2019 plans above. The bank is marked over the entrance. I moved the name upstairs and put a cash machine just inside the opening. The order of Regis, Fabulous and Costa within the passage is approximate. The [access guide](https://www.accessable.co.uk/warwick-district-council/access-guides/the-royal-priors) describes sloping approaches and automatic doors. Here both entrances reach the same flat floor, with the doors held open. The clearance of about 4.28 metres is a game dimension.
+
 ## Where it bends
 
-The old frontage widths must fit a shorter game street. The surviving portico between 45 and 47 sits just south of both shop signs in this version. NatWest appears at street level instead of above a separate Lower Arcade. The smaller intermediate units, rear wings, steps, attics, columns, glazing patterns, fascia colours and exact dates of trading are approximate. The bottle displays, cash machines, sale copy, coats, keys, signs, lettering and balcony castings are drawn in code. No picture, map or font file was imported.
+The old frontage widths must fit a shorter game street. The surviving portico between 45 and 47 sits just south of both shop signs in this version. The smaller intermediate units, rear wings, steps, attics, columns, glazing patterns, fascia colours and exact dates of trading are approximate. The bottle displays, cash machines, sale copy, coats, keys, signs, lettering and balcony castings are drawn in code. No picture, map or font file was imported.
 
 ## Maintenance
 
 Keep the script directly after `game/world.js` so it can register the protruding steps, porch and railings before the first view. The standard building dispatcher looks up the model when the plot is drawn. The plot keys use the centre z of each unnamed, west-facing shop row at x = −55 or −55.1 with a depth of 14. Each tuple is an address, relative width, name, paint and optional ink. Within a plot local positive x points north and negative z goes out towards the Parade. Relative widths also position the stair collisions. If a road moves, update these five keys and the test points.
 
+[priorsgate.js](game/priorsgate.js) runs before `game/priors.js` and `game/world.js`. It divides the two footprints so the map and collision grid have the same gap. The Lower Arcade uses 5.6 of the row's 44.31 shares, centred 19.6 shares from the north end. Update both scripts together if these proportions change. The open shopfront needs the same cut-out at every level of detail. The gate test checks the drawn geometry as well as the collision walls, floor height and eight return journeys with Continue.
+
 ```sh
 node tools/check-parade-east.js
+node tools/check-priorsgate.js --routes
+sh tools/shoot east-gate 'view=-35.01,-405,3.093,.166,15.31,.134,1,2&clean'
+sh tools/shoot east-lower 'view=-65.844,-330.51,1.711,.071,15.439,.057,1,2&clean'
 sh tools/shoot east-warwick 'view=-79,-386,1.86,.197,15.6,.16,1,2&clean'
 sh tools/shoot east-regent 'view=-61,-302,2.626,.176,15.45,.05,1,2&clean'
 sh tools/shoot east-lloyds 'view=-75,-296,.88,.188,15.35,.2,1,2&clean'
@@ -27,4 +38,4 @@ sh tools/shoot east-buffet 'view=-70,-458,1.447,.125,15.88,.11,1,2&clean'
 sh tools/shoot east-rain 'view=-77,-388,1.99,.156,18.17,.64,1,2&clean'
 ```
 
-The test records each lot twice per detail level, counts instances and triangles, checks seven solid projections and samples two continuous 212 m walking lines every 5 cm. These check fixed obstacles. Traffic at crossings is live. The screenshot tool uses the Mac's existing Chrome installation and writes to .work.
+The first test records each lot twice per detail level, counts instances and triangles, checks seven solid projections and samples two continuous 212 m walking lines every 5 cm. The gate test's optional `--routes` walks the navigation lines to six destinations from 30 positions and back. These check fixed obstacles. Traffic at crossings is live. The screenshot tool uses the Mac's existing Chrome installation and writes to .work.

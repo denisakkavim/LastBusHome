@@ -109,6 +109,30 @@ const frame=name=>plates.find(p=>path.parse(p.src).name.replace(/^\d+-/,'')===na
 // The editors choose pairs by reading the authors’ descriptions. Do not
 // automatically align two studies merely because their filenames are similar.
 const series=[
+ ['Four singles',[
+  ['Looking across the aisle','aisle','window-seat','The first proof assumed the reading panel was on the left. Find the cuff.'],
+  ['Your seat','window-seat','boar','Nelly put Ruth’s student newspaper in the gap beside the glass.'],
+  ['In the water','elisb-old-strip','elisb-real-strip','Look at the posture across Immy’s three exposures.'],
+  ['Faces','quinnb-first','quinnb-last','Look at the light across the brow and the nose.'],
+  ['A bigger negative','saffh-small','saffh-full','Read the caption across the bottom.'],
+  ['The postcard','orlaj-before','orlaj-after','Orla tried to break a postcard before it could go out.'],
+  ['Front door','finlay-pub-before','finlay-pub-after','Which direction is the door?'],
+  ['The starter','finlay-tape-before','finlay-tape-after','Check whose recording went into the edit.'],
+  ['Which side?','morgan-lane','morgan-pavement','Where is Jo in relation to the driver’s door?'],
+  ['A western approach','denby-westbefore','denby-westafter','A street takes shape behind the theatre.'],
+  ['Coventry skyline','denby-skybefore','denby-skyafter','Watch the horizon towards the Butts.'],
+  ['Evening arrival','willp-night-rank-before','willp-night-rank-after','The rank outside Coventry station.'],
+  ['Through the pane','akiv-wetglass-before','akiv-wetglass-after','Follow the reflected image on the pavement.'],
+  ['Inside the arcade','blythe-lodbefore','blythe-lodafter','Where did the wall end up over the mat?'],
+  ['The Linden arches','tessd-firstbench','tessd-eightlamps','Follow the path past the building.'],
+  ['The garden','tessd-barelawn','tessd-planted','The foot of the Pump Rooms.'],
+  ['Trees at the gate','rowans-gate','rowans-gate-grown','Where does each tree divide?'],
+  ['Taper','rowans-pipe','rowans-collar','The joint between limb and trunk.'],
+  ['Wind in Jephson Gardens','rowans-wind-627','rowans-wind-791','The red sprays shift against the fork. Both frames use the Mac shader, 1.64 seconds apart.'],
+  ['Under glass','ediem-before','ediem-after','The end wall beyond the first bed.'],
+  ['Daylight','ediem-tunnel','ediem-sun','Look at the ceiling inside the Glasshouse.'],
+  ['Flying fish','ediem-sky','ediem-fish','How high is the water?']
+ ]],
  ['Door to door',[
   ['Laboratory','akiv-lab-before','akiv-lab-after','Follow the line of desks from one window to the next.'],
   ['Paving in rain','akiv-paving-before','akiv-paving-after','Look at the wet stone immediately beside the kerb.'],
@@ -235,6 +259,7 @@ const series=[
   ['The fifth wall','morgan-sherbourne-before','morgan-sherbourne-after','See how the camera behaves when you look down.'],
   ['Title screen','morgan-title-before','morgan-title-after','Compare the proportions of the circles.'],
   ['Site entrance','felix-site-tree','felix-site-clear','The lorry driver would like to know where the tree went.'],
+  ['A return ticket','megi-count-before','megi-count-after','Check the number of entries beside Timetable against the route just below.'],
   ['Morgan’s notebook','megi-before','megi-after','Read the 2,736 metre row, then check which chapter is lit on the left.'],
   ['The diary','otis-old','otis-new','Two earlier editions of this diary at the same window size.'],
   ['Reading routes','merrin-before','merrin-after','Look below the title and along the film strip.']
@@ -439,12 +464,22 @@ h1 i{font-weight:400;letter-spacing:-.047em}
 h1 em{color:var(--red)}
 .deck{font:clamp(17px,1.52vw,24px)/1.46 var(--book);max-width:33ch;letter-spacing:-.018em;color:var(--copy)}
 .tickets{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin-top:clamp(25px,2.4vw,36px)}
+.reading-links{display:flex;align-items:center;gap:inherit;flex-basis:100%;flex-wrap:wrap}
 .read{font-size:12px;gap:14px;background:var(--red);color:#162f28;padding:14px 15px}
 .read:hover{background:#ffe0a7;color:#162f28}
 .read span{font:22px/.9 var(--s)}
 .late,.resume{font:bold 14px/1.4 var(--s);border-bottom:1px solid}
-.tickets .late{font-size:13px}
+.tickets .late,.tickets .resume{font-size:13px;white-space:nowrap}
 .tickets .resume{color:var(--red)}
+@media(max-width:980px){
+  .tickets{column-gap:12px}
+  .tickets .read{padding-inline:12px;gap:9px;font-size:11px}
+}
+@media(max-width:370px),(min-width:781px) and (max-width:840px){
+  .tickets{column-gap:8px}
+  .tickets .read{padding-inline:8px;gap:7px;letter-spacing:.3px}
+  .tickets .late,.tickets .resume{font-size:12px;letter-spacing:-.25px}
+}
 .film{min-width:0}
 .strip{display:flex;gap:9px}
 .strip button{flex:1;overflow:hidden;opacity:.72;position:relative}
@@ -748,8 +783,6 @@ dialog::backdrop{background:rgba(10,23,26,.8)}
   .reading a{margin-left:0}
   .reading button{font-size:12px}
   .stop{font-size:9px;letter-spacing:.1px}
-  .tickets{gap:12px 18px;display:grid;grid-template-columns:max-content auto;justify-content:start;justify-items:start}
-  .tickets .read{grid-column:1/-1}
   .keys{display:none}
   .read{gap:9px;font-size:11px;padding:12px 14px}
   .stat{font-size:34px}
@@ -784,7 +817,7 @@ const mapline=read('game/atlas.js').match(/function lot\([^]*?\n\}/)?.[0]||'';
 const options=[['Numbered frames',pictures],['Studies',studies]].map(([name,group])=>
   `<optgroup label="${name}">${group.map((p,i)=>`<option value="${p.id}">${p.study?'S':''}${pad(i+1)} · ${esc(p.alt)}</option>`).join('')}</optgroup>`
 ).join('');
-const playLink=fs.existsSync(path.join(root,'Last Bus Home.html'))?'<a href="../Last%20Bus%20Home.html">Open the game ↗</a>':'';
+const playLink=fs.existsSync(path.join(root,'Last Bus Home.html'))?'<a href="../Last%20Bus%20Home.html" title="The browser and the Mac app keep separate saved journeys.">Play in browser ↗</a>':'';
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 function reader(catalog, shots, pairs, routes, mainFrames){
 'use strict';
@@ -1000,7 +1033,7 @@ keeps.forEach((b,i)=>b.onclick=()=>{
  catch{if(saved)b.textContent='Saved for this visit'}
 });
 
-let last=-1,queued=false,itinerary=topics;
+let last=-1,queued=false,itinerary=topics,appliedRoute='';
 const ordinal=new Map(topics.map((t,i)=>[t,i]));
 const journal=$('#journal'),bar=$('#prog'),skip=$('#skip');
 function progress(){
@@ -1036,6 +1069,12 @@ function link(text,hash){
 function setRoute(navigate,at){
  const here=at||topics[last];
  const keys=routes[route.value],name=selectedRoute();
+ if(route.value===appliedRoute){
+   const target=at||(keys?itinerary[0]:here);
+   if(navigate&&target)go(target);
+   progress();return
+ }
+ appliedRoute=route.value;
  itinerary=keys?keys.map(k=>document.getElementById(k)):topics;
  const stops=new Map(itinerary.map((t,j)=>[t,j]));
  const list=document.createDocumentFragment();
@@ -1071,14 +1110,19 @@ all('[data-route]').forEach(a=>a.onclick=e=>{
  e.preventDefault();route.value=a.dataset.route;
  setRoute(true,document.getElementById(a.hash.slice(1)))
 });
-// Searches, bookmarks and the browser's Back action can leave the route.
-// Reveal the destination before scrolling to a previously hidden anchor.
-addEventListener('hashchange',()=>{
+// Back from the game can restore the selects after the script has run.
+// Rebuild the route when only its label survived, keeping deep links visible.
+function restorePage(){
+ if(!journal.isConnected)return;
  const target=document.getElementById(location.hash.slice(1));
- if(route.value&&ordinal.has(target)&&target.hidden){
-   route.value='';setRoute(true,target)
+ const chapter=ordinal.has(target);
+ if(chapter&&route.value&&!routes[route.value]?.includes(target.id))route.value='';
+ if(route.value!==appliedRoute){
+   setRoute(chapter,target)
  }else progress()
-});
+ if(jump.value!==skip.hash)jump.value=skip.hash
+}
+addEventListener('hashchange',restorePage);
 jump.onchange=e=>location.hash=e.target.value;
 document.addEventListener('keydown',e=>{
  if(e.metaKey||e.ctrlKey||e.altKey)return;
@@ -1094,7 +1138,7 @@ document.addEventListener('keydown',e=>{
 addEventListener('scroll',request,{passive:true});addEventListener('resize',request);
 // Anchor restoration may happen after the initial layout. Keep the current
 // chapter in sync even when the browser has paused animation frames.
-addEventListener('pageshow',()=>setTimeout(progress,0));
+addEventListener('pageshow',()=>setTimeout(restorePage,0));
 progress();
 }
 const page=`<!doctype html>
@@ -1114,8 +1158,8 @@ Mill Weir Studio</a>
 <p class="deck">How we turned a student commute through Leamington Spa, Warwick campus and Coventry into a game set in autumn 2018.</p>
 <div class="tickets">${short}
 ${playLink.replace('<a ','<a class="late" ')}
-<a href="#${notes[0].key}" class="late" data-route="">All ${notes.length} entries ↓</a>
-<a href="#${notes.at(-1).key}" class="late">Latest entry ↘</a><a class="resume" hidden></a></div>
+<span class="reading-links"><a href="#${notes[0].key}" class="late" data-route="">All ${notes.length} entries ↓</a>
+<a href="#${notes.at(-1).key}" class="late">Latest entry ↘</a><a class="resume" hidden></a></span></div>
 </div>
 <div class="film">
 <div aria-live="polite">${covers.map(jacket).join('')}</div>
@@ -1318,6 +1362,18 @@ function testReader(){
       check($('#jump').value==='#rex2','Resume at saved stop');
       save.click();check($('.tickets .resume').hidden,'Clear bookmark');
       route.value='';fire(route,'change');
+      // Fresh pages can inherit only the old form controls on browser Back.
+      location.hash='#front';
+      await new Promise(resolve=>setTimeout(resolve,90));
+      route.value=$('.tickets .read').dataset.route;
+      $('#jump').value='#kit6';
+      dispatchEvent(new Event('pageshow'));
+      await new Promise(resolve=>setTimeout(resolve,90));
+      check(all('.chapter:not([hidden])').length===parseInt($('.tickets .read').textContent.match(/\d+/)[0],10),'Back from game restores chapter filter');
+      check($('#jump').value===$('.tickets .read').hash&&$('#skip').hash===$('#jump').value,'Restored timetable begins at first stop');
+      location.hash='#ada1';
+      await new Promise(resolve=>setTimeout(resolve,90));
+      check(route.value===''&&!$('#ada1').hidden&&$('#jump').value==='#ada1','Direct address can still leave restored route');
       const search=$('#search');
       $('#find').click();check($('#finder').open&&document.activeElement===search,'Search');
       const recent=$('#recent a'),first=$('#matches a');

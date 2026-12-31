@@ -1,5 +1,13 @@
 # Placing Last Bus Home
 
+## District notebooks
+
+Each notebook lists the references and the choices made for play. The town, campus and city share one continuous driving graph. Outer distances are compressed. Some rooms use their own local coordinates behind a real door. The bus routes represent two fictionalised services for this period.
+
+* **Leamington** · [Town Hall and Pump Rooms](PARADE-CIVIC.md) · [restoration on the Linden Walk](LINDEN.md) · [the Parade shops](PARADE-EAST.md) · [Royal Priors](PRIORS.md) · [Jephson Glasshouse](GLASSHOUSE.md) · [trees](CANOPY.md)
+* **North on the A452** · [Chesford and Blackdown](CHESFORD.md)
+* **Coventry** · [station](COVENTRY-RAIL.md) · [Butts](BUTTS.md) · [the Albany](ALBANY.md) · [the stage](ALBANY-STAGE.md) · [the Aardvark](AARDVARK.md)
+
 ## What I could verify
 
 There was **no map, gazetteer, survey or georeferenced imagery** in the supplied project. The first block plan used memory and the brief. After the first playable, the studio checked public records, accounts from the period, directories and published campus plans. The revised district and landmark notes distinguish the references from the game choices. No external artwork or map files are used.
