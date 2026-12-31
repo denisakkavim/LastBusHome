@@ -72,9 +72,9 @@ function put(type,n,w,h,d,col,material,idx=0){
     n[6]*d,n[7]*d,n[8]*d,(color&255)/255,
     n[9],n[10],n[11],(ids[material]||0)+idx*32);
 }
-const labels=[],keys=new Map();
+const labels=[],keys=new Map(),labelCapacity=4096;
 const G=window.G={
-  meshes,labels,rand:seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),
+  meshes,labels,labelCapacity,rand:seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),
   // Register a reusable position / normal triangle list before createRenderer.
   define(name,vertices){
     if(name in G||!vertices.length||vertices.length%18||!vertices.every(Number.isFinite))throw Error('Invalid mesh: '+name);
@@ -90,7 +90,7 @@ const G=window.G={
   },
   sign(x,y,z,w,h,text,bg,fg,yaw=0){
     const key=text+'|'+bg+'|'+fg;
-    if(!keys.has(key)&&labels.length<2048){
+    if(!keys.has(key)&&labels.length<labelCapacity){
       keys.set(key,labels.length);labels.push([String(text),rgb(bg),rgb(fg)])
     }
     const id=keys.get(key);

@@ -17,7 +17,7 @@ window.createRenderer=canvas=>{
     g.linkProgram(p);
     if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(name+' '+g.getProgramInfoLog(p));
     g.useProgram(p);
-    ['ink','depthMap','grain','scene','distanceMap','reflection','unused','effects','palette','floorMap'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
+    ['ink','depthMap','grain','scene','distanceMap','reflection','unused','effects','palette','floorMap','moreInk'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
     const uniforms=['eye','rt','up','fw','sun','sx','sy','env','weather','screen','beam','bulbs[0]','room','tileInfo'];
     programs[name]={p,loc:uniforms.map(n=>g.getUniformLocation(p,n))}
   }
@@ -29,30 +29,39 @@ window.createRenderer=canvas=>{
     if(!repeat)for(let k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(tex,k,g.CLAMP_TO_EDGE);
     return t
   }
-  // Each sign uses only two inks. Store coverage in two 4096-square
-  // R8 layers, background in the instance, foreground in a tiny palette.
-  // This doubles capacity but halves the memory of one RGBA mip atlas.
-  const atlas=g.TEXTURE_2D_ARRAY,ink=g.createTexture(),pigment=new Uint8Array(2048*4);
-  let nextLabel=0;
-  g.activeTexture(g.TEXTURE0);g.bindTexture(atlas,ink);
-  g.texStorage3D(atlas,6,g.R8,4096,4096,2);
-  g.texParameteri(atlas,g.TEXTURE_MAX_LEVEL,5);
-  g.texParameteri(atlas,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
-  g.texParameteri(atlas,g.TEXTURE_MAG_FILTER,g.LINEAR);
-  for(let k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(atlas,k,g.CLAMP_TO_EDGE);
+  // One layer holds 16 × 64 labels at 256 × 64 pixels. Keep the initial
+  // two layers and allocate the next pair only if the player fills them.
+  const atlas=g.TEXTURE_2D_ARRAY,pigment=new Uint8Array(G.labelCapacity*4);
   const anisotropic=g.getExtension('EXT_texture_filter_anisotropic');
-  if(anisotropic)g.texParameterf(atlas,anisotropic.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,g.getParameter(anisotropic.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  let nextLabel=0,extra;
+  function pages(){
+    const t=g.createTexture();g.bindTexture(atlas,t);
+    g.texStorage3D(atlas,6,g.R8,4096,4096,2);
+    g.texParameteri(atlas,g.TEXTURE_MAX_LEVEL,5);
+    g.texParameteri(atlas,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
+    g.texParameteri(atlas,g.TEXTURE_MAG_FILTER,g.LINEAR);
+    for(let k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(atlas,k,g.CLAMP_TO_EDGE);
+    if(anisotropic)g.texParameterf(atlas,anisotropic.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,g.getParameter(anisotropic.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    return t
+  }
+  g.activeTexture(g.TEXTURE0);
+  const ink=pages();
+  // Keep the second sampler complete until it needs its own storage.
+  g.activeTexture(g.TEXTURE10);g.bindTexture(atlas,ink);
+
   const label=document.createElement('canvas');label.width=256;label.height=64;
   const ctx=label.getContext('2d',{willReadFrequently:true});
-  const mip=new Uint8Array(256*64),palette=texture(8,64,32);
+  const mip=new Uint8Array(256*64),palette=texture(8,64,G.labelCapacity/64);
   const noise=new Uint8Array(256*256*4),rand=G.rand(182018);
   for(let i=0;i<noise.length;i++)noise[i]=rand()*256;
   texture(2,256,256,false,noise,true);
   g.generateMipmap(tex);g.texParameteri(tex,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
   function uploadSigns(){
     if(nextLabel===G.labels.length)return;
-    g.activeTexture(g.TEXTURE0);g.bindTexture(atlas,ink);
+    const first=nextLabel>>6;
+    g.activeTexture(extra?g.TEXTURE10:g.TEXTURE0);g.bindTexture(atlas,extra||ink);
     for(;nextLabel<G.labels.length;nextLabel++){
+      if(nextLabel===2048){g.activeTexture(g.TEXTURE10);extra=pages()}
       let [s,bg,fg]=G.labels[nextLabel];
       pigment.set([fg>>16,(fg>>8)&255,fg&255,255],nextLabel*4);
       ctx.clearRect(0,0,256,64);
@@ -72,11 +81,12 @@ window.createRenderer=canvas=>{
             mip[i++]=(mip[t]+mip[t+1]+mip[t+2*w]+mip[t+2*w+1]+2)>>2
           }
         }
-        g.texSubImage3D(atlas,level,(nextLabel%16)*w,((nextLabel>>4)%64)*h,nextLabel>>10,w,h,1,g.RED,g.UNSIGNED_BYTE,mip)
+        g.texSubImage3D(atlas,level,(nextLabel%16)*w,((nextLabel>>4)%64)*h,(nextLabel>>10)&1,w,h,1,g.RED,g.UNSIGNED_BYTE,mip)
       }
     }
     g.activeTexture(g.TEXTURE8);g.bindTexture(tex,palette);
-    g.texSubImage2D(tex,0,0,0,64,32,g.RGBA,g.UNSIGNED_BYTE,pigment)
+    const end=Math.ceil(nextLabel/64);
+    g.texSubImage2D(tex,0,0,first,64,end-first,g.RGBA,g.UNSIGNED_BYTE,pigment.subarray(first*256,end*256))
   }
   let fx=g.createFramebuffer(),fxColour,fxW,fxH;
   let W=0,H=0,S=0,M=0,N=0,mirrorColour,mirrorDepth,mirror=g.createFramebuffer(),color,depth,shadow,scene=g.createFramebuffer(),light=g.createFramebuffer();

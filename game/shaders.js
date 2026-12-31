@@ -88,7 +88,7 @@ void main(){
 `;
 const common=head+`
 uniform highp sampler2D palette,grain,scene,floorMap;
-uniform highp sampler2DArray ink;
+uniform highp sampler2DArray ink,moreInk;
 uniform highp sampler2DShadow depthMap;
 out vec4 frag;
 float noise(vec2 p){return texture(grain,p/256.).r;}
@@ -333,9 +333,17 @@ void main(){
  if(mat==20 && abs(fract(local.x*span.x/.14)-.5)>.094) discard;
  if(mat==18){
    if(dot(N,d)>.0 || dist<.21)discard;
-   vec2 tex=(vec2(mod(label,16.),mod(floor(label/16.),64.))+vec2(.5-local.x,.5-local.y)*vec2(.992,.967)+vec2(.004,.0165))/vec2(16.,64.);
-   vec3 fg=texelFetch(palette,ivec2(int(label)%64,int(label)/64),0).rgb;
-   float inked=texture(ink,vec3(tex,floor(label/1024.)),-.69).r;
+   // Integer addressing keeps the same tile position identical on all layers.
+   int id=int(label);
+   vec2 tile=vec2(.5-local.x,.5-local.y)*vec2(.992,.967)+vec2(.004,.0165);
+   // At shallow angles the filter footprint can reach the next tile.
+   vec2 size=vec2(256.,64.);
+   float footprint=max(length(dFdx(local)*size),length(dFdy(local)*size));
+   vec2 pad=min(21.,.72*footprint)/size;
+   vec2 tex=(vec2(id&15,(id>>4)&63)+clamp(tile,pad,1.-pad))/vec2(16.,64.);
+   vec3 fg=texelFetch(palette,ivec2(id&63,id>>6),0).rgb;
+   vec3 cell=vec3(tex,float((id>>10)&1));
+   float inked=id<2048?texture(ink,cell,-.69).r:texture(moreInk,cell,-.69).r;
    c=mix(c,fg,inked);
  }
  if(mat==1||mat==3){

@@ -18,7 +18,7 @@ function check(where,draw){
     // G.sign records a plain panel if it cannot allocate a lettering slot.
     const packed=sign[i],index=Math.floor(packed/32);
     assert.equal(packed%32,18,where+' has a blank sign after '+G.labels.length+' labels');
-    assert(G.labels[index]&&index<2048,where+' has an invalid lettering index '+index);
+    assert(G.labels[index]&&index<G.labelCapacity,where+' has an invalid lettering index '+index);
     signs++
   }
 }
@@ -38,4 +38,15 @@ for(let i=0;i<112;i++)check('Big Screen',()=>piazza.draw({view,time:i/4}));
 assert(signs>before,'Missing Big Screen lettering');
 assert(signs>0&&outdoors>0&&indoors>0,'Missing outdoor or interior lettering');
 console.log(signs+' labelled surfaces, '+outdoors+' outdoor and '+indoors+' additional indoor labels.');
-console.log(G.labels.length+' of 2048 slots used including vehicles and the Big Screen.');
+console.log(G.labels.length+' of '+G.labelCapacity+' slots used including vehicles and the Big Screen.');
+// Exercise packed float32 IDs through all four layers, including the last
+// valid entry, one deliberate overflow and a lookup after the atlas fills.
+function sample(i){
+  G.begin();
+  G.sign(0,1,0,1,1,'Test plate '+i,0,0xffffff);
+  return G.end().sign[15]
+}
+const first=G.labels.length;
+for(let i=first;i<G.labelCapacity;i++)assert.equal(sample(i),32*i+18);
+assert.equal(sample(G.labelCapacity),0,'Overwriting a previously used tile');
+assert.equal(sample(first),32*first+18,'Lost a cached label');
