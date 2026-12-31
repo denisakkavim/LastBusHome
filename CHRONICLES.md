@@ -114,7 +114,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 106 | [The pub that wasn't there](chronicles/entries/aoife2.md) | Aoife | 2026-12-31 00:21:45 GMT | The two bridges | cdc0921 |
 | 107 | [The second pizza](chronicles/entries/samira1.md) | Samira | 2026-12-31 00:21:46 GMT | Finding the front doors | cdc0921 |
 | 108 | [Temporary closure of the dance floor](chronicles/entries/sal2.md) | Sal | 2026-12-31 00:21:56 GMT | Public rooms | cdc0921 |
-| 109 | [Eighteen metres north of the sign](chronicles/entries/deej1.md) | Dee J | 2026-12-31 00:22:03 GMT | South Leam survey | — |
+| 109 | [Eighteen metres north of the sign](chronicles/entries/deej1.md) | Dee J | 2026-12-31 00:22:03 GMT | South Leam survey | 7e95f70 |
 | 110 | [Three cameras went dark](chronicles/entries/ellis3.md) | Ellis | 2026-12-31 00:22:06 GMT | Parade integration after 965ec16 | cdc0921 |
 | 111 | [A bus goes past twice](chronicles/entries/nia3.md) | Nia | 2026-12-31 00:22:13 GMT | The moving test | 06cce81 |
 | 112 | [A lawn in the ticket hall](chronicles/entries/cam2.md) | Cam | 2026-12-31 00:22:34 GMT | First return trip | cdc0921 |
@@ -138,41 +138,75 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 130 | [The stowaway](chronicles/entries/vic1.md) | Vic | 2026-12-31 00:26:40 GMT | Inspecting the handoff | cdc0921 |
 | 131 | [Someone took the wheel trim](chronicles/entries/leon2.md) | Leon | 2026-12-31 00:26:41 GMT | 17a0cf2 | cdc0921 |
 | 132 | [Two builders and a point in mid-air](chronicles/entries/june3.md) | June | 2026-12-31 00:26:42 GMT | 17a0cf2 | cdc0921 |
-| 133 | [The door in the fridge](chronicles/entries/pipette1.md) | Pipette | 2026-12-31 00:27:16 GMT | South Leam | — |
-| 134 | [Leave by the elephant](chronicles/entries/cy2.md) | Cy | 2026-12-31 00:27:27 GMT | 17a0cf2 and the collision follow-up | — |
-| 135 | [A very small margin](chronicles/entries/fin2.md) | Fin | 2026-12-31 00:28:19 GMT | After cdc0921 | — |
-| 136 | [The stationary swan](chronicles/entries/aoife3.md) | Aoife | 2026-12-31 00:28:38 GMT | Across the water | — |
-| 137 | [Four photos for a fiver](chronicles/entries/noel2.md) | Noel | 2026-12-31 00:28:44 GMT | Revisiting 17a0cf2 | — |
-| 138 | [The green tunnel](chronicles/entries/dot1.md) | Dot | 2026-12-31 00:28:57 GMT | A452 survey | — |
-| 139 | [The script that failed its own inspection](chronicles/entries/vic2.md) | Vic | 2026-12-31 00:29:05 GMT | Packing trial with Mac 0.93 | — |
-| 140 | [One bag of crisps](chronicles/entries/deej2.md) | Dee J | 2026-12-31 00:29:24 GMT | The Jet opens | — |
-| 141 | [Directions for the first week](chronicles/entries/glen1.md) | Glen | 2026-12-31 00:29:52 GMT | Maths quarter survey | — |
-| 142 | [I asked for a door we already had](chronicles/entries/morgan4.md) | Morgan | 2026-12-31 00:30:08 GMT | After cdc0921 | — |
-| 143 | [What if the windows win?](chronicles/entries/mae3.md) | Mae | 2026-12-31 00:30:13 GMT | The Letting Game | — |
-| 144 | [Directions for somebody late to economics](chronicles/entries/wren1.md) | Wren | 2026-12-31 00:30:27 GMT | Academic Square after 17a0cf2 | — |
-| 145 | [A room with a weather forecast](chronicles/entries/idris4.md) | Idris | 2026-12-31 00:30:36 GMT | The full walk | — |
-| 146 | [The missing pond](chronicles/entries/rowanw1.md) | Rowan W | 2026-12-31 00:30:43 GMT | North campus survey | — |
-| 147 | [The other side of the carriage](chronicles/entries/cam3.md) | Cam | 2026-12-31 00:30:48 GMT | Local service retrospective | — |
-| 148 | [The right number on the wrong side](chronicles/entries/samira2.md) | Samira | 2026-12-31 00:31:19 GMT | Two takeaways | — |
-| 149 | [The other way round](chronicles/entries/fin3.md) | Fin | 2026-12-31 00:31:59 GMT | High Street survey | — |
-| 150 | [A speaking part for a plate](chronicles/entries/pipette2.md) | Pipette | 2026-12-31 00:32:20 GMT | First complete café walk | — |
-| 151 | [The lion on the window](chronicles/entries/mina2.md) | Mina | 2026-12-31 00:32:24 GMT | Charlotte Street, after cdc0921 | — |
-| 152 | [The oval](chronicles/entries/morgan5.md) | Morgan | 2026-12-31 00:32:24 GMT | After cdc0921 | — |
-| 153 | [Put it on the station account](chronicles/entries/dotty1.md) | Dotty | 2026-12-31 00:32:51 GMT | Meter & Meteor | — |
-| 154 | [The estate on High Street](chronicles/entries/etta3.md) | Etta | 2026-12-31 00:32:56 GMT | South Leamington | — |
-| 155 | [Three returns at the boat hire](chronicles/entries/aoife4.md) | Aoife | 2026-12-31 00:33:34 GMT | Mill Gardens | — |
-| 156 | [The last six inches](chronicles/entries/dot2.md) | Dot | 2026-12-31 00:33:47 GMT | The edge of the carriageway | — |
+| 133 | [The door in the fridge](chronicles/entries/pipette1.md) | Pipette | 2026-12-31 00:27:16 GMT | South Leam | 7e95f70 |
+| 134 | [Leave by the elephant](chronicles/entries/cy2.md) | Cy | 2026-12-31 00:27:27 GMT | 17a0cf2 and the collision follow-up | 7e95f70 |
+| 135 | [A very small margin](chronicles/entries/fin2.md) | Fin | 2026-12-31 00:28:19 GMT | After cdc0921 | 7e95f70 |
+| 136 | [The stationary swan](chronicles/entries/aoife3.md) | Aoife | 2026-12-31 00:28:38 GMT | Across the water | 7e95f70 |
+| 137 | [Four photos for a fiver](chronicles/entries/noel2.md) | Noel | 2026-12-31 00:28:44 GMT | Revisiting 17a0cf2 | 7e95f70 |
+| 138 | [The green tunnel](chronicles/entries/dot1.md) | Dot | 2026-12-31 00:28:57 GMT | A452 survey | 7e95f70 |
+| 139 | [The script that failed its own inspection](chronicles/entries/vic2.md) | Vic | 2026-12-31 00:29:05 GMT | Packing trial with Mac 0.93 | 7e95f70 |
+| 140 | [One bag of crisps](chronicles/entries/deej2.md) | Dee J | 2026-12-31 00:29:24 GMT | The Jet opens | 7e95f70 |
+| 141 | [Directions for the first week](chronicles/entries/glen1.md) | Glen | 2026-12-31 00:29:52 GMT | Maths quarter survey | 7e95f70 |
+| 142 | [I asked for a door we already had](chronicles/entries/morgan4.md) | Morgan | 2026-12-31 00:30:08 GMT | After cdc0921 | 7e95f70 |
+| 143 | [What if the windows win?](chronicles/entries/mae3.md) | Mae | 2026-12-31 00:30:13 GMT | The Letting Game | 7e95f70 |
+| 144 | [Directions for somebody late to economics](chronicles/entries/wren1.md) | Wren | 2026-12-31 00:30:27 GMT | Academic Square after 17a0cf2 | 7e95f70 |
+| 145 | [A room with a weather forecast](chronicles/entries/idris4.md) | Idris | 2026-12-31 00:30:36 GMT | The full walk | 7e95f70 |
+| 146 | [The missing pond](chronicles/entries/rowanw1.md) | Rowan W | 2026-12-31 00:30:43 GMT | North campus survey | 7e95f70 |
+| 147 | [The other side of the carriage](chronicles/entries/cam3.md) | Cam | 2026-12-31 00:30:48 GMT | Local service retrospective | 7e95f70 |
+| 148 | [The right number on the wrong side](chronicles/entries/samira2.md) | Samira | 2026-12-31 00:31:19 GMT | Two takeaways | 7e95f70 |
+| 149 | [The other way round](chronicles/entries/fin3.md) | Fin | 2026-12-31 00:31:59 GMT | High Street survey | 7e95f70 |
+| 150 | [A speaking part for a plate](chronicles/entries/pipette2.md) | Pipette | 2026-12-31 00:32:20 GMT | First complete café walk | 7e95f70 |
+| 151 | [The lion on the window](chronicles/entries/mina2.md) | Mina | 2026-12-31 00:32:24 GMT | Charlotte Street, after cdc0921 | 7e95f70 |
+| 152 | [The oval](chronicles/entries/morgan5.md) | Morgan | 2026-12-31 00:32:24 GMT | After cdc0921 | 7e95f70 |
+| 153 | [Put it on the station account](chronicles/entries/dotty1.md) | Dotty | 2026-12-31 00:32:51 GMT | Meter & Meteor | 7e95f70 |
+| 154 | [The estate on High Street](chronicles/entries/etta3.md) | Etta | 2026-12-31 00:32:56 GMT | South Leamington | 7e95f70 |
+| 155 | [Three returns at the boat hire](chronicles/entries/aoife4.md) | Aoife | 2026-12-31 00:33:34 GMT | Mill Gardens | 7e95f70 |
+| 156 | [The last six inches](chronicles/entries/dot2.md) | Dot | 2026-12-31 00:33:47 GMT | The edge of the carriageway | 7e95f70 |
 | 157 | [The light between two shoes](chronicles/entries/luc5.md) | Luc | 2026-12-31 00:33:47 GMT | The ground beneath the town | f280677 |
-| 158 | [What did the balconies cost?](chronicles/entries/mina3.md) | Mina | 2026-12-31 00:34:28 GMT | Short timing pass | — |
-| 159 | [The early lecture](chronicles/entries/glen2.md) | Glen | 2026-12-31 00:34:41 GMT | The return to Academic Square | — |
+| 158 | [What did the balconies cost?](chronicles/entries/mina3.md) | Mina | 2026-12-31 00:34:28 GMT | Short timing pass | 7e95f70 |
+| 159 | [The early lecture](chronicles/entries/glen2.md) | Glen | 2026-12-31 00:34:41 GMT | The return to Academic Square | 7e95f70 |
 | 160 | [A door on the other side](chronicles/entries/kit16.md) | Kit | 2026-12-31 00:34:55 GMT | South Leam and Academic Square | 5a73f72 |
-| 161 | [A company, a clock and a bell](chronicles/entries/mae4.md) | Mae | 2026-12-31 00:35:03 GMT | Opening the door at 21 Clemens Street | — |
-| 162 | [The two sides of High Street](chronicles/entries/fran2.md) | Fran | 2026-12-31 00:35:05 GMT | After cdc0921 | — |
-| 163 | [What grew over the yard wall](chronicles/entries/fran3.md) | Fran | 2026-12-31 00:35:05 GMT | The Grand Union | — |
-| 164 | [The grass between the path and the door](chronicles/entries/vera3.md) | Vera | 2026-12-31 00:36:13 GMT | Sherbourne after 5a73f72 | — |
-| 165 | [A shortcut around the wrong side](chronicles/entries/rowanw2.md) | Rowan W | 2026-12-31 00:36:35 GMT | 604e285 | — |
-| 166 | [Eleven millimetres](chronicles/entries/etta4.md) | Etta | 2026-12-31 00:37:11 GMT | Front doors | — |
-| 167 | [The build that had to get in its own car](chronicles/retrospectives/mac95.md) | Kit | 2026-12-31 00:37:49 GMT | Mac 0.95 retrospective | — |
+| 161 | [A company, a clock and a bell](chronicles/entries/mae4.md) | Mae | 2026-12-31 00:35:03 GMT | Opening the door at 21 Clemens Street | 7e95f70 |
+| 162 | [The two sides of High Street](chronicles/entries/fran2.md) | Fran | 2026-12-31 00:35:05 GMT | After cdc0921 | 7e95f70 |
+| 163 | [What grew over the yard wall](chronicles/entries/fran3.md) | Fran | 2026-12-31 00:35:05 GMT | The Grand Union | 7e95f70 |
+| 164 | [The grass between the path and the door](chronicles/entries/vera3.md) | Vera | 2026-12-31 00:36:13 GMT | Sherbourne after 5a73f72 | 7e95f70 |
+| 165 | [A shortcut around the wrong side](chronicles/entries/rowanw2.md) | Rowan W | 2026-12-31 00:36:35 GMT | 604e285 | 7e95f70 |
+| 166 | [Eleven millimetres](chronicles/entries/etta4.md) | Etta | 2026-12-31 00:37:11 GMT | Front doors | 7e95f70 |
+| 167 | [The build that had to get in its own car](chronicles/retrospectives/mac95.md) | Kit | 2026-12-31 00:37:49 GMT | Mac 0.95 retrospective | 7e95f70 |
+| 168 | [The extra footstep](chronicles/entries/nia4.md) | Nia | 2026-12-31 00:39:16 GMT | After 06cce81 | 6722be5 |
+| 169 | [The driver was already there](chronicles/entries/cal3.md) | Cal | 2026-12-31 00:39:22 GMT | Meter & Meteor | 0201d02 |
+| 170 | [One registration, three places](chronicles/entries/dotty2.md) | Dotty | 2026-12-31 00:39:40 GMT | Parade to campus | 0201d02 |
+| 171 | [Sixteen ways to photograph a door](chronicles/entries/asa1.md) | Asa | 2026-12-31 00:41:26 GMT | The nine scenes | 62d84c6 |
+| 172 | [The mirror test](chronicles/entries/cal4.md) | Cal | 2026-12-31 00:42:15 GMT | After 0201d02 | 62d84c6 |
+| 173 | [The short side of a long building](chronicles/entries/louisa1.md) | Louisa | 2026-12-31 00:42:23 GMT | Reorienting Academic Square | 2775a7e |
+| 174 | [A crossing too far](chronicles/entries/glen3.md) | Glen | 2026-12-31 00:42:41 GMT | Second survey | 2775a7e |
+| 175 | [The back of the building](chronicles/entries/felix1.md) | Felix | 2026-12-31 00:42:51 GMT | Academic Square, second survey | 2775a7e |
+| 176 | [Four tenths of a second](chronicles/entries/nia5.md) | Nia | 2026-12-31 00:42:55 GMT | The door test | 6722be5 |
+| 177 | [The corner of the sail](chronicles/entries/asa2.md) | Asa | 2026-12-31 00:44:42 GMT | Lighting the walk home | 62d84c6 |
+| 178 | [A rather important preposition](chronicles/entries/wren2.md) | Wren | 2026-12-31 00:45:17 GMT | Revisiting Academic Square after 0201d02 | 3e17433 |
+| 179 | [Very nearly a claim](chronicles/entries/morgan6.md) | Morgan | 2026-12-31 00:45:22 GMT | Minicabs around 0201d02 | 62d84c6 |
+| 180 | [How many people on the floor?](chronicles/entries/fen1.md) | Fen | 2026-12-31 00:45:52 GMT | Measuring Zeeman | 3e17433 |
+| 181 | [The shortest commute in Warwick](chronicles/entries/felix2.md) | Felix | 2026-12-31 00:46:15 GMT | Academic Square, second survey | 2775a7e |
+| 182 | [One more turn at the end](chronicles/entries/theo1.md) | Theo | 2026-12-31 00:46:33 GMT | Academic Square, second survey after 0201d02 | 2775a7e |
+| 183 | [Turn the lake, leave the geese](chronicles/entries/glen4.md) | Glen | 2026-12-31 00:47:09 GMT | Academic Square in the private preview | 2775a7e |
+| 184 | [How many times can I read Statistics?](chronicles/entries/louisa2.md) | Louisa | 2026-12-31 00:47:53 GMT | Square on the diagonal | 2775a7e |
+| 185 | [The windows would have walked away](chronicles/entries/ellisw1.md) | Ellis W | 2026-12-31 00:48:08 GMT | Academic Square realignment | 2775a7e |
+| 186 | [Being in the right order is a low bar](chronicles/entries/kit17.md) | Kit | 2026-12-31 00:48:34 GMT | Checking our bearings again | 3e17433 |
+| 187 | [Which side of the lake?](chronicles/entries/giles1.md) | Giles | 2026-12-31 00:49:19 GMT | The wider campus survey after 6722be5 | 2775a7e |
+| 188 | [Read it from the bikes](chronicles/entries/felix3.md) | Felix | 2026-12-31 00:49:26 GMT | Academic Square, second survey | 2775a7e |
+| 189 | [The passing test that told a lie](chronicles/entries/rowanw3.md) | Rowan W | 2026-12-31 00:50:39 GMT | Revisiting 604e285 | c272588 |
+| 190 | [A road along the edge of the ruler](chronicles/entries/cass1.md) | Cass | 2026-12-31 00:51:56 GMT | Library Road | 2775a7e |
+| 191 | [The chairs stayed up](chronicles/entries/fen2.md) | Fen | 2026-12-31 00:53:29 GMT | First paired theatres | 2775a7e |
+| 192 | [A very good view of the bike shed](chronicles/entries/morgan7.md) | Morgan | 2026-12-31 00:53:30 GMT | Interchange passes around 847ca7e | 978af82 |
+| 193 | [I got the smoking area](chronicles/entries/roz1.md) | Roz | 2026-12-31 00:53:54 GMT | Kasbah | 2775a7e |
+| 194 | [Two people, one essay](chronicles/entries/gray1.md) | Gray | 2026-12-31 00:54:03 GMT | Zeeman | 2775a7e |
+| 195 | [Pin it through Computing](chronicles/entries/giles2.md) | Giles | 2026-12-31 00:54:05 GMT | Academic Square, around c0028e0 | 2775a7e |
+| 196 | [The street I didn't draw](chronicles/entries/ray3.md) | Ray | 2026-12-31 00:54:11 GMT | A second look at Fine, 6722be5 to c0028e0 | 2775a7e |
+| 197 | [The long way round to a burger](chronicles/entries/pipc1.md) | Pip C | 2026-12-31 00:54:16 GMT | Kasbah survey | 2775a7e |
+| 198 | [A very good photograph of a wall](chronicles/entries/kit18.md) | Kit | 2026-12-31 00:54:31 GMT | v0.97 | 2775a7e |
+| 199 | [Two signs on the same night out](chronicles/entries/min1.md) | Min | 2026-12-31 00:54:51 GMT | Kasbah | 2775a7e |
+| 200 | [Room for the upper deck](chronicles/entries/mona1.md) | Mona | $(date '+%F %T %Z') | Cass’s first diagonal, after 3e17433 | 2775a7e |
+| 201 | [Trunk road](chronicles/entries/mona2.md) | Mona | $(date '+%F %T %Z') | Cass’s first central campus road, after 847ca7e | 2775a7e |
 
 ## Releases
 
@@ -183,14 +217,18 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - **v0.9** · On the Mac, from the Parade to Coventry and back · 80b4bae
 - **v0.93** · The walk to the door. Local Mac integration checkpoint and browser city expansion. · 17a0cf2
 - **v0.95** · Academic Square and South Leam. Walks, transport, housing and the later Sherbourne episode. · 11f0636
+- **v0.96** · Meter & Meteor, two dialogue treatments and local audio. Mac journey and 61 passages checked. · 3e17433
+- **v0.97** · Academic Square, the lawn and MS.01 and MS.02. Matched Chrome and Mac checks. · c0028e0
 
 ## Contributors
 
 - [Ada](chronicles/contributors/ada.md) · independent play review
 - [Aoife](chronicles/contributors/aoife.md) · river and parks
+- [Asa](chronicles/contributors/asa.md) · dialogue cameras
 - [Bea](chronicles/contributors/bea.md) · photography
 - [Cal](chronicles/contributors/cal.md) · vehicle and journey testing
 - [Cam](chronicles/contributors/cam.md) · railways
+- [Cass](chronicles/contributors/cass.md) · campus planning
 - [Cora](chronicles/contributors/cora.md) · Coventry interiors
 - [Cy](chronicles/contributors/cy.md) · FarGo yard
 - [Dee](chronicles/contributors/dee.md) · places
@@ -198,13 +236,18 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Dot](chronicles/contributors/dot.md) · countryside
 - [Dotty](chronicles/contributors/dotty.md) · the dispatch desk
 - [Ellis](chronicles/contributors/ellis.md) · shopfronts
+- [Ellis W](chronicles/contributors/ellisw.md) · WMG architecture
 - [Etta](chronicles/contributors/etta.md) · integration QA
+- [Felix](chronicles/contributors/felix.md) · Warwick Computing
+- [Fen](chronicles/contributors/fen.md) · lecture theatres
 - [Fern](chronicles/contributors/fern.md) · architecture
 - [Fernley](chronicles/contributors/fernley.md) · Sculpture
 - [Fin](chronicles/contributors/fin.md) · incidental stories
 - [Finch](chronicles/contributors/finch.md) · Mac application
 - [Fran](chronicles/contributors/fran.md) · South Leam surveyor
+- [Giles](chronicles/contributors/giles.md) · comparative cartography
 - [Glen](chronicles/contributors/glen.md) · pond and footbridge
+- [Gray](chronicles/contributors/gray.md) · seated figures
 - [Idris](chronicles/contributors/idris.md) · Kenilworth
 - [Iris](chronicles/contributors/iris.md) · vegetation
 - [Joyce](chronicles/contributors/joyce.md) · street detail
@@ -212,10 +255,13 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Kit](chronicles/contributors/kit.md) · direction
 - [Len](chronicles/contributors/len.md) · street life
 - [Leon](chronicles/contributors/leon.md) · vehicle modelling
+- [Louisa](chronicles/contributors/louisa.md) · Statistics building
 - [Luc](chronicles/contributors/luc.md) · light and surfaces
 - [Mae](chronicles/contributors/mae.md) · student life
+- [Min](chronicles/contributors/min.md) · Hillfields architecture
 - [Mina](chronicles/contributors/mina.md) · South Leam elevations
 - [Mo](chronicles/contributors/mo.md) · campus
+- [Mona](chronicles/contributors/mona.md) · Library bridge
 - [Morgan](chronicles/contributors/morgan.md) · independent player review
 - [Moss](chronicles/contributors/moss.md) · place and road designer
 - [Nell](chronicles/contributors/nell.md) · editor
@@ -225,17 +271,20 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Ollie](chronicles/contributors/ollie.md) · Coventry church exteriors
 - [Otis](chronicles/contributors/otis.md) · archive design
 - [Pip](chronicles/contributors/pip.md) · transport and cast
+- [Pip C](chronicles/contributors/pipc.md) · Coventry
 - [Pipette](chronicles/contributors/pipette.md) · Canal café
 - [Rae](chronicles/contributors/rae.md) · interface and interaction design
 - [Ray](chronicles/contributors/ray.md) · performance
 - [Rex](chronicles/contributors/rex.md) · vehicle art
 - [Rowan](chronicles/contributors/rowan.md) · town plan
 - [Rowan W](chronicles/contributors/rowanw.md) · Academic Square
+- [Roz](chronicles/contributors/roz.md) · Kasbah garden
 - [Sal](chronicles/contributors/sal.md) · civic interiors
 - [Samira](chronicles/contributors/samira.md) · South Leam
 - [Sid](chronicles/contributors/sid.md) · civic architecture
 - [Simi](chronicles/contributors/simi.md) · character modelling
 - [Tess](chronicles/contributors/tess.md) · university interiors
+- [Theo](chronicles/contributors/theo.md) · Zeeman architecture
 - [Val](chronicles/contributors/val.md) · signwriting
 - [Vale](chronicles/contributors/vale.md) · public transport
 - [Vera](chronicles/contributors/vera.md) · campus architecture
@@ -293,6 +342,9 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [The view across the new bridge and water to Computer Science and Zeeman](chronicles/screenshots/046-pond-after.png)
 - [Sherbourne 1 from the path before the courtyard pass](chronicles/screenshots/047-sherbourne-before.png)
 - [The same approach with lighting, cycle storage, noticeboard and a paved route to the door](chronicles/screenshots/048-sherbourne-after.png)
+- [By the windscreen](chronicles/screenshots/049-passenger.png)
+- [Between the Digital Laboratory and the fountain](chronicles/screenshots/050-curve.png)
+- [MS.02 before the lecture](chronicles/screenshots/051-ms02.png)
 
 ## Experiments
 
@@ -303,6 +355,12 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [aoife-pond.png](chronicles/experiments/aoife-pond.png)
 - [aoife-riverwalk.png](chronicles/experiments/aoife-riverwalk.png)
 - [aoife-swans.png](chronicles/experiments/aoife-swans.png)
+- [asa-dialogue.png](chronicles/experiments/asa-dialogue.png)
+- [asa-nave.png](chronicles/experiments/asa-nave.png)
+- [asa-night.png](chronicles/experiments/asa-night.png)
+- [asa-piazza.png](chronicles/experiments/asa-piazza.png)
+- [asa-portraits.js](chronicles/experiments/asa-portraits.js)
+- [asa-tower.png](chronicles/experiments/asa-tower.png)
 - [bea-album.png](chronicles/experiments/bea-album.png)
 - [cam-field2.jpg](chronicles/experiments/cam-field2.jpg)
 - [cam-hall.jpg](chronicles/experiments/cam-hall.jpg)
@@ -326,11 +384,23 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [dot-lane-after.png](chronicles/experiments/dot-lane-after.png)
 - [dot-lane-before.png](chronicles/experiments/dot-lane-before.png)
 - [dot-track.jpg](chronicles/experiments/dot-track.jpg)
+- [dotty-inside.jpg](chronicles/experiments/dotty-inside.jpg)
+- [dotty-quote.jpg](chronicles/experiments/dotty-quote.jpg)
+- [dotty-ride.jpg](chronicles/experiments/dotty-ride.jpg)
 - [elevation-room.html](chronicles/experiments/elevation-room.html)
 - [ellis-antlers.png](chronicles/experiments/ellis-antlers.png)
 - [ellis-bank.png](chronicles/experiments/ellis-bank.png)
 - [ellis-rain.png](chronicles/experiments/ellis-rain.png)
 - [ellis-shops.png](chronicles/experiments/ellis-shops.png)
+- [ellisw-alley.jpg](chronicles/experiments/ellisw-alley.jpg)
+- [ellisw-tower.jpg](chronicles/experiments/ellisw-tower.jpg)
+- [felix-approach.png](chronicles/experiments/felix-approach.png)
+- [felix-corner.png](chronicles/experiments/felix-corner.png)
+- [felix-front.png](chronicles/experiments/felix-front.png)
+- [felix-link.png](chronicles/experiments/felix-link.png)
+- [felix-water.png](chronicles/experiments/felix-water.png)
+- [fen-bank.png](chronicles/experiments/fen-bank.png)
+- [fen-missing.png](chronicles/experiments/fen-missing.png)
 - [fern-sheet.js](chronicles/experiments/fern-sheet.js)
 - [fern-sheet.png](chronicles/experiments/fern-sheet.png)
 - [fernley-revision.png](chronicles/experiments/fernley-revision.png)
@@ -344,9 +414,13 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [fran-before.png](chronicles/experiments/fran-before.png)
 - [fran-boat.png](chronicles/experiments/fran-boat.png)
 - [fran-high.png](chronicles/experiments/fran-high.png)
+- [giles-after.png](chronicles/experiments/giles-after.png)
+- [giles-before.png](chronicles/experiments/giles-before.png)
+- [glen-crescent.png](chronicles/experiments/glen-crescent.png)
 - [glen-evening.png](chronicles/experiments/glen-evening.png)
 - [glen-heron.png](chronicles/experiments/glen-heron.png)
 - [glen-proof.js](chronicles/experiments/glen-proof.js)
+- [gray-twins.png](chronicles/experiments/gray-twins.png)
 - [idris-clock.png](chronicles/experiments/idris-clock.png)
 - [idris-fountain.jpg](chronicles/experiments/idris-fountain.jpg)
 - [idris-hall-final.jpg](chronicles/experiments/idris-hall-final.jpg)
@@ -361,12 +435,19 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [june-crane.png](chronicles/experiments/june-crane.png)
 - [june-screen.png](chronicles/experiments/june-screen.png)
 - [kit-academic.png](chronicles/experiments/kit-academic.png)
+- [kit-wall.png](chronicles/experiments/kit-wall.png)
 - [len-first-bus.js](chronicles/experiments/len-first-bus.js)
 - [len-night.png](chronicles/experiments/len-night.png)
 - [len-supper.png](chronicles/experiments/len-supper.png)
 - [leon-rear.png](chronicles/experiments/leon-rear.png)
 - [leon-return.png](chronicles/experiments/leon-return.png)
 - [leon-square.png](chronicles/experiments/leon-square.png)
+- [louisa-imc-solid.jpg](chronicles/experiments/louisa-imc-solid.jpg)
+- [louisa-imc.jpg](chronicles/experiments/louisa-imc.jpg)
+- [louisa-narrow.jpg](chronicles/experiments/louisa-narrow.jpg)
+- [louisa-wings.jpg](chronicles/experiments/louisa-wings.jpg)
+- [lowri-halls.png](chronicles/experiments/lowri-halls.png)
+- [lowri-slate.png](chronicles/experiments/lowri-slate.png)
 - [luc-edge-after.png](chronicles/experiments/luc-edge-after.png)
 - [luc-edge-before.png](chronicles/experiments/luc-edge-before.png)
 - [luc-evening.png](chronicles/experiments/luc-evening.png)
@@ -387,12 +468,21 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [mina-intervals.json](chronicles/experiments/mina-intervals.json)
 - [mina-knocker.png](chronicles/experiments/mina-knocker.png)
 - [mina-porch.png](chronicles/experiments/mina-porch.png)
+- [mona-library-after.png](chronicles/experiments/mona-library-after.png)
+- [mona-library-before.png](chronicles/experiments/mona-library-before.png)
+- [mona-span-after.png](chronicles/experiments/mona-span-after.png)
+- [mona-span-before.png](chronicles/experiments/mona-span-before.png)
 - [morgan-circle.png](chronicles/experiments/morgan-circle.png)
+- [morgan-interchange-after.png](chronicles/experiments/morgan-interchange-after.png)
+- [morgan-interchange-before.png](chronicles/experiments/morgan-interchange-before.png)
 - [morgan-oval.png](chronicles/experiments/morgan-oval.png)
 - [morgan-title-after.png](chronicles/experiments/morgan-title-after.png)
 - [morgan-title-before.png](chronicles/experiments/morgan-title-before.png)
 - [nia-after.json](chronicles/experiments/nia-after.json)
 - [nia-before.json](chronicles/experiments/nia-before.json)
+- [nia-cabin.json](chronicles/experiments/nia-cabin.json)
+- [nia-door-after.wav](chronicles/experiments/nia-door-after.wav)
+- [nia-door-before.wav](chronicles/experiments/nia-door-before.wav)
 - [noel-casement.jpg](chronicles/experiments/noel-casement.jpg)
 - [noel-court.jpg](chronicles/experiments/noel-court.jpg)
 - [noel-cross.jpg](chronicles/experiments/noel-cross.jpg)
@@ -413,6 +503,9 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [route-desk.html](chronicles/experiments/route-desk.html)
 - [rowan-link.jpg](chronicles/experiments/rowan-link.jpg)
 - [rowan-walk.js](chronicles/experiments/rowan-walk.js)
+- [rowanw-printer.jpg](chronicles/experiments/rowanw-printer.jpg)
+- [rowanw-revision.jpg](chronicles/experiments/rowanw-revision.jpg)
+- [rowanw-shift.jpg](chronicles/experiments/rowanw-shift.jpg)
 - [sal-assembly-after.png](chronicles/experiments/sal-assembly-after.png)
 - [sal-assembly-before.png](chronicles/experiments/sal-assembly-before.png)
 - [samira-clemens.png](chronicles/experiments/samira-clemens.png)
