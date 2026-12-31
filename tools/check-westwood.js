@@ -1,4 +1,4 @@
-// node tools/check-westwood.js [--browser]
+// node tools/check-westwood.js [--browser [--ride]]
 // Actual exterior lots, blocked objects and the three relief-bus exercises.
 'use strict'
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict')
@@ -51,7 +51,34 @@ console.log('Westwood · 12 local routes, 8 fixtures and two doorways ·',sample
 function challenge(){
   const S=game,step=n=>{for(let i=0;i<n;i++)S.update(1/30)}
   const check=(ok,msg)=>{if(!ok)throw Error(msg);count++}
-  let count=0
+  let count=0,ticks=0,ride=0
+  // Use the movement controller and collision world. Turn the camera towards
+  // each waypoint but let the real W key set every step of the walk.
+  function walk(q){
+    const key=type=>document.dispatchEvent(new KeyboardEvent(type,{code:'KeyW',key:'w',bubbles:true,cancelable:true}))
+    const limit=Math.ceil(world.dist(S.p,q)*15+230)
+    key('keydown')
+    for(let i=0;i<limit&&world.dist(S.p,q)>.124;i++){
+      S.yaw=Math.atan2(q.x-S.p.x,S.p.z-q.z)
+      step(1);ticks++
+    }
+    key('keyup');step(1)
+    check(world.dist(S.p,q)<.132,'Stuck at '+S.p.x+', '+S.p.z+' going to '+q.x+', '+q.z)
+  }
+  function approach(name){
+    const door=atlas.pois.find(o=>o.name===name)
+    const path=world.route(S.p,door,false)
+    check(path.length>1,'No route to '+name)
+    // From the U1, stay on the pavement beside the stop instead of
+    // retracing the road centreline beneath the stationary bus.
+    if(S.nearStop?.name==='Westwood'&&world.dist(path[0],S.p)<9)path.shift()
+    for(const q of path)walk(q)
+    check(S.nearDoor?.name===name,'On-foot arrival at '+name)
+    tap('KeyE');step(2)
+    check(S.room?.name===name,'Walking in at '+name)
+    tap('KeyE');step(2)
+    check(!S.room,'Walking out of '+name)
+  }
   function tap(code){
     const el=document.activeElement||document
     for(const type of ['keydown','keyup'])el.dispatchEvent(new KeyboardEvent(type,{code,key:code,bubbles:true,cancelable:true}))
@@ -69,6 +96,16 @@ function challenge(){
     check(S.room?.name===name,'Door for '+query)
   }
   S.jobs={}
+  const station=bus.platforms.find(o=>o.name==='University Interchange'&&o.lines.includes('U1'))
+  check(S.fastTravel(station),'Interchange')
+  step(2);S.board(station,'Westwood')
+  check(S.passenger?.route==='U1','Board U1')
+  if(new URLSearchParams(location.search).has('ride')){
+    for(;ride<8500&&S.passenger;ride++)step(1)
+  }else tap('KeyE')
+  step(3);check(!S.passenger&&S.nearStop?.name==='Westwood','Arrive in Westwood')
+  approach('Arden')
+  approach('Engineering Management Building')
   locate('Arden','Arden')
   tap('KeyE');step(2)
   check(!S.room,'Arden exit')
@@ -77,7 +114,7 @@ function challenge(){
   function stand(x,z){
     const p=rooms.worldPoint(a,x,z)
     check(!rooms.wall(a,p.x,p.z,.3),'Stand by switch')
-    Object.assign(S.p,p);S.yaw=a.yaw+Math.PI;S.first=true;S.pitch=-.17
+    walk(p);S.yaw=a.yaw+Math.PI;S.first=true;S.pitch=-.17
     step(2)
   }
   function run(i,n,pass){
@@ -111,7 +148,7 @@ function challenge(){
   check(S.jobs.relief===3&&S.room===a,'Revisit')
   document.getElementById('hud').hidden=true
   S.render();check(S.renderer.gl.getError()===0,'WebGL fault')
-  document.body.dataset.westwood=String(count)
+  document.body.dataset.westwood=[count,ticks,ride].join(',')
 }
 if(process.argv.includes('--browser')){
   const {spawnSync}=require('node:child_process'),{pathToFileURL}=require('node:url')
@@ -124,10 +161,10 @@ if(process.argv.includes('--browser')){
     '--headless','--user-data-dir='+path.join(work,'profile'),'--host-resolver-rules=MAP * ~NOTFOUND','--disable-background-networking',
     '--disable-component-update','--no-first-run','--no-default-browser-check','--disable-extensions','--disable-sync','--disable-crash-reporter',
     '--virtual-time-budget=1800','--window-size=1360,900','--hide-scrollbars','--screenshot='+path.join(work,'dispatch.png'),
-    '--dump-dom',pathToFileURL(page).href+'?test=1&save&westwood='+Date.now()
+    '--dump-dom',pathToFileURL(page).href+'?test=1&save&westwood='+Date.now()+(process.argv.includes('--ride')?'&ride':'')
   ],{timeout:55000,encoding:'utf8',maxBuffer:4*1024*1024})
   if(s.error)throw s.error
-  const n=Number(s.stdout.match(/data-westwood="(\d+)"/)?.[1])
+  const [n,ticks,ride]=(s.stdout.match(/data-westwood="([\d,]+)"/)?.[1]||'').split(',').map(Number)
   assert(!s.status&&n&&s.stdout.includes('id="fault" hidden'),s.stdout.match(/id="fault"[^>]*>([^<]+)/)?.[1]||s.stderr.slice(-310))
-  console.log('Westwood · '+n+' Chrome checks of map selection, room actions, replay, saves and return')
+  console.log('Westwood · '+(ride?ride+' U1 ticks':'U1 express')+', '+ticks+' walking ticks, '+n+' Chrome checks of map selection, room actions, replay, saves and return')
 }

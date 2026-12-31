@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p .work/qa
-for check in atlas atlas-world rooms theatres primrose colly buildings figures lettering nameplates pond onfoot central north medical hallmap westwood arden lakes piazza horizon evening piazza-plan union union-life union-approach rootes labs materials cannon mall basket cannon-bus resolution south leam cast driving motion broadcast bus priority tour hire vault; do
+for check in atlas atlas-world rooms theatres primrose colly buildings figures lettering nameplates pond onfoot central north medical hallmap westwood arden lakes piazza horizon evening piazza-plan union union-life union-approach rootes labs materials cannon mall basket cannon-bus resolution south leam cast driving guidance motion broadcast bus priority tour hire vault; do
   echo "Testing $check"
   if ! node "tools/check-$check.js" --commute --bays >".work/qa/$check.txt" 2>&1; then
     tail -50 ".work/qa/$check.txt"; exit 1
@@ -27,7 +27,11 @@ browser)
   for test in pool vault journey interiors smoke story save dip aisle theatres concourse unionWalk northWalk northShops rootesWalk unionSteps grocerWalk lakewalk after houseCheck rail orders photo; do
     tools/shoot "qa-$test" "$test"
   done
-  node tools/check-westwood.js --browser
+  node tools/check-guidance.js --browser
+  node tools/check-turf.js
+  node tools/check-westwood.js --browser --ride
+  node tools/campus-plan.js --check
+  node tools/campus-plan.js --browser
   node tools/check-arden.js --browser
   node tools/check-horizon.js --browser
   node tools/check-evening.js --browser

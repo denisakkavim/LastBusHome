@@ -1,6 +1,6 @@
 // node tools/check-arden.js [--browser]
 // Exercise the room and portable save file with either slip found first.
-// The optional Chrome pass uses real E/F key events and action buttons.
+// The optional Chrome pass uses fast travel, W motion, E/F events and buttons.
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url')
 const root=path.resolve(__dirname,'..')
@@ -37,6 +37,18 @@ function shift(barFirst,browser){
     }
   }
   function walk(x,z){
+    if(browser){
+      const target=rooms.worldPoint(a,x,z)
+      const key=type=>document.dispatchEvent(new KeyboardEvent(type,{code:'KeyW',key:'w',bubbles:true,cancelable:true}))
+      key('keydown')
+      for(let i=0;i<220&&world.dist(S.p,target)>.118;i++){
+        S.yaw=Math.atan2(target.x-S.p.x,S.p.z-target.z)
+        S.update(1/30);steps++
+      }
+      key('keyup');S.update(.01)
+      assert(S.room===a&&world.dist(S.p,target)<.12,'Stopped at '+JSON.stringify(rooms.local(a,S.p))+' targeting '+x+','+z)
+      return
+    }
     // A connected path, sampled every 10 cm against the room capsule.
     const start=rooms.local(a,S.p),n=Math.max(1,Math.ceil(Math.hypot(x-start.x,z-start.z)*10))
     for(let j=1;j<=n;j++){
@@ -44,7 +56,7 @@ function shift(barFirst,browser){
       assert(!rooms.wall(a,p.x,p.z,.26),'Blocked before '+x+','+z)
       Object.assign(S.p,p);steps++
     }
-    browser?S.update(.01):rooms.walk(S,false)
+    rooms.walk(S,false)
     assert(S.room===a,'Unexpected exit')
   }
   function enter(){
@@ -75,7 +87,9 @@ function shift(barFirst,browser){
     walk(4.98,3.32);walk(0,3.32)
   }
   assert(g.pin.entry&&world.route(atlas.start,g.pin,false).length,'No route to Arden')
-  S.warp(g.pin,g.pin.yaw);enter()
+  if(browser)assert(S.fastTravel(g.pin),'Fast travel failed')
+  else S.warp(g.pin,g.pin.yaw)
+  enter()
   inspect('A wake-up call','Have a look')
   slip(barFirst);checkSave();slip(!barFirst)
   inspect('A wake-up call','Work out the call time')
@@ -136,5 +150,5 @@ if(process.argv.includes('--browser')){
   if(result.error)throw result.error
   if(result.status!==0||!result.stdout.match(/data-arden="[0-9]+"/))
     throw Error(decodeURIComponent(result.stdout.match(/data-reason="([^"]+)"/)?.[1]||'Browser test failed'))
-  console.log('Arden · offline Chrome · E/F keys, action buttons, reload logic and WebGL passed')
+  console.log('Arden · offline Chrome · '+result.stdout.match(/data-arden="([0-9]+)"/)[1]+' forward steps, fast travel, E/F keys, buttons, resume and WebGL passed')
 }

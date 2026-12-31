@@ -254,8 +254,10 @@ function motion(time){
     }
     C(at(k)+.38,.725,4.694,.068,.072,.068,r?.pick===k?0xffc552:0x9fb1ae,r?.pick===k?'lit':'metal')
   }
-  const done=n===3
-  if(done)coach(-4.34,5.246,0xe3b354,1.199)
+  // Solving the last queue saves immediately. Keep Friday on the board
+  // while the model is moving, including on a replay after the award.
+  const done=n===3&&(!r||t>=7.29)
+  if(n===3)coach(-4.34,5.246,0xe3b354,1.199)
   P()
   L(0,1.902,d-.321,4.49,.275,done?'ALL ABOARD':departures[day].name.toUpperCase(),ink,white)
   for(let j=0;j<3;j++)B((j-1)*1.312,1.562,d-.322,1.102,.136,.036,j<n?green:grey)
