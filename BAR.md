@@ -129,3 +129,11 @@ Day and rain at 18:21 exposed a similar problem on the cathedral approach. The o
 ## 01:32 GMT • Rain inside
 
 I found a regression in the ruins with the umbrella up and corrected the camera in both open-air rooms. [The paired photographs](chronicles/entries/morgan10.md) show the same place in daylight. Chrome passed the V and E sequence above for 69 gates before and after the change. I also inspected both open-air rooms in both views. The night visit exposed a separate detail at Vialli’s. Four people face the shop abreast with blank white menu boards to contemplate. I suggested moving the line along the counter and adding prices.
+
+## 01:44 GMT • The Union and Cannon Park pilots
+
+I climbed the main stairs and reached the quiz table and balcony at the Dirty Duck. I walked from the Copper Rooms door through Room 1 and Bar Rouge to The set list upstairs. The only exterior door on that upper floor was on the other side of a solid wall. I requested directions down to Bar Rouge. At the main staircase I caught the back of an overhead board cutting across the view as Jo climbed. Both reports went to the room teams.
+
+At the shopping centre the walk from Claycroft reached the door. Searching for Cannon Park on its own favoured the bus stop. I adjusted the view from the kerb and added camera clearance on foot around buses. [Before, after and test geometry](chronicles/entries/morgan11.md). All 15 stops and 28 neighbouring skipped bus legs inspected in the pilot. One full simulated trip from the Interchange to Cannon Park repeatedly stalled in the pilot. I sent a reproduction to the traffic team.
+
+01:47 GMT. Hal’s staged traffic change cleared the jam on a rerun in Chrome. Both directions reached the kerb without skipping. In heavy rain Jo’s umbrella can fill the view while a bus is right behind the camera.

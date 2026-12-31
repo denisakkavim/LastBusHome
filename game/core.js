@@ -76,6 +76,7 @@ function board(stop,dest){
 // the camera clear of the shelter, the bus and the cycle racks behind Jo.
 function stopView(o){
   if(o.name==='University Interchange')return sin(o.yaw)<0?PI-.106:.75;
+  if(o.name==='Cannon Park')return sin(o.yaw)<0?.89:.1;
   // On the return kerb the shop awnings can overhang most of the pavement.
   return o.yaw+(o.shelter?Math.sign(o.shelter.dx)*1.04:-1.38)
 }
@@ -285,6 +286,20 @@ function roomCamera(room,yaw,pitch){
   const y=max(room.floor(q.x,q.z)+.53,p.y+1.71+min(rise,(p.air||0)-back*slope));
   return {x,y,z,widen:.15*tight}
 }
+// Ease the walking camera out of a passing bus's path before it reaches
+// the lens. A fast service needs a longer approach than one at the kerb.
+function clearBuses(yaw,reach){
+  for(const b of bus.cars){
+    if(abs(p.x-b.x)>17||abs(p.z-b.z)>17)continue;
+    const q=rooms.local(b,p),[w,l]=cast.size(b.type);
+    const dx=sin(b.yaw-yaw),dz=cos(b.yaw-yaw),rate=8/max(2.5,b.speed);
+    for(let d=0;d<reach;d+=.1){
+      const across=abs(q.x+dx*d)-w*.5-.34,along=abs(q.z+dz*d)-l*.5-.34;
+      reach=min(reach,max(.12,d+max(0,3*across,rate*along)))
+    }
+  }
+  return reach
+}
 function camera(){
   let a=focus(),c=S.car||S.hire?.riding,Y=S.yaw,F=S.first;
   let x=a.x,z=a.z,y=c?1.23:S.passenger?3.05:p.y+1.43;
@@ -309,6 +324,7 @@ function camera(){
     for(let i=.32;i<distance;i+=.24)if(S.p.onBridge?S.bridge.camera(x-sin(Y)*i,z+cos(Y)*i):world.blocked(x-sin(Y)*i,z+cos(Y)*i,.22,true)&&!window.pond?.contains(x-sin(Y)*i,z+cos(Y)*i)){
       distance=max(.1,i-.33);break
     }
+    if(a===p&&!p.onBridge)distance=clearBuses(Y,distance);
     let back=distance*cos(S.pitch);
     x-=sin(Y)*back;z+=cos(Y)*back;y=max(S.p.onBridge?p.y+.4:.46,y-sin(S.pitch)*distance+(c?.78:S.passenger?.91:.34))
   }
