@@ -1,0 +1,91 @@
+{
+  "date": "31 December 2026 GMT",
+  "tool": "node tools/check-commute.js --coventry --browser",
+  "unit": "30 simulation updates per game second. These are not FPS measurements.",
+  "before": {
+    "result": {
+      "ticks": 38518,
+      "seconds": 1283.9,
+      "miles": 6.09,
+      "walk": 257.9,
+      "gap": 2.136,
+      "indoors": false,
+      "bumps": 0,
+      "offroad": 0,
+      "nonGreenSignals": 5,
+      "reversals": 3
+    },
+    "poses": [
+      {
+        "name": "De Montfort Way roundabout",
+        "hour": 17.71982037039616,
+        "x": -650.2490248429557,
+        "z": -4878.099353656603,
+        "yaw": 7.322532618743954,
+        "rain": 0.00039689861842102795,
+        "directions": " ↻  now · 2nd exit · Sir Henry Parkes Road   Broadgate · 3.0 km "
+      },
+      {
+        "name": "Sir Henry Parkes Road",
+        "hour": 17.741672222248365,
+        "x": -619.7103682984466,
+        "z": -4877.391119642919,
+        "yaw": 8.74432020409458,
+        "rain": 0.000040094915171761635,
+        "directions": " Exit now · Sir Henry Parkes Road   Broadgate · 3.0 km "
+      },
+      {
+        "name": "Fletchamstead roundabout",
+        "hour": 18.07074629632775,
+        "x": 10.965804467410827,
+        "z": -5354.493751673401,
+        "yaw": 6.978252350192607,
+        "rain": 4.0754402987248464e-20,
+        "directions": " ↻  now · 2nd exit · Fletchamstead Road   Broadgate · 2.0 km "
+      }
+    ]
+  },
+  "after": {
+    "result": {
+      "ticks": 38518,
+      "seconds": 1283.9,
+      "miles": 6.09,
+      "walk": 257.9,
+      "gap": 2.136,
+      "indoors": false,
+      "bumps": 0,
+      "offroad": 0,
+      "nonGreenSignals": 5,
+      "reversals": 3
+    },
+    "poses": [
+      {
+        "name": "De Montfort Way roundabout",
+        "hour": 17.71982037039616,
+        "x": -650.2490248429557,
+        "z": -4878.099353656603,
+        "yaw": 7.322532618743954,
+        "rain": 0.00039689861842102795,
+        "directions": " ↻  now · 2nd exit · Sir Henry Parkes Road   Broadgate · 3.0 km "
+      },
+      {
+        "name": "Sir Henry Parkes Road",
+        "hour": 17.741672222248365,
+        "x": -619.7103682984466,
+        "z": -4877.391119642919,
+        "yaw": 8.74432020409458,
+        "rain": 0.000040094915171761635,
+        "directions": " Exit now · Sir Henry Parkes Road   Broadgate · 3.0 km "
+      },
+      {
+        "name": "Fletchamstead roundabout",
+        "hour": 18.07074629632775,
+        "x": 10.965804467410827,
+        "z": -5354.493751673401,
+        "yaw": 6.978252350192607,
+        "rain": 4.0754402987248464e-20,
+        "directions": " ↻  now · 2nd exit · Fletchamstead Road   Broadgate · 2.0 km "
+      }
+    ]
+  }
+}

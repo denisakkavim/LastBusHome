@@ -608,4 +608,380 @@ function finish(s,k,lod,outer,centre){
 }
 worldArt.coatSteel=finish
 window.avon={plots,models,solids,directions,board,crossing}
+// The suburban return via Cannon Park. Keep the service yards and the
+// existing rows intact. All visual variation is a function of the plot.
+const suburb=[]
+const midlands=[0x964c34,0x98543d,0x9f6043,0x704438,0x984427]
+function clearPlot(p,w,d){
+  if(!world.furniture('frontage',p.x,p.z,w,d,p.yaw,true))return false
+  const c=cos(p.yaw),s=sin(p.yaw)
+  for(const group of [world.trees,world.parked,world.fittings])for(const q of group){
+    const dx=q.x-p.x,dz=q.z-p.z
+    if(Math.abs(dx*c+dz*s)<w*.5+.6&&Math.abs(dz*c-dx*s)<d*.5+.6)return false
+  }
+  for(const k of sides)for(let j=-3;j<=3;j++){
+    const a=local(p,k*w*.5,d*j/6),b=local(p,w*j/6,k*d*.5)
+    if(world.blocked(a.x,a.z,.48)||world.blocked(b.x,b.z,.48))return false
+  }
+  return true
+}
+function neighbourhood(n,lod){
+  const colour=midlands[n%5],door=[0x245442,0x82402b,0x384864,0x8b3332,0x494342][n%5]
+  const tile=n%3?0x643e32:0x554843
+  B(0,2.72,0,14.4,5.85,9.6,colour,'brick')
+  if(n%4!==1)B(0,4.21,0,14.46,2.72,9.66,n%2?0xe5d5bc:0xbfa88a,'stone')
+  B(0,5.59,0,14.76,.19,9.95,iron,'wood')
+  R(0,6.863,0,14.89,2.55,10.18,tile,'slate')
+  B(.02,7.04,.26,.95,3.6,1.17,colour,'brick')
+  B(.02,8.85,.26,1.16,.18,1.31,0x9b8568,'stone')
+  if(lod>1)return
+  for(const k of sides){
+    C(k*.238,9.14,.275,.28,.55,.28,0xad6847,'stone')
+    const x=k*4.82
+    T(0,0,-4.84)
+    B(x,1.38,-.34,3.4,3.02,.87,colour,'brick')
+    B(x,2.87,-.42,3.79,.21,1.23,iron,'wood')
+    B(x,3.078,-.39,3.72,.155,1.22,tile,'slate',0,-.35)
+    T(x,0,-.784);windowBay(0,1.62,2.89,1.41,white,lod,(n+k+2)%3!==0);P()
+    windowBay(x,4.24,2.56,1.48,white,lod,(n-k)%3===0)
+    windowBay(k*1.81,4.31,1.41,1.16,white,lod,(n+2*k)%3===0)
+    B(k*1.56,1.157,-.042,1.46,2.42,.116,white,'wood')
+    B(k*1.56,1.125,-.142,1.27,2.22,.123,door,'wood')
+    A(k*1.56,1.76,-.216,.85,.544,0xffc489,(n+k)%3===0?'lit':'glass')
+    B(k*1.56,2.44,-.557,1.97,.183,1.36,0x545354,'stone')
+    B(k*1.56,.021,-.696,1.68,.14,1.39,0x968c7e,'paving')
+    if(!lod){
+      B(k*1.56,.919,-.235,.47,.104,.067,brass,'metal')
+      B(k*1.56,1.356,-.224,1.095,.061,.043,cream,'wood')
+      B(k*6.963,2.72,-.15,.097,5.58,.105,iron,'metal')
+      for(const a of sides)A(x+a*1.18,1.62,-.847,.413,1.398,0xbda789,'cloth')
+      B(k*1.56,2.32,-.73,.259,.062,.152,0xffdc97,'lamp')
+    }
+    P()
+    T(0,0,4.822,PI)
+    for(const j of [0,1])windowBay(x,1.62+j*2.62,2.25,1.39,white,1,n%3===j)
+    P()
+    T(k*7.24,0,0,k*H)
+    windowBay(.4,3.12,1.2,1.64,cream,1,(n+k)%4===1)
+    P()
+  }
+}
+function paired(o,index){
+  if(!clearPlot(o,14.9,11.39))return false
+  const b=wing('',o.x,o.z,14.4,9.6,5.66,o.yaw,lod=>neighbourhood(index,lod))
+  suburb.push(b)
+  for(const k of sides){
+    solid(local(o,k*4.82,-5.227),3.4,.86)
+    const path=local(o,k*1.56,-8.58)
+    feature(path,4,lod=>{
+      if(lod<2)B(0,-.052,0,1.47,.094,7.28,0xa18e80,'paving')
+    })
+    const h=local(o,k*4.85,-11.48)
+    marker(h,4.3,.54,4,lod=>{
+      B(0,.255,0,4.3,.644,.49,midlands[index%5],'brick')
+      B(0,.595,0,4.39,.107,.55,0xb5a997,'stone')
+      if(lod>1)return
+      for(const t of sides){
+        B(t*1.99,.467,0,.392,1.04,.551,brick,'brick')
+        B(t*1.99,1.037,0,.45,.102,.61,0xd1b999,'stone')
+      }
+      if((index+k)%3!==0){
+        B(0,.83,.3,3.73,.62,.84,0x49562a,'leaf')
+        if(!lod)for(let j=0;j<6;j++)E((j-2.5)*.57,1.055,.23,.87,.57,.87,j%2?0x506133:0x49552f,'leaf')
+      }
+    },'front garden')
+  }
+  if(index%3!==0){
+    const p=local(o,6.01,-6.69)
+    marker(p,.62,.69,1.7,lod=>{
+      if(lod>1)return
+      B(0,.513,0,.608,.95,.664,0x29413c)
+      B(0,.998,0,.66,.083,.699,index%2?0x306955:0x365980)
+      for(const k of sides)C(k*.257,.12,.258,.194,.089,.194,iron,'plain',0,0,H)
+    },'wheelie bin')
+  }
+  return true
+}
+function crate(n,w,d,bg,fg,lod){
+  const base=n==='HOMEBASE',dark=0x34453f
+  B(0,3.941,0,w,8.18,d,0x99958b,'metal')
+  B(0,.72,0,w+.14,1.61,d+.15,0x8f5035,'brick')
+  B(0,8.123,0,w+.45,.28,d+.47,dark,'metal')
+  const pitch=base?16.61:12.32
+  for(const k of sides){
+    T(0,0,0,k===1?0:PI)
+    B(0,6.68,-d/2-.065,w+.07,2.29,.37,bg,'metal')
+    if(lod<2){
+      B(0,6.95,-d/2-.36,pitch+1.77,2.43,.28,bg,'metal')
+      S(0,6.93,-d/2-.529,pitch,2.16,n,bg,fg)
+      for(let j=0;j<4;j++){
+        const x=(j-1.5)*pitch*.236
+        B(x,8.468,-d/2-.777,1.13,.194,.393,dark)
+        B(x,8.346,-d/2-.777,1.069,.063,.36,0xffefbf,'lamp')
+      }
+    }
+    P()
+  }
+  T(w/2+.06,0,0,H)
+  B(0,6.332,-.043,d,.611,.376,bg)
+  if(lod<2){
+    B(0,5.799,-.307,pitch+1.48,2.764,.286,bg,'metal')
+    S(0,5.813,-.468,pitch,2.28,n,bg,white)
+    B(0,7.227,-.44,pitch+1.59,.142,.523,0xffe2ad,'lamp')
+    if(!lod)for(let i=0;i<d-1;i++)B(i-d/2+.83,2.932,-.055,.132,3.897,.137,0x9fa29e,'metal')
+  }
+  P()
+  T(0,0,-d/2)
+  B(0,2.52,-.42,16.65,5.21,1.29,dark,'metal')
+  for(let j=0;j<10;j++){
+    const x=(j-4.5)*1.59
+    A(x,2.22,-1.087,1.51,4.29,j%3?0xd4c395:0x81968e,j%3?'lit':'glass')
+    if(lod<2)B(x,2.82,-1.129,1.59,.083,.111,dark)
+  }
+  B(0,4.71,-1.91,17.79,.54,3.98,base?0xd57028:bg,'metal')
+  if(lod<2){
+    for(let i=1;i<w/2-1;i+=2.38)for(const k of sides){
+      if(i<8.5)continue
+      B(k*i,3.48,-.108,.123,4.06,.178,0x737970,'metal')
+    }
+    for(const k of sides){
+      B(k*7.79,2.247,-3.26,.18,4.55,.176,dark,'metal')
+      B(k*3.69,4.4,-2.38,5.36,.078,.232,0xffe7b1,'lamp')
+      S(k*2.03,3.347,-1.167,3.61,.688,k===1?'ENTRANCE':'EXIT',bg,white)
+    }
+  }
+  P()
+}
+function shop(name,x,z,width,depth,col,word){
+  const o=wing(name,x,z,width,depth,8,PI,lod=>crate(name,width,depth,col,word,lod))
+  suburb.push(o)
+  world.lights.push([x-width/2-1.6,7.3,z,3.78])
+  solid(local(o,0,-depth/2-.555),16.65,1.11)
+  for(const k of sides)solid(local(o,k*7.79,-depth/2-3.26),.18,.176)
+  const p=local(o,0,-depth/2-13)
+  feature(p,width/2+11,lod=>{
+    B(0,-.056,0,width-.15,.096,26,0x5a605f,'road')
+    if(lod>1)return
+    for(let i=5;i<width/2-1;i+=2.77)for(const k of sides){
+      B(k*i,.005,-6.22,.097,.011,5.21,white)
+      if(i>9.71)B(k*i,.005,3.93,.097,.011,5.21,white)
+    }
+    for(let i=-9;i<=9;i++)B(0,.008,i*.974,3.07,.012,.373,0xefe0b4)
+  })
+  for(const k of sides)lamp(local(p,k*(width/2-1.1),-3.87))
+  world.lights.push([p.x,4.8,p.z-8.61,2.4])
+}
+// Both warehouse frontages are compressed into the vacant north-east
+// corner, preserving the south-facing shops and clear station approach.
+shop('pets at home',74,-5402,35,28,0x297640,white)
+shop('HOMEBASE',123,-5410,59,35,0x12633d,white)
+function fire(lod){
+  B(0,3.66,0,36,7.81,20,0xa45b43,'brick')
+  B(0,7.622,0,36.39,.27,20.62,cream,'stone')
+  B(0,7.912,0,36.58,.307,20.83,iron,'metal')
+  T(0,0,-10.024)
+  B(4.1,2.69,-.08,25.82,5.59,.35,iron)
+  for(let i=0;i<4;i++){
+    const x=(i-1.5)*6.29+4.1
+    B(x,2.51,-.298,5.78,5.09,.137,0x9c2329,'metal')
+    if(lod<2)for(let j=0;j<4;j++){
+      const u=(j-1.5)*1.349+x
+      A(u,2.88,-.392,1.236,1.394,i===0?0xffdc83:glass,i===0?'lit':'glass')
+      if(!lod)B(u,1.43,-.401,.074,2.83,.056,iron)
+    }
+    B(x,5.15,-.377,5.82,.11,.123,0xffe4a2,'lamp')
+  }
+  if(lod<2){
+    S(3.94,6.488,-.104,22.63,1.098,'CANLEY FIRE STATION',0x9b3131,white)
+    for(const j of [0,1])for(let i=0;i<3;i++)
+      windowBay(-16.34+i*2.83,2+j*3.18,2.041,1.804,cream,lod,i===1)
+    for(let i=0;i<4;i++){
+      const x=-5.316+i*6.283
+      B(x,7.104,-.477,.96,.187,.319,0xffdfaa,'lamp')
+    }
+  }
+  P()
+  B(-11.19,8.65,6,5.51,17.63,5.81,brick,'brick')
+  B(-11.19,17.59,6,5.96,.22,6.29,cream,'stone')
+  if(lod<2)for(let j=0;j<3;j++){
+    A(-11.21,9.78+j*2.78,3.044,2.32,1.693,iron,'darkglass')
+    B(-11.19,8.88+j*2.78,2.93,3.2,.216,.422,cream,'stone')
+  }
+}
+const rescue=wing('Canley Fire Station',-19,-5386,36,20,8,2.33,fire)
+suburb.push(rescue)
+feature(rescue,35,lod=>{
+  B(1,-.052,-18.74,33,.095,17.26,0x756d65,'road')
+  if(!lod)for(const k of sides)B(4+k*11.39,.004,-18.73,.11,.012,17.08,0xdaba5e)
+})
+for(const k of sides)lamp(local(rescue,k*16.49,-23.39))
+// Two-storey homes here follow the game roads. Setbacks include front
+// gardens, low piers and one break in each wall for the front path.
+const rows=world.segments.filter(s=>s.road.name==='Sir Henry Parkes Road')
+for(const s of rows){
+  if(s.x> -115||s.x< -620||s.x> -509&&s.x< -390)continue
+  const count=Math.floor((s.l-6)/18)
+  for(const k of sides)for(let i=0;i<count;i++){
+    const t=(i+.5-count/2)*18.52
+    const o=local(s,k*(20.58+.45*sin(i)),t,-k*H)
+    const index=suburb.length
+    if(paired(o,index)&&index%3===0){
+      const p=local(o,-6.53,-9.13)
+      plant(p.x,p.z,6.8+index%5,1800+index,1)
+    }
+  }
+}
+for(const [x,z,y] of [[-599,-4904,-2.81],[-579,-4908,-2.81],[-653,-4843,.31],
+ [-636,-4837,.31],[-618,-4828,.77],[-600,-4816,.77],[-571,-4792,1.36],
+ [-558,-4775,1.36],[-43,-5430,1.39],[-42,-5451,1.39],[-50,-5469,1.39],
+ [-48,-5351,2.46],[-63,-5335,2.46],[-79,-5320,2.46],[-97,-5305,2.46]]){
+  paired({x,z,yaw:y},suburb.length)
+}
+// The raised verge beside the shops, and the council estate tree belt.
+for(const [x,z,h] of [[-616,-4901,9],[-585,-4898,13],[-575,-4873,11],
+  [-614,-4856,9],[-631,-4848,12],[-652,-4851,9],[-622,-4810,15],
+  [-599,-4799,11],[-562,-4770,13],[-539,-4754,14],[-560,-4863,11],
+  [-567,-4878,9],[-592,-4888,7],[50,-5381,11],[58,-5398,9],[46,-5359,8],
+  [85,-5349,9],[138,-5344,11],[118,-5335,13],[120,-5319,9],[103,-5310,14],
+  [-30,-5412,13],[-66,-5387,14],[-78,-5351,13],[-109,-5255,15]]){
+  if(world.nearestRoad(x,z).gap>5)plant(x,z,h,8802+x-z,1)
+}
+
+// Lit at the top so the distinction between shopping park and housing
+// stays legible on the late bus. Positions follow our shortened corners.
+function shoppingSign(o,top,lower,colour){
+  marker(o,3.8,.477,5,lod=>{
+    B(0,2.137,0,3.724,4.51,.456,0x223037,'metal')
+    for(const k of sides){
+      B(k*1.781,2.166,0,.178,4.648,.572,steelPost,'metal')
+      T(0,0,0,k>0?0:PI)
+      B(0,3.45,-.233,3.433,1.381,.062,colour)
+      B(0,1.95,-.233,3.433,1.38,.062,0x28574e)
+      if(lod<2){
+        S(0,3.45,-.29,3.31,.727,top,colour,white)
+        S(0,1.95,-.29,3.18,.602,lower,0x28574e,white)
+        B(0,4.18,-.34,3.3,.086,.159,0xffe8af,'lamp')
+        B(0,.93,-.267,3.39,.047,.055,0xffd883,'lamp')
+      }
+      P()
+    }
+  },'retail sign')
+  const l=local(o,0,-1.32)
+  world.lights.push([l.x,4.2,l.z,1.79])
+}
+shoppingSign({x:-655,z:-4891,yaw:-2.03},'CANNON PARK','Shopping Centre',0x153a57)
+shoppingSign({x:54,z:-5376,yaw:-2.26},'HOMEBASE','pets at home',0x0a6533)
+function roadLight(x,z,yaw){
+  const o={x,z,yaw}
+  if(marker(o,.176,.176,8,lod=>{
+    C(0,3.573,0,.144,7.322,.144,0x767c7c,'metal')
+    C(0,.79,0,.222,1.763,.222,iron,'metal')
+    B(0,7.18,-.55,.105,.105,1.262,0x737a72,'metal',0,.136)
+    B(0,7.214,-1.41,.489,.245,1.047,iron,'metal')
+    B(0,7.092,-1.403,.417,.117,.855,0xffdb96,'lamp')
+    if(!lod)B(0,1.111,-.119,.136,.154,.034,0xd9b763)
+  },'street lamp')){
+    const l=local(o,0,-1.43)
+    world.lights.push([l.x,7.13,l.z,3.82])
+  }
+}
+for(const a of [[-660,-4888,2.61],[-617,-4895,-1.98],[-630,-4852,.43],
+  [-603,-4876,-1.48],[-583,-4842,-.58],[-550,-4800,.6],
+  [10,-5371,1.82],[48,-5375,-1.98],[51,-5339,-.87],[5,-5361,.71]])roadLight(...a)
+// A low, irregular screen between the public pavement and the yard.
+function belt(x,z,yaw,n,depth=1){
+  for(let i=0;i<n;i++){
+    const o=local({x,z,yaw},i*3.29,0)
+    marker(o,3.2,.794,4,lod=>{
+      const h=depth*(1.06+.246*sin(i*7.633))
+      B(0,h*.404,0,3.32,h,1.09,0x414e27,'leaf')
+      if(lod<2)for(let j=0;j<5;j++){
+        const a=j*.922+i,x=(j-2)*.612,v=.757*cos(j*8+i),w=.96*cos(a),d=.73*sin(a)
+        G.tri([x-w,.116,v-d],[x+w,.116,v+d],[x,h*1.48,v-.167],j%2?0x546135:0x716931,'leaf')
+      }
+    },'boundary hedge')
+  }
+}
+belt(-623,-4896,-.68,8,1.21)
+belt(-682,-4882,-.115,7,.98)
+belt(-627,-4848,.415,4,.86)
+belt(-557,-4864,-.813,9,.984)
+belt(11,-5411,H-.164,10,1.39)
+belt(-41,-5366,.097,4)
+belt(46,-5412,H-.161,9,1.28)
+belt(57,-5370,-.127,6,.821)
+belt(64,-5334,-.117,14,.913)
+belt(37,-5313,-1.74,7)
+for(const [x,z,h] of [[-618,-4914,13],[-621,-4925,11],[-611,-4918,8],
+  [-665,-4886,11],[-667,-4889,9],[-644,-4902,11],[-554,-4878,11],
+  [-618,-4820,8],[-616,-4832,9],[-617,-4857,11],[-578,-4865,7],
+  [1,-5374,12],[8,-5386,11],[3,-5401,16],[1,-5416,13],[37,-5386,14],
+  [45,-5395,11],[47,-5418,18],[44,-5434,13],[-42,-5383,15],[-29,-5360,8],
+  [54,-5340,8],[56,-5329,16],[52,-5318,14],[104,-5346,10]]){
+  if(world.nearestRoad(x,z).gap>3.31)plant(x,z,h,3402+x-z,1)
+}
+const policeRoof=0x71968a
+function custody(lod){
+  B(0,3.48,0,29,7.39,17,0x965039,'brick')
+  B(0,7.017,0,29.63,.327,17.61,white,'stone')
+  R(0,8.638,0,29.94,3.074,17.99,policeRoof,'metal')
+  B(0,10.19,0,30.02,.207,.21,0x4e726a,'metal')
+  if(lod>1)return
+  for(const k of sides){
+    T(0,0,0,k>0?0:PI)
+    T(0,0,-8.53)
+    for(let i=-4;i<5;i++){
+      if(i!==0||k<0)windowBay(i*3.11,1.77,1.941,1.64,white,lod,(i+4)%3===1)
+      windowBay(i*3.11,5.14,1.941,1.64,white,lod,(i+4)%3===0)
+    }
+    if(k>0){
+      B(0,1.624,-.067,3,3.44,.174,iron,'metal')
+      for(const side of sides)A(side*.662,1.397,-.17,1.22,2.722,glass,'glass')
+      B(0,3.29,-.87,7.216,.75,1.838,0x193468,'metal')
+      S(0,3.3,-1.813,3.587,.605,'POLICE',0x193468,white)
+      B(0,2.889,-1.31,3.059,.06,.239,0xffecbf,'lamp')
+    }
+    P();P()
+  }
+}
+const station=wing('Canley Police Station',-10,-5432,29,17,7.21,H,custody)
+suburb.push(station)
+const yard=wing('Canley police workshops',-23.8,-5433,33,9,5.31,-H,lod=>{
+  B(0,2.454,0,33,5.194,9,0x734133,'brick')
+  B(0,5,0,33.33,.328,9.34,iron,'metal')
+  if(lod<2)for(let i=-2;i<=2;i++){
+    B(i*6.382,2.124,-4.622,5.73,4.214,.222,0x325776,'metal')
+    if(!lod)for(let j=0;j<9;j++)A(i*6.382,.45+j*.38,-4.767,5.701,.062,0x44678b)
+  }
+})
+suburb.push(yard)
+feature(station,24,lod=>{
+  B(0,-.051,-14.22,36,.096,11.51,0x605d58,'road')
+  if(lod<2)for(let i=-6;i<=6;i++){
+    if(Math.abs(i)<2)continue
+    B(i*2.66,.004,-11.64,.116,.013,4.89,white)
+  }
+})
+lamp(local(station,4.81,-13.2))
+lamp(local(station,-6.39,-16.4))
+// Shallow corrugated sheds south of the retail park.
+if(clearPlot({x:117,z:-5294,yaw:-.122},53,18)){
+  const trade=wing('Fletchamstead Highway Industrial Estate',117,-5294,53,18,6.73,-.122,lod=>{
+    B(0,3.208,0,53,6.804,18,0x8b8f8c,'metal')
+    B(0,.73,0,53.23,1.689,18.33,brick,'brick')
+    for(let i=-1;i<=1;i++){
+      const x=i*17.65
+      R(x,7.802,0,18.48,2.571,17.685,iron,'metal',H)
+      if(lod>1)continue
+      B(x,2.45,-9.23,7.909,5.099,.27,0x3b5663,'metal')
+      if(!lod)for(let j=0;j<12;j++)A(x,j*.338+.65,-9.41,7.745,.041,0x617276)
+      B(x,5.17,-9.42,7.03,.106,.077,0xffd3a8,'lamp')
+      for(const k of sides)A(x+k*6.19,3,-9.087,3.332,1.21,0x839c91,'glass')
+    }
+  })
+  suburb.push(trade)
+}
+
+window.avon.suburb=suburb
+
 })()

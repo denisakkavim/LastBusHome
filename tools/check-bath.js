@@ -3,6 +3,14 @@
 'use strict'
 const assert=require('node:assert/strict')
 require('./test-world')
+// Head south from Victoria Terrace. Smith and Gloucester face one
+// another across Bath Street. Regent Place is the next turn east.
+const turn=(name,dir)=>world.nodes.find(n=>n.edges.some(e=>e.road.name==='Bath Street')&&
+  n.edges.some(e=>e.road.name===name&&dir*(e.to.x-n.x)>0))
+const smith=turn('Smith Street',-1),gloucester=turn('Gloucester Street',1),regent=turn('Regent Place',1)
+assert(smith&&gloucester&&regent,'Missing Old Town turn')
+assert.equal(smith,gloucester)
+assert(regent.z>gloucester.z,'Regent Place should be south of Gloucester Street')
 G.begin()
 G.sign(0,0,0,1,1,'test label',0xbc142d,0xf9f6e9)
 const signType=G.end().sign[15]%32

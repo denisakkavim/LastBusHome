@@ -170,3 +170,28 @@ for(const s of world.segments.filter(s=>s.road.kind==='motorway')){
 }
 assert(steel[0]>steel[1]&&steel[2]===0)
 console.log({noses,steel,peaks})
+
+// The estates stop where existing gardens, routes and forecourts begin.
+// Project every pair of rectangles on both local frames, including roads.
+const estate=avon.suburb
+for(const name of ['HOMEBASE','pets at home','Canley Fire Station','Canley Police Station','Fletchamstead Highway Industrial Estate'])
+  assert(estate.some(b=>b.name===name),name+' is missing')
+function projected(a,b){
+  const v=rooms.local(a,b),angle=a.yaw-b.yaw,c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle))
+  return Math.min((a.w+c*b.w+s*b.d)/2-Math.abs(v.x),(a.d+c*b.d+s*b.w)/2-Math.abs(v.z))
+}
+for(const a of estate){
+  for(const b of atlas.buildings)if(a!==b&&world.dist(a,b)<Math.hypot(b.w,b.d)/2+40)
+    assert(Math.min(projected(a,b),projected(b,a))<.01,'Infill overlaps at '+[a.x,a.z,b.name])
+  for(const s of world.segments)if(!s.rail&&world.dist(a,s)<s.l/2+60){
+    const b={...s,d:s.l}
+    assert(Math.min(projected(a,b),projected(b,a))<-.85,'Building on '+s.road.name)
+  }
+}
+for(const s of world.segments.filter(s=>['De Montfort Way','Lynchgate Road','Fletchamstead Road','Sir Henry Parkes Road'].includes(s.road.name))){
+  for(const k of [-1,1])for(let v=-s.l/2;v<s.l/2;v+=.25){
+    const p=world.point(s,k*s.w*.25,v)
+    assert(!world.blocked(p.x,p.z,1.08),'Canley lane blocked on '+s.road.name)
+  }
+}
+console.log(estate.length,'Canley lots clear')
