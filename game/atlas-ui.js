@@ -64,7 +64,7 @@ function finalWalk(a,q){
   if(S.car||S.passenger||S.hire?.riding)return false;
   const d=dist(a,q);
   if(d>68)return false;
-  return world.walkable(a,q)
+  return !(q===S.goal&&S.path?.pavement)&&world.walkable(a,q)
 }
 // Driving ends at a real stretch of street, including on long segments with
 // no junction by the destination. A foot route takes over for the last leg.
@@ -280,7 +280,7 @@ function map(){
     const drive=S.car&&carRoute(a,o);
     previewWalk=drive?.walk;
     routePreview=drive?[a,...drive]:aboard?[a,...cab.path.points.filter(p=>p.s>cab.s),cab.drop]:
-      [a,...(finalWalk(a,o)?[]:world.footRoute(a,o)),o];
+      [a,...world.footRoute(a,o),o];
     el.hidden=false;
     el.innerHTML='<div><small>'+district(o)+'  /  '+U.fmt(distance(routePreview))+(aboard?' by cab':drive?' by road'+(drive.metres>9?' · '+U.fmt(drive.metres)+' on foot':''):' on foot')+(o.entry?'  /  Open door':'')+'</small><h2>'+key(o)+'</h2>'+
       (aboard?'<p>Leave the car on '+cab.drop.street+' · walk '+U.fmt(cab.walk)+'</p>':

@@ -511,6 +511,76 @@ function cookery(){
   frame(2.738,2,9.603,-pi/2,.938,.735,teal);
   pendant(.433,9.249,0x27635c)
 }
+// Left of the toaster. The same worn board comes out for all three meals.
+function choppingBoard(food){
+  T(-2.316,1.05,6.557,pi/2-.069);
+  A(0,.001,0,.421,.299);
+  B(0,.01,0,.354,.019,.233,0xbd8d57,'wood');
+  for(const s of [-1,1])B(0,.011,s*.106,.354,.019,.009,0x89542c,'wood');
+  A(-.06,.02,0,.209,.219);A(.084,.02,-.017,.168,.181);
+  if(food===1){
+    // Separate the heel and slices, so the crust leaves a stripe at each cut.
+    function slice(x,y,z,yaw,flat){
+      T(x,y,z,yaw,flat?pi/2:0);
+      const crust=0xb36326;
+      B(0,.052,0,.12,.104,.016,crust);
+      C(0,.104,0,.134,.016,.063,0xcd772f,'plain',0,pi/2);
+      B(0,.054,-.009,.11,.098,.003,0xffeabe);
+      C(0,.103,-.0091,.121,.0036,.054,0xffeabe,'plain',0,pi/2);
+      for(let i=0;i<5;i++)C(.042*Math.sin(i*3.8),.023+i*.021,-.011,.007,.001,.005,0xdab17d,'plain',0,pi/2);
+      P()
+    }
+    T(-.079,.02,-.009,-.155);
+    for(let i=0;i<6;i++){
+      B(0,.052,.076-.018*i,.12,.104,.017,0xb36326);
+      C(0,.104,.076-.018*i,.134,.017,.063,0xcd772f,'plain',0,pi/2)
+    }
+    slice(0,0,-.032,0,false);P();
+    slice(.08,.028,-.083,.04,true);
+    slice(.056,.047,-.062,-.254,true);
+    for(let i=0;i<6;i++)B(-.086+.046*Math.cos(i*2),.022,-.074+.018*Math.sin(i),.006,.004,.005,i%2?paper:cream,'plain',i)
+  }else if(food===2){
+    // Dry red lentils in a jam jar. The lid doubles as a measure.
+    T(-.062,.02,.006,.14);
+    C(0,.079,0,.128,.157,.128,0xd36c23);
+    E(0,.15,0,.128,.068,.128,0xe9873d);
+    for(const y of [.006,.17,.181])C(0,y,0,y<.02?.136:.107,.009,y<.02?.136:.107,0xc8d3ce,'metal');
+    C(0,.182,0,.094,.008,.094,0x8c4525);
+    for(let i=0;i<9;i++)C(.033*Math.cos(2.4*i),.186,.018*Math.sin(2.4*i),.011,.003,.012,i%2?0xb74d19:0xc67634);
+    C(0,.08,0,.132,.055,.132,paper);
+    L(0,.08,-.067,.089,.033,'LENTILS',paper,red);P();
+    C(.086,.032,.023,.115,.024,.115,red,'metal');
+    C(.086,.046,.023,.106,.005,.106,0xe87924);
+    for(let i=0;i<23;i++){
+      const a=2.399*i,d=.01*Math.sqrt(i);
+      C(.086+d*Math.cos(a),.049,.023+d*Math.sin(a),.011,.003,.01,i%2?0xb94d19:0xfdb253)
+    }
+    for(let i=0;i<4;i++)C(.036+i*.024,.022,-.064-.012*Math.sin(2*i),.011,.004,.009,0xe85a1b)
+  }else{
+    // A chipped enamel bowl and half a potato, cut side up.
+    T(-.054,.02,0);
+    C(0,.018,0,.137,.034,.137,teal);
+    E(0,.059,0,.19,.105,.19,teal);
+    C(0,.081,0,.187,.017,.187,paper);
+    C(0,.09,0,.176,.012,.176,dark);
+    E(-.025,.079,-.088,.014,.009,.006,dark);
+    for(let i=0;i<5;i++){
+      const d=i===4?0:.05;
+      T(d*Math.cos(i*1.57),i===4?.151:.113,d*Math.sin(i*1.57),1.66*i+.83);
+      E(0,0,0,.096,.066,.067,i%2?0xdeae69:0xbe8948,'plain',0,.1,.17);
+      E(.026,.014,.004,.049,.045,.051,i%2?0xdeae69:0xbe8948);
+      B(-.013,.013,-.027,.007,.004,.003,0x734c32,'plain',0,.3,.5);
+      for(const s of [-1,1])B(.022*s,.027+s*.004,-.011,.005,.004,.004,0x734c32,'plain',s,0,.26);
+      P()
+    }
+    P();
+    T(.099,.02,-.031,.43);
+    E(0,.025,0,.113,.05,.086,0xac743c);
+    C(0,.043,0,.105,.013,.079,0xb9844c);
+    C(0,.05,0,.097,.004,.073,0xffe5ac);P()
+  }
+  P()
+}
 function animate(t){
   const s=window.game;
   if(!s)return;
@@ -521,7 +591,7 @@ function animate(t){
     cast.person({x:1.742,z:10.526,y:.12,seed:24,role:'Immy',prop:'home',yaw:-.98,speed:0,phase:t+.43,rest:1,social:true},0)
   if(h.food){
     const col=[cream,0xe47e2a,0xefd488][h.food-1];
-    if(!h.ready)B(-2.296,1.133,6.496,.272,.173,.28,col);
+    if(!h.ready)choppingBoard(h.food);
     else{
       C(-2.252,1.191,7.491,.293,.176,.293,steel,'metal');
       C(-2.252,1.284,7.491,.273,.012,.273,col);

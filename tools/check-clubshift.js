@@ -42,9 +42,15 @@ for(const name of ['Neon','Smack']){
   assert(blocked(guest.x,guest.z))
   console.log(name+' · every minute, aisle and guest collisions, four sound cues, finite models')
 }
+// Asset inspectors can initialise the same graph twice. The second run
+// must be able to replace the furniture without duplicating occupants.
+const size=()=>rooms.all.filter(a=>a.onShift).map(a=>[a.name,a.solids.length])
+const before=size()
+rooms.setup()
+assert.deepEqual(size(),before)
 function journey(){
   const S=game,el=s=>document.querySelector(s),events=[]
-  const resume=!!S.readSave(),mode=resume?'resume':'fresh'
+  const resume=!!S.readSave(),mode=resume?'resume':'fresh',full=S.query.has('roll')
   const mark=()=>document.body.dataset.shift=mode+' · '+events.join(' → ')
   const check=(ok,text)=>{if(!ok)throw Error(text+' after '+events.join(', '));events.push(text)}
   function frame(){
@@ -104,6 +110,15 @@ function journey(){
     key('KeyF');button('Stand for a photo')
     check(S.portrait?.heightWall&&el('#sheet').textContent.includes('from seven'),'solo')
     key('Escape');check(!S.portrait&&!localStorage.getItem(id),'cancel')
+    let prior
+    if(full){
+      // Fill the first eleven slots with game camera exposures.
+      key('KeyV');key('KeyC');key('KeyF');frame()
+      for(let n=0;n<11;n++){key('Enter');frame()}
+      key('KeyC');frame()
+      prior=JSON.parse(localStorage.getItem(id))
+      check(prior.length===11&&S.first,'eleven prints')
+    }
     advance(22)
     check(S.room.onShift().length===32&&S.room.sound==='club','full house')
     key('KeyF');button('Stand for a photo')
@@ -111,9 +126,17 @@ function journey(){
     frame()
     if(S.query.has('preview'))return mark()
     button('Keep a print');frame()
-    check(!S.portrait&&!S.panel&&JSON.parse(localStorage.getItem(id)).length===1,'stored')
+    const saved=localStorage.getItem(id),roll=JSON.parse(saved)
+    check(!S.portrait&&!S.panel&&roll.length===(full?12:1),'stored')
+    if(full){
+      check(roll[11].setting.includes('Ember')&&S.first,'film and view')
+      check(JSON.stringify(roll.slice(0,11))===JSON.stringify(prior),'earlier prints unchanged')
+      key('KeyF');button('Stand for a photo');button('Keep a print');frame()
+      check(localStorage.getItem(id)===saved&&S.message.includes('Full roll')&&S.first&&!S.panel&&!S.portrait,'full roll')
+    }
     album()
   }else{
+    if(full)check(JSON.parse(localStorage.getItem(id)).length===12,'all twelve kept')
     check(S.finds.includes('Smack/The height wall')&&S.nearDoor,'saved location')
     album()
     check(el('#darkroom').classList.contains('enlarge'),'enlarge')
@@ -151,7 +174,7 @@ if(process.argv.includes('--browser')){
     .replace('try{game.start()}',()=> 'window.runTests='+journey+';try{game.start()}')
   if(!src.includes('window.runTests=function journey'))throw Error('No input hook')
   fs.writeFileSync(page,src)
-  const tag=Date.now(),preview=process.argv.includes('--preview')
+  const tag=Date.now(),preview=process.argv.includes('--preview'),full=process.argv.includes('--roll')
   for(const stage of preview?['preview']:['fresh','resume']){
     const cmd=spawnSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',[
       '--headless','--user-data-dir='+path.join(desk,'profile'),'--host-resolver-rules=MAP * ~NOTFOUND',
@@ -159,8 +182,8 @@ if(process.argv.includes('--browser')){
       '--disable-extensions','--disable-sync','--disable-crash-reporter','--disable-features=OptimizationHints,MediaRouter',
       '--window-size=1280,800','--virtual-time-budget=1500','--hide-scrollbars','--dump-dom',
       '--screenshot='+path.join(desk,stage+'.png'),
-      url.pathToFileURL(page).href+'?test=1&title&save&clubSession='+tag+(preview?'&preview':'')
-    ],{encoding:'utf8',timeout:60000,maxBuffer:4*1024*1024})
+      url.pathToFileURL(page).href+'?test=1&title&save&clubSession='+tag+(preview?'&preview':'')+(full?'&roll':'')
+    ],{encoding:'utf8',timeout:60000,maxBuffer:12*1024*1024})
     if(cmd.error)throw cmd.error
     const result=cmd.stdout.match(/data-shift="([^"]+)"/)?.[1]
     if(!result?.startsWith(preview?'fresh':stage)||cmd.status||!cmd.stdout.includes('id="fault" hidden'))

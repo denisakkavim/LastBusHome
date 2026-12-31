@@ -1348,7 +1348,8 @@ window.building = function (b,lod) {
     // Overlap the street footway from underneath. Keeping the slab below
     // road level avoids clipping the carriageway on unusual angled lots.
     const pad=type==='su'||type==='arts'?11:type==='godiva'?1:
-      ['station','covstation','library','pump','townhall','precinct','oculus','cannon','pool'].includes(type)?6.9:
+      ['station','covstation','library','pump','townhall','precinct','oculus','cannon'].includes(type)?6.9:
+      type==='pool'?18.66:
       type==='terrace'||type==='farm'||type==='cottage'?2.33:4.17
     bar(-.134,.241,D-pad*.5,d+pad+.28,0xa59e91,w+.14,0,'paving')
     if(!near)return
@@ -2269,41 +2270,124 @@ window.building = function (b,lod) {
     }
     P()
   }
-  function transitHub() {
-    const bus=type==='pool', accent=bus?0x186867:0xb72c30
-    if(bus){
-      wall(6.04,0xa2583d,'brick',3.74)
-      bar(5.78,.38,D,d+.7,lead)
-      for(let i=0;i<5;i++) {
-        const x=X(i,5,w)
-        R(x,7.21,4.91,10.91,2.82,w*.20,0x43807b,'metal',pi/2)
-        B(x,6.03,2.14,w*.2,.54,6.25,teal,'metal')
+  // Fairfax Street before the City of Culture work. The door, rather
+  // than the middle of the lot, sets out the stonework and tactile path.
+  function poolMeadow(){
+    const stone=0xe5d4b3,ochre=0xbca986,red=0x974f37,orange=0xdd5b18,navy=0x183c6a
+    const gate=-3.4
+    wall(5.51,red,'brick')
+    bar(.25,.49,-.03,.12,0x684039)
+    bar(5.46,.18,-.021,.51,stone)
+    bar(5.05,.105,-.05,.19,ochre)
+    for(let i=0;i<5;i++)R(X(i,5,w),6.23,D+2.82,d-5.58,1.51,w*.20,0x566562,'metal',pi/2)
+    // Brick spandrels between dark glazed lights. The waiting groups
+    // and the two departure boards either side belong to life.js.
+    for(let i=-5;i<=6;i++){
+      if(Math.abs(i)<2)continue
+      const x=gate+5.44*i
+      if(i===2){
+        // PA’s World, Kiosk 1. Interpret the sign from Fairfax Street.
+        B(x,2.04,-.088,4.61,4.05,.21,navy,'metal')
+        if(far)continue
+        pane(x-1.48,1.44,-.212,1.314,2.57,glass,'darkglass')
+        pane(x+.674,1.86,-.209,2.83,1.76,0xb1a792,'lit')
+        label(x,3.624,-.22,4.44,.416,'PA’S WORLD INTERNET CAFE',navy,pale)
+        label(x,3.056,-.22,4.39,.323,'PRINTING    •    SCANNING    •    COPYING',orange,black)
+        if(!near)continue
+        C(x-.981,1.28,-.31,.046,.52,.046,cream,'metal')
+        for(let j=0;j<3;j++){
+          B(x-.127+j*.826,1.493,-.291,.688,.398,.112,iron,'metal')
+          B(x-.129+j*.826,1.197,-.296,.104,.231,.111,iron,'metal')
+        }
+        B(x+.716,1.076,-.346,2.953,.108,.242,lead,'metal')
+        B(x-1.411,1.696,-.288,.67,.373,.021,pale)
+        label(x-1.411,1.7,-.31,.59,.158,'KIOSK 1',pale,navy)
+        continue
       }
-    } else {
-      wall(h-.42,0x955542,'brick',5.01)
-      bar(h,.71,D+1,d+.63,cream,w+.45)
-      bar(h-.63,1.18,1,1.17,black,w-1.71)
-      for(const s of sides)B(s*(W-6.3),5,D+1,12.6,10,d-2,0x905640,'brick')
-    }
-    curtain(0,bus?3.57:4.91,.15,bus?5.49:9.74,bus?w-1:w-24,23,bus?2:3,black)
-    bar(3.51,.42,.92,8.04,cream)
-    bar(3.41,.36,-3.21,.34,accent)
-    const bays=bus?10:8
-    for(let i=0;i<bays;i++){
-      const x=X(i,bays,w)
-      C(x,1.82,-2.29,.18,3.54,.18,iron,'metal')
-      if(!bus) B(x,6.38,1.42,.21,6.36,.22,cream,'metal',0,-.18)
+      B(x,2.78,-.054,4.21,3.68,.169,iron,'metal')
       if(far)continue
-      if(bus){
-        B(x,2.75,-2.28,1.53,.89,.36,black)
-        label(x,2.79,-2.49,1.33,.78,'B '+(i+1),black,pale)
-        B(x,1.83,-.1,.21,3.36,4.21,tint,'darkglass')
-        B(x,1.22,-1.31,.34,2.11,.07,accent)
-      }
-      if(i%3===1)campusDoor(x,bus?3.37:4.63,bus?'DEPARTURES':'ENTRANCE',black,6)
+      for(let j=-1;j<=1;j++)pane(x+1.361*j,2.79,-.157,1.295,3.52,tint,'glass')
+      B(x,3.54,-.218,4.14,.12,.066,black,'metal')
+      B(x,.91,-.121,4.39,.153,.33,stone,'stone')
+      B(x,4.67,-.098,4.48,.19,.281,ochre,'stone')
     }
-    label(0,bus?5.98:9.36,bus?-1.01:.39,16,.99,bus?'POOL MEADOW':'C O V E N T R Y',bus?teal:black,pale)
-    if(!bus)clock(W-6.3,6.18,.79,1.93)
+    T(gate,0,0)
+    B(0,2.14,-.15,15.89,4.3,.51,red,'brick')
+    B(0,2.01,-.445,5.27,4.04,.142,navy,'metal')
+    for(const k of [-2,-1,0,1,2]){
+      const x=k*.981
+      B(x,1.4,-.574,.98,2.8,.121,orange,'metal')
+      pane(x,1.51,-.646,.85,2.37,0x416777,'darkglass')
+      if(!far)pane(x,3.67,-.521,.908,.667,0x7e9d9e,'lit')
+      if(!near)continue
+      B(x,.99,-.721,.962,.084,.04,orange,'metal')
+      B(x,.159,-.697,.917,.19,.03,lead,'metal')
+      for(let i=-2;i<=2;i++)B(x+.166*i,1.49,-.706,.077,.076,.027,pale)
+    }
+    B(0,3.057,-.59,5.14,.403,.204,navy,'metal')
+    label(0,3.05,-.71,4.74,.295,'Welcome to Pool Meadow Bus Station',navy,pale)
+    B(0,4.646,-.711,16.81,1.03,1.68,stone,'stone')
+    label(0,4.658,-1.569,15.48,.596,'COVENTRY  POOL MEADOW  BUS STATION',stone,0x574433)
+    B(0,4.125,-.73,16.57,.126,1.671,ochre,'stone')
+    B(0,5.229,-.69,17.16,.199,1.994,pale,'stone')
+    R(0,6.62,-.17,2.862,2.65,16.85,stone,'stone',pi/2)
+    // Roundel and a simplified bus pictogram, also legible across the road.
+    C(0,6.301,-1.63,1.615,.128,1.615,ochre,'stone',0,pi/2)
+    C(0,6.301,-1.706,1.463,.072,1.463,navy,'metal',0,pi/2)
+    B(0,6.3,-1.755,.788,.802,.045,orange,'metal')
+    B(0,6.364,-1.788,.655,.35,.025,navy,'metal')
+    for(const s of sides){
+      B(4.301*s,6.663,-.218,9.014,.21,3.141,pale,'stone',0,0,-s*.305)
+      B(4.085*s,6.421,-1.592,8.448,.092,.16,ochre,'stone',0,0,-s*.305)
+      if(near){
+        C(.247*s,6.03,-1.794,.112,.033,.112,pale,'metal',0,pi/2)
+        B(.262*s,5.834,-1.76,.111,.19,.044,orange,'metal')
+      }
+      for(const offset of [2.96,7.52]){
+        const x=s*offset
+        column(x,0,-.861,.69,4.11,stone)
+        if(near)for(let j=-4;j<=4;j++){
+          const angle=j*pi/9
+          C(x+.336*Math.sin(angle),2.04,-.861-.336*Math.cos(angle),.063,3.285,.063,ochre,'stone')
+        }
+      }
+      if(far)continue
+      const u=5.22*s
+      B(u,1.83,-.467,2.89,2.01,.19,navy,'metal')
+      B(u,1.673,-.572,2.719,1.565,.046,cream)
+      label(u,2.631,-.582,2.61,.211,s<0?'Bus information':'Coach departures',navy,pale)
+      if(!near)continue
+      for(let j=-1;j<=1;j++){
+        const x=u+j*.871
+        B(x,1.661,-.609,.812,1.421,.037,pale)
+        for(let k=0;k<8;k++)B(x,2.268-k*.161,-.639,.531+(k%3)*.097,k%4?.039:.09,.017,k%4?lead:orange)
+      }
+      B(u,4.023,-.814,1.54,.065,.17,0xffd995,'lamp')
+      B(s*5.81,-.019,-9.38,.294,.029,17.79,0x676461,'stone')
+    }
+    if(!far){
+      B(-.48,-.025,-9.57,.832,.033,17.39,0xc7ac81,'stone')
+      if(near)for(let j=-4;j<=4;j++)
+        B(-.48+j*.091,-.004,-9.57,.036,.014,17.34,0xe1c8a2,'stone')
+    }
+    P()
+  }
+  function railStation(){
+    wall(h-.42,0x955542,'brick',5.01)
+    bar(h,.71,D+1,d+.63,cream,w+.45)
+    bar(h-.63,1.18,1,1.17,black,w-1.71)
+    for(const s of sides)B(s*(W-6.3),5,D+1,12.6,10,d-2,0x905640,'brick')
+    curtain(0,4.91,.15,9.74,w-24,23,3,black)
+    bar(3.51,.42,.92,8.04,cream)
+    bar(3.41,.36,-3.21,.34,0xb72c30)
+    for(let i=0;i<8;i++){
+      const x=X(i,8,w)
+      C(x,1.82,-2.29,.18,3.54,.18,iron,'metal')
+      B(x,6.38,1.42,.21,6.36,.22,cream,'metal',0,-.18)
+      if(!far&&i%3===1)campusDoor(x,4.63,'ENTRANCE',black,6)
+    }
+    label(0,9.36,.39,16,.99,'C O V E N T R Y',black,pale)
+    clock(W-6.3,6.18,.79,1.93)
   }
   function precinct() {
     wall(h,0xae6b4d,'brick',3)
@@ -2366,7 +2450,8 @@ window.building = function (b,lod) {
     case 'ruins': ruins();break
     case 'cathedral': cathedral();break
     case 'godiva': godiva();break
-    case 'pool':case 'covstation': transitHub();break
+    case 'pool': poolMeadow();break
+    case 'covstation': railStation();break
     case 'precinct': precinct();break
     case 'fargo': fargo();break
     case 'arts': arts();break

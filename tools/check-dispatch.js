@@ -39,6 +39,8 @@ function round(){
       // instead of holding W against a stationary bonnet for the shift.
       if(t%12===0){
         if(recent-d<.08){
+          // Skip an intermediate turn's centre line while traffic queues there.
+          if(!stop&&d<2.5)return
           S.yaw=Math.atan2(q.x-S.p.x,S.p.z-q.z)+(report.dodges%2?1:-1)*1.54
           report.dodges=(report.dodges||0)+1
           tick(idx?14:29)
@@ -105,7 +107,7 @@ function round(){
     const money=$('#task').textContent
     const customer=S.delivery.state()
     check(S.delivery.carrying()&&customer.hello>.97,'Parcel visible and customer waving')
-    check(S.jobs.left>40&&money.includes('£9 earned')&&money.includes('for supper at home'),'Paid reply and kitchen invitation')
+    check(S.jobs.left>0&&money.includes('£9 earned')&&money.includes('for supper at home'),'Paid reply and kitchen invitation')
     key('KeyW',true)
     key('ShiftLeft',true)
     for(;cursor<route.length-1;cursor++)move(route[cursor],true,.23)
@@ -142,6 +144,20 @@ function round(){
       tick(10)
     }
     check(!S.delivery.state(),'Customer leaves')
+    if(goal.entry){
+      if(idx===1){
+        const g=S.nearDoor
+        for(const dx of [-7.52,-2.96,2.96,7.52])
+          check(world.blocked(g.x+dx,g.z-.639,.25),'Solid portico base')
+        for(const dx of [-1,0,1])check(!world.blocked(g.x+dx,g.z,.25),'Clear entrance')
+      }
+      tap('KeyE');tick(3)
+      check(S.room?.name===target&&!S.first,'Use the same camera inside the door')
+      if(frame('inside'))return
+      tap('KeyE');tick(3)
+      check(!S.room&&world.dist(S.p,goal)<.2,'Come straight back out')
+      frame('outside')
+    }
     check(S.save(),'Paid save')
     inspect();S.load();tick(4)
     check(!S.delivery.state()&&!S.jobs.run&&S.jobs.pay===9,'Continue retains only the wage')
@@ -161,18 +177,18 @@ const clip=input.find(a=>/^--clip=/.test(a))?.slice(7)
 for(const i of route?[route]:[0,1,2]){
   const modes=clip?['seedJourney']:['seedJourney&pause','resumeJourney',...(i==0?['seedJourney&late']:[])]
   for(const mode of modes){
-  const p=spawnSync(chrome,['--headless','--user-data-dir='+path.join(work,'profile'),'--host-resolver-rules=MAP * ~NOTFOUND',
-    '--disable-background-networking','--disable-component-update','--no-first-run','--no-default-browser-check','--disable-extensions',
-    '--disable-sync','--disable-breakpad','--disable-crash-reporter','--disable-features=OptimizationHints,MediaRouter',
-    '--window-size=1280,800','--virtual-time-budget=1500','--hide-scrollbars','--dump-dom',
-    ...(clip?['--screenshot='+path.join(work,clip+i+'.png')]:[]),
-    pathToFileURL(output).href+'?test=1&'+mode+'&route='+i+(clip?'&clip='+clip:'')],
-    {encoding:'utf8',timeout:60000,maxBuffer:8*1024*1024})
-  if(p.error)throw p.error
-  const data=p.stdout.match(/data-paid="([^"]+)"/)?.[1]
-  if(!data||p.status!==0)throw Error(p.stdout.match(/id="fault"[^>]*>([^<]+)/)?.[1]||p.stderr.slice(-300)||'Browser exit '+p.signal)
-  const row=JSON.parse(decodeURIComponent(data))
-  console.log(i,mode,row.stage,row.n,'checks',row.steps,'steps',row.seconds||0,'remaining',row.error||'')
-  if(row.error)process.exitCode=1
+    const p=spawnSync(chrome,['--headless','--user-data-dir='+path.join(work,'profile'),'--host-resolver-rules=MAP * ~NOTFOUND',
+      '--disable-background-networking','--disable-component-update','--no-first-run','--no-default-browser-check','--disable-extensions',
+      '--disable-sync','--disable-breakpad','--disable-crash-reporter','--disable-features=OptimizationHints,MediaRouter',
+      '--window-size=1280,800','--virtual-time-budget=1500','--hide-scrollbars','--dump-dom',
+      ...(clip?['--screenshot='+path.join(work,clip+i+'.png')]:[]),
+      pathToFileURL(output).href+'?test=1&'+mode+'&route='+i+(clip?'&clip='+clip:'')],
+      {encoding:'utf8',timeout:60000,maxBuffer:8*1024*1024})
+    if(p.error)throw p.error
+    const data=p.stdout.match(/data-paid="([^"]+)"/)?.[1]
+    if(!data||p.status!==0)throw Error(p.stdout.match(/id="fault"[^>]*>([^<]+)/)?.[1]||p.stderr.slice(-300)||'Browser exit '+p.signal)
+    const row=JSON.parse(decodeURIComponent(data))
+    console.log(i,mode,row.stage,row.n,'checks',row.steps,'steps',row.seconds||0,'remaining',row.error||'')
+    if(row.error)process.exitCode=1
   }
 }

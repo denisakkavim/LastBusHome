@@ -48,7 +48,7 @@ At Smack, look back towards the entrance and find the height wall. Press F and c
 
 [The Boar’s student guide, 2017](https://theboar.org/2017/09/student-guide-warwick-nightlife/) describes the bright chandeliers at Neon and the ritual group photos at Smack. [A March 2017 account in The Tab](https://thetab.com/2017/03/22/coventry-students-go-leam-warwick-21872) places the wall at the entrance. [A 2015 nomination](https://thetab.com/2015/05/21/club-year-nomination-smack-every-tuesday-warwick-8643) describes the photographer. The shape of the height lines, ticket, work lights, flight case and all three friends are artistic interpretations. The curtain, LED and height-wall treatments use different eras of references.
 
-`node tools/check-clubshift.js` checks both floors over all 1,440 game minutes, their four sets of sound cues, arrival clearances and the central aisle. Add `--browser` for the two-launch offline input and album check with the project's isolated Chrome profile. Add `--preview` as well to stop at the group preview. The browser tool writes captures under `.work/club-shift/`. For matched views use the following cameras.
+`node tools/check-clubshift.js` checks both floors over all 1,440 game minutes, their four sets of sound cues, arrival clearances and the central aisle. Add `--browser` for the two-launch offline input and album check with the project's isolated Chrome profile. Add `--preview` as well to stop at the group preview, or `--roll` to try the booth with eleven photographs already on file and verify the full-roll guard. The browser tool writes captures under `.work/club-shift/`. For matched views use the following cameras.
 
 ```sh
 tools/shoot crew 'room=Neon&at=0,1.91,3.12,-.01&hour=15&clean'

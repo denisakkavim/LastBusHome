@@ -1,5 +1,7 @@
 // Collect all seven stamps through the live search and F controls. Resume
 // the same save in another Chrome process. No direct writes to progress.
+// Optional single runs: --intro, --playing, --finish, --listen (mixed WAV),
+// --toast, --lentils, --potatoes, --cook (hear it again while making dinner).
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),url=require('node:url'),{spawnSync,spawn}=require('node:child_process')
 const root=path.join(__dirname,'..'),desk=path.join(root,'.work','nightcard')
@@ -143,7 +145,7 @@ function journey(){
     S.volume=0;key('KeyB');click('Night card');click('Play the card')
     for(let i=0;i<7;i++)key('Enter')
     expect(label().startsWith('Lower Avenue')&&calls===9,'Silent playback and captions')
-    key('Enter');S.volume=v
+    key('Enter');S.volume=v;S.audio.listen=listen
     click('Fast travel home');frame();key('KeyE')
     expect(S.room?.name==='Jo’s house','Visit home')
     function walk(x,z){
@@ -154,10 +156,31 @@ function journey(){
       S.keys.clear()
       expect(world.dist(S.p,p)<.07,'Walk to '+x+', '+z)
     }
-    walk(.133,1.715);walk(.133,6.816);walk(-1.522,6.294)
+    const mode=q.get('stop')
+    const food={toast:'Bread',cook:'Bread',lentils:'Red lentils',potatoes:'Potatoes'}[mode]
+    walk(.133,1.715);walk(.133,6.816)
+    if(food){
+      walk(1.465,6.785);key('KeyF');click(food)
+      expect(S.jobs.house.food===['Bread','Red lentils','Potatoes'].indexOf(food)+1,'Ingredients on board')
+    }
+    walk(-1.522,6.294)
     if(!S.first)key('KeyV')
     S.yaw=S.room.yaw-1.359;S.pitch=-.562;frame()
     expect(S.free&&S.stage===0&&S.jobs.stamps.length===7,'Story and stamps intact')
+    if(mode==='cook'){
+      key('KeyB');click('Night card');click('Play the card')
+      for(let i=0;i<8;i++)key('Enter')
+      click('Back to the house')
+      expect(S.room?.name==='Jo’s house'&&S.jobs.house.food===1,'Still carrying bread')
+      walk(-1.42,7.704);key('KeyF');click('Toasties')
+      walk(-1.118,9.52);key('KeyF');click('Pass the pan')
+      expect(S.jobs.house.plates===1&&S.jobs.house.recipes===1,'Completed meal')
+      click('Wash up');key('KeyJ');click('Resume story')
+      expect(!S.free&&S.stage===0&&S.jobs.stamps.length===7,'Story kept the stamps')
+      key('KeyB');click('Night card')
+      expect(envelope()&&!S.free&&S.stage===0,'Story can replay keepsake')
+    }
+    if(food)report.stage=mode
     save(report)
   }
   play().catch(e=>{report.error=e.stack;save(report)})
@@ -167,7 +190,7 @@ const page=path.join(desk,'test.html'),base=fs.readFileSync(path.join(root,'Last
 const copy=base.replace('<head>','<head><base href="../../">').replace('try{game.start()}',()=> 'window.runTests='+journey+';try{game.start()}')
 if(!copy.includes('window.runTests=function journey'))throw Error('No launcher hook')
 fs.writeFileSync(page,copy)
-const stop=process.argv.find(f=>['--intro','--playing','--finish','--listen'].includes(f))?.slice(2)||''
+const stop=process.argv.find(f=>['--intro','--playing','--finish','--listen','--toast','--lentils','--potatoes','--cook'].includes(f))?.slice(2)||''
 const size=process.argv.find(f=>/^--[0-9]+,[0-9]+$/.test(f))?.slice(2)||'1280,800'
 const session=Date.now(),hashes=[]
 const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'

@@ -99,7 +99,7 @@ function trolley(x,y,z){
 // room. Skip an occupied spot until a later call. Drawing, collision, and
 // the minimap share this exact list, including when the clock is advanced.
 function roster(a,castList){
-  const furniture=a.solids
+  let furniture=a.solids
   let last=-1,inside=false,actors=[],solids=[]
   function sync(){
     const h=Math.floor(hour()*60),here=window.game?.room===a
@@ -114,7 +114,11 @@ function roster(a,castList){
       actors.push(obj);solids.push(obj)
     }
   }
-  Object.defineProperty(a,'solids',{configurable:true,get(){sync();return solids}})
+  Object.defineProperty(a,'solids',{
+    configurable:true,
+    get(){sync();return solids},
+    set(next){furniture=next;last=-1}
+  })
   a.onShift=()=>{sync();return actors}
 }
 // An interpretation of the height wall by the entrance to Smack.
@@ -222,7 +226,7 @@ rooms.clubShift=(neon,y,Y,blocks,crowd,moving,dancer,plaque,dance,switchCue)=>{
   const sound=()=>live()?(attendance()>.11?'club':'pub'):'quiet'
   function prepare(){
     room=this
-    roster(this,castList)
+    if(!this.onShift)roster(this,castList)
     Object.defineProperty(this,'sound',{configurable:true,get:sound})
     const pin=atlas.pois.find(p=>p.name===this.name)
     if(pin)pin.entryNote=()=>live()?null:plan()==='clear'?'The last people in the queue are waiting for a taxi. The lights are back up inside.':plan()==='check'?'The doors are open for a soundcheck. They could do with another pair of ears.':

@@ -481,6 +481,12 @@ function pool(){
   person(9.81,3.28,221,H)
 }
 rooms.add({name:'Pool Meadow',aliases:['Bus station','National Express'],x:1548.4,z:-6088.5,yaw:PI,w:26,d:12,
+  prepare(){
+    // Bases of the four fluted columns on Fairfax Street.
+    for(const s of both)for(const dx of [2.96,7.52])
+      world.addBlock(this.x+dx*s,this.z-.639,.96,.96,0)
+    world.addBlock(this.x,this.z-1.13,15.89,.75,0)
+  },
   sound:'hall',door:3.07,draw:pool,blocks:[[11.91,3.42,2.02,5.81],...[1,-1].flatMap(s=>[
     [s*9.59,6.43,4.49,1.27],[s*6.41,3.2,.39,.39],[s*6.41,8.62,.39,.39]])],
   animate(t){walk(0,5.07,H,t,441,11.79);walk(0,1.76,-H,t,964,15.69)},
