@@ -10,4 +10,4 @@
 - v0.96 — Minicabs, delivery work, lettings and south Leamington. Saves can recover positions whose pavements have moved.
 - v0.97 — Shared cab test on Mac and browser, improved indoor focus and short-range interactions.
 - v0.99 — Campus rebuilt against a common plan. New MS.01 and MS.02 interiors, hall courts, Library crossing, Kasbah, lake walk, cast, materials and indexed rendering.
-- 1.0 candidate — Maths Pond jumping, wading and dry-bank recovery, junction and cab fixes, clearer WMG, improved wet-weather camera, adaptive resolution and tighter control over shared runtime files.
+- 1.0 — Maths Pond jumping, wading and dry-bank recovery, junction and cab fixes, clearer WMG, improved wet-weather camera, adaptive resolution and tighter control over shared runtime files.

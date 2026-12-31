@@ -1,6 +1,6 @@
 # Integration checkpoint · 31 December 2026
 
-**Playable baseline** — v0.99 is the last annotated build. The next Mac player and browser share the 1.0 candidate including the Maths Pond change at 833d76f. Save stores are separate. [Run and play](README.md) · [Diary](chronicles/index.html) · [Checks](TESTING.md) · [Transfer](SHARE.md).
+**Playable baseline** — v1.0 is the first release. The Mac player and browser share the same game including the Maths Pond change at 833d76f. Save stores are separate. [Run and play](README.md) · [Diary](chronicles/index.html) · [Checks](TESTING.md) · [Transfer](SHARE.md).
 
 The opening drive, nine story scenes, free roam, photographic roll, field recordings, jobs, U1 and 11, trains, minicabs and 69 building entrances are connected. The distances on the regional map are shortened deliberately. The campus uses one projection, anchored on the academic buildings. See the [live campus survey](CAMPUS-PLAN.html). The larger redevelopment of the Union and Cannon Park is in staging.
 
