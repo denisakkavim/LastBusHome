@@ -104,6 +104,39 @@ window.createRenderer=canvas=>{
   g.texImage3D(volume,0,g.RGBA8,size,size,layers,0,g.RGBA,g.UNSIGNED_BYTE,data);
   for(const k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T,g.TEXTURE_WRAP_R])g.texParameteri(volume,k,g.CLAMP_TO_EDGE);
   for(const k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(volume,k,g.LINEAR);
+  function uploadTile(slot){
+      // Reduce only the new sign, in-place, so a passing number plate
+      // doesn't trigger a rebuild of the whole atlas.
+      for(let level=0;level<6;level++){
+        const w=256>>level,h=64>>level;
+        if(level){
+          let i=0;
+          for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+            const t=y*4*w+2*x;
+            mip[i++]=(mip[t]+mip[t+1]+mip[t+2*w]+mip[t+2*w+1]+2)>>2
+          }
+        }
+        g.texSubImage3D(atlas,level,(slot%16)*w,((slot>>4)%64)*h,slot>=3072?1:0,w,h,1,g.RED,g.UNSIGNED_BYTE,mip)
+      }
+  }
+  // A single developed contact print can change without any new labels.
+  // Turn luminance into black ink on the existing warm paper material.
+  let printed
+  function refreshPrint(){
+    const pic=G.print
+    if(!pic||pic===printed||pic.slot>=nextLabel)return
+    const {slot,src}=pic
+    ctx.drawImage(src,0,0,256,64)
+    const data=ctx.getImageData(0,0,256,64).data
+    for(let i=0;i<mip.length;i++){
+      const j=4*i
+      mip[i]=255-((54*data[j]+183*data[j+1]+19*data[j+2])>>8)
+    }
+    g.activeTexture(slot<1024?g.TEXTURE0:slot<2048?g.TEXTURE6:g.TEXTURE10)
+    g.bindTexture(atlas,slot<1024?ink:slot<2048?middle:extra)
+    uploadTile(slot)
+    printed=pic
+  }
   function uploadSigns(){
     if(nextLabel===G.labels.length)return;
     const first=nextLabel>>6;
@@ -119,19 +152,7 @@ window.createRenderer=canvas=>{
       ctx.fillText(s,128,34,239);
       const src=ctx.getImageData(0,0,256,64).data;
       for(let i=0;i<mip.length;i++)mip[i]=src[4*i+3];
-      // Reduce only the new sign, in-place, so a passing number plate
-      // doesn't trigger a rebuild of the whole atlas.
-      for(let level=0;level<6;level++){
-        const w=256>>level,h=64>>level;
-        if(level){
-          let i=0;
-          for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-            const t=y*4*w+2*x;
-            mip[i++]=(mip[t]+mip[t+1]+mip[t+2*w]+mip[t+2*w+1]+2)>>2
-          }
-        }
-        g.texSubImage3D(atlas,level,(nextLabel%16)*w,((nextLabel>>4)%64)*h,nextLabel>=3072?1:0,w,h,1,g.RED,g.UNSIGNED_BYTE,mip)
-      }
+      uploadTile(nextLabel)
     }
     g.activeTexture(g.TEXTURE8);g.bindTexture(tex,palette);
     const end=Math.ceil(nextLabel/64);
@@ -365,7 +386,7 @@ window.createRenderer=canvas=>{
     }
     const dyn=batch(dynamic,true);all.push(...dyn.list);
     if(serial%40===1)for(const [key,r] of records)if(serial-r.last>100){release(r);records.delete(key)}
-    uploadSigns();
+    uploadSigns();refreshPrint();
     let day=clamp(Math.min(hour-6.4,17.6-hour)/1.84);
     let sunAngle=PI*(hour-7)/10,sy=Math.max(.09,sin(sunAngle)*.67);
     let az=PI/2+PI*clamp((hour-7)/10),cx=cos(az),sz=sin(az),r=Math.sqrt(1-sy*sy);

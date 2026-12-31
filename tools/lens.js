@@ -1443,7 +1443,30 @@ if(game.query.has('strip')){
   ok(film[0].img.length>5000&&film[0].img.length<=165000,'valid length')
   if(mode==='wet')return final()
   tap('KeyE');tick(175);ok(!S.wading,'dry bank')
-  tap('KeyX');ok(S.panel==='album','open')
+  if(mode==='magnet'||mode==='kitchen'||!mode){
+    S.fastTravel(atlas.pois.find(o=>o.name==='Jo’s house'));tick(3);tap('KeyE');tick(2)
+    ok(S.room?.name==='Jo’s house','back to Lower Avenue')
+    function walk(x,z){
+      const pt=rooms.worldPoint(S.room,x,z)
+      emit('KeyW',true)
+      for(let i=0;i<210&&world.dist(pt,S.p)>.069;i++){
+        S.yaw=Math.atan2(pt.x-S.p.x,S.p.z-pt.z);tick(1)
+      }
+      emit('KeyW',false);ok(world.dist(pt,S.p)<.078,'walk')
+    }
+    walk(.133,1.715);walk(.133,6.816);walk(1.31,6.645)
+    tick(8)
+    if(!S.first)tap('KeyV')
+    S.pitch=-.85;S.yaw=S.room.yaw+Math.PI/2;S.render()
+    ok(G.print?.src?.width===256&&G.labels[G.print.slot][0]==='IMM / 400','under the magnet')
+    if(mode==='magnet')return final()
+    tap('KeyF')
+    const action=[...document.querySelectorAll('#sheet button')].find(b=>b.textContent.includes('photo strip'))
+    ok(action,'fridge')
+    if(mode==='kitchen')return final()
+    action.click()
+  }else tap('KeyX')
+  ok(S.panel==='album','open')
   tap('Enter');final()
  }
 }

@@ -90,5 +90,37 @@ function capture(view,scene){
   cancel()
   S.darkroom.strip(q.sheet)
 }
-S.contact={offer,prompt,actor,update,cancel,capture}
+// Keep the original JPEG on the roll. On the fridge, use one reusable
+// monochrome label. A second jump updates the same tile. Removing the
+// latest exposure reveals an older one, or the bare door.
+let seen,source
+function develop(sheet){
+  seen=S.darkroom.latestStrip()
+  const small=document.createElement('canvas')
+  small.width=256;small.height=64
+  const ctx=small.getContext('2d')
+  ctx.imageSmoothingQuality='high';ctx.drawImage(sheet,0,0,256,64)
+  source=small
+}
+function fridge(){
+  const latest=S.darkroom.latestStrip()
+  if(!latest){seen=source=G.print=null;return}
+  if(seen!==latest){
+    seen=latest
+    source=null
+    const copy=new Image()
+    copy.onload=()=>{if(seen===latest)develop(copy)}
+    copy.src=latest.img
+  }
+  if(!source)return
+  G.push(2.356,0,6.709,-Math.PI/2)
+  G.push(.045,.992,-.421,0,0,.028)
+  G.box(0,0,0,.427,.222,.012,0xf5ead2)
+  const slot=G.sign(0,0,-.009,.401,.192,'IMM / 400',0xfff6df,0x211d1a)
+  if(slot!==undefined&&source!==G.print?.src)G.print={slot,src:source}
+  G.ball(.15,.106,-.023,.049,.048,.026,0xc92825,'metal')
+  G.pop();G.pop()
+}
+S.contact={offer,prompt,actor,update,cancel,capture,fridge,develop}
+
 })()

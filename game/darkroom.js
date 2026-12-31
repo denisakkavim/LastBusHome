@@ -193,14 +193,14 @@ function shoot(i,place,a){
   status(volatile?'Session only · storage unavailable':fresh&&missing()<0?
     'All six · X to see how it ends':'Print '+number(roll.length)+'  /  '+place+'   ·   X to view')
 }
-function album(){
+function album(print){
   if(S.menu||S.episode||S.panel&&S.panel!=='activities')return
   if(!roll)read()
   fromCamera=S.photo===true
   framing=fromCamera?{first:S.first,pitch:S.pitch}:null
   close()
   S.ui.panel('album','')
-  current=max(0,roll.length-1)
+  current=roll.includes(print)?roll.indexOf(print):max(0,roll.length-1)
   letter=confirming=large=false
   show()
 }
@@ -352,16 +352,22 @@ function booth(place){
   S.audio?.pulse(750,1,.066,.18,'noise',.062)
   S.say((volatile?'This session only':'Print '+number(roll.length))+'   ·   X to see the photo',4)
 }
+function latestStrip(){
+  if(!roll)read()
+  for(let i=roll.length-1;i>=0;i--)
+    if(roll[i].place==='Maths Pond'&&roll[i].setting==='Immy’s phone · Burst')return roll[i]
+}
 function space(){if(!roll)read();return roll.length<count}
 function strip(sheet){
   if(!space())return S.say('Full roll  ·  X to review your prints',4)
   let img
   try{img=jpeg(sheet)}catch{return S.say('No picture  ·  Try again',3)}
   roll.push({img,place:'Maths Pond',district:'University of Warwick',time:S.ui.time(),setting:'Immy’s phone · Burst'})
+  S.contact?.develop(sheet)
   write()
   S.say((volatile?'This session only':'“That last one’s going on the fridge.”')+'   ·   X to see the photo strip',5)
 }
-S.darkroom={album,key,view,paint,booth,space,strip}
+S.darkroom={album,key,view,paint,booth,space,strip,latestStrip}
 if(S.test&&S.query.has('photo'))S.darkroom.check=()=>{
   const pass=[]
   function assert(ok,what){if(!ok)throw Error('Camera · '+what);pass.push(what)}

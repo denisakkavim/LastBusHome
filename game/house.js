@@ -209,7 +209,9 @@ const spots=[
    get actions(){
      const h=kitchen();
      if(h.food)return [[h.ready?'Leave it on the hob':'Put the ingredients back',h.ready?undefined:()=>set({food:0},'Back on the shelf','room')]];
-     return [...recipes.map((r,i)=>[r.food,()=>set({food:i+1},'Now take the '+r.food.toLowerCase()+' to the hob','room')]),['Close the fridge']]
+     const print=game.darkroom?.latestStrip?.();
+     return [...recipes.map((r,i)=>[r.food,()=>set({food:i+1},'Now take the '+r.food.toLowerCase()+' to the hob','room')]),
+       ...(print?[['Look at the photo strip',()=>game.darkroom.album(print)]]:[]),['Close the fridge']]
    }},
   {x:-2.39,z:7.66,title:'Hob',
    get text(){const h=kitchen();return h.food&&!h.ready?recipes[h.food-1].food+' for three. '+note(h):next(h)},
@@ -584,6 +586,7 @@ function choppingBoard(food){
 function animate(t){
   const s=window.game;
   if(!s)return;
+  s.contact?.fridge();
   const h=s.jobs.house||{},supper=h.takeaway===1||s.portrait?.atHome
   if(supper||h.food||s.hour>=7&&s.hour<23)
     cast.person({x:2.187,z:8.177,y:.12,seed:31,role:'Dev',yaw:-1.953,speed:0,phase:t,rest:1,social:true},0)

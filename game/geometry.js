@@ -101,7 +101,7 @@ const G=window.G={
       keys.set(key,labels.length);labels.push([String(text),rgb(bg),rgb(fg)])
     }
     const id=keys.get(key);
-    put('sign',transform(x,y,z,yaw),w,h,1,bg,id===undefined?'plain':'sign',id||0)
+    put('sign',transform(x,y,z,yaw),w,h,1,bg,id===undefined?'plain':'sign',id||0);return id
   },
   tri(a,b,c,col,mat){
     let p=transform(...a), q=transform(...b), r=transform(...c);
