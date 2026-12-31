@@ -541,3 +541,211 @@ for(let j=0;j<13;j++){
       G.box(1518+j*13.9,-.047,-5962.9,.368,.035,21.81,0x7a7069,'stone')
   })
 })()
+
+// Coventry • Cross Cheaping and the north approach to Broadgate.
+// The compressed graph retains the original southbound turn under
+// Bishop Street. The pedestrian connection passes west of Primark.
+;(()=>{
+'use strict'
+const {box:B,cyl:C,ball:E,sign:S,push:T,pop:P}=G
+const {PI}=Math,H=PI/2,both=[-1,1]
+const black=0x182631,ink=0x364047,steel=0x99a2a8,paper=0xf7f3df,
+      stone=0xc0ad99,wall=0x965443,blue=0x1e5382,cyan=0x58d6d8
+const metal=(x,y,z,w,h,d,c=ink)=>B(x,y,z,w,h,d,c,'metal')
+const tile=(x,z,w,d,top,c)=>B(x,top-.071,z,w,.142,d,c,'paving')
+// Existing kerb paint can reserve a free bay without generating a parked
+// vehicle. Leave the main road and every route to the statue unchanged.
+const last=world.segments.find(s=>s.road.name==='Bishop Street'&&s.b.z===-6012)
+if(last)(last.bays??={})[-1]=true
+// Cover the old turf beneath the pedestrian streets. At the three road
+// ends the path is cut short by half the carriageway width, even when the
+// road itself stops there. The granite apron takes up that missing length.
+for(const [x,u,z,v] of [
+  [1098,1339,-5966,-5911],[1098,1339,-6060,-5966],[1098,1339,-5911,-5870],
+  [1339,1492,-6060,-5993],[1339,1460,-5887,-5870],
+  [1492,1501,-6012,-5999],[1458,1469,-5953,-5869],
+  [1098,1492,-6076,-6069],[1314,1591,-5862,-5856]
+]){
+  const n=Math.ceil((u-x)/87)
+  for(let j=0;j<n;j++){
+    const w=(u-x)/n,cx=x+(j+.5)*w,cz=(z+v)/2
+    world.feature(cx,cz,Math.hypot(w,v-z)*.5,()=>tile(cx,cz,w,v-z,-.041,0xa5998e))
+  }
+}
+// Trinity Street and the northern end of Queen Victoria Road.
+world.feature(1497,-6010,8,()=>tile(1497,-6009.965,13.44,4.15,.023,0xa89f8e))
+world.feature(1205,-5868,9,()=>tile(1205,-5867.986,13.438,4.044,.026,0xaaa192))
+// The clock and horse already have a separate evening light field.
+// Add only the canopy and pub pools here.
+world.lights.push([1408.3,3.709,-6002.99,2.15],[1417.43,3.709,-6002.74,2.185],
+  [1405.381,3.79,-5992.39,1.84],[1391.81,3.374,-6048.17,1.72])
+for(const [x,z,h] of [[1366.4,-6011.1,6.5],[1379.81,-6004.76,7.15],[1354.72,-6047,7.69],
+  [1365.72,-6045.7,6.86],[1434.11,-6016.77,6.45],[1446.47,-6016.31,6.85],
+  [1421.88,-6042.65,6.38],[1431.61,-6043.18,6.73]]){
+  if(world.furniture('Cross Cheaping tree',x,z,.311,.311))
+    world.feature(x,z,h,lod=>{
+      worldArt.tree(x,z,h,(x*4989+z*61824)|0,lod)
+      if(!lod)metal(x,-.029,z,1.121,.052,1.12,0x544f49)
+    })
+}
+world.feature(1400,-6003,42,lod=>{
+  tile(1400,-6009.965,13.44,4.15,.023,0xa89f8e)
+  tile(1399.825,-6011.713,8.46,.333,.028,0x7c7876)
+  tile(1400,-6007.61,13.94,.655,.045,0x786e68)
+  for(const side of both){
+    tile(1400+side*5.087,-5993.954,.416,27.19,.051,0xa18878)
+    tile(1400+side*4.736,-5993.96,.207,27.18,.053,0x867465)
+  }
+  if(lod===2)return
+  for(let j=0;j<6;j++)tile(1400,-6004.82+j*4.56,9.362,.287,.047,0xc6b49d)
+  metal(1400,.035,-6011.69,7.86,.024,.096,0x474342)
+  if(!lod){
+    for(let j=-26;j<=26;j++)metal(1400+j*.149,.049,-6011.69,.047,.012,.092,steel)
+    for(const s of both)for(let j=0;j<3;j++)
+      tile(1400+s*4.701,-6011.67+j*1.26,.674,1.123,.044,0xab7658)
+  }
+})
+// North elevation of the old Owen Owen store. A grid of round openings,
+// brick spandrels, a blue wordmark and a glazed head to the building.
+const store=atlas.buildings.find(b=>b.type==='owen')
+if(store)world.feature(store.x,store.z,31,lod=>{
+  const {x,z,w,d}=store
+  T(x,0,z-d*.5)
+  B(0,20.043,-.17,w+.147,.397,.457,stone,'stone')
+  B(0,21.394,3.64,w-7.16,2.43,5.117,0x5a7480,'darkglass')
+  B(0,22.62,3.64,w-6.88,.266,5.411,stone,'stone')
+  for(let j=-3;j<=3;j++)C(j*5.33,21.86,.128,.093,5.251,.093,steel,'metal')
+  if(lod!==2){
+    for(let j=-9;j<=9;j++)metal(j*1.841,21.418,1.045,.103,2.278,.186,steel)
+    for(let i=-6;i<=6;i++)for(let j=0;j<4;j++){
+      const u=i*2.95,y=6.62+j*2.531
+      C(u,y,-.085,1.181,.193,1.181,0xab7356,'brick',0,H)
+      C(u,y,-.187,.89,.092,.89,0x283038,'darkglass',0,H)
+      if(!lod)C(u,y,-.155,1.031,.087,1.031,0xaea494,'metal',0,H)
+    }
+  }
+  B(0,17.821,-.061,17.825,2.458,.202,wall,'brick')
+  S(0,17.825,-.193,16.887,1.835,'P R I M A R K',wall,cyan)
+  // A short row of autumn window displays. Lit panels alternate with
+  // simple linen dummies in coats. At street scale a full-height book
+  // texture here reads as a surprisingly large library.
+  function display(width,n){
+    const span=width/n
+    B(0,2.07,-.144,width,4.269,.308,black,'metal')
+    B(0,2.101,-.302,width-.126,3.691,.111,0x49636e,'darkglass')
+    B(0,4.236,-.673,width+.068,.413,1.422,ink,'metal')
+    metal(0,4.183,-1.418,width+.06,.167,.126,steel)
+    if(lod===2)return
+    for(let i=0;i<n;i++){
+      const u=(i+.5-n/2)*span
+      metal(u-span/2,2.087,-.407,.113,3.777,.165)
+      B(u,3.987,-.762,1.388,.09,.172,0xfce2b7,'lamp')
+      if(i===n-2){
+        B(u,2.023,-.434,2.886,3.248,.124,black,'darkglass')
+        for(const k of both){
+          metal(u+k*1.386,2.06,-.554,.126,3.34,.128,steel)
+          metal(u+k*.132,1.409,-.56,.052,.782,.098,steel)
+        }
+      }else if(i%4===0||i===n-1){
+        const bg=i===n-1?0xb6583f:i===8?0x294066:i===4?0x4d3643:0x345356
+        B(u,2.088,-.431,span-.484,2.764,.144,bg)
+        S(u,2.791,-.531,span*.576,.32,i===n-1?'NEW IN':i===8?'DENIM':i===4?'BASICS':'KNITWEAR',bg,paper)
+        S(u,1.981,-.531,span*.558,.848,i===n-1?'£12':i===8?'£10':i===4?'£5':'£8',bg,paper)
+        S(u,1.301,-.531,span*.524,.195,'AUTUMN  •  18',bg,paper)
+      }else if(i%2){
+        const coat=[0xad7732,0xbeb9ab,0x9e4733][i%3]
+        B(u,.623,-.465,span-.191,.41,.278,0x7b898e,'metal')
+        for(let s of both){
+          const p=u+s*.611,y=1.91+s*.037
+          const c=s>0?coat:i%3===0?0x466363:0x773f42
+          E(p,y+.643,-.509,.251,.329,.194,paper)
+          B(p,y+.453,-.509,.128,.217,.129,paper)
+          E(p,y+.149,-.489,.561,.685,.234,c,'cloth')
+          G.cone(p,y+.073,-.482,.582,.871,.272,c,'cloth')
+          for(let side of both){
+            B(p+side*.111,y-.686,-.478,.136,.844,.155,black,'cloth',0,0,.07*side)
+            B(p+side*.298,y+.075,-.475,.121,.599,.147,c,'cloth',0,0,.216*side)
+          }
+          if(!lod){
+            B(p,y+.461,-.55,.377,.105,.208,stone,'cloth')
+            B(p+.106,y+.24,-.613,.093,.488,.073,stone,'cloth',0,0,.08)
+          }
+        }
+      }
+    }
+    B(0,.135,-.306,width,.356,.394,ink,'stone')
+  }
+  display(w,12)
+  T(-w*.5,0,d*.5,-H)
+  display(d,5)
+  S(0,4.272,-1.501,9.483,.925,'P R I M A R K',black,cyan)
+  if(lod!==2){
+    for(let j=0;j<4;j++){
+      const y=6.79+j*3.604
+      for(let k=-4;k<=4;k++)metal(k*1.61,y,-.181,.116,2.697,.219,0x859499)
+      B(0,y-1.364,-.192,d-.144,.127,.538,stone,'stone')
+    }
+    S(3.906,5.146,-.257,4.552,.431,'CROSS CHEAPING',0x293744,paper)
+  }
+  P();P()
+})
+// Whole fittings are submitted only if the street compiler approves their
+// collision volumes. Keep the central path and both vehicle lanes open.
+function post(kind,x,z,w,d,draw){
+  if(world.furniture(kind,x,z,w,d))
+    world.feature(x,z,5,lod=>{T(x,0,z);draw(lod);P()})
+}
+for(let s of both){
+  for(const [u,v] of [[1.09,0],[3.086,.246],[5.079,.738],[7.091,1.407]]){
+    const x=1400+s*u,z=-6006.729+v
+    post('granite sphere',x,z,.653,.653,lod=>{
+      E(0,.331,0,.683,.683,.683,0x797975,'stone')
+      C(0,.042,0,.612,.117,.612,ink,'stone')
+      if(!lod)G.shadow(0,.082,0,1.285,1.285)
+    })
+  }
+}
+post('Bishop Street parking',1404.841,-6022.37,.154,.154,lod=>{
+  C(0,1.584,0,.105,3.028,.105,ink,'metal')
+  B(0,2.839,0,.874,1.081,.176,paper)
+  B(0,2.986,-.104,.665,.641,.046,blue)
+  B(.119,2.977,-.129,.073,.452,.025,paper)
+  B(-.017,3.169,-.134,.229,.072,.026,paper)
+  B(-.017,2.974,-.134,.229,.074,.026,paper)
+  B(-.119,3.069,-.138,.067,.213,.022,paper)
+  S(0,2.495,-.096,.781,.199,'Short stay',paper,ink)
+})
+post('Cross Cheaping guide',1394.706,-6008.48,.723,.255,lod=>{
+  B(0,1.757,0,.728,3.538,.244,ink,'metal')
+  metal(0,3.474,-.032,.799,.158,.318,0xdfb455)
+  S(0,3.112,-.138,.645,.234,'COVENTRY',ink,paper)
+  if(lod===2)return
+  for(const [i,name] of [[0,'↑  Broadgate'],[1,'↗  Precinct'],[2,'←  Cathedral']]){
+    const a=2.72-.378*i
+    B(0,a,0,1.934,.366,.282,black,'metal')
+    S(0,a,-.163,1.547,.246,name,black,paper)
+  }
+  B(0,1.311,-.138,.552,.731,.041,stone)
+  S(0,2.72,.159,1.487,.239,'↑  The Burges',black,paper,PI)
+  S(0,2.342,.159,1.628,.221,'→  Pool Meadow',black,paper,PI)
+  S(0,1.965,.159,1.574,.21,'←  West Orchards',black,paper,PI)
+  if(!lod)for(let j=-2;j<=2;j++){
+    B(.112*j,1.311,-.173,.016,.681,.018,paper)
+    B(0,1.311+.144*j,-.178,.515,.021,.016,paper)
+  }
+})
+for(let [x,z] of [[1394.77,-6003.456],[1404.589,-5994.419]]){
+  post('Cross Cheaping bin',x,z,.672,.672,lod=>{
+    C(0,.494,0,.636,.944,.636,0x233235,'metal')
+    C(0,1.02,0,.706,.124,.706,ink,'metal')
+    if(lod)return
+    for(let j=0;j<4;j++){
+      T(0,0,0,j*H)
+      B(0,.839,-.304,.361,.158,.054,0x121213)
+      S(0,.693,-.322,.268,.072,'LITTER',ink,0xebbe54)
+      P()
+    }
+    for(let y of [.126,.583,.958])C(0,y,0,.651,.033,.651,0xab8e47,'metal')
+  })
+}
+})()

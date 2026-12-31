@@ -181,7 +181,9 @@ function bicycle(lod,variant,frame){
 for(const [x,z,yaw,variant,col] of [
   [-66.19,-168.3,H,1,0x349889],[-77.81,-199.3,-H,0,0x9c3330],
   [-66.19,-331.3,H,2,0xe19d26],[-92,-393.99,0,1,0x375b77],
-  [-89.7,-393.99,0,0,0x96262a]
+  [-89.7,-393.99,0,0,0x96262a],
+  // Three bicycles at the Cross Cheaping stands.
+  [1404.694,-6002.783,0,0,0x398c92],[1404.694,-6001.264,PI,1,0x6a4765],[1404.694,-5999.785,0,2,0x9c392e]
 ]){
   if(!world.furniture('bicycle',x,z,1.76,.53,yaw))continue
   feature(x,z,yaw,1.4,lod=>{stand(lod);bicycle(lod,variant,col)})

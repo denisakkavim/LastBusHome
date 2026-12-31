@@ -337,6 +337,147 @@ function lanes(b,lod){
   P()
 }
 
+// The north-west corner of our compressed Burges and Corporation Street.
+// Dark mock-Tudor work returns around the pub. Keep the retail parade
+// separate from the real frontages on either side of the pedestrian walk.
+function burges(b,lod){
+  const w=b.w,d=b.d,h=w/2,half=d/2
+  const timber=0x4b362e,lead=0x45484c,red=0x834331,pale=0xbba387,gilt=0xe8c480
+  const wood=(x,y,z,w,h,d,c=timber,a=0)=>B(x,y,z,w,h,d,c,'wood',0,0,a)
+  const innWidth=14.72,start=-h+innWidth,centre=-h+innWidth*.5
+  B(centre,5.11,0,innWidth,10.36,d,0x6f4837,'brick')
+  G.roof(centre,11.942,0,innWidth+.37,3.68,d+.353,0x4b4143,'slate')
+  for(let k of both){
+    const u=centre+k*4
+    B(u,12.852,-1.408,.997,2.774,.962,red,'brick')
+    B(u,14.269,-1.408,1.12,.337,1.089,pale,'stone')
+    for(let j of both)C(u+j*.248,14.66,-1.408,.231,.638,.238,brick,'brick')
+  }
+  function frontage(width){
+    B(0,1.893,-.071,width,3.899,.211,timber,'wood')
+    B(0,.493,-.16,width,1.091,.286,0x795646,'brick')
+    B(0,6.882,-.112,width,6.322,.282,0xd8c6a6,'stone')
+    for(let y of [3.423,4.194,7.031,9.929])wood(0,y,-.269,width,.237,.263)
+    const count=4,span=width/count
+    for(let j=0;j<=count;j++)wood((j-2)*span,5.117,-.258,.212,10.172,.231)
+    B(0,3.823,-.293,width,.781,.323,0x342825,'wood')
+    S(0,3.814,-.477,width*.728,.467,'T H E   T U D O R   R O S E',0x342825,gilt)
+    if(lod===2)return
+    for(let j=0;j<count;j++){
+      const u=(j-1.5)*span
+      for(let level=0;level<3;level++){
+        let y=level===2?8.456:level?5.612:1.976
+        const n=level===0?4:3,width=span*(level===2?.569:.719)
+        if(!level&&j===0){
+          wood(u,1.63,-.233,1.674,3.333,.367,0x785344)
+          wood(u,1.452,-.448,1.366,2.838,.131,0x473023)
+          for(let s of both)B(u+s*.727,1.422,-.47,.105,3.23,.172,pale,'stone')
+          if(!lod)for(let y of [.561,1.573,2.484])for(let k of both)
+            wood(u+.308*k,y,-.53,.496,.71,.077,0x603d2b)
+          continue
+        }
+        const hh=level===2?1.27:1.608
+        B(u,y,-.263,width+.154,hh+.255,.306,pale,'stone')
+        for(let k=0;k<n;k++)
+          B(u+((k+.5)/n-.5)*width,y,-.411,width/n-.079,hh,.116,level?glass:0x704e37,'glass')
+        if(!lod){
+          wood(u,y+.148,-.489,width,.072,.044,lead)
+          B(u,y-hh/2-.106,-.37,width+.281,.14,.392,pale,'stone')
+          if(level===2)for(let s of both)
+            wood(u+s*span*.332,7.54,-.317,.085,1.326,.099,timber,s*.742)
+        }
+      }
+      if(!lod)for(let s of both)for(let i=0;i<2;i++)
+        wood(u+s*span*.388,5.84+2.881*i,-.282,.094,2.574,.158)
+    }
+    for(const x of [-width*.425,width*.425]){
+      C(x,5.611,-.447,.124,8.568,.124,lead,'metal')
+      B(x,7.011,-.443,.329,.47,.271,lead,'metal')
+    }
+  }
+  T(centre,0,-half);frontage(innWidth);P()
+  T(-h,0,0,-H);frontage(d)
+  if(lod!==2){
+    const a=[-half+.28,10.207,-.26],b=[half-.28,10.207,-.26],p=[0,13.607,-.26]
+    G.tri(a,p,b,0xd8c6a6,'stone')
+    for(let k of both)wood(k*(half-.235)*.5,11.888,-.307,8.783,.225,.214,timber,-.414*k)
+    for(let i=-5;i<=5;i++){
+      const l=3.41-.551*Math.abs(i)
+      wood(i*1.241,10.215+l*.5,-.321,.173,l,.151)
+    }
+    wood(0,10.155,-.271,d+.181,.284,.323)
+  }
+  P()
+  if(!lod){
+    T(centre-5.604,0,-half-1.061,H)
+    B(0,5.561,-.02,1.862,.136,.182,gun,'metal')
+    B(0,4.756,0,1.29,1.309,.158,timber,'wood')
+    for(let k of both){
+      T(0,0,0,k>0?0:PI)
+      for(let j=0;j<5;j++){
+        const a=j*2*PI/5
+        C(.271*cos(a),4.834+.271*sin(a),-.118,.413,.08,.413,0xb44b43,'plain',0,H)
+      }
+      C(0,4.834,-.163,.346,.06,.346,gilt,'plain',0,H)
+      S(0,4.303,-.128,1.02,.121,'TUDOR ROSE',timber,cream)
+      P()
+    }
+    P()
+  }
+  // A shorter 1930s street wall than the historic shopping run. The
+  // tenants and upper-floor notices are invented.
+  const count=4,span=(w-innWidth)/count
+  const shops=[['THE BINDERY',green],['ROLLED OATS',chestnut],['PAPER + PEN',blue],['THREAD',plum]]
+  for(let j=0;j<count;j++){
+    const x=start+(j+.5)*span,h=11.318+(j%2)*.518
+    T(x,0,-half)
+    B(0,(h-.08)*.5,half,span-.011,h,d,j===2?0x875447:0x9e6042,'brick')
+    B(0,h-.122,half,span,.349,d+.219,pale,'stone')
+    B(0,h+.105,half,span-.279,.112,d-.347,lead,'slate')
+    for(let k of both)B(k*(span/2-.195),5.5,0,.277,11,.264,pale,'stone')
+    const [name,c]=shops[j]
+    B(0,2,-.141,span-.284,4.123,.347,c)
+    B(0,1.638,-.339,span-.522,2.653,.114,glass,j%2?'darkglass':'display')
+    S(0,3.506,-.326,span*.744,.483,name,c,cream)
+    B(0,4.114,-.176,span,.19,1.066,pale,'stone')
+    if(lod!==2){
+      for(const y of [5.756,8.974])for(const k of both){
+        const u=k*span*.217
+        B(u,y,-.097,2.653,2.304,.249,pale,'stone')
+        for(let i of [-1,0,1])B(u+i*.811,y,-.236,.727,2.023,.14,glass,'sash')
+        if(!lod)B(u,y-1.127,-.233,2.684,.171,.472,pale,'stone')
+      }
+      for(let i=-2;i<=2;i++)B(i*.931,1.667,-.393,.082,3.019,.087,c,'metal')
+      B(-1.534,1.525,-.428,1.282,2.822,.127,0x273037,'darkglass')
+      B(-1.106,1.326,-.521,.069,.709,.087,steel,'metal')
+      B(0,3.989,-.428,3.985,.092,.123,light,'lamp')
+      if(j===1){
+        B(.683,1.009,-.423,3.296,.269,.246,chestnut,'wood')
+        S(.683,2.319,-.477,2.864,.383,'PORRIDGE  £2.50',chestnut,cream)
+        if(!lod)for(let k=-2;k<=2;k++){
+          C(.683+k*.456,1.293,-.477,.201,.307,.191,cream)
+          C(.683+k*.456,1.456,-.477,.226,.041,.206,gun)
+        }
+      }
+      if(j===3){
+        B(.525,1.665,-.519,3.682,2.698,.164,steel,'metal')
+        if(!lod)for(let i=0;i<13;i++)B(.525,.403+i*.204,-.626,3.693,.044,.068,gun,'metal')
+        S(.525,1.888,-.665,1.783,.379,'CLOSED',plum,cream)
+      }
+      if(j===3)S(0,8.117,-.489,4.173,.618,'UPSTAIRS TO LET',plum,cream)
+    }
+    P()
+  }
+  T(h,0,0,H)
+  B(0,2.056,-.129,d,4.314,.263,plum)
+  S(0,3.667,-.287,8.346,.487,'THREAD  /  COVENTRY',plum,cream)
+  for(let u of [-5.42,-1.807,1.807,5.42]){
+    B(u,1.809,-.206,3.372,2.796,.229,glass,'darkglass')
+    for(let y of [5.892,8.933])B(u,y,-.116,2.277,2.117,.203,glass,'sash')
+  }
+  P()
+}
+
 // Bounding walls of Broadgate. Preserve the pedestrian gap beside Cross Cheaping.
 function leofric(b,lod){
   const w=b.w,d=b.d
@@ -653,6 +794,7 @@ for(let x of [1381,1420]){
   for(let z of [-5971,-5917])plot('broadgateSeat',x,z,4.49,.98,.9,x>1400?H:-H)
   for(let z of [-5977,-5953,-5923])plot('broadgateLight',x,z,.29,.29,8.61,x>1400?-H:H)
 }
+plot('burges',1381.94,-6035.19,41.52,16.12,14.97,H)
 // The façade lots retain their footprints and all existing approaches.
 const standard=window.building
 window.building=(b,lod)=>{
@@ -662,6 +804,7 @@ window.building=(b,lod)=>{
     case 'precinct':draw=lower;break
     case 'godiva':draw=()=>godiva(lod);break
     case 'leofric':draw=leofric;break
+    case 'burges':draw=burges;break
     case 'owen':draw=owen;break
     case 'trinity':draw=()=>trinity(lod);break
     case 'upperPrecinct':draw=upper;break
