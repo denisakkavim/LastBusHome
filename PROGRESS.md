@@ -12,3 +12,7 @@ The [visitor’s book](chronicles/experiments/kit-walks.html) has photographs of
 2. Run `tools/verify data` after a location change. Inspect the rendered destination in both perspectives. For Warwick, run `node tools/campus-plan.js --check` and regenerate with `node tools/campus-plan.js` if needed. Check any orphaned map pins and the entire journey.
 3. Write dated chapters, commit manuscripts, run `node tools/press.js`, and commit the reader and index. Keep the original capture and coordinates with each significant visual change.
 4. Build the player with `tools/build-app VERSION`. Run `tools/verify` and `tools/verify browser` in sequence. Check the logs for the first failing step. Use an annotated tag only once the checkpoint is playable. Package matching local sources with `tools/package`.
+
+## End of this shift
+
+The 1.8 illustrated edition has 492 signed chapters and 172 before-and-after comparisons. Start with [the retrospective](chronicles/index.html#retro-transmission) or select the short route on the cover. [Next work](ROADMAP.md) starts with the room comparisons, two-way bus walks and sustained foreground measurements. The local `.work` area contains the studio’s working material and test profiles. It is excluded from Git and from all three shareable ZIPs. Use the intact Studio ZIP to move both the source and the playable editions.
