@@ -1,4 +1,4 @@
-// node tools/check-flyloft.js [--browser]
+// node tools/check-flyloft.js [--stats] [--browser [--cue]]
 // One unbroken walk from the Albany Road pavement. Follow both aisles,
 // run the cues, try a poor run, load the saved game, then leave via E.
 'use strict'
@@ -169,10 +169,41 @@ function trip(browser){
   if(browser){
     assert(S.fastTravel(g.pin),'Fast travel to Albany Road failed')
     step(.03);assert(S.nearDoor===g,'Lost entrance on fast travel')
+    if(S.query.has('cue')){
+      enter();walk(0,8.39)
+      if(!S.first)tap('KeyV')
+      inspect('The missing cue','Call the cues')
+      for(let i=1;i<=200;i++){
+        step(.05)
+        if(i===54)tap('Digit1')
+        if(i===126)tap('Digit2')
+      }
+      assert(S.message.includes('GO'),'No green lamp on the last cue')
+      render()
+    }
   }
   return steps
 }
 console.log('Albany · '+trip(false)+' capsule samples · 620 seats, 2 aisles, 4 takes, 1 cancellation, cue cover, saves and exit passed')
+if(process.argv.includes('--stats')){
+  const room=rooms.all.find(r=>r.name==='The Albany Theatre')
+  const names='plain brick stone slate wood glass metal lit lamp darkglass cloth leaf bark grass road paving water sash sign shade rail display lacquer vehicle skin wool'.split(' ')
+  function count(draw){
+    G.begin();draw()
+    const out={instances:0,triangles:0,instanceBytes:0,meshes:0,materials:{}}
+    for(const [name,items] of Object.entries(G.end())){
+      const n=items.length/16
+      out.meshes++;out.instances+=n;out.triangles+=n*G.meshes[name].length/18
+      out.instanceBytes+=items.byteLength
+      for(let i=15;i<items.length;i+=16){
+        const mat=names[items[i]%32]
+        out.materials[mat]=(out.materials[mat]||0)+1
+      }
+    }
+    return out
+  }
+  console.log(JSON.stringify({static:count(()=>room.draw(0)),idle:count(()=>room.animate(2))},null,2))
+}
 if(process.argv.includes('--browser')){
   const dir=path.join(root,'.work','flyloft-check'),page=path.join(dir,'check.html')
   const url=pathToFileURL(path.join(root,'Last Bus Home.html'))
@@ -180,12 +211,14 @@ if(process.argv.includes('--browser')){
     .replace('<head>','<head><base href="'+new URL('.',url).href+'">')
     .replace('try{game.start()}',()=>trip+';window.runTests=()=>{try{document.body.dataset.flyloft=trip(true)}catch(e){document.body.dataset.reason=encodeURIComponent(e.stack)}};try{game.start()}')
   fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(page,html)
+  const cue=process.argv.includes('--cue')
   const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
   const result=require('node:child_process').spawnSync(chrome,['--headless','--user-data-dir='+path.join(dir,'profile'),
     '--disable-background-networking','--disable-component-update','--host-resolver-rules=MAP * ~NOTFOUND',
     '--no-first-run','--no-default-browser-check','--disable-extensions','--disable-sync',
     '--disable-breakpad','--disable-crash-reporter','--window-size=1320,840','--virtual-time-budget=1800','--dump-dom',
-    pathToFileURL(page).href+'?test=1&vault&flyloft='+Date.now()],{encoding:'utf8',timeout:50000,maxBuffer:4e6})
+    ...(cue?['--hide-scrollbars','--screenshot='+path.join(dir,'go.png')]:[]),
+    pathToFileURL(page).href+'?test=1&vault&flyloft='+Date.now()+(cue?'&cue':'')],{encoding:'utf8',timeout:50000,maxBuffer:4e6})
   if(result.error)throw result.error
   if(result.status!==0||!result.stdout.match(/data-flyloft="[0-9]+"/))
     throw Error(decodeURIComponent(result.stdout.match(/data-reason="([^"]+)"/)?.[1]||'Browser test failed'))

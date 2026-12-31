@@ -2,7 +2,7 @@
 // Architectural references, measured stage dimensions and liberties in ALBANY-STAGE.md.
 ;(()=>{
 'use strict'
-const {box:B,cyl:C,ball:E,push:T,pop:P,sign:L,shadow:shade}=G
+const {box:B,cyl:C,ball:E,push:T,pop:P,sign:L}=G
 const {sin,cos,PI,sqrt,atan2,hypot,abs,min,max,floor}=Math,H=PI/2,both=[-1,1]
 const red=0x9c2534,scarlet=0xc93743,wine=0x571725,ruby=0x81192a,brass=0xc99b51,
       bronze=0x996733,gold=0xf2c57c,oak=0x8b4f36,walnut=0x4a2d27,black=0x16151d,
@@ -105,7 +105,7 @@ function circle(){
   for(let i=-7;i<=7;i++){
     B(i*1.435,5.1,12.392,1.345,1.154,.074,walnut,'wood')
     B(i*1.435,5.1,12.431,1.231,1.041,.033,0x975d41,'wood')
-    if(i%2){
+    if(i%2!==0){
       B(i*1.435,4.308,12.512,.174,.206,.443,black,'metal')
       C(i*1.435,4.15,12.756,.304,.47,.304,black,'metal',0,1.74)
       disc(i*1.435,4.11,13.003,.198,.014,lamp,'lamp')
@@ -287,8 +287,6 @@ function desk(){
   B(0,2.649,9.536,1.294,.135,.59,0x42414d,'metal',0,-.169)
   for(let i=-7;i<=7;i++){
     B(i*.078,2.726,9.536,.028,.019,.29,black,'metal',0,-.169)
-    const z=.089*sin(i*2.35)
-    B(i*.078,2.761+z*.168,9.536+z,.051,.043,.068,i%2?red:ivory)
   }
   for(let i=0;i<3;i++){
     const x=(1-i)*.308
@@ -450,12 +448,21 @@ function walkDeck(S,q){
 function scene(t){
   const u=run?(t-run.start)*run.rate:0
   const age=i=>run?max(0,u-(run.marks[i]??Infinity)):99
+  for(let i=-7;i<=7;i++){
+    const z=.079*sin(i*2.35)+.063*(2*sat(age(1-Math.round(i/5))/.32)-1)
+    B(i*.078,2.761+z*.168,9.536+z,.051,.043,.068,i%2?red:ivory)
+  }
   const dusk=age(1)>0
   const down=sat(age(0)/1.56),position=sat(age(2)/2.07)
   B(0,3.96,42.146,10.412,5.876,.078,dusk?0x354886:0xe28f6a)
   if(dusk)for(let i=0;i<39;i++)B(3.897*sin(i*1.781),4.967+1.201*cos(i*.763),41.97,.04,.04,.065,white,'lamp')
   disc(1.937,5.775-.792*sat(age(1)/1.033),41.851,1.389,.076,dusk?white:0xffcc51,'lamp')
-  skyline(1.34+5.705*(1-down*down*(3-2*down)))
+  const flown=1.34+5.705*(1-down*down*(3-2*down))
+  skyline(flown)
+  for(const k of both){
+    const rope=11.62-flown-2.03
+    B(k*3.621,11.62-rope*.5,40.036,.016,rope,.026,black,'metal')
+  }
   bus(6.45-7.62*position*(2-position))
   B(-2.526,2.048,37.09,.042,1.431,.042,0x909eae,'metal')
   sign(-2.526,2.719,37.05,.517,.252,'STOP',red,white)
@@ -476,10 +483,11 @@ const operator={
   get text(){
     if(run&&!run.done)return 'The company holds. Resume or take it again from the first cue.'
     const best=window.game?.jobs?.flyloft??0
-    if(best===3&&window.game?.finds?.includes(room.name+'/The last page'))
+    const page=window.game?.finds?.includes(room.name+'/The last page')
+    if(best===3&&page)
       return 'The company pin the torn page back in the book. “Thanks for waiting.” The operator is finally here. The real bus arrived half an hour after the cardboard one.</p><p>Best run  ·  3 / 3. Ready to call it again?'
 
-    return (best===3?'A note in blue biro. “We got home. You can keep the moon.” The company have signed the back.':
+    return (page?'The company recognise the last page. “Thought we’d lost that. Now let’s try the whole thing.”':best===3?'A note in blue biro. “We got home. You can keep the moon.” The company have signed the back.':
       '“Our operator’s on the actual bus. It’s stuck behind another bus.” The company hand you a script with the last page torn off.')+
       '</p><p>Stand by for each call. When <b>GO</b> appears, press its number. <b>1</b> flies in Coventry, <b>2</b> brings up the moon, <b>3</b> sends in the bus. One try per cue. The crew cover any slips.</p><p>Best run  ·  '+best+' / 3'
   },
