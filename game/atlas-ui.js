@@ -9,6 +9,9 @@ const districts=[['All',120,-2950,7200],['Leamington',-60,-60,1180],['Kenilworth
 const aliases={
   'The Piazza':['university of warwick','warwick uni','warwick university','central campus','campus','warwick campus','main campus','uni of warwick'],
   'Students’ Union':['su','the su','warwick su','student union','the students union'],
+  'Computer Science':['cs','dcs','comp sci'],
+  'Mathematics':['maths','zeeman','zeeman building'],
+  'Maths Pond':['maths pond','zeeman pond','academic square pond'],
   'Royal Leamington Spa station':['leamington station','leam station','train station','leamington train station','leamington spa train station','royal leamington spa railway station'],
   'The Parade':['leamington spa','royal leamington spa','leamington town centre','town centre'],
   'Broadgate':['city centre','coventry city centre','coventry centre'],

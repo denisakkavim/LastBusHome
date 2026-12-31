@@ -161,7 +161,7 @@ function commuter(x,z,lean,colour){
 function bikePort(lod){
   // The roof folds across four bays. Use a single small collision box
   // for the rack and lock-up, independent of the streamed bike models.
-  T(-1029.68,0,-4619.29,PI)
+  T(-1029.68,0,-4635.9,PI)
   for(let i of side){
     B(0,2.47,i*.662,8.828,.116,1.376,zinc,'metal',0,i*.151)
     metal(0,2.362,i*1.343,8.914,.169,.084)
@@ -323,6 +323,23 @@ function computing(a){
     }
   })
   screen(a,0,4.74,-.47,7.21,9.485,5,3,ink,0x5d8187)
+  // At the pond and on the glazed link approach one sees only the
+  // departmental side elevations. Carry the canopy colour around here.
+  if(lod<2){
+    T(-w/2,0,d/2,-Q)
+    B(0,9.391,-.43,16.42,.834,.304,teal)
+    L(0,9.391,-.597,15.71,.763,'COMPUTER SCIENCE',teal,ivory)
+    if(!lod){
+      B(0,9.877,-.656,16.56,.168,.767,tile)
+      B(0,9.744,-.942,16.14,.049,.085,light,'lamp')
+      for(const s of side)metal(8.179*s,9.392,-.524,.115,.862,.209,ink)
+    }
+    P()
+    T(-7.6,0,d,PI)
+    B(0,3.512,-.572,10.912,.92,.597,teal)
+    L(0,3.514,-.881,10.223,.698,'←   Computer Science',teal,ivory)
+    P()
+  }
 }
 
 // Library bridge ends at x=-1104, z=-4501.5. This bay on the south
@@ -560,7 +577,7 @@ const standard=window.building
 const models=new Map([
   ['Zeeman Building',{draw:zeeman,reach:9.14,projection:1.635,opening:7.8,accent:blue,
     sign:'Mathematics',planters:[[-11.73,-.973,4.04,0xb48a52]]}],
-  ['Computer Science',{draw:computing,reach:0,projection:.784,opening:7.21,accent:teal,
+  ['Computer Science',{draw:computing,reach:9.5,projection:.784,opening:7.21,accent:teal,
     sign:'DCS',tint:teal,paving:2.644,planters:side.map(s=>[s*10.49,-.896,3.818,0x995ba3])}],
   ['Mathematical Sciences',{draw:statistics,reach:10.33,projection:.29,opening:7.18,accent:plum,
     sign:'Statistics',tint:teal,paving:4.672,planters:[[-6.52,-1.211,3.67,0x9a70ae]]}],
@@ -569,9 +586,9 @@ const models=new Map([
   ['Humanities',{draw:modernist,reach:18.54,projection:.755,opening:6.927,accent:wine,
     sign:'Arts',height:19.45,planters:side.map(s=>[s*7.072,-2.558,5.153,0x8b4f5a])}],
   ['Sciences',{draw:modernist,reach:8.51,projection:.755,opening:6.927,accent:teal}],
-  ['IMC',{draw:manufacturing,reach:10.59,projection:.676,opening:7.855,accent:blue,
+  ['IMC',{draw:manufacturing,reach:4.5,projection:.676,opening:7.855,accent:blue,
     title:'WMG     /     IMC',tint:blue}],
-  ['International Digital Laboratory',{draw:digital,reach:16.03,projection:.686,opening:8.957,accent:teal,
+  ['International Digital Laboratory',{draw:digital,reach:6.5,projection:.686,opening:8.957,accent:teal,
     sign:'IDL',tint:teal}]
 ])
 // Registration is separate from the draws. A camera crossing a cell
@@ -597,14 +614,14 @@ function install(b){
   fits.set(b.name,(kind,u)=>placed.has(kind+u))
 }
 for(const b of atlas.buildings)if(models.has(b.name))install(b)
-if(world.furniture('cycle shelter',-1029.68,-4619.29,8.524,2.216,PI))
-  world.feature(-1029.68,-4619.29,5,bikePort)
+if(world.furniture('cycle shelter',-1029.68,-4635.9,8.524,2.216,PI))
+  world.feature(-1029.68,-4635.9,5,bikePort)
 // Additional planting uses its own seeds. Appending to atlas.trees
 // would reshuffle the cars and street furniture along every road.
 for(const [x,z,h,seed] of [
   [-1003,-4445,7.47,721],[-1007,-4477,10.22,655],[-1092,-4495,8.93,221],
-  [-977.2,-4527,7.88,516],[-946,-4527,6.89,879],[-927,-4585,8.43,213],
-  [-978,-4616,6.74,913],[-1056,-4616,6.92,127]
+  [-977.2,-4527,7.88,516],[-946,-4527,6.89,879],[-922,-4559,8.43,213],
+  [-1013,-4579,6.74,913],[-1062,-4616,6.92,127]
 ]){
   if(world.furniture('sapling',x,z,.31,.31))
     world.feature(x,z,h,lod=>worldArt.tree(x,z,h,seed,lod))
@@ -621,7 +638,30 @@ window.building=(b,lod)=>{
   signpost(a,model.sign||b.name,model.tint||plum,...model.post)
   for(const p of model.planters||[])planter(a,...p)
   P()
-  if(b.name==='Computer Science')bridge(a,-1021,-4601.731,-1007,-4622,6.4,3.08,silver)
+  if(b.name==='Computer Science')bridge(a,-1006.5,-4617.45,-1006.5,-4638.15,6.4,3.08,silver)
   if(b.name==='Physics')bridge(a,-1082.75,-4527,-1068.5,-4527,6.4,3.57,tile)
+}
+
+// Wayfinding on the two paths, where the square joins the faculties.
+for(const [x,z,yaw,lines] of [
+  [-990.64,-4581,PI,['Academic Square','↑   Zeeman Building','←   Computer Science','←   Statistics']],
+  [-990.66,-4625,0,['Academic Square','↑   Library','→   Computer Science','→   Statistics']],
+  [-1056.58,-4579.85,PI,['Mathematical Sciences','↑   Statistics','→   Computer Science','←   IMC']]
+]){
+  if(!world.furniture('directory',x,z,1.88,.232,yaw))continue
+  world.feature(x,z,3,lod=>{
+    T(x,0,z,yaw)
+    B(0,1.235,0,1.88,2.472,.223,ink,'metal')
+    B(0,.157,0,1.921,.314,.285,zinc,'metal')
+    B(0,2.175,-.116,1.865,.591,.052,plum)
+    if(!lod){
+      L(0,2.167,-.149,1.78,.289,lines[0],plum,ivory)
+      for(let i=1;i<4;i++){
+        L(0,2.036-i*.391,-.12,1.619,.211,lines[i],ink,ivory)
+        metal(0,1.881-i*.391,-.125,1.682,.014,.013,teal)
+      }
+    }
+    P()
+  })
 }
 })()
