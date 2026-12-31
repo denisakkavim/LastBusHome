@@ -62,13 +62,12 @@ function wall(a,x,z,r,cam=false){
   return false
 }
 function reset(S){
-  if(S.room)S.first=!!S.streetView;
   Object.assign(S,{room:null,gate:null,spot:null,nearDoor:null,zone:null,redraw:true})
 }
 function enter(S,g,auto=false){
   let a=g.room;
-  S.p.air=S.p.jump=0;S.streetView=S.first;S.room=a;S.gate=g;S.nearDoor=null;S.nearCar=S.nearStop=S.near=null;
-  S.take=0;S.canRecord=false;S.first=true;S.pitch=-.065;S.redraw=true;
+  S.p.air=S.p.jump=0;S.room=a;S.gate=g;S.nearDoor=null;S.nearCar=S.nearStop=S.near=null;
+  S.take=0;S.canRecord=false;S.pitch=S.first?-.065:-.15;S.redraw=true;
   if(!(a.seamless&&auto)){
     S.yaw=a.yaw+PI;
     Object.assign(S.p,worldPoint(a,g.u,1.35),{yaw:S.yaw,y:a.floor(g.u,1.35),umbrella:false})
@@ -113,7 +112,7 @@ function walk(S,forward){
   if(!S.room)return;
   const a=S.room,q=local(a,p);
   if(q.z<-.025){leave(S,true);return}
-  S.zone=a.zones.find(o=>world.dist(q,o)<o.r);
+  S.zone=a.zones.find(o=>o.contains?o.contains(q):world.dist(q,o)<o.r);
   S.nearDoor=a.doors.some(u=>hypot(q.x-u,q.z)<2.65)?S.gate:null;
   let near=2.65;
   for(let o of a.spots){
@@ -138,8 +137,12 @@ function plan(S,ctx){
   const a=S.room,p=local(a,S.p),w=ctx.canvas.width,k=w/min(38,max(18,a.w+3));
   ctx.fillStyle='#132e35';ctx.fillRect(0,0,w,w);ctx.save();ctx.translate(w/2,w/2);
   ctx.rotate(a.yaw-S.yaw);ctx.scale(k,k);ctx.translate(-p.x,-p.z);
-  ctx.fillStyle='#355255';ctx.fillRect(-a.w/2,0,a.w,a.d);
-  ctx.strokeStyle='#9aa79d';ctx.lineWidth=.17;ctx.strokeRect(-a.w/2,0,a.w,a.d);
+  ctx.fillStyle='#355255';ctx.strokeStyle='#9aa79d';ctx.lineWidth=.17;
+  if(a.floorPlan)a.floorPlan(ctx);
+  else{
+    ctx.fillRect(-a.w/2,0,a.w,a.d);
+    ctx.strokeRect(-a.w/2,0,a.w,a.d)
+  }
   ctx.fillStyle='#1f3c42';
   for(let b of a.solids){ctx.save();ctx.translate(b.x,b.z);ctx.rotate(b.yaw);ctx.fillRect(-b.w,-b.d,2*b.w,2*b.d);ctx.restore()}
   ctx.fillStyle='#6ef5b8';for(let d of a.doors)ctx.fillRect(d-a.door/2,-.34,a.door,.69);

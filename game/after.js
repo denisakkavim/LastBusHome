@@ -13,7 +13,7 @@ const meeting=[
 const title='23 October 2019   /   Sherbourne';
 const note=(t,ps,actions)=>S.ui.card('after',title,t,ps.map(p=>'<p>'+p+'</p>').join(''),actions);
 const people=[[0,0,59],[-2.4,.6,13],[-3.44,.36,86],[.73,-1.7,21],[2,-1.29,8],[2.55,-2,10]];
-const saved=['time','hour','rain','rainTarget','autoRain','yaw','pitch','look','free','first','streetView','room','gate','spot','nearDoor','zone','near','nearCar','nearStop','canRecord','take','goal','busGoal'];
+const saved=['time','hour','rain','rainTarget','autoRain','yaw','pitch','look','free','first','room','gate','spot','nearDoor','zone','near','nearCar','nearStop','canRecord','take','goal','busGoal'];
 let home,pose,chapter,choice,pal,minute;
 function offer(){
   if(S.jobs.run||S.car||S.passenger||S.hire?.trip)return S.say('Finish your journey and start this chapter on foot.',4);

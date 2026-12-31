@@ -15,6 +15,28 @@ const theatres=[
 ]
 const plate=hall.spots.find(o=>o.title==='MS.02')
 assert.ok(plate,'Missing MS.02 interaction')
+assert.deepEqual(hall.theatres.map(t=>[t.name,t.seats.length]),[['MS.01',270],['MS.02',370]])
+for(const t of hall.theatres){
+  // Allow a person through behind the tutor, or in front of the lectern.
+  for(let z of [.87,1.1,3.25])for(let x=-4;x<=0;x+=.1){
+    const p=rooms.worldPoint(t,x,z),q=rooms.worldPoint(hall,p.x,p.z)
+    assert.ok(!rooms.wall(hall,q.x,q.z,.25),t.name+' lectern pinch at '+[x,z])
+  }
+  // A flood test can find a winding path around staggered desks. Each
+  // aisle should also support an uninterrupted walk along its centre.
+  for(const side of [-1,1])for(const outer of [false,true]){
+    let prev=.128
+    for(let r=19.14;r<t.back-.52;r+=.1){
+      const angle=side*(outer?t.angle-.64/r:t.angle*.35)
+      const p=rooms.worldPoint(t,r*Math.sin(angle),r*Math.cos(angle)-15)
+      const q=rooms.worldPoint(hall,p.x,p.z),y=hall.floor(p.x,p.z)
+      assert.ok(!rooms.wall(hall,q.x,q.z,.25),t.name+' blocked aisle at '+r)
+      assert.ok(y>=prev&&y-prev<.16,t.name+' uneven stair')
+      prev=y
+    }
+    assert.ok(prev>3.3)
+  }
+}
 const start={x:0,z:1.25}, queue=[start], seen=new Set()
 function step(p){
   Object.assign(S.p,rooms.worldPoint(hall,p.x,p.z))
@@ -34,7 +56,7 @@ for(let p of queue){
   if(p.prev&&Math.abs(p.prev.y-p.y)>.34)continue
   seen.add(key)
   if(S.spot===plate){
-    assert.ok(world.dist(p,plate)<=1.301,'MS.02 interaction visible too far away')
+    assert.ok(world.dist(p,plate)<plate.radius&&plate.radius<=1.3,'MS.02 interaction visible too far away')
     near??=p
   }
   for(const t of theatres){

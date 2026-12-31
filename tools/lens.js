@@ -134,8 +134,11 @@ if(game.query.has('room')||game.query.has('interiors')){
       if(q.has('room')&&!g.name.toLowerCase().includes(q.get('room').toLowerCase()))continue;
       S.warp(rooms.worldPoint(g,0,-1.9),g.yaw+Math.PI);S.autoRain=false;S.rainTarget=S.rain=.94;step(1);
       if(!S.nearDoor)throw Error('Unmarked entrance '+g.name);
+      const first=q.has('room')?!q.has('third'):done.length%2===1;
+      S.first=first;
       if(q.has('room'))S.use();else{S.keys.add('KeyW');step(51);S.keys.clear()}
       if(S.room!==g.room)throw Error('Outside '+g.name+' '+JSON.stringify(S.p));
+      if(S.first!==first)throw Error('Door changed view entering '+g.name);
       let a=g.room;
       if(q.has('room')){
         const [u,v,yaw,pitch]=(q.get('at')||'').split(',').map(Number);
@@ -144,8 +147,11 @@ if(game.query.has('room')||game.query.has('interiors')){
       }
       S.render();
       if(!S.stats.parts||!a.openAir&&S.view.rain||S.renderer.gl.getError())throw Error('Failed scene '+a.name);
+      S.key(new KeyboardEvent('keydown',{code:'KeyV'}));S.keys.clear();
+      if(S.first===first)throw Error('Indoor V ignored at '+g.name);
       S.yaw=a.yaw;S.keys.add('KeyW');step(65);S.keys.clear();
       if(S.room)throw Error('No exit '+a.name);
+      if(S.first===first)throw Error('Door reset view leaving '+g.name);
       done.push(g.name)
     }
     if(!done.length)throw Error('No matching room');
@@ -541,17 +547,18 @@ if(game.query.has('theatres')){
     }
     function entrance(){
       check(S.nearDoor===g,'At gate')
+      const selectedView=S.first
       walk(0,1.5);frame()
-      check(S.room===a&&S.first&&!S.view.rain,'Walk inside')
+      check(S.room===a&&S.first===selectedView&&!S.view.rain,'Walk inside')
     }
     function approach(){
       walk(0,28);walk(-7.56,30.37)
     }
     S.fastTravel(g.pin);tick();entrance()
-    walk(0,10.64);walk(-5.32,10.64);walk(-5.66,13.1);walk(-8,17.25)
+    walk(0,10.64);walk(-5.53,10.53);walk(-5.88,11.64);walk(-5.44,13.16);walk(-7.81,17.56)
     inspect('The squeaky board',1)
     check(S.jobs.campus?.includes('Mathematics'),'Campus reel')
-    walk(-5.66,13.1);walk(-5.32,10.64);walk(0,10.64);approach()
+    walk(-5.44,13.16);walk(-5.88,11.64);walk(-5.53,10.53);walk(0,10.64);approach()
     // Restore the initial state if a previous interrupted test left a mark.
     if(S.jobs.ms02)inspect('MS.02',2)
     inspect('MS.02',2)
@@ -561,13 +568,13 @@ if(game.query.has('theatres')){
     entrance();approach()
     inspect('MS.02',2)
     check(S.readSave()?.jobs.ms02===false,'Replaced')
-    walk(-9.09,29.98);walk(-9.01,31.77);walk(-8.14,33.4);walk(-8.14,39)
+    walk(-9.09,29.98);walk(-9.01,31.77);walk(-7.89,33.4);walk(-7.89,39)
     inspect('Sliding boards',1)
     for(let i=0;i<8;i++){tick(3);frame()}
     check(a.theatres[1].slide>.95,'Counterweight')
     walk(-10.03,41.86);walk(-24.6,44.17);tick(6);frame()
     check(S.p.y>4,'Back row')
-    walk(-10.03,41.86);walk(-8.14,39);walk(-8.14,33.4);walk(-9.01,31.77);walk(-9.09,29.98)
+    walk(-10.03,41.86);walk(-7.89,39);walk(-7.89,33.4);walk(-9.01,31.77);walk(-9.09,29.98)
     walk(-7.56,30.37);walk(0,28);walk(0,1.2)
     tap('KeyE');tick();frame()
     check(!S.room&&S.nearDoor===g,'Back outside')

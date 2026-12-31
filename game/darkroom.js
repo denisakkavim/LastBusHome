@@ -85,9 +85,7 @@ function close(){
 function view(v){
   if(!S.photo)return
   if(restore.focus!==S.focus()||restore.room!==S.room){
-    // Walking through a seamless entrance can change the default sight line.
-    if(!restore.room&&S.room)S.streetView=restore.first
-    restore={...restore,first:S.first,pitch:S.pitch,look:0,room:S.room,focus:S.focus()}
+    restore={...restore,first:restore.focus===S.focus()?restore.first:S.first,pitch:S.pitch,look:0,room:S.room,focus:S.focus()}
   }
   S.look=2
   v.fov=fov*PI/180

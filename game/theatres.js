@@ -36,6 +36,35 @@ function door(w,k){
   const yaw=-k*w.angle
   return {yaw:w.yaw+yaw,...point(w,k*d*tan(w.angle),0)}
 }
+// Replace the rectangular minimap base with the public part of the plan.
+// Keep the same collision overlay and exit pin as every other interior.
+function floorPlan(ctx){
+  const [one,two]=wings
+  ctx.beginPath()
+  ctx.moveTo(-4.15,0)
+  for(const [x,z] of [[5.4,0],[5.4,1.97],[11.47,1.97],[11.47,5.68],
+      [5.4,5.68],[5.4,50.14],[-15,50.14]])ctx.lineTo(x,z)
+  for(const p of [door(two,1),door(two,-1)])ctx.lineTo(p.x,p.z)
+  ctx.lineTo(-15,27.91);ctx.lineTo(-15,23.08)
+  for(const p of [door(one,1),door(one,-1)])ctx.lineTo(p.x,p.z)
+  ctx.lineTo(-8.82,6.61);ctx.lineTo(-4.15,6.61)
+  ctx.closePath();ctx.fill();ctx.stroke()
+  for(const w of wings){
+    ctx.save()
+    ctx.translate(w.x,w.z);ctx.rotate(w.yaw)
+    ctx.fillStyle='#49696a'
+    ctx.beginPath();ctx.moveTo(-w.front,0);ctx.lineTo(w.front,0)
+    ctx.arc(0,-d,w.back,H-w.angle,H+w.angle)
+    ctx.closePath();ctx.fill();ctx.stroke()
+    for(let k of sides){
+      ctx.save()
+      ctx.translate(k*w.front,0);ctx.rotate(-k*w.angle)
+      ctx.fillStyle='#b9d6c9';ctx.fillRect(-.32,1.49,.64,1.63)
+      ctx.restore()
+    }
+    ctx.restore()
+  }
+}
 function place(w){
   const {angle:a,counts}=w
   const front=w.front=d*tan(a)
@@ -71,7 +100,7 @@ function place(w){
       solid(w,...arcPoint(r,t),2*r*sin(span*.5),1.03,-t)
     }
   }
-  solid(w,-2.55,2.24,2.16,.86)
+  solid(w,-2.55,2.23,2.16,1.36)
   solid(w,0,.22,front*1.84,.42)
   for(let [x,y,z,n] of [[-3,4,2,1.8],[3,4,2,1.8],[-4,6.6,10,2],[4,6.6,10,2]]){
     const p=point(w,x,z)
@@ -149,8 +178,9 @@ function banks(w){
       const a=t+step*(j-(count-1)*.5),[x,z]=arcPoint(r,a)
       const cloth=[0x365473,0x304766,0x2b4867,0x375173][floor(rand()*4)]
       T(x,y,z,-a)
-      B(0,.302,.128,.092,.53,.127,ink,'metal')
-      B(0,.648,.321,.108,.61,.044,ink,'metal',0,.13)
+      B(0,.238,.128,.092,.475,.127,ink,'metal')
+      B(0,.464,.309,.085,.212,.037,ink,'metal',0,.13)
+      B(0,.386,.208,.086,.038,.229,ink,'metal')
       G.msSeat(0,.724,.324,width,.53,.058,oak,'wood',0,.132)
       G.msSeat(0,.739,.277,width*.94,.463,.115,cloth,'cloth',0,.132)
       G.msSeat(0,.465,.088,width,.439,.105,cloth,'cloth',0,H-.052)
@@ -163,7 +193,8 @@ function banks(w){
       if(i===4&&j===2&&t===0){
         B(0,.769,-.286,.36,.021,.204,steel,'metal')
         B(0,.878,-.419,.36,.214,.018,ink,'metal',0,-.22)
-        B(0,.878,-.406,.338,.191,.008,sky,'lit',0,-.22)
+        B(0,.878,-.406,.338,.191,.008,0x426789,'lit',0,-.22)
+        for(let n=0;n<6;n++)B(.018*sin(n),.933-n*.024,-.393-.0054*n,.196+.056*sin(n),.006,.009,white,'lit')
       }
       P()
     }
@@ -253,7 +284,7 @@ function wing(w){
   banks(w)
 }
 function podium(){
-  T(-2.55,0,2.24)
+  T(-2.55,0,2.48)
   B(0,.186,0,2.059,.12,.751,ink,'metal')
   B(0,.664,0,1.967,.861,.704,oak,'wood')
   B(0,.663,.357,1.877,.76,.019,ash,'wood')
@@ -278,9 +309,10 @@ function podium(){
 function chalk(w){
   const q=w===wings[1]?1:.926
   const size=[2.64,4.34,2.64],dust=0xe1dfc1
-  const writing=w===wings[0]?
-    ['and hence','', '     ', '', ' A ⊆ B    ⇒    Bᶜ ⊆ Aᶜ',''] :
-    ['ρ = 0.81','Cov(X, Y)','E(X) = Σ  xᵢ pᵢ', 'Var(X) = E(X²) − μ²','1.  Sketch the graph','2.  Find the median']
+  const sets=w===wings[0]
+  const writing=sets?
+    [['and hence'],['Sets'],['A ⊆ B','Bᶜ ⊆ Aᶜ'],['A ⊆ B   ⇒   Bᶜ ⊆ Aᶜ'],['x ∉ B','⇒  x ∉ A'],['e.g.  A ⊆ B']]:
+    [['3    5    10','minutes'],['Wait times'],['Mean  =  18 / 3','=  6 min'],['3 + 5 + 10  =  18'],['Median','=  5 min'],['U1']]
   const a=w.slide||0
   for(let j=0;j<3;j++){
     const width=size[j]*q,u=(j-1)*3.544*q
@@ -291,15 +323,26 @@ function chalk(w){
       const y=1.507+1.737*(k?(1-a):a),z=.333+k*.098
       B(u,y,z,width-.09,1.737,.072,steel,'metal')
       B(u,y,z+.042,width-.156,1.641,.022,green)
-      const text=writing[2*j+k]
-      if(text)L(u,y+.374,z+.057,min(text.length*.157,width*.85),.224,text,green,dust,PI)
-      if(w===wings[1]&&j===2){
-        B(u,y-.207,z+.059,1.929,.016,.01,dust)
-        B(u,y-.208,z+.06,.016,.766,.012,dust)
-        for(let i=0;i<24;i++){
-          let t=(i-11.5)*.074
-          const h=k?.46*t*t-.33:.269*sin(t*4)
-          B(u+t,y+h+(k?-.033:-.215),z+.068,.104,.018,.011,dust,'plain',0,0,k?.85*t:.97*cos(t*4))
+      const lines=writing[2*j+k]
+      for(let i=0;i<lines.length;i++){
+        const text=lines[i],h=j===1?.427:.322
+        L(u,y+(i?-.274:.312),z+.057,min(width*.91,max(h*3.8,text.length*.166+.26)),h,text,green,dust,PI)
+      }
+      if(j===2&&k){
+        if(sets){
+          for(const [rad,x,letter] of [[.373,0,'B'],[.19,.136,'A']]){
+            for(let i=0;i<24;i++){
+              const t=PI*i/12
+              B(u+x+rad*cos(t),y-.222+rad*sin(t),z+.071,.018,.268*rad,.013,dust,'plain',0,0,t)
+            }
+            L(u+(letter==='A'?.14:-.169),y-.217,z+.061,.484,.179,letter,green,dust,PI)
+          }
+        }else{
+          for(let i=0;i<3;i++){
+            const h=[.185,.305,.609][i]
+            B(u+.381*(i-1),y-.478+h*.5,z+.071,.195,h,.015,dust)
+          }
+          B(u,y-.486,z+.07,1.391,.016,.01,dust)
         }
       }
     }
@@ -316,7 +359,7 @@ function toggle(){
   const S=game,carry=S.jobs.ms02=!S.jobs.ms02
   S.audio?.pulse(1520,811,.126,.117,'noise')
   S.audio?.pulse(493,271,.068,.112,'triangle',.12)
-  S.say(carry?'It fits exactly inside your A5 notebook.':'Slightly wonky. No one will notice.',3)
+  S.say(carry?'It catches on the zip. One sharp tug and it’s in.':'Slightly wonky. No one will notice.',3)
   S.save()
 }
 const taken=()=>!!window.game?.jobs?.ms02
@@ -328,7 +371,7 @@ function interactions(){
   maths.spots.push({...point(two,0,.68),title:'Sliding boards',
     text:'The person before you has left six inches of board within reach. There’s a tiny piece of yellow chalk in the runner.',
     actions:[['Slide the boards',()=>slide(two)],['Leave it']]})
-  maths.spots.push({...point(door(two,-1),-.24,.965),radius:1.3,title:'MS.02',
+  maths.spots.push({...point(door(two,-1),-.59,.965),radius:.892,title:'MS.02',
     get text(){return taken()?'Two rectangles of sticky foam. You can just about pick out the unfaded square between them.':'A small white square, blue lettering. The bottom corner lifts when you brush past it.'},
     get actions(){return [['Keep walking'],[taken()?'Stick it back on':'Nick the sign',toggle]]}})
 }
@@ -349,20 +392,34 @@ function animate(time){
 }
 const shell=[
   // x, z, width, depth, wall height
-  [5.4,24.98,.24,50,11.9],[-4.15,3.36,.27,6.74,11.9],[-6.67,6.61,5.1,.27,11.9],
-  [-15,24,.28,8,7.4],[-4.9,50.14,20.76,.25,11.9],
+  [5.4,27.83,.24,44.32,11.9],[5.4,.99,.24,2.0,11.9],
+  [8.43,1.969,6.31,.21,4.05],[8.43,5.682,6.31,.21,4.05],[11.47,3.8,.25,3.69,4.05],[-4.15,3.36,.27,6.74,11.9],[-6.49,6.61,4.72,.27,11.9],
+  [-15,25.48,.28,4.935,7.4],[-4.9,50.14,20.76,.25,11.9],
   [-3.1,0,4.02,.21,11.9],[3.3,0,4.35,.21,11.9]
 ]
 const counters=[
   [3.993,22.5,1.71,5.73],[-14.12,25.18,1.24,3.98],
   [4.74,8.4,1.02,3.48],[3.62,16.32,.42,.42],[3.62,31,.42,.42],
-  [3.62,40.08,.42,.42]
+  [3.62,40.08,.42,.42],[4.346,44.77,1.597,6.675],[4.748,34.88,1.01,4.11],[-1.22,49.31,7.05,.97]
 ]
 function foyer(){
   B(0,.008,27,55,.24,54,0xbeb6a5,'metal')
   for(const [x,z,w,d,h] of shell)B(x,h*.5,z,w,h,d,white)
-  for(let k=1;k<50;k+=1.52)B(-1.813,.132,k,14.246,.005,.014,0x9b988c)
-  for(let x=-7.56;x<5;x+=1.52)B(x,.131,25,.012,.004,49.79,0x827f76)
+  for(let k=1;k<54;k+=1.52)B(0,.132,k,54.8,.005,.014,0x9b988c)
+  for(let x=-25.8;x<12;x+=1.52)B(x,.131,27,.012,.004,53.8,0x827f76)
+  // A short branch off The Street, to the keycard doors.
+  B(5.4,7.85,3.81,.246,8.16,3.78,white)
+  B(8.43,4.003,3.82,6.3,.236,3.66,white)
+  B(8.437,3.819,3.82,2.082,.069,.327,0xf3f5e4,'lamp')
+  for(let k of sides){
+    B(11.281,1.411,3.821+k*.703,.156,2.596,1.366,oak,'wood')
+    B(11.177,1.753,3.821+k*.535,.096,1.374,.522,0x7c94a7,'darkglass')
+    C(11.153,1.203,3.821+k*.112,.037,.427,.036,steel,'metal')
+    if(k<0)B(-3.84,1.329,3.307,.032,.341,.14,ink)
+    E(-3.81,1.319+.063*k,3.307,.031,.057,.057,k<0?steel:0x99eb52,'lamp')
+  }
+  L(11.271,3.073,3.82,2.055,.306,'CARD ACCESS',blue,white,-H)
+  L(5.203,3.273,3.825,2.874,.384,'Mathematics   ↑',blue,white,-H)
   // Entrance and lift.
   for(let k of sides){
     B(k*.65,1.55,.038,1.3,2.81,.134,steel)
@@ -374,7 +431,7 @@ function foyer(){
   B(0,7.374,0,2.58,9.04,.202,white)
   L(0,3.26,.154,1.33,.35,'EXIT   ↑',0x145647,white,PI)
   L(-3.862,2.817,4.492,1.74,.333,'LIFT    0',ink,white,H)
-  for(let z=1;z<49;z+=2.91){
+  for(let z=1;z<52;z+=2.91){
     B(.29,11.95,z,10.86,.21,2.91,sky,'lamp')
     B(.29,11.753,z,10.81,.188,.124,0x8998a1,'metal')
     B(-13,11.89,z,16,.28,2.91,white)
@@ -399,10 +456,12 @@ function foyer(){
   }
   P()
   // Gallery, tied back to the tall windows with slim metal columns.
-  for(const [x,z] of counters.slice(3))C(x,5.87,z,.394,11.8,.394,0xa6a4a0,'metal')
+  for(const [x,z] of counters.slice(3,6))C(x,5.87,z,.394,11.8,.394,0xa6a4a0,'metal')
   for(let y of [4.02,7.744]){
-    B(4,y,25,2.73,.244,49.97,0xe6dfcf)
+    B(4,y,y<5?20.73:25,2.73,.244,y<5?41.45:49.97,0xe6dfcf)
+    if(y<5)B(4,y,49.074,2.73,.244,2.12,0xe6dfcf)
     B(2.683,y+1.123,25,.094,.092,49.96,steel)
+    if(y<5)B(3.023,4.024,44.725,.808,.226,6.746,0xe6dfcf)
     for(let i=0;i<5;i++)B(2.707,y+.254+i*.161,25,.027,.027,49.93,steel)
     for(let z=.17;z<50;z+=1.27)C(2.7,y+.548,z,.051,1.122,.051,steel)
     for(let z=1.61;z<49;z+=3.191){
@@ -411,7 +470,7 @@ function foyer(){
       B(5.12,y+1.808,z,.12,2.931,.055,steel)
     }
   }
-  for(let z=2;z<50;z+=4.81){
+  for(let z=2;z<41;z+=4.81){
     B(3.944,3.848,z,.343,.126,2.37,steel)
     B(3.944,3.77,z,.287,.049,2.33,0xfff1d8,'lamp')
   }
@@ -419,6 +478,30 @@ function foyer(){
     B(x,3.231,z,2.833,.574,.123,blue)
     L(x,3.231,z-.067,2.596,.473,txt,blue,white)
     for(let k of sides)C(x+k,7.676,z,.023,8.436,.023,steel,'metal')
+  }
+  // Gallery stair, closing notice and benches on The Street.
+  for(let i=0;i<22;i++){
+    const y=.179*i+.308,z=41.617+.298*i
+    B(4.33,y-.091,z,1.63,.183,.307,0xd4d4ca)
+    B(4.33,y+.007,z-.128,1.63,.014,.042,ink)
+    if(i%2===0)for(const x of [3.568,5.049])C(x,y+.43,z,.053,.926,.053,steel,'metal')
+  }
+  for(const x of [3.568,5.049]){
+    C(x,3.092,44.749,.083,7.67,.083,steel,'metal',0,1.03)
+    B(x,1.507,41.577,.104,2.814,.103,steel,'metal')
+  }
+  for(let n=0;n<4;n++)B(4.32,.582+n*.31,41.59,1.451,.186,.076,0x8f9693,'metal')
+  L(4.32,1.398,41.53,1.369,.239,'CLOSED',blue,white)
+  L(-1.21,3.05,49.976,4.814,.413,'Mathematics  •  The Street',white,ink)
+  for(let [x,z,r,l] of [[4.713,34.88,-H,3.79],[-1.22,49.38,0,6.894]]){
+    T(x,0,z,r)
+    for(let k=-2;k<=2;k++)B(0,.562,k*.123,l,.061,.109,ash,'wood')
+    for(let k=-1;k<=1;k++)B(0,.84+k*.118,.274,l,.104,.069,ash,'wood')
+    for(let k of [-.44,0,.44]){
+      B(l*k,.343,0,.066,.399,.452,ink,'metal')
+      B(l*k,.774,.312,.064,.482,.067,ink,'metal')
+    }
+    P()
   }
   // Enquiries, pigeonholes and refreshments.
   B(4,.73,22.5,1.69,1.147,5.68,oak,'wood')
@@ -446,8 +529,8 @@ interactions()
 blocks.push(...shell.map(b=>b.slice(0,4)),...counters)
 Object.assign(maths,{
   theatres:wings,theatreSeating:wings.flatMap(w=>w.seats),
-  w:55,d:54,blocks,lights,floor:floorAt,animate,
-  zones:[...wings.map(w=>({...point(w,0,9.18),r:11.82,name:w.name,sound:'quiet'})),
+  w:55,d:54,blocks,lights,floor:floorAt,floorPlan,animate,
+  zones:[...wings.map(w=>({...point(w,0,9.18),contains:p=>inside(w,p),name:w.name,sound:'quiet'})),
          {x:0,z:25,r:27,name:'The Street',sound:'quiet'}],
   draw(){
     foyer()
