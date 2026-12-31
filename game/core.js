@@ -302,7 +302,7 @@ function clearBuses(yaw,reach){
 }
 function camera(){
   let a=focus(),c=S.car||S.hire?.riding,Y=S.yaw,F=S.first;
-  let x=a.x,z=a.z,y=c?1.23:S.passenger?3.05:p.y+1.43;
+  let pitch=S.pitch,x=a.x,z=a.z,y=c?1.23:S.passenger?3.05:p.y+1.43;
   let distance=F?0:c?7.85:S.passenger?13:4.48,widen=0;
   if(F){
     if(c){
@@ -327,11 +327,20 @@ function camera(){
     if(a===p&&!p.onBridge)distance=clearBuses(Y,distance);
     let back=distance*cos(S.pitch);
     x-=sin(Y)*back;z+=cos(Y)*back;y=max(S.p.onBridge?p.y+.4:.46,y-sin(S.pitch)*distance+(c?.78:S.passenger?.91:.34))
+    // The higher end of a stair can occlude the third-person camera on
+    // descent. Raise the eye above the tread and keep Jo in the frame.
+    if(a===p&&!p.onBridge){
+      const deck=atlas.union.level(x,z)
+      if(deck>p.y+.05&&y<deck+1.12){
+        y=deck+1.12
+        pitch=Math.atan2(p.y+1.77-y,back)
+      }
+    }
   }
   if(a===p&&(!S.room||F))y+=p.air||0;
   const baseScale=min(max(devicePixelRatio||1,S.detail===2?1.4:1),[.8,1.12,1.65][S.detail],Math.sqrt([920000,1800000,3500000][S.detail]/(innerWidth*innerHeight)));
   const scale=resolution.scale(baseScale);
-  let v={x,y,z,yaw:Y,interior:F&&a!==p,pitch:S.pitch,hour:S.hour,rain:S.rain,time:S.time,detail:S.detail,
+  let v={x,y,z,yaw:Y,interior:F&&a!==p,pitch,hour:S.hour,rain:S.rain,time:S.time,detail:S.detail,
     w:Math.round(innerWidth*scale),h:Math.round(innerHeight*scale),far:[238,332,465][S.detail],
     fov:F?1.18:1.015+widen+min(.14,abs(a.speed||0)*.005)};
   if(c?.lights)v.headlights=[c.x,c.z,c.yaw,cast.size(c.type)[1]/2];

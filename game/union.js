@@ -26,7 +26,7 @@ function outlook(){
     const d=world.dist(cell,main)
     if(d>249)continue
     for(const model of cell.models){
-      if(model.plot===exterior.south)continue
+      if(model.plot===exterior.south||model.plot===A.piazzaPlan.su)continue
       if(model.location){
         const p=rooms.local(hall,model.location)
         if(p.x>-31&&p.x<29&&p.z>-.35&&p.z<57)continue

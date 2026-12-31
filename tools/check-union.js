@@ -63,3 +63,23 @@ let parts=view.reduce((s,a)=>s+a.length/16,0)
 assert(parts>300)
 console.log(n+' connected floor samples including both stairs, '+found.size+' activities and '+zones.size+' areas')
 console.log('Four entrances, two lifts, four wrong-floor approaches and '+parts+' exterior objects passed')
+// A model can cut through the floor visually without becoming a collider.
+// Test the horizontal separating axes of every upright exterior box against
+// the usable room on both storeys, including the RaW sign-up table.
+const centre=rooms.worldPoint(a,0,28)
+const intrusions=[]
+G.begin();a.outlook()
+const boxes=G.end().box||[]
+for(let i=0;i<boxes.length;i+=16){
+  const m=boxes.subarray(i,i+16)
+  const dx=m[12]-centre.x,dz=m[14]-centre.z
+  if(m[13]+Math.abs(m[5])*.5<=.125||m[13]-Math.abs(m[5])*.5>=9.18)continue
+  if(Math.abs(m[1])+Math.abs(m[9])>.001)continue
+  const overlap=[[1,0],[0,1],[m[0],m[2]],[m[8],m[10]]].every(([u,v])=>{
+    const outside=(Math.abs(m[0]*u+m[2]*v)+Math.abs(m[8]*u+m[10]*v))*.5
+    // In SU South, the X axis points up the printed plan.
+    return Math.abs(u*dx+v*dz)<27.62*Math.abs(u)+25.62*Math.abs(v)+outside
+  })
+  if(overlap)intrusions.push([m[12],m[13],m[14]])
+}
+assert.deepEqual(intrusions,[],'Exterior solids in the building')

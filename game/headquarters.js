@@ -228,7 +228,7 @@ atlas.drawHQ=(b,lod)=>{
     for(const s of sides)L(-21.9+.104*s,5.22,-.817,1.65,1.67,'SU',plum,paper,s*half)
     B(-10.41,5.15,-.676,6.15,.94,.143,ink,'metal')
     L(-10.41,5.15,-.772,5.87,.84,'café Xananas',ink,0x84dffa)
-    L(-2.15,2.147,-.469,2.46,.54,'POST OFFICE',0xb53331,paper)
+    L(-14.605,2.147,-.469,2.46,.54,'POST OFFICE',0xb53331,paper)
     // A recessed cashpoint and a noticeboard for the societies.
     B(6.14,1.415,-.397,1.57,2.815,.255,chrome,'metal')
     B(6.14,1.423,-.564,1.18,1.49,.168,steel,'metal')
@@ -243,7 +243,7 @@ atlas.drawHQ=(b,lod)=>{
         B(-26.32+.574*j,1.576+r*.8,-.38,.38,.09,.029,ink)
       }
       L(-18.074,1.713,-.455,.933,.58,'1   ↑',plum,paper)
-      for(const [u,t] of [[-14.57,'BAKERY'],[-7.066,'FRESH'],[.857,'LOCAL']]){
+      for(const [u,t] of [[-1.826,'BAKERY'],[-7.066,'FRESH'],[.857,'LOCAL']]){
         L(u,1.986,-.477,1.389,.462,t,fir,paper)
         for(let j=0;j<4;j++)B(u-.47+j*.313,.883,-.339,.263,.593,.064,flyers[j],'cloth')
       }

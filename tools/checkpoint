@@ -1,0 +1,20 @@
+#!/bin/sh
+# Freeze a committed runtime so parallel art edits cannot change a test halfway
+# through. This is a local source export. No extra Git working tree or branch.
+set -eu
+cd "$(dirname "$0")/.."
+v=${1:?Usage: tools/checkpoint VERSION}
+case "$v" in *[!0-9.]*|.*|*..*|*.) echo 'Use a numeric version.' >&2; exit 2;; esac
+id=$(git rev-parse --verify HEAD)
+mkdir -p .work
+folder=$(mktemp -d "$PWD/.work/verify.$v.XXXXXXXX")
+echo "Verifying $id in ${folder##*/}"
+git archive --format=tar --output="$folder/runtime.tar" "$id" -- 'Last Bus Home.html' 'CAMPUS-PLAN.html' 'game' 'native' 'tools'
+tar -xf "$folder/runtime.tar" -C "$folder"
+(
+ cd "$folder"
+ tools/build-app "$v"
+ tools/verify
+ tools/verify browser
+)
+echo "All tests passed for $id in ${folder##*/}"

@@ -143,16 +143,29 @@ function atrium(lod){
   const navy=0x33343c
   B(3.14,7.099,.384,5.96,3.919,.284,navy,'metal')
   L(3.14,8.212,.218,5.12,.917,'warwick',navy,paper)
-  const X=2.037
-  C(X,6.687,.211,2.054,.06,2.131,paper,'plain',0,PI/2)
-  B(X,7.166,.191,2.054,.983,.047,paper)
-  C(X,6.729,.147,.642,.057,.642,navy,'plain',0,PI/2)
-  B(X,7.277,.119,.642,1.099,.044,navy)
-  for(let k=0;k<3;k++)B(4.337,7.414-k*.629,.215,1.923,.534,.079,paper)
-  for(const s of sides){
-    C(4.337+s*.639,6.789+s*.298,.192,.991,.077,1.121,paper,'plain',0,PI/2)
-    B(4.337-s*.241,6.789+s*.312,.135,1.492,.096,.046,navy)
+  // Rounded returns cut as flat faces. Building the bends out of separate
+  // rectangular blocks left a conspicuous row of teeth around the U.
+  function stroke(x,y,w,h){
+    const a=[x,y,.164],b=[x+w,y,.164],c=[x+w,y+h,.164],d=[x,y+h,.164]
+    tri(a,d,b,paper,'plain')
+    tri(b,d,c,paper,'plain')
   }
+  function bend(x,y,r,R,start){
+    const n=lod?8:20
+    const pt=(j,l)=>[x+l*cos(start+PI*j/n),y+l*sin(start+PI*j/n),.164]
+    for(let i=0;i<n;i++){
+      tri(pt(i,r),pt(i+1,R),pt(i,R),paper,'plain')
+      tri(pt(i,r),pt(i+1,r),pt(i+1,R),paper,'plain')
+    }
+  }
+  bend(2.034,6.661,.276,1.041,PI)
+  stroke(.993,6.661,.765,.963)
+  stroke(2.31,6.661,.765,.963)
+  stroke(3.32,7.064,1.425,.56)
+  bend(4.745,7.004,.06,.62,-PI/2)
+  stroke(3.922,6.384,.823,.56)
+  bend(3.922,6.324,.06,.62,PI/2)
+  stroke(3.922,5.704,1.443,.56)
   if(lod===0){
     for(let k=0;k<2;k++){
       const u=6.462-k*.732,c=k?0x9b4439:0x4b285c
@@ -264,7 +277,7 @@ function tea(lod){
   // bar treatment suspended behind the lip of the soffit.
   B(-12.491,1.61,-3.524,3.182,3.208,.197,0x693a29,'wood')
   for(const s of sides){
-    B(-12.491+.757*s,1.739,-3.629,1.271,2.361,.083,0x4f6259,'glass')
+    B(-12.491+.757*s,1.739,-3.629,1.271,2.361,.083,0x517069,'darkglass')
     for(const f of [.628,1.313,2.417])B(-12.491+.757*s,f,-3.705,1.378,.091,.073,0x693c27,'wood')
     B(-12.491+.757*s,.238,-3.676,1.436,.201,.089,0x957443,'metal')
     B(-12.491+.157*s,1.439,-3.723,.053,.898,.068,chrome,'metal')
@@ -275,8 +288,8 @@ function tea(lod){
   L(-14.092,6.78,-6.622,6.181,.852,'terrace bar',charcoal,ivory)
   for(const s of sides)B(-14.092+s*2.53,7.63,-6.518,.044,.99,.06,steel,'metal')
   for(let i=0;i<2;i++){
-    const u=-18.287+i*9.906
-    L(u,4.566,-7.071,2.608,.442,'terrace bar',0x364449,0x738386)
+    const u=-19.115+i*9.906
+    L(u,4.566,-7.144,2.608,.442,'terrace bar',0x364449,0x738386)
   }
   if(lod<2){
     // The side wall is mainly seen on the walk up from the accommodation.
@@ -346,7 +359,15 @@ function teaTable(u,lod){
 // continuous frosted line and reflected transom across the open view.
 function windowBay(u,i,lod){
   const tea=0x4d7d70
-  if(i%4===2||i===9){
+  if(i===3||i===9||i===12){
+    B(u,1.612,-2.114,1.134,1.584,.126,0x795230,'wood')
+    B(u,1.612,-2.192,1.031,1.455,.039,0x1a3734,'cloth')
+    if(!lod){
+      L(u,1.999,-2.214,.872,.236,['BLENDS','CAKE','HOT'][i%7%3],0x1a3734,paper)
+      for(let j=0;j<5;j++)B(u-.054+j*.009,1.767-j*.115,-2.221,.571+.121*sin(u*27+j),.036,.014,cream)
+      L(u,1.074,-2.217,.794,.211,'TO GO',0x1a3734,warm)
+    }
+  }else if(i%4===2){
     B(u,1.322,-1.953,1.471,1.774,.219,0x382323,'wood')
     for(let k=0;k<3;k++){
       const y=.611+.486*k
@@ -372,7 +393,8 @@ function windowBay(u,i,lod){
     }else{
       B(u,1.748,-1.825,.809,.862,.071,0x805e3b,'wood')
       B(u,1.748,-1.879,.735,.793,.051,paper)
-      E(u,1.798,-1.939,.468,.391,.047,i%3===0?0x985844:0x43847a,'cloth')
+      B(u,1.84,-1.931,.612,.317,.042,i%4===3?0x985844:0x43847a,'cloth',0,0,i%2?.13:-.17)
+      B(u,1.534,-1.931,.498,.065,.019,steel,'plain')
     }
   }
   if(!lod&&i%2===0){
@@ -481,16 +503,23 @@ function pub(lod){
   B(0,6.432,-.182,5.921,1.078,.634,plum,'wood')
   B(0,6.41,-.515,5.722,.894,.081,parchment,'wood')
   L(-.314,6.418,-.584,4.893,.714,'The Dirty Duck',parchment,plum)
+  E(2.211,6.439,-.57,.188,.271,.111,plum)
   E(2.331,6.331,-.563,.58,.302,.103,plum)
   E(2.188,6.562,-.564,.254,.246,.125,plum)
-  B(2.045,6.548,-.56,.27,.073,.088,0xac6623)
+  B(2.014,6.548,-.583,.277,.073,.088,0xac6623)
+  E(2.139,6.591,-.637,.033,.034,.02,paper)
   B(0,7.056,-.181,6.087,.227,.861,oak,'wood')
   if(lod===0){
+    T(0,0,-.232)
     B(-3.233,5.263,.271,1.341,1.618,.351,oak,'wood')
     B(-3.233,5.263,.067,1.219,1.493,.084,paint)
     L(-3.233,5.688,-.003,1.138,.347,'CLEVERDUCKS',paint,parchment)
     L(-3.233,5.235,-.003,1.119,.411,'PUB QUIZ',paint,paper)
     L(-3.233,4.827,-.003,1.069,.228,'THURS   /   8PM',paint,amber)
+    P()
+    // Matching brushed brass push plates. A card reader sits at the right.
+    B(-1.509,4.672,-.073,.196,.298,.134,paint,'metal')
+    B(-1.509,4.736,-.148,.127,.067,.016,0x98c994,'lamp')
     B(0,3.414,-.639,2.218,.026,.828,charcoal,'cloth')
     for(const s of sides){
       B(s*4.13,1.033,-10.588,.134,.241,.138,chrome,'metal')

@@ -868,3 +868,162 @@ if(game.query.has('northShops')){
    document.body.dataset.result=passed.length+' North shop checks'
  }
 }
+// Full controls, both directions and both edits. No position resets indoors.
+if(game.query.has('rootesWalk')){
+ const capture=runTests
+ window.runTests=()=>{
+  const S=game,g=rooms.gates.find(g=>g.name==='Rootes Building'),a=g.room,passed=[],step=()=>S.update(1/60)
+  S.warp(rooms.worldPoint(g,0,-1.9),g.yaw+Math.PI)
+  S.first=false;step()
+  if(S.nearDoor!==g)throw Error('No Rootes door')
+  S.keys.add('KeyW')
+  for(let i=0;!S.room&&i<125;i++)step()
+  if(S.room!==a||S.first)throw Error('Threshold')
+  passed.push('Entered')
+  function walk(x,z,note){
+   S.keys.add('KeyW')
+   for(let i=0;i<640;i++){
+    const q=rooms.local(a,S.p),dx=x-q.x,dz=z-q.z
+    if(Math.hypot(dx,dz)<.127){
+     S.render()
+     if(S.view.rain||S.renderer.gl.getError()||!S.stats.parts||S.first)throw Error('Render at '+note)
+     if(note&&S.spot?.title!==note)throw Error(note+' at '+JSON.stringify(q)+' '+S.spot?.title)
+     if(note)passed.push(note)
+     return
+    }
+    S.yaw=a.yaw+Math.atan2(dx,-dz);step()
+   }
+   throw Error('Blocked '+JSON.stringify(rooms.local(a,S.p))+' to '+x+','+z)
+  }
+  function press(label,bits){
+    S.keys.clear();S.key(new KeyboardEvent('keydown',{code:'KeyF'}))
+    const buttons=[...document.querySelectorAll('#sheet .actions button')]
+    const b=buttons.find(b=>b.textContent.includes(label))
+    if(!b)throw Error('Missing '+label+' at '+S.spot?.title)
+    b.click()
+    if(S.panel||S.jobs.rootes!==bits)throw Error(label+' failed '+S.jobs.rootes)
+    step()
+  }
+  walk(0,3.635)
+  walk(-7.353,3.635);walk(-7.353,8.485)
+  walk(-12.31,8.51,'Milk for two');press('Record',1)
+  walk(-7.353,8.485);walk(-7.353,3.635);walk(0,3.635)
+  walk(1.649,10.046,'Tap in');press('Record',3)
+  walk(0,13);walk(0,22.506)
+  if(Math.abs(S.p.y-a.floor(0,22.506))>.03)throw Error('Stair')
+  passed.push('Up 3.74m')
+  walk(-13.889,22.506,'Four burners');press('Record',7)
+  walk(0,22.506);walk(0,9.22)
+  walk(5.174,9.22);walk(5.174,17.452);walk(4.24,17.971);walk(4.24,23.49)
+  walk(8.041,24.391,'The silent rushes');press('steam',7);press('noodles',15)
+  walk(4.24,23.49);walk(4.24,17.971);walk(5.174,17.452);walk(5.174,15.267)
+  walk(12.28,15.267);walk(12.756,17.456);walk(12.756,22.131)
+  walk(16,22.1,'The screening');press('08:30',31)
+  S.yaw=a.yaw+Math.PI;S.pitch=.086
+  for(let i=0;i<80;i++)step()
+  S.render()
+  if(!S.query.has('dayOnly'))press('00:08',47)
+  for(let i=0;i<80;i++)step()
+  S.render()
+  passed.push('Screening '+S.jobs.rootes)
+  if(S.query.has('screen')){
+    S.key(new KeyboardEvent('keydown',{code:'KeyV'}));S.keys.clear();step()
+  }else{
+    walk(12.756,22.131);walk(12.756,17.456);walk(12.28,15.267)
+    walk(4.026,15.267);walk(4.026,9.22);walk(0,9.22);walk(0,1.5)
+    for(let i=0;S.room&&i<100;i++)step()
+    S.keys.clear();if(S.room||S.first)throw Error('Exit')
+    passed.push('Street')
+  }
+  S.render();capture();document.body.dataset.result=passed.join(' → ')
+ }
+}
+// A clear path to the top is insufficient if the steps hide Jo on the
+// way back. Check both slopes and hold the same camera on the descent.
+if(game.query.has('unionSteps')){
+  const capture=runTests
+  window.runTests=()=>{
+    const S=game,log=[]
+    S.rain=S.rainTarget=0; S.autoRain=false; S.hour=16.3
+    const check=(ok,msg)=>{if(!ok)throw Error(msg)}
+    function walk(frame,from,to,first,name){
+      const sign=Math.sign(to-from),q=()=>rooms.local(frame,S.p).z
+      S.warp(rooms.worldPoint(frame,0,from),frame.yaw+(sign>0?Math.PI:0))
+      S.first=first; S.pitch=-.13
+      S.keys.add('KeyW');S.keys.add('ShiftLeft')
+      let probe=0
+      for(let j=0;sign*(q()-to)<0;j++){
+        check(j<470&&!S.room,'Stuck on '+name+' at '+q())
+        S.update(1/60)
+        if(j%12!==0)continue
+        S.render()
+        check(S.first===first&&S.renderer.gl.getError()===0&&S.stats.parts>500,'View lost on '+name)
+        const ground=world.surface(S.view.x,S.view.z)
+        check(S.view.y>ground+.4,'Camera in '+name+' at '+q())
+        probe++
+      }
+      S.keys.clear()
+      check(probe>3,'Path too short')
+      log.push(name+' '+probe)
+    }
+    walk(atlas.union.main,-10.6,-1.61,false,'Atrium up')
+    walk(atlas.union.main,-1.63,-10.5,false,'Atrium down')
+    walk(atlas.union.duck,-13,-1.73,false,'Duck up')
+    walk(atlas.union.duck,-1.74,-12.7,true,'Duck first')
+    walk(atlas.union.duck,-1.75,-12.5,false,'Duck third')
+    document.body.dataset.result=log.join(' → ')
+    capture()
+  }
+}
+if(game.query.has('grocerWalk')){
+ const capture=runTests
+ window.runTests=()=>{
+   const S=game,g=rooms.gates.find(g=>g.name==='Rootes Grocery Store'),a=g.room
+   const passed=[],step=()=>S.update(1/60)
+   function check(test,label){
+     if(!test)throw Error(label+' at '+JSON.stringify(rooms.local(a,S.p)))
+     passed.push(label)
+   }
+   S.first=false
+   S.warp(g.pin,g.yaw+Math.PI)
+   S.first=false
+   step()
+   S.keys.add('KeyW')
+   for(let i=0;!S.room&&i<120;i++)step()
+   check(S.room===a&&!S.first,'Entrance')
+   function walk(x,z,title){
+     S.keys.add('KeyW')
+     for(let i=0;i<450;i++){
+       const q=rooms.local(a,S.p),dx=x-q.x,dz=z-q.z
+       if(Math.hypot(dx,dz)<.117){
+         S.keys.clear()
+         if(title)check(S.spot?.title===title,title)
+         return
+       }
+       S.yaw=a.yaw+Math.atan2(dx,-dz)
+       step()
+     }
+     check(false,'Blocked '+x+','+z)
+   }
+   function button(label){
+     const b=[...document.querySelectorAll('#sheet .actions button')].find(x=>x.textContent.includes(label))
+     if(!b)throw Error('No '+label)
+     b.click()
+   }
+   walk(-18.94,2.15);walk(-18.94,4.55,'Second class')
+   S.use();button('Check your post');button('recipe')
+   check(S.jobs.letterHome===2,'Postcard')
+   button('Pocket')
+   walk(-18.94,2.15);walk(-10.56,2.15);walk(-10.56,8.63,'A single onion')
+   S.use();button('Record')
+   check(S.jobs.campus?.includes(a.name),'Campus reel')
+   walk(-10.56,5.86);walk(-1.935,5.86,'Please wait for assistance')
+   walk(.38,5.86);walk(.38,10,'Two sachets')
+   S.render();check(!S.renderer.gl.getError(),'Rendering')
+   walk(.38,5.86);walk(-10.56,5.86);walk(-10.56,2.15);walk(g.u,2.15)
+   S.yaw=g.yaw;S.keys.add('KeyW')
+   for(let i=0;S.room&&i<100;i++)step()
+   S.keys.clear();check(!S.room&&!S.first,'Pavement')
+   S.render();capture();document.body.dataset.result=passed.join(' → ')
+ }
+}

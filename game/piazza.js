@@ -148,7 +148,7 @@ if(atlas.piazzaPlan){
   })
   // Preserve the gap facing both Union approaches. Three nested chords
   // occupy the same collision footprint as each original seating segment.
-  for(let j=-8;j<=1;j++){
+  for(let j=-8;j<=0;j++){
     const a=(j+.5)*.192
     const segment=shift(shift(circle,0,0,a),0,-8.51)
     if(!footing(segment,'bench',0,0,1.62,1.38))continue
