@@ -18,8 +18,11 @@ function navigate(q){
 }
 function reroute(){
   let a=focus();if(!S.goal)return;
-  S.path=S.guide?.finalWalk?.(a,S.goal)?[]:world.route(a,S.goal,!!S.car);
-  if(S.path.length>1&&dist(a,S.path[1])<dist(S.path[0],S.path[1]))S.path.shift();
+  if(S.car&&S.guide?.carRoute)S.path=S.guide.carRoute(a,S.goal);
+  else if(S.car){
+    S.path=world.route(a,S.goal,true);
+    if(S.path.length>1&&dist(a,S.path[1])<dist(S.path[0],S.path[1]))S.path.shift()
+  }else S.path=world.footRoute(a,S.goal);
   lastRoute=S.time
 }
 function area(o){
@@ -270,8 +273,10 @@ function update(dt){
   S.hire?.update(dt,ctx);
   cast.update(dt,{...ctx,nearby:ctx.nearby.concat(bus.cars.filter(o=>dist(o,a)<250))});
   S.ctx=ctx;
+  // A taxi can drop us off during this update. Keep the view toward the destination.
+  const aboard=a!==p&&a===focus();
   if(S.passenger?.arrived)arrive();
-  else if(a!==p&&S.first){
+  else if(aboard&&S.first){
     // Steering carries the driver's head with the cabin. After a glance,
     // ease only the remaining neck angle, limiting a long turn to 4 rad/s.
     S.yaw+=angle(a.yaw-heading);
@@ -279,7 +284,7 @@ function update(dt){
       const delta=angle(a.yaw-S.yaw);
       S.yaw+=Math.sign(delta)*min(dt*4,abs(delta)*(1-Math.exp(-dt*9)))
     }
-  }else if(a!==p&&!S.look)S.yaw+=angle(a.yaw-S.yaw)*min(1,dt*5.8);
+  }else if(aboard&&!S.look)S.yaw+=angle(a.yaw-S.yaw)*min(1,dt*5.8);
   S.nearCar=null;S.nearStop=null;
   if(a===p&&!S.room&&!S.p.onBridge){
     let d=3.9;

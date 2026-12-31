@@ -63,12 +63,7 @@ function finalWalk(a,q){
   if(S.car||S.passenger||S.hire?.riding)return false;
   const d=dist(a,q);
   if(d>68)return false;
-  const steps=Math.ceil(d/.4);
-  for(let i=1;i<=steps;i++){
-    const t=i/steps;
-    if(world.blocked(a.x+(q.x-a.x)*t,a.z+(q.z-a.z)*t,.25))return false
-  }
-  return true
+  return world.walkable(a,q)
 }
 function directions(){
   if(S.hire?.riding){
@@ -143,7 +138,7 @@ function map(){
     const cab=S.hire?.riding&&S.hire.trip,aboard=cab&&cab.goal===o;
     const el=$('pin'),tr=aboard?null:trip(o);
     routePreview=aboard?[a,...cab.path.points.filter(p=>p.s>cab.s),cab.drop]:
-      [a,...(finalWalk(a,o)?[]:world.route(a,o,!!S.car)),o];
+      [a,...(finalWalk(a,o)?[]:S.car?world.route(a,o,true):world.footRoute(a,o)),o];
     el.hidden=false;
     el.innerHTML='<div><small>'+district(o)+'  /  '+U.fmt(distance(routePreview))+(aboard?' by cab':S.car?' by road':' on foot')+(o.entry?'  /  Open door':'')+'</small><h2>'+key(o)+'</h2>'+
       (aboard?'<p>Leave the car on '+cab.drop.street+' · walk '+U.fmt(cab.walk)+'</p>':

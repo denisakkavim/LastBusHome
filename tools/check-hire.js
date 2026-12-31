@@ -131,6 +131,7 @@ function ride(goal,walk){
   if(goal===pump)assert(Number.isFinite(mirror)&&mirror>.4,'Pixo mirror clearance '+mirror);
   assert(!H.trip&&S.focus()===S.p&&world.dist(S.p,goal)<t.walk+7,'Missing drop on '+t.drop.street);
   assert(!world.blocked(S.p.x,S.p.z,.3)&&!S.first);
+  assert(Math.cos(S.yaw-S.p.yaw)>.99999,'Drop-off view pulled back toward the cab');
   assert(S.goal===goal||world.dist(S.p,goal)<6);
   console.log(goal.name,'·',t.distance,'m in',elapsed/20,'simulated seconds · longest halt',maxHalt.toFixed(1),'s');
 }
