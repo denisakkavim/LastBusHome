@@ -13,7 +13,14 @@ S.readOptions=()=>{
 S.readSave=()=>{
   let data;
   try{data=JSON.parse(localStorage.getItem(id))}catch{return}
-  if(!data||!valid(data.p)||!Number.isInteger(data.stage)||data.stage<0||data.stage>9||!Array.isArray(data.moves)||!data.choices||!data.jobs||!Array.isArray(data.discovered)||!Number.isFinite(data.hour))return;
+  if(!data||!coordinate(data.p)||!Number.isInteger(data.stage)||data.stage<0||data.stage>9||!Array.isArray(data.moves)||!data.choices||!data.jobs||!Array.isArray(data.discovered)||!Number.isFinite(data.hour))return;
+  // A legitimate old pavement may have become a wall or a lake.
+  // Recover only the position. Never discard the player's story for a map edit.
+  if(!valid(data.p)){
+    const replacement=refuge(data.p);
+    if(!replacement)return;
+    data.p=replacement;data.car=-1;data.bay=null;data.recovered=true
+  }
   return data
 };
 const keys=['hour','time','rain','autoRain','rainTarget','free','volume','detail','stage','choices','discovered','jobs','miles','recorded','mix','limit','visits','finds','sensitivity'];
@@ -24,7 +31,18 @@ const bay=o=>[o.type,o.seed,o.x.toFixed(3),o.z.toFixed(3)].join('/');
 const bays=new Map(world.parked.map(o=>[o,bay(o)]));
 const byBay=new Map([...bays].map(([o,id])=>[id,o]));
 const coords=o=>({x:o.x,z:o.z,yaw:o.yaw});
-const valid=o=>o&&Number.isFinite(o.x)&&Number.isFinite(o.z)&&Number.isFinite(o.yaw)&&!world.blocked(o.x,o.z,.21);
+const coordinate=o=>o&&Number.isFinite(o.x)&&Number.isFinite(o.z)&&Number.isFinite(o.yaw);
+const valid=o=>coordinate(o)&&!world.blocked(o.x,o.z,.25);
+function refuge(p){
+  let best,distance=150;
+  for(const q of [...world.nodes.filter(n=>n.edges.some(e=>e.road.kind==='path')), ...atlas.pois, ...bus.platforms]){
+    const d=world.dist(q,p);
+    if(d>=distance||world.blocked(q.x,q.z,.5)||world.parked.some(v=>world.dist(q,v)<3))continue;
+    if(world.nearestRoad(q.x,q.z,false).gap<.25)continue;
+    distance=d;best={x:q.x,z:q.z,yaw:p.yaw}
+  }
+  return best
+}
 // A pavement, a stop and a building can all have the same name.
 function reference(q){
   if(!q)return null;
@@ -76,10 +94,10 @@ function load(){
   }
   S.busGoal=resolve(data.busGoalRef);
   S.navigate('goalRef' in data?resolve(data.goalRef):data.goal==='Pixo'?world.parked[0]:atlas.pois.find(o=>o.name===data.goal)||bus.platforms.find(o=>o.name===data.goal)||S.story.dest());
-  last=S.time;S.say('Welcome back  ·  J for your field book',3);
+  last=S.time;S.say(data.recovered?'The map has changed  ·  Resumed nearby on foot':'Welcome back  ·  J for your field book',data.recovered?6:3);
 }
 function restart(){
-  S.ui.card('restart','Field book','Start again?','<p>This replaces the saved journey in this browser, including your recordings and deliveries.</p>',[
+  S.ui.card('restart','Field book','Start again?','<p>This replaces the saved journey on this device, including your recordings and deliveries.</p>',[
     ['Keep playing'],['Start a new journey',()=>{disabled=true;try{localStorage.removeItem(id)}catch{}location.reload()}]
   ])
 }

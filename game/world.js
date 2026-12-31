@@ -286,4 +286,5 @@ function visible(view){
 }
 window.world={furniture,fittings,addBlock,feature,nodes,route,nearest,nearestRoad,segments,surface,blocked,lights,trees,parked,fixtures,visible,cells,point,dist};
 if(window.worldArt)worldArt.decorate?.();
+A.lakes?.();
 })();

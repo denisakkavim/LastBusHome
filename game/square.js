@@ -1,0 +1,64 @@
+// Academic Square, autumn 2018. Grid and source notes in MATHS.md.
+// Called from campus.js in stages to preserve the order of plots,
+// their seeded variations and the shared routing graph.
+window.makeSquare=function(A,lot,road,path,point){
+  'use strict'
+  const N=0,S=Math.PI,W=-Math.PI/2
+  // Academic Square has its own survey grid. +u follows the long DCS
+  // elevation to Zeeman, +v looks across the water to Digital Laboratory.
+  // Use unrounded coordinates in this quarter so path joins coincide.
+  const yaw=-Math.atan2(.656,.7547), ox=-995, oz=-4680
+  const C=Math.cos(yaw),D=Math.sin(yaw)
+  const g=(u,v)=>[ox+C*u-D*v,oz+D*u+C*v]
+  const local=(x,z)=>[(x-ox)*C+(z-oz)*D,(z-oz)*C-(x-ox)*D]
+  A.academic={yaw,point:g,toLocal:local}
+  const academic=(type,name,u,v,w,d,h,face=S)=>lot(type,name,...g(u,v),w,d,h,face+yaw)
+  const way=(name,pairs,w)=>path(name,pairs.map(p=>g(...p)),w)
+  function roads(westGate){
+    road('University Road',[westGate.e,[-1196,-4571],[-1135,-4571],g(-145,-38)],8)
+    road('Academic Loop Road',[g(-145,-38),g(-104,-45),g(-89,-45),g(-74,-45),g(-30,-46),g(20,-38),g(49,-22),g(67,-6),g(87,22),g(97,60),g(93,94),g(65,131)],6)
+    road('University Road',[g(20,-38),[-1007,-4753]],7)
+  }
+  function walks(){
+    // The frontages of Computing and Maths share a broad, pedestrian-only walk.
+    // The small crossing on the Library approach spans a culvert, not the pond.
+    path('Library Walk',[[-1135,-4550],[-1098,-4546],[-1077,-4542],g(-143,57),g(-133,64),g(-110,69),g(-81,69),g(-76,75)],4.5)
+    path('The Spine',[[-1113,-4713],g(-104,-45),g(-89,-45)],4)
+    path('Manufacturing',[[-1135,-4571],g(-150,-29),g(-150,18),[-1077,-4542]],4)
+    way('Academic Square',[[-76,38],[-55,38],[-31,38],[0,38],[13,38]],6)
+    way('Statistics Walk',[[-81,69],[-80.5,38],[-80.5,14],[-80.5,1],[-80.5,-20],[-89,-45]],4)
+    way('Statistics Walk',[[-80.5,38],[-76,38]],4.5)
+    way('Zeeman Walk',[[-80.5,1],[-31,1],[-31,38]],3.6)
+    way('Academic Square',[[-76,38],[-76,54],[-76,75],[-44,75],[-31,75],[13,75],[13,50],[13,38]],4.2)
+    path('Library Road approach',[[-1014,-4522],[-1014,-4542],g(-110,69)],5)
+    path('Digital Laboratory',[[-962,-4522],g(-84,111),g(-84,82),g(-76,75)],4.2)
+    path('Academic Loop',[g(13,75),g(22,81),g(24,98),g(65,131)],3.8)
+  }
+  function water(){
+    // The 2024 plan shows a thin sheet of water against IDL with a long,
+    // curving lip on the lawn side. Shoreline simplified to the principal bends.
+    const shore=[[-72.26,61.29],[-61.91,64.11],[-44.09,65.46],[-25.69,65.12],
+      [-7.48,61.95],[4.11,58.78],[6.09,70.22],[-71.51,72.1]]
+    A.water.push({name:'Maths Pond',points:shore.map(p=>g(...p))})
+  }
+  function departments(){
+    academic('maths','Zeeman Building',0,1,56,56,16).solid=false
+    academic('dcs','Computer Science',-55,18,38,28,13)
+    academic('msb','Mathematical Sciences',-54,-20,36,46,21,W)
+  }
+  function pins(){
+    point('Mathematics',...g(0,33))
+    point('Computer Science',...g(-55,35))
+    point('Maths Pond',...g(-44,75),'water')
+    A.pois.find(p=>p.name==='Maths Pond').yaw=yaw+.412
+    point('Academic Square',...g(-31,38),'garden')
+    A.pois.find(p=>p.name==='Academic Square').yaw=yaw+1.32
+    point('Mathematical Sciences Building',...g(-80,-20),'study')
+  }
+  function industry(){
+    academic('campus','IMC',-110,18,52,80,14)
+    academic('campus','International Digital Laboratory',-31,93.5,90,31,13,N)
+    academic('campus','IIPSI',36,50,40,20,15,W)
+  }
+  return {g,roads,walks,water,departments,pins,industry}
+}

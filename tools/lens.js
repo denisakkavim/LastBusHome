@@ -81,7 +81,17 @@ if(game.query.has('save')){
     S.stage=0;S.jobs={};S.choices={};S.hour=8;S.car=null;
     S.load();
     if(S.stage!==4||S.journal.length!==4||S.hour!==18.45||S.jobs.pay!==27||S.car?.z!==value||S.journal[3].name!=="Kelsey's")throw Error('Save read failed');
-    initial();document.body.dataset.result='car, clock, rent choice, pay, scene and journal restored'
+    // Simulate loading a pre-rebuild save. A new footprint now covers the
+    // old pavement. We must still be able to choose Continue and keep the tape.
+    const old=atlas.pois.find(o=>o.name==='Mathematics');
+    S.warp(old,1.2);
+    if(!S.save())throw Error('Pre-rebuild save failed');
+    world.addBlock(old.x,old.z,13,13,0);
+    if(!S.readSave()?.recovered)throw Error('Save lost after map revision');
+    S.stage=0;S.jobs={};S.load();
+    if(S.stage!==4||S.jobs.pay!==27||S.car||world.dist(S.p,old)>150||world.blocked(S.p.x,S.p.z,.4))throw Error('Map relocation failed');
+    if(!S.save()||S.readSave()?.recovered)throw Error('Repeated save relocation');
+    initial();document.body.dataset.result='car, clock, rent choice, pay, scene and journal restored · resumed beside a changed footprint'
   }
 }
 if(game.query.has('map')){
