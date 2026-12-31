@@ -1,0 +1,5 @@
+{ positions: 68946 } Map(3) {
+  '-1700,-985 A46 • Warwick Bypass→A46 • Warwick Bypass' => { count: 160, occ: 1.2, name: 'estate', x: -1701, z: -988, i: 0 },
+  '-316,-5966 A45 • Dunchurch Highway→A45 • Dunchurch Highway' => { count: 177, occ: 1.2, name: 'hatch', x: -317, z: -5963, i: 116 },
+  '1568,-4350 A45 • Stonebridge Highway→A45 • Stonebridge Highway' => { count: 177, occ: 1.2, name: 'hatch', x: 1568, z: -4353, i: 132 }
+}

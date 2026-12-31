@@ -9,22 +9,36 @@ const paint=(u,v,w,d,col=cream)=>B(u,.009,v,w,.009,d,col);
 // Project each rail onto the crossing arm. A single half-width cut
 // leaves the outer barrier across Croft Road even with trim applied.
 function railSpan(s,k,r=s.w*.5+.31){
-  const side=k*r
+  const side=k*r,median=r<1
   function trim(n,through){
+    // A U-turn at the edge of the map needs a gap in the median.
+    if(n.edges.length===1&&median)return 7.5
+    // On a bend, meet the next barrier on the angle bisector.
+    // The inside rail ends short and the outside rail projects.
+    if(n.edges.length===2){
+      const e=n.edges.find(q=>q.to!==through&&q.road.kind==='motorway')
+      if(e){
+        const x=(e.to.x-n.x)/e.len,z=(e.to.z-n.z)/e.len
+        const across=x*s.cos+z*s.sin,along=(x*(through.x-n.x)+z*(through.z-n.z))/s.l
+        if(along<0)return side*across/(1-along)
+      }
+    }
     let length=0
     for(const e of n.edges){
       const {kind,width}=e.road
       if(kind==='path'||kind==='motorway')continue
       // Only the outgoing arc is listed on a one-way roundabout.
       // Set the rail back from the incoming arc and its turning lane.
-      length=max(length,n.trim,kind==='roundabout'?width+1:0)
+      length=max(length,n.trim+1.5,kind==='roundabout'?width+1:0)
       const x=(e.to.x-n.x)/e.len,z=(e.to.z-n.z)/e.len
       const across=x*s.cos+z*s.sin,along=(x*(through.x-n.x)+z*(through.z-n.z))/s.l
       if(abs(across)<.0001)continue
       // At distance t along our road the perpendicular distance from
       // this barrier to the other arm is |side*along - t*across|.
       const apron=width*.5+(kind==='street'||kind==='bridge'?2.93:.5)
-      const end=(apron+Math.sign(across)*side*along)/abs(across)
+      // Both faces of a median stop against the same end cap.
+      const offset=median?.39*abs(along):Math.sign(across)*side*along
+      const end=(apron+offset)/abs(across)
       if(side*across+end*along>=-.45)length=max(length,end)
     }
     return length
@@ -100,6 +114,7 @@ function street(s,lod){
         longBox(k*(r+.31),.62,mid,.11,.47,len,0x939b9b,'metal')
       }
       if(centre.hi>centre.lo)longBox(k*.33,.36,(centre.lo+centre.hi)*.5,.12,.71,centre.hi-centre.lo,0x9da6a3,'metal')
+      worldArt.coatSteel?.(s,k,lod,outer,centre)
       continue
     }
     longBox(k*(r-.26),.013,0,.13,.01,l,cream);

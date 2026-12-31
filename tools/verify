@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p .work/qa
-for check in index atlas atlas-world rooms theatres primrose colly buildings paradecivic saints autumn figures lettering nameplates pond onfoot lowerpaths pavement lanterns broadgate central north medical hallmap westwood arden lakes piazza horizon evening piazza-plan union union-life union-approach rootes labs materials logbook cannon claycroft retail-fit retail-history mall basket cannon-bus resolution south leam regency clarendon glasshouse parade-east coventry-rail earlsdon albany butts aardvark priors priorsgate spagardens chesford railspan upperdeck cast gait driving guidance chase pedestrians motion broadcast bus priority tour hire vault retired; do
+for check in index atlas atlas-world rooms theatres primrose colly buildings paradecivic saints autumn figures lettering nameplates pond onfoot lowerpaths pavement lanterns broadgate central north medical hallmap westwood arden lakes piazza horizon evening piazza-plan union union-life union-approach rootes labs materials logbook cannon claycroft retail-fit retail-history mall basket cannon-bus resolution south leam regency clarendon glasshouse parade-east coventry-rail earlsdon albany butts croft aardvark priors priorsgate spagardens chesford railspan upperdeck cast gait driving guidance chase pedestrians motion broadcast bus priority tour hire vault retired; do
   echo "Testing $check"
   if ! node "tools/check-$check.js" --commute --bays >".work/qa/$check.txt" 2>&1; then
     tail -50 ".work/qa/$check.txt"; exit 1
@@ -32,6 +32,9 @@ browser)
   tools/shoot qa-pad 'priors=pad&save'
   node tools/check-canopy.js
   node tools/check-parallax.js --browser --mirror
+  node tools/check-contact.js
+  node tools/check-pond-mix.js
+  node tools/check-croft.js --browser
   node tools/check-butts.js --browser
   node tools/check-aardvark.js --browser
   node tools/check-spagardens.js --browser

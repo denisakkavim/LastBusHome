@@ -16,6 +16,12 @@ Walking south from Clarendon Avenue, look left. Five original anonymous shop plo
 
 For the second Parade entrance, use the [lower plan](https://www.royalpriors.com/wp-content/uploads/2018/08/Royal-Priors-Interactive-Pdf-v4.pdf#page=6) together with the two 2019 plans above. The bank is marked over the entrance. I moved the name upstairs and put a cash machine just inside the opening. The order of Regis, Fabulous and Costa within the passage is approximate. The [access guide](https://www.accessable.co.uk/warwick-district-council/access-guides/the-royal-priors) describes sloping approaches and automatic doors. Here both entrances reach the same flat floor, with the doors held open. The clearance of about 4.28 metres is a game dimension.
 
+## Behind the windows
+
+The [19 October 2017 auction particulars for numbers 67, 69 and 71](https://www.acuitus.co.uk/property/2762/?also=y) list Joules, Specsavers and Charnley’s Opticians in that order, with lease terms extending into October 2018. Both opticians belong next to one another. [Bayfields](https://royal-leamington-spa.co.uk/directory/shopping/bayfields-opticians/) dates its takeover of Charnley’s to 2020.
+
+The yellow coat and blue and white stripe are based on a [24 March 2018 description of a Joules raincoat](https://thebeautytype.com/2018/03/the-mustard-joules-raincoat/). The pink gift sets at Boots draw on [a shopping account from 18 October 2018](https://www.hannahheartss.co.uk/2018/10/boots-christmas-gift-set-top-picks-2018.html). These establish the period. The stock, colours, hours cards, bakery trays and seasonal displays at individual branches are imagined.
+
 ## Where it bends
 
 The old frontage widths must fit a shorter game street. The surviving portico between 45 and 47 sits just south of both shop signs in this version. The smaller intermediate units, rear wings, steps, attics, columns, glazing patterns, fascia colours and exact dates of trading are approximate. The bottle displays, cash machines, sale copy, coats, keys, signs, lettering and balcony castings are drawn in code. No picture, map or font file was imported.
@@ -26,11 +32,17 @@ Keep the script directly after `game/world.js` so it can register the protruding
 
 [priorsgate.js](game/priorsgate.js) runs before `game/priors.js` and `game/world.js`. It divides the two footprints so the map and collision grid have the same gap. The Lower Arcade uses 5.6 of the row's 44.31 shares, centred 19.6 shares from the north end. Update both scripts together if these proportions change. The open shopfront needs the same cut-out at every level of detail. The gate test checks the drawn geometry as well as the collision walls, floor height and eight return journeys with Continue.
 
+The six display meshes in `parade-east.js` are registered before the first view. Both jewellers use the same necklace form, including Fabulous inside the passage built by `priorsgate.js`. Only the nearest models use these shapes. Keep the case backs at 57 and 63 inset from the shop boundaries to avoid interference with the glass around the corner. The lamps are emissive strips. They use no local light slots.
+
 ```sh
 node tools/check-parade-east.js
 node tools/check-priorsgate.js --routes
 sh tools/shoot east-gate 'view=-35.01,-405,3.093,.166,15.31,.134,1,2&clean'
 sh tools/shoot east-lower 'view=-65.844,-330.51,1.711,.071,15.439,.057,1,2&clean'
+sh tools/shoot east-coat 'view=-66.448,-380.889,1.89,.108,15.48,.113,1,2&clean'
+sh tools/shoot east-sun 'view=-67.334,-384.101,2.246,.176,17.55,.723,1,2&clean'
+sh tools/shoot east-frames 'view=-65.443,-319.899,1.337,.061,15.39,.087,1,2&clean'
+sh tools/shoot east-cash 'view=-57.872,-329.911,3.39,.042,15.472,.243,1,2&clean'
 sh tools/shoot east-warwick 'view=-79,-386,1.86,.197,15.6,.16,1,2&clean'
 sh tools/shoot east-regent 'view=-61,-302,2.626,.176,15.45,.05,1,2&clean'
 sh tools/shoot east-lloyds 'view=-75,-296,.88,.188,15.35,.2,1,2&clean'
@@ -38,4 +50,4 @@ sh tools/shoot east-buffet 'view=-70,-458,1.447,.125,15.88,.11,1,2&clean'
 sh tools/shoot east-rain 'view=-77,-388,1.99,.156,18.17,.64,1,2&clean'
 ```
 
-The first test records each lot twice per detail level, counts instances and triangles, checks seven solid projections and samples two continuous 212 m walking lines every 5 cm. The gate test's optional `--routes` walks the navigation lines to six destinations from 30 positions and back. These check fixed obstacles. Traffic at crossings is live. The screenshot tool uses the Mac's existing Chrome installation and writes to .work.
+The first test records each lot twice per detail level, counts instances and triangles, checks seven solid projections and samples two continuous 212 m walking lines every 5 cm. It checks the height and depth of every vertex of the six new display forms, including the ones facing into the arcade. The gate test's optional `--routes` walks the navigation lines to six destinations from 30 positions and back. These check fixed obstacles. Traffic at crossings is live. The screenshot tool uses the Mac's existing Chrome installation and writes to .work.

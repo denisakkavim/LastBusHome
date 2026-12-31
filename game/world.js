@@ -369,4 +369,19 @@ A.lakes?.();
 A.northGrounds?.();
 A.cannon?.yard?.();
 window.primrose?.street?.();
+// Draw and collide from the same trimmed edge. These fittings are low
+// enough for the camera to pass overhead. The verge and the two sides
+// of the centre reservation stay clear of every drive lane.
+if(window.worldArt?.railSpan)for(const road of segments)if(road.road.kind==='motorway'){
+  const {yaw,cos:c,sin:s}=road
+  for(const k of [-1,0,1]){
+    const radius=k?road.w*.5+.31:0
+    const {lo,hi}=worldArt.railSpan(road,k,radius)
+    if(hi<=lo)continue
+    const {x,z}=point(road,k*radius,(lo+hi)*.5),d=(hi-lo)*.5
+    const solid={kind:'guardrail',x,z,w:k?.06:.39,d,c,s,yaw}
+    index(obstacles,24,x,z,abs(d*s)+3.1,abs(d*c)+3.1,solid)
+    fittings.push(solid)
+  }
+}
 })();

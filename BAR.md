@@ -189,3 +189,7 @@ After searching for the Nissan I turned up in traffic at the driver’s door. Th
 ## 03:17 GMT • Through drive
 
 `node tools/check-commute.js --browser` uses a fresh game, M, a Warwick search, a short walk south, the Pixo starter, an ignition retry, a northbound turn, live signals and vehicles, all five roundabouts, parking and the walk via Rootes. The optional browser run reached the Piazza in 17,460 steps at 30 Hz. The driver reads the graph and is quite sensitive to changes in traffic. I checked recognisability from sixteen actual frames. The central reservation on the A46 started bluntly and the lower arrow on the University approach sign faded in headlamp glare. Jan has taken the central reservation. I’m testing the sign.
+
+## 03:21 GMT • Headlamps
+
+Compared the real commute’s Gibbet Hill parking pose with controlled copies in Chrome. Cabin view, external view and a wet night. The new beam removed near-white wash from the arrow and preserved the paving joints. See the matched cabin pictures in `chronicles/entries/morgan17.md`. Jan saw the A46 keep-left post regain its blue face on his parallel drive. Small arrows at speed remain a concern.

@@ -100,3 +100,73 @@ for(let lod=0;lod<3;lod++){
 }
 assert(counts[0]>counts[1]&&counts[1]>counts[2])
 console.log({lots:lots.length,boards,lanes,walk,counts})
+// Oncoming traffic is absent. Exercise the real driving collision callback
+// in both directions, along the shoulder and across the steelwork.
+const {crossing}=avon
+for(let k of [-1,1]){
+  const wall=rooms.worldPoint(crossing,k*17.52,0)
+  assert(world.blocked(wall.x,wall.z,.35),'Missing abutment at Glasshouse Wood')
+  const road=rooms.worldPoint(crossing,k*5.61,0)
+  assert(!world.blocked(road.x,road.z,1.18),'Glasshouse Wood deck occupies road')
+}
+const bypass=world.segments.filter(s=>s.road.name==='A46 • Kenilworth Bypass')
+const targets=bypass.filter(s=>s.l>95)
+let contacts=0,passes=0,bends=0
+assert(worldArt.railSpan&&worldArt.coatSteel,'Missing steelwork')
+for(const s of targets)for(const k of [-1,1]){
+  const next=bypass.find(q=>q.a===s.b)
+  if(next&&s.b.edges.every(e=>e.road.kind==='motorway')){
+    const yaw=(s.yaw+next.yaw)/2
+    const r=s.w*.5+.36
+    assert(world.blocked(s.b.x+k*r*Math.cos(yaw),s.b.z+k*r*Math.sin(yaw),.37),'Open joint '+[s.a.x,k])
+    bends++
+  }
+  for(const hz of [30,60,120])for(const type of ['pixo','van']){
+    const pose=(u,v,yaw)=>({...world.point(s,k*u,v),type,yaw,speed:20,wet:hz===60?1:0})
+    const hit=pose(3.91,0,s.yaw+k*Math.PI/2)
+    for(let i=0;i<hz&&!hit.bump;i++)cast.drive(hit,{gas:true},1/hz,world.blocked)
+    assert(hit.bump,'Missed outer rail '+[s.a.x,k,type,hz])
+    assert(k*rooms.local(s,hit).x+cast.size(type)[1]/2>s.w*.5-.22,'Premature barrier collision')
+    assert(k*rooms.local(s,hit).x+cast.size(type)[1]/2<s.w*.5+.49,'Penetration')
+    contacts++
+    const pass=pose(5.71,-k*28,s.yaw+(k>0?Math.PI:0))
+    for(let i=0;i<hz*2.5;i++){
+      cast.drive(pass,{},1/hz,world.blocked)
+      assert(!pass.bump,'Shoulder collision '+[s.a.x,k,type,hz])
+    }
+    assert(k*rooms.local(s,pass).z>17,'Vehicle stalled')
+    passes++
+  }
+}
+console.log({contacts,passes,bends})
+// Test all roads using the same draw hook, including dead-end U-turns.
+// Check actual generated sign triangles against the world collision shapes.
+let noses=0
+const steel=[0,0,0],peaks=[0,0,0]
+for(const s of world.segments.filter(s=>s.road.kind==='motorway')){
+  const near=[]
+  for(let lod=0;lod<3;lod++){
+    G.begin()
+    for(const k of [-1,1])
+      worldArt.coatSteel(s,k,lod,worldArt.railSpan(s,k),worldArt.railSpan(s,k,.33))
+    const recorded=G.end()
+    let parts=0
+    for(const [key,b] of Object.entries(recorded)){
+      assert(b.every(Number.isFinite),key+' in '+s.road.name)
+      parts+=b.length/16
+    }
+    if(!lod)for(let i=0;i<(recorded.tri?.length||0);i+=16){
+      const v=recorded.tri[i+14]
+      const p=world.point(s,0,v)
+      assert(world.blocked(p.x,p.z,.31),'Keep-left face over a gap at '+[s.road.name,p.x,p.z])
+      near.push(v)
+    }
+    steel[lod]+=parts
+    peaks[lod]=Math.max(peaks[lod],parts)
+  }
+  const terminal=n=>n.edges.length===1||n.edges.some(e=>!['motorway','path'].includes(e.road.kind))
+  assert.equal(near.length,Number(terminal(s.a))+Number(terminal(s.b)),s.road.name)
+  noses+=near.length
+}
+assert(steel[0]>steel[1]&&steel[2]===0)
+console.log({noses,steel,peaks})

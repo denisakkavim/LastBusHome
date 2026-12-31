@@ -43,6 +43,20 @@ function refuge(p){
     if(world.nearestRoad(q.x,q.z,false).gap<.25)continue;
     distance=d;best={x:q.x,z:q.z,yaw:p.yaw}
   }
+  // An old save can sit in a new barrier a long way from any named
+  // footpath. In that case check both verges, starting beside the save.
+  if(!best){
+    const {road:s,gap}=world.nearestRoad(p.x,p.z,false)
+    if(s?.road.kind==='motorway'&&gap<1){
+      const v=(p.z-s.z)*s.cos-(p.x-s.x)*s.sin
+      for(const offset of [0,4,-4,8,-8,12,-12])for(const k of [-1,1]){
+        const q=world.point(s,k*(s.w*.5+2.1),v+offset),d=world.dist(p,q)
+        if(d>=distance||world.nearestRoad(q.x,q.z,false).gap<.7||world.blocked(q.x,q.z,.65))continue
+        if(world.parked.some(car=>world.dist(car,q)<3))continue
+        distance=d;best={...q,yaw:p.yaw}
+      }
+    }
+  }
   return best
 }
 // A pavement, a stop and a building can all have the same name.

@@ -48,9 +48,9 @@ function lamp(o){
     if(!lod)G.cone(0,3.42,0,.52,.3,.52,iron,'metal')
   },'lamp'))world.lights.push([o.x,3,o.z,1.5])
 }
-function plant(x,z,h,seed){
+function plant(x,z,h,seed,minimum=0){
   if(world.furniture('riverside',x,z,.45,.45))
-    world.feature(x,z,h,lod=>worldArt.tree(x,z,h,seed,lod))
+    world.feature(x,z,h,lod=>worldArt.tree(x,z,h,seed,Math.max(minimum,lod)))
 }
 
 // The Avon crossing has a solid sandstone parapet. The pedestrian walk,
@@ -427,6 +427,7 @@ function directions(s,forward,round,lod){
   const green=0x086046,amber=0xffd050
   T(.454,2.725,0)
   B(0,0,0,4.01,2.29,.114,0x555d61,'metal')
+  if(!lod)for(let k of sides)B(0,k*.585,.081,3.9,.08,.069,0x858e91,'metal')
   B(0,0,-.065,3.95,2.234,.025,white)
   B(0,0,-.086,3.84,2.125,.021,green)
   if(lod<2){
@@ -449,5 +450,162 @@ function directions(s,forward,round,lod){
   P()
   return true
 }
-window.avon={plots,models,solids,directions,board}
+// The old concrete crossing at Glasshouse Wood. Its deck was taken out
+// in April 2020. This scenery sits above the drive, outside the path graph.
+const bypass='A46 • Kenilworth Bypass'
+const cutting=world.segments.find(s=>s.road.name===bypass&&s.a.x===-292)
+const crossing=local(cutting,0,58)
+const concrete=0xaca496,steel=0x65695e,stain=0x7e7267
+function apron(lod){
+  const run=30,rise=6.72,dx=17.7+run/2,d=hypot(run,rise),slope=atan2(rise,run)
+  B(17.52,2.77,0,1.74,6.03,4.83,stain,'stone')
+  B(17.52,5.7,0,2.16,.48,5.2,concrete,'stone')
+  B(17.52,6.1,0,1.31,.48,4.38,steel,'metal')
+  B(dx,3.18,0,d,.48,4.06,0x948571,'paving',0,0,-slope)
+  for(let k of sides){
+    const z=k*2.02
+    G.tri([17.7,6.71,z],[17.7,-.29,z],[47.7,-.29,z],stain,'stone')
+    B(dx,3.32,z,d,.48,.31,concrete,'stone',0,0,-slope)
+    if(lod<2){
+      for(let j=0;j<7;j++)B(18.1+j*4.42,7.07-j*.989,z,.095,1.21,.095,steel,'metal')
+      B(dx,4.47,z,d,.099,.104,steel,'metal',0,0,-slope)
+      B(dx,3.92,z,d,.069,.083,steel,'metal',0,0,-slope)
+      B(17.46,3.1,z*1.18,2.15,5.16,.19,concrete,'stone')
+    }
+  }
+}
+feature(crossing,49,lod=>{
+  B(0,6.24,0,35.4,.65,2.16,concrete,'stone')
+  B(0,6.58,0,35.4,.29,2.76,concrete,'stone')
+  B(0,6.74,0,35.38,.05,2.45,0x756e67,'paving')
+  B(0,5.89,0,34.1,.23,2.44,stain,'stone')
+  for(let k of sides){
+    B(0,7.894,k*1.26,35.53,.102,.083,steel,'metal')
+    B(0,6.824,k*1.26,35.45,.19,.19,concrete,'stone')
+    if(lod<2){
+      B(0,6.44,k*1.382,35.38,.074,.062,stain,'stone')
+      B(0,7.028,k*1.26,35.42,.071,.059,steel,'metal')
+      if(!lod)B(0,7.431,k*1.26,35.4,.88,.033,0x7b7b70,'rail')
+      for(let i=-8;i<=8;i++){
+        B(i*2.16,7.41,k*1.26,.105,1.04,.115,steel,'metal')
+        B(i*2.16,6.865,k*1.26,.194,.158,.203,stain,'metal')
+      }
+    }
+    T(0,0,0,k<0?PI:0);apron(lod);P()
+  }
+})
+for(let k of sides){
+  solid(local(crossing,k*17.52,0),1.77,4.94)
+  solid(local(crossing,k*33,0),29.51,4.21)
+  // Detached trunks, then layered banks of bramble. Leave open ground
+  // between the clumps and a wide sight line beneath the beam.
+  for(const [x,z,h] of [[26,-18,18],[18,-13,16],[24,-6,13],[36,-9,19],
+    [41,-17,17],[24,8,16],[29,15,19],[35,10,14],[44,6,16],
+    [24,31,14],[27,-38,15],[39,-32,17],[43,24,16],[58,4,19]]){
+    const p=local(crossing,k*x,k*z)
+    plant(p.x,p.z,h,7205+x*71+k*z*17,1)
+  }
+  const o=local(crossing,k*19,0,k<0?PI:0)
+  feature(o,43,lod=>{
+    for(const side of sides)for(let j=0;j<10;j++){
+      const v=side*(5+j*3.82),u=2.4*sin(j*7+side),h=1.2+.93*cos(j*3.1)
+      // Crossed sprays break the edge of the woodland without a row
+      // of spherical mounds beside the road.
+      for(let i=0;i<(lod===2?2:6);i++){
+        const a=i*2.4+j,b=(i%3)-1,y=.75+b*.41+h*.36
+        const x=u+b*1.67,z=v+.97*sin(a),r=4.7+b*.87
+        G.tri([x-cos(a)*r,-.48,z-sin(a)*r],[x+cos(a)*r,-.48,z+sin(a)*r],
+          [x+.8,3*y+1,z+.9],[0x474828,0x626029,0x84622c][1+b],'leaf')
+      }
+    }
+  })
+}
+
+// Add steel uprights, flanges and studs to the already cut carriageway.
+// Inputs are the exact side and centre spans from streets.js, in its frame.
+// A safety island always faces the driver joining the road on the left.
+const steelRim=0xc3c7bd,steelPost=0x727a78
+const terminal=n=>n.edges.length===1||n.edges.some(e=>e.road.kind!=='motorway'&&e.road.kind!=='path')
+function island(at,yaw,lod,lead){
+  T(0,0,at,yaw)
+  B(0,.356,.19,.784,.712,.38,0x858e8d,'metal')
+  C(0,.091,.352,.88,.167,.77,0xb6b1a0,'stone')
+  B(0,.385,.132,.655,.77,.208,0x292c2d)
+  B(0,.696,.116,.482,.971,.209,0x242a2e)
+  B(0,.724,-.001,.414,.851,.061,0xf5bd24)
+  B(0,.494,-.041,.299,.217,.032,0xffcc4d,'lamp')
+  C(0,1.19,.02,.725,.159,.725,0xeae7d9,'plain',0,H)
+  C(0,1.19,-.036,.662,.077,.662,0x115bae,'plain',0,H)
+  A(-.038,1.228,-.087,.421,.092,white,'plain',0,0,-.79)
+  G.tri([.179,1.011,-.09],[.164,1.263,-.09],[-.071,1.03,-.09],white)
+  if(!lod){
+    B(0,.306,-.014,.632,.083,.107,iron)
+    for(const k of sides){
+      A(k*.266,.496,-.017,.057,.21,white)
+      C(k*.237,.657,-.029,.037,.038,.037,steelRim,'metal',0,H)
+    }
+  }
+  // Taper the painted refuge without painting across another carriageway.
+  if(lead>1){
+    for(const k of sides){
+      B(k*.428,.02,-lead/2,.091,.008,hypot(lead,.643),white,'plain',-k*atan2(.643,lead))
+      for(let i=0;i<3;i++){
+        const w=.614-i*.147
+        B(k*w*.5,.038,-lead*(.165+i*.213),.119,.009,w*1.16,white,'plain',-k*1.029)
+      }
+    }
+  }
+  P()
+}
+function endPost(x,v){
+  B(x,.381,v,.217,.856,.203,steelPost,'metal')
+  B(x,.65,v,.29,.486,.253,0x252b2e)
+  for(const k of sides)B(x,.659,v+k*.139,.218,.332,.04,0xefb332,'lamp')
+}
+function finish(s,k,lod,outer,centre){
+  if(lod>1)return
+  const x=k*(s.w*.5+.31),length=outer.hi-outer.lo
+  const entrance=terminal(s.a),exit=terminal(s.b)
+  if(length>.49){
+    const n=Math.ceil(length/(lod?5.2:3.72)),step=length/n
+    for(let i=0;i<n;i++){
+      const v=outer.lo+(i+.5)*step
+      B(x+k*.078,.296,v,.114,.89,.135,steelPost,'metal')
+      if(!lod&&i%3===0){
+        B(x-k*.102,.837,v,.082,.263,.17,iron)
+        B(x-k*.132,.854,v-k*.086,.076,.139,.027,0xd24c24,'lamp')
+        B(x-k*.132,.854,v+k*.086,.076,.139,.027,white,'lamp')
+      }
+    }
+    if(entrance)endPost(x,outer.hi-.148)
+    if(exit)endPost(x,outer.lo+.148)
+  }
+  // Median sides share a top surface. Divide the cap to follow the same
+  // terrain interpolation as the existing road and restrain overdraw.
+  if(k>0)return
+  const opposite=worldArt.railSpan(s,1,.33)
+  const lo=Math.max(centre.lo,opposite.lo),hi=Math.min(centre.hi,opposite.hi),span=hi-lo
+  if(span<.65)return
+  const split=s.z-s.l/2< -670&&s.z+s.l/2> -3830
+  const n=Math.ceil(span/(split?8:17)),pitch=span/n
+  for(let j=0;j<n;j++){
+    const v=lo+(j+.5)*pitch
+    B(0,.683,v,.804,.116,pitch+.004,steelRim,'metal')
+    for(const side of sides){
+      const u=side*.57
+      B(u,.015,v,.096,.012,pitch+.009,white)
+      if(!lod){
+        B(side*.547,.052,v,.092,.06,.126,0xecac20,'lamp')
+        if(!split||j%2===0){
+          B(side*.385,.619,v,.078,.242,.131,iron)
+          B(side*.425,.637,v-side*.039,.033,.137,.117,0xf4b438,'lamp')
+        }
+      }
+    }
+  }
+  if(entrance)island(hi,PI,lod,Math.min(4.02,s.l/2-hi-4.21))
+  if(exit)island(lo,0,lod,Math.min(4.02,s.l/2+lo-4.21))
+}
+worldArt.coatSteel=finish
+window.avon={plots,models,solids,directions,board,crossing}
 })()

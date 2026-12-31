@@ -120,17 +120,27 @@ function display(kind,x,s,series){
         C(q,.767,.287,.078,.545,.079,metal,'metal')
         C(q+.106,1.176,.281,.092,.162,.092,series===3?0xad3834:chalk)
         C(q+.106,1.258,.281,.105,.027,.105,metal)
-        B(q-.139,.794,.463,.465,.601,.121,series===2?0x7c3d32:0x895141,'wood')
+        C(q+.106,1.147,.281,.095,.055,.095,kind==='coffee'?green:wine)
+        E(q-.12,1.114,.264,.231,.034,.207,chalk)
+        E(q-.12,1.158,.264,.171,.073,.139,0xbd7840)
+        B(q-.203,1.049,.537,.396,1.151,.115,series===2?0x7c3d32:0x895141,'wood')
+        B(q-.203,1.396,.467,.318,.331,.072,0xa96940,'wool')
+        B(q-.203,.916,.297,.382,.099,.357,0xa96940,'wool')
+        G.panel(q,1.833,.62,s*.461,1.199,0x453225,'lit')
+        G.panel(q,1.908,.612,s*.277,.819,0x906448,'lit')
+        G.panel(q,1.901,.605,s*.238,.773,0x5a4130,'lit')
+        for(let j=0;j<3;j++)G.panel(q,1.73+j*.153,.584,s*(.113+j*.018),.024,0x9c7752,'lit')
       }
       if(series!==2)L(0,1.606,.076,s*.555,.289,kind==='costa'?'ESPRESSO':series===3?'TO GO':'CAFFÈ LATTE',names[kind][1],chalk)
     }
   }else if(kind==='jewels'){
     B(0,.994,.324,s*.875,.455,.478,0x392b34,'cloth')
+    G.panel(0,1.659,.597,s*.929,1.485,0x653f4f,'lit')
     for(let k=-1;k<=1;k++){
       const xx=k*s*.235
-      G.cone(xx,1.474,.344,.469,.531,.272,chalk,'cloth')
-      E(xx,1.555,.269,.118,.108,.063,gold,'metal')
-      for(const sign of sides)brass(xx+sign*.071,1.638,.271,.015,.199,.031,gold,0,0,-sign*.494)
+      G.paradeVelvet(xx,1.235,.344,.469,.531,.272,k?chalk:0x422c3b,'cloth')
+      E(xx,1.422,.212,.079,.089,.063,k?gold:chalk,'lit')
+      for(const sign of sides)brass(xx+sign*.071,1.573,.209,.015,.318,.031,gold,0,0,-sign*.456)
     }
     L(0,2.071,.271,s*.437,.271,'SILVER',pink,chalk)
   }else if(kind==='cash'){
@@ -139,6 +149,8 @@ function display(kind,x,s,series){
     B(0,1.427,-.029,.651,.417,.045,0x658594,'lit')
     B(0,1.041,-.015,.556,.061,.176,steel,'metal')
     B(0,.737,-.01,.517,.057,.042,shadow)
+    B(.362,1.134,.004,.152,.044,.06,0x358461,'lit')
+    for(const k of [-1,0,1])brass(k*.046,1.081,-.053,.027,.019,.069,chalk)
     L(0,1.854,-.013,.598,.199,'CASH',metal,chalk)
   }else{
     for(const k of sides){
@@ -146,6 +158,9 @@ function display(kind,x,s,series){
       E(xx,1.758,.593,s*.314,.944,.127,steel,'metal')
       E(xx,1.757,.559,s*.286,.877,.125,glass,'glass')
       B(xx,.976,.245,.648,.459,.144,metal,'cloth')
+      B(xx,.831,.336,.642,.117,.342,metal,'cloth')
+      C(xx,.49,.336,.385,.061,.354,steel,'metal')
+      for(const sign of sides)B(xx+sign*s*.152,1.733,.524,.026,.477,.034,light,'lit')
       for(const sign of sides)brass(xx+sign*.285,.896,.36,.054,.046,.334,steel)
       C(xx,.674,.293,.109,.418,.109,steel)
     }
@@ -169,11 +184,22 @@ function shop(kind,w,lod,street=false,run=0){
   const bay=w/n
   for(let j=0;j<n;j++){
     const x=((j+.5)-n/2)*bay,entry=street?j===1:j===run
-    B(x,1.492,entry?.297:.676,bay-.065,2.568,.064,glass,entry||kind==='books'?'display':'darkglass')
+    B(x,1.492,entry?.297:.676,bay-.065,2.568,.064,glass,kind==='books'?'display':'darkglass')
     brass(x-bay*.5+.033,1.544,.342,.113,3.195,.711,c)
     if(lod)continue
     if(entry){
       B(x,1.382,.249,.078,2.522,.079,c,'wood')
+      if(kind!=='books')for(const side of sides){
+        const q=x+side*bay*.25
+        G.panel(q,2.33,.24,bay*.453,.036,0xc7915a,'lit')
+        G.panel(q,.713,.236,bay*.421,.413,kind==='coffee'||kind==='costa'?0x614331:0x43373a,'lit')
+        if(side<0){
+          const x=q+.137
+          G.panel(x,1.648,.229,.298,.386,chalk)
+          G.panel(x,1.753,.213,.236,.072,c)
+          for(let k=0;k<3;k++)G.panel(x,1.665-k*.069,.211,.124+.034*k,.023,ink)
+        }
+      }
       brass(x,1.123,.231,bay-.125,.071,.065,c)
       for(let k of sides)brass(x+.162*k,1.177,.165,.048,.626,.079)
       brass(x,.118,.239,bay,.193,.523,metal)

@@ -7,7 +7,7 @@ const {abs,min,max,sin,cos,atan2,asin,acos,exp,PI}=Math
 const clamp=t=>min(1,max(0,t)),arm=7.85,pivot=2.01
 // Heights in metres. Unknown solids keep the wall treatment.
 const profiles={
-  lamp:6,signal:3.7,'postbox':1.47,'bus flag':3.5,direction:3.47,
+  guardrail:.86,lamp:6,signal:3.7,'postbox':1.47,'bus flag':3.5,direction:3.47,
   kiosk:2.7,shelter:3.36,hedge:1.76,'field gate':1.3,'nameplate':1.7,
   bench:1,seat:1,bollard:1,'cycle hoop':1,'knee rail':.83,bicycle:1.31,
   'front garden':1.33,'back yard':1.91,'litter bin':1.46,planter:1.4

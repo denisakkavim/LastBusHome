@@ -960,7 +960,10 @@ void main(){
  if(beam.w>0.){
    vec2 delta=pos.xz-beam.xy;float range=length(delta);
    float spread=dot(delta/max(.001,range),vec2(sin(beam.z),-cos(beam.z)));
-   rgb+=c*vec3(1.,.93,.71)*smoothstep(beam.w,beam.w+.94,range)*smoothstep(.84,.975,spread)*3./(1.+.009*range*range)*(1.-smoothstep(1.2,3.4,pos.y));
+   // Dip the beam below road signs. Roll off the brightest direct light
+   // in proportion across RGB so a blue keep-left arrow stays blue.
+   vec3 light=c*vec3(1.,.93,.71)*smoothstep(beam.w,beam.w+.94,range)*smoothstep(.84,.975,spread)*3./(1.+.009*range*range)*(1.-smoothstep(.89,2.81,pos.y));
+   rgb+=light/(1.+1.24*max(light.r,max(light.g,light.b)));
  }
  rgb=mix(rgb,c*1.36,glow)+reflectedLight;
  if(room.x<.5){
