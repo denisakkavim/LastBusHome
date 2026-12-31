@@ -408,6 +408,10 @@ function step(S,dt,moved){
   if(!w){if(p.pondKit)soak.dry(S);return}
   if(w.out)w.elapsed+=dt;
   if(!contains(p.x,p.z)){
+    // Keep steering for the last half-step. The first dry millimetre
+    // puts one shoe on the timber edging. Leave the player on grass.
+    if(w.out&&moved>.0001&&w.elapsed<3.1&&hypot(p.x-w.out.x,p.z-w.out.z)>.14)
+      return world.surface(p.x,p.z);
     S.wading=null;soak.leave(S);
     S.audio?.pulse(1620,1,.44,.19,'noise',0,0,.041,.091);
     S.audio?.pulse(485,790,.069,.047,'sine',.25);

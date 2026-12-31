@@ -1325,7 +1325,8 @@ if(game.query.has('dip')){
     if(frame('wade'))return
     tap('KeyV');tick(3);test(S.first,'First person')
     if(frame('eyes'))return
-    tap('KeyV');tap('KeyE');tick(250,()=>!S.wading);tick(26)
+    tap('KeyV');tap('KeyE');const bank=S.wading.out;tick(250,()=>!S.wading);tick(26)
+    test(bank&&world.dist(bank,p)<.15,'Both feet on dry land')
     test(!S.wading&&!pond.contains(p.x,p.z)&&!S.blocked(p.x,p.z,.25,true)&&!S.first,'Climb out')
     if(frame('out'))return
     capture()

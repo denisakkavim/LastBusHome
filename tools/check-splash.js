@@ -118,6 +118,17 @@ function splash(){
       dry('Stationary jump lands on bank');
       leap();
       const splash={...player};
+      // The optional episode restores the exact player pose from memory.
+      // Test it in the water as well as on a pavement.
+      function choose(label){
+        const b=[...document.querySelectorAll('#sheet button')].find(b=>b.textContent.includes(label));
+        check(b,'Select '+label);b.click()
+      }
+      press('KeyB');choose('Sherbourne');choose('Go to');step(4);
+      check(S.episode&&!S.wading&&!player.pondKit,'Episode player dry');
+      press('Escape');choose('Return');step(4);render();
+      check(!S.episode&&S.wading&&inside(player)&&world.dist(player,splash)<.1,'Resume a wade');
+      check(Number.isFinite(player.pondKit?.balance)&&S.jobs.dips===1,'Keep the existing dip');
       press('Space',9);
       check(S.wading&&!player.jump&&!player.air&&S.jobs.dips===1,'No mid-water double jump');
       send('keydown','KeyW');step(30);

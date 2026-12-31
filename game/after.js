@@ -25,7 +25,9 @@ const desk={x:meeting[2].x+6.45,z:meeting[2].z-2.26};
 const queue=[[5.58,-1.45,15],[4.76,-1.04,46],[4.18,-.06,63],[3.46,1.18,29],
   [2.44,2.51,14],[1.77,3.21,34],[.93,3.73,45],[1.03,4.51,54],
   [.33,5.08,8],[.48,5.81,70],[-.27,6.23,51],[-.88,6.75,2]];
-const saved=['time','hour','rain','rainTarget','autoRain','yaw','pitch','look','free','first','room','gate','spot','nearDoor','zone','near','nearCar','nearStop','canRecord','take','goal','busGoal'];
+// A detour can begin in Maths Pond. Keep the wade with the in-memory
+// pose. The ordinary Continue save still projects to a dry bank.
+const saved=['wading','time','hour','rain','rainTarget','autoRain','yaw','pitch','look','free','first','room','gate','spot','nearDoor','zone','near','nearCar','nearStop','canRecord','take','goal','busGoal'];
 let home,pose,chapter,choice,pal,minute;
 function offer(){
   if(S.jobs.run||S.car||S.passenger||S.hire?.trip)return S.say('Finish your journey and start this chapter on foot.',4);
