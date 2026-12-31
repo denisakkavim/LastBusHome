@@ -144,6 +144,39 @@ button{border:0;background:transparent;color:inherit;cursor:pointer;text-align:l
 #sheet[data-kind=help] .paper{width:min(1080px,90vw);display:grid;grid-template-columns:1fr 1.65fr;gap:0 5vw}
 #sheet[data-kind=help] .passage{grid-column:2;grid-row:1 / 5;align-self:center}
 #sheet[data-kind=help] h1{font-size:clamp(38px,4vw,63px);margin-bottom:8px}
+
+/* Let Jo reach the journeys beside a full cassette. The transcript and
+   chapter cards keep their original single-column layout. */
+@media (min-width:820px){
+ #sheet[data-kind=journal]:has(.bookCuts button){
+   justify-content:center;padding:4vh 5vw;
+   background:linear-gradient(105deg,#04151ef9 1%,#081c26ed 43%,#071724d4 87%);
+ }
+ #sheet[data-kind=journal] .paper:has(.bookCuts button){
+   display:grid;grid-template-columns:1.32fr 1fr;align-items:start;
+   grid-template-rows:auto auto auto auto 1fr;
+   width:min(89vw,1110px);max-height:92vh;column-gap:4vw;padding:4px;
+ }
+ #sheet[data-kind=journal] .paper:has(.bookCuts button) .passage{display:contents}
+ #sheet[data-kind=journal] .paper:has(.bookCuts button) h1{
+   grid-column:1/-1;margin:7px 0 10px;font-size:clamp(33px,5.9vh,58px);
+ }
+ #sheet[data-kind=journal] .bookIntro{grid-column:1/-1;margin:0 0 2.2vh}
+ #sheet[data-kind=journal] .paper:has(.bookCuts button) .bookIntro p{display:inline;margin:0 6px 0 0}
+ #sheet[data-kind=journal] .bookCuts:has(button){grid-column:1;grid-row:4/6}
+ #sheet[data-kind=journal] .bookCuts .journalRows{margin:4px 0 0}
+ #sheet[data-kind=journal] .paper:has(.bookCuts button) .bookNotes p{margin-bottom:10px}
+ #sheet[data-kind=journal] .paper:has(.bookCuts button) .actions{grid-column:2;grid-row:4;margin:0}
+ #sheet[data-kind=journal] .paper:has(.bookCuts button) .bookNotes{
+   grid-column:2;grid-row:5;border-top:1px solid #f0f5ed38;margin:2.8vh 0 0;padding:1.5vh 0 0;
+ }
+ #sheet[data-kind=journal] .bookNotes p{font-size:clamp(13px,1.75vh,16px);line-height:1.49;color:#c4d4d6}
+ #sheet[data-kind=journal] .bookNotes p:first-child{color:var(--mint);font-weight:650}
+ #sheet[data-kind=journal] .paper:has(.bookCuts button) button{
+   min-height:clamp(32px,5.3vh,49px);padding:.55vh 12px;font-size:clamp(14px,1.85vh,17px);
+ }
+ #sheet[data-kind=journal] .paper:has(.bookCuts button) .shellHint{grid-column:2;grid-row:1;justify-self:end;padding:0}
+}
 .bindings{list-style:none;padding:0;margin:0 0 1.5em}
 .bindings li{padding:6px 0;display:flex;justify-content:space-between;border-bottom:1px solid #ffffff23;gap:12px}
 .bindings strong{color:var(--mint);font:700 13px/1.6 var(--mono)}

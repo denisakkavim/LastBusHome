@@ -36,9 +36,9 @@ function mark(b,scroll=true){
   document.querySelector('#sheet .chosen')?.classList.remove('chosen');b.classList.add('chosen');
   if(scroll)b.scrollIntoView({block:'nearest'})
 }
-const navHint=()=>'<footer class="shellHint">'+key('↑ ↓','Select')+key('↵','Confirm')+key('Esc','Close')+'</footer>';
+const navHint=(name)=>'<footer class="shellHint">'+key(name==='journal'?'← ↑ ↓ →':'↑ ↓','Select')+key('↵','Confirm')+key('Esc','Close')+'</footer>';
 function card(name,kicker,title,text,actions){
-  const box=panel(name,'<article class="paper"><small>'+wave+kicker+'</small><h1>'+title+'</h1><section class="passage">'+text+'</section><div class="actions"></div>'+navHint()+'</article>');
+  const box=panel(name,'<article class="paper"><small>'+wave+kicker+'</small><h1>'+title+'</h1><section class="passage">'+text+'</section><div class="actions"></div>'+navHint(name)+'</article>');
   const list=box.querySelector('.actions');
   for(let [i,[title,cb]] of actions.entries()){
     const b=document.createElement('button');b.textContent=title;
@@ -204,7 +204,15 @@ function keys(e){
     if(!sheet.querySelector('article.paper')||e.target?.tagName==='INPUT')return;
     const buttons=[...sheet.querySelectorAll('.paper button')],index=buttons.findIndex(b=>b.classList.contains('chosen'));
     if(!buttons.length)return;
-    if(['ArrowUp','ArrowDown','KeyW','KeyS','ArrowLeft','ArrowRight'].includes(k)){
+    const journal=S.panel==='journal';
+    if(journal&&/^Digit[1-9]$/.test(k)){
+      if(!e.repeat)sheet.querySelector('[data-take="'+k[5]+'"]')?.click()
+    }else if(journal&&['ArrowLeft','ArrowRight'].includes(k)&&sheet.querySelector('.bookCuts button')&&matchMedia('(min-width:820px)').matches){
+      const recordings=buttons.filter(b=>b.closest('.bookCuts')),actions=buttons.filter(b=>b.closest('.actions'));
+      const from=k==='ArrowRight'?recordings:actions,to=k==='ArrowRight'?actions:recordings;
+      const row=from.indexOf(buttons[index]);
+      if(row>=0)mark(to[Math.min(row,to.length-1)])
+    }else if(['ArrowUp','ArrowDown','KeyW','KeyS','ArrowLeft','ArrowRight'].includes(k)){
       const step=['ArrowUp','ArrowLeft','KeyW'].includes(k)?-1:1;
       mark(buttons[(index+step+buttons.length)%buttons.length])
     }else if(['Enter','NumpadEnter','Space'].includes(k)){
@@ -266,5 +274,5 @@ function paint(){
     else if(S.near)$('prompt').innerHTML+=gap+'<b>F</b> Explore'
   }
 }
-S.ui={init,paint,map,card,close,panel,handle,buses,plot,insideLot,help,fmt,time};
+S.ui={init,paint,map,card,mark,close,panel,handle,buses,plot,insideLot,help,fmt,time};
 })();

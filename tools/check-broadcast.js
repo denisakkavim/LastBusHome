@@ -4,11 +4,19 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
 const rows=[],heard=[],seen=[],timers=new Map()
 let card,id=0
-const document={createElement(){return{}},querySelector(){return {append:r=>rows.push(r)}}}
+const paper={
+  append:r=>rows.push(r),
+  querySelector(q){
+    if(q==='button')return rows[0]
+    return rows.find(r=>r.dataset.take===Number(q.match(/\d+/)?.[0]))
+  }
+}
+const document={createElement(){return{dataset:{}}},querySelector(){return paper}}
 const hud={task:{},target:{},prompt:{innerHTML:'E Leave'}},pixo={attempt:1,running:false}
 const S={stage:9,choices:{},discovered:[],jobs:{},journal:[],
   $:id=>hud[id],p:{},focus(){return this.car||this.p},
-  ui:{card:(kind,sub,title,body,actions)=>{rows.length=0;card={kind,body,actions}}},
+  ui:{card:(kind,sub,title,body,actions)=>{rows.length=0;card={kind,body,actions}},
+      mark:row=>assert.equal(row,rows[0],'Select the first recording in a journal without the desk')},
   say:m=>seen.push(m),audio:{snippet:k=>heard.push(k)}}
 const context={
   game:S,atlas:{pois:[]},world:{parked:[pixo],dist:()=>100},document,clearTimeout:i=>timers.delete(i),

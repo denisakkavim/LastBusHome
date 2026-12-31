@@ -186,20 +186,22 @@ function play(){
   }
   playNext()
 }
-function journal(){
+function journal(selected=0){
   clearTimeout(nextCue);
   const scene=current(),loc=dest();
-  let head=scene?body('<strong>'+scene.task+'</strong> '+(loc?.name||''),'On foot, hold Space near the gold marker to record. F opens the scene.'):S.stage>=story.length?body('The broadcast is complete.'):body('You’re off the clock.');
+  const hint=scene?.clip&&!S.recorded?'Hold Space by the gold marker to record.':'Press F by the gold marker on foot.';
+  let head=scene?body('<strong>'+scene.task+'</strong> '+hint):S.stage>=story.length?body('The broadcast is complete.'):body('You’re off the clock.');
   if(S.journal.length)head+=body('Open a recording and mark up to three favourites to put in the final edit.');
+  head='<div class="bookIntro">'+head+'</div><div class="bookCuts">'
   if(S.stage&&S.tape)head+='<button class="radioCopy" data-shortcut="K">'+(S.stage>=story.length?'Keep the broadcast':'Copy field recordings')+'<span>WAV &nbsp; ↗</span></button>'
-  let content=head+'<div class="journalRows"></div><p>'+S.discovered.length+' of '+atlas.pois.length+' places &nbsp; · &nbsp; '+(S.jobs.stamps?.length||0)+' of '+afterDark.length+' night stamps &nbsp; · &nbsp; £'+(S.jobs.pay||0)+' earned &nbsp; · &nbsp; '+(S.miles||0).toFixed(1)+' mi driven</p>'+
-    '<p>Take deliveries from Vialli’s, the Dirty Duck or Gourmet Food Kitchen. Collect stamps after 7 pm outside '+afterDark.join(', ')+'. Use F at a place.</p>';
+  let content=head+'<div class="journalRows"></div></div><div class="bookNotes"><p>'+S.discovered.length+' of '+atlas.pois.length+' places &nbsp; · &nbsp; '+(S.jobs.stamps?.length||0)+' of '+afterDark.length+' night stamps<br>£'+(S.jobs.pay||0)+' earned &nbsp; · &nbsp; '+(S.miles||0).toFixed(1)+' mi driven</p>'+
+    '<p>Take deliveries from Vialli’s, the Dirty Duck or Gourmet Food Kitchen. Collect stamps after 7 pm outside '+afterDark.join(', ')+'. Use F at a place.</p></div>';
   const actions=[['Close'],['Map',S.ui.map],['Find the Pixo',()=>S.navigate(world.parked[0])]];
   if(scene)actions.push(['Follow story',resume],['Free roam',free]);
   else if(S.stage<story.length)actions.push(['Resume story',resume]);
   else actions.push(['Play the edit',play],...(S.postscript?.entry()||[]));
   if(window.homeTable)actions.push(['Home  ·  Lower Avenue',homeTable.findHome]);
-  S.ui.card('journal','JO’S FIELD BOOK   /   OCTOBER 2018',scene?.title||'Tape library',content,actions);
+  S.ui.card('journal','JO’S FIELD BOOK   /   '+(loc?.name||'OCTOBER 2018'),scene?.title||'Tape library',content,actions);
   if(S.stage&&S.tape)document.querySelector('#sheet .radioCopy').onclick=()=>{
     S.ui.close();S.tape.open(programme(),gap)
   }
@@ -210,15 +212,19 @@ function journal(){
     document.querySelector('.journalRows').append(row)
   }
   for(let [i,r] of S.journal.entries()){
-    let row=document.createElement('button');row.textContent=((S.mix||[]).includes(i)?'★ ':'')+(i+1)+'   /   '+r.title+'    ·    '+r.name;
+    let row=document.createElement('button');row.dataset.take=i+1;row.textContent=((S.mix||[]).includes(i)?'★ ':'')+(i+1)+'   /   '+r.title+'    ·    '+r.name;
     // Reopening the station after changing a favourite should describe the
     // same edit as Continue, which rebuilds the journal from the choices.
     const page=i===story.length-1?story[i].scene():r.page;
     row.onclick=()=>S.ui.card('review',r.name,r.title,page+body('<em>'+r.answer+'</em>'),[...(r.clip?[[r.tape,()=>S.audio?.snippet(r.clip)],[(S.mix||[]).includes(i)?'Remove from edit':'Use in edit',()=>{
-      S.mix=S.mix||[];S.mix=S.mix.includes(i)?S.mix.filter(q=>q!==i):[...S.mix.slice(-2),i];S.save();journal()
-    }]]:[]),['Back',journal]]);
+      S.mix=S.mix||[];S.mix=S.mix.includes(i)?S.mix.filter(q=>q!==i):[...S.mix.slice(-2),i];S.save();journal(i+1)
+    }]]:[]),['Back',()=>journal(i+1)]]);
     document.querySelector('.journalRows').append(row)
   }
+  const paper=document.querySelector('#sheet .paper');
+  // The action list is made before the takes. Select the first visible
+  // button only after the complete journal is on the page.
+  S.ui.mark(paper.querySelector('[data-take="'+Number(selected)+'"]')||paper.querySelector('button'))
 }
 function update(dt){
   const a=S.focus();
