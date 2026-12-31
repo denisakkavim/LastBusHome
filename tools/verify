@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p .work/qa
-for check in atlas atlas-world rooms theatres primrose colly buildings saints figures lettering nameplates pond onfoot central north medical hallmap westwood arden lakes piazza horizon evening piazza-plan union union-life union-approach rootes labs materials cannon mall basket cannon-bus resolution south leam cast driving guidance chase pedestrians motion broadcast bus priority tour hire vault; do
+for check in atlas atlas-world rooms theatres primrose colly buildings saints figures lettering nameplates pond onfoot pavement lanterns broadgate central north medical hallmap westwood arden lakes piazza horizon evening piazza-plan union union-life union-approach rootes labs materials cannon mall basket cannon-bus resolution south leam cast driving guidance chase pedestrians motion broadcast bus priority tour hire vault; do
   echo "Testing $check"
   if ! node "tools/check-$check.js" --commute --bays >".work/qa/$check.txt" 2>&1; then
     tail -50 ".work/qa/$check.txt"; exit 1
@@ -32,6 +32,7 @@ browser)
   node tools/check-chase.js --browser
   node tools/check-cartography.js
   node tools/check-windscreen.js --wide
+  node tools/check-broadgate.js --browser
   node tools/check-turf.js
   node tools/check-westwood.js --browser --ride
   node tools/campus-plan.js --check

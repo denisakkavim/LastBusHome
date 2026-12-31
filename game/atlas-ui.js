@@ -214,10 +214,12 @@ function directions(){
   for(let i=1;i<path.length-1;i++){
     let b=path[i],c=path[i+1],dx=c.x-b.x,dz=c.z-b.z;
     d+=dist(path[i-1],b);
-    const prev=path[i-1],yaw=i===1?S.yaw:atan2(b.x-prev.x,prev.z-b.z);
+    // A reroute can remove the node behind the walker. The next node
+    // still has an approach bearing, independent of the camera angle.
+    const prev=path[i-1],yaw=atan2(b.x-prev.x,prev.z-b.z);
     const da=atan2(dx,-dz)-yaw,t=atan2(Math.sin(da),Math.cos(da));
     let e=b.edges?.find(e=>e.to===c);
-    if(!e||d<4||abs(t)<.57||i===1&&abs(t)<2.24)continue;
+    if(!e||d<4||abs(t)<.57)continue;
     const arrow=abs(t)>2.24?'↶':t>0?'↱':'↰';
     turn='<span>'+arrow+'  '+U.fmt(d)+' · '+e.road.name+'</span><br>';break
   }

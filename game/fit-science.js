@@ -100,6 +100,29 @@ link('Senate House',[p(712,937),g(-283,236),g(-283,227)],4)
 way('Senate House',[[-250,189],[-250,226],[-155,248]],4)
 link('Senate House',[p(712,937),g(-283,269),g(-250,269),g(-250,226)],4)
 way('Academic Walk',[[-152,136],[-112,130],[-84,111]],4)
+// The University Road kerb already exists as part of the road mesh.
+// Meet the oblique Social Sciences walk at the pavement, then cross
+// squarely to Academic Walk. Keep west of the postbox at (-156.39,150.54).
+const off=5.5
+;(A.pavements??=[]).push({
+  name:'University Road',width:1.2,kind:'path',
+  join:[g(-220,189),g(-152,192)],
+  points:[g(-152-off,192-3*off/68),g(-152-off,136),g(-152,136)],
+  landing(W){
+    // The trimmed street stops short of the path at this corner. Slope
+    // down 78 mm over the missing flags, from kerb to footpath level.
+    const [x,z]=g(-156.86,189.05),floor=W.surface
+    W.feature(x,z,1.7,()=>G.box(x,-.004,z,2.72,.15,1.68,0xa7a099,'paving',yaw,.049))
+    W.surface=(a,b)=>{
+      if(Math.abs(a-x)<3&&Math.abs(b-z)<3){
+        const [u,v]=A.academic.toLocal(a,b)
+        if(u>=-158.22&&u<=-155.5&&v>=187&&v<=189.91)
+          return Math.min(.12,Math.max(.035,.071-.049*(v-189.05)))
+      }
+      return floor(a,b)
+    }
+  }
+})
 for(const [u,v,h] of [
   [-387,103,10],[-339,51,7],[-320,75,9],[-282,75,9],[-241,75,8],
   [-323,96,8],[-300,113,9],[-293,175,7],[-239,177,10],[-232,207,11],

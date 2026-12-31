@@ -144,6 +144,24 @@ for(const p of A.pois){
   protect(p,p,.86)
 }
 protect(A.start,A.start,1);
+// Insert foot-only turns on existing paving after the road graph is
+// complete. Keep every original node ID and every drive edge. Adding
+// a second mesh here would overlay the existing kerb and change its height.
+for(const road of A.pavements||[]){
+  const [a,b]=road.join.map(node),path=road.points.map(node),corner=path[0]
+  const ab=a.edges.find(e=>e.to===b&&e.road.kind==='path')
+  const ba=b.edges.find(e=>e.to===a&&e.road.kind==='path')
+  if(!ab||!ba)throw Error('Missing footpath at '+road.name)
+  for(const [from,edge] of [[a,ab],[b,ba]]){
+    edge.to=corner;edge.len=dist(from,corner)
+    corner.edges.push({to:from,len:edge.len,road:edge.road})
+  }
+  for(let i=1;i<path.length;i++){
+    const p=path[i-1],q=path[i],len=dist(p,q)
+    p.edges.push({to:q,len,road});q.edges.push({to:p,len,road})
+    protect(p,q,.51)
+  }
+}
 for(const s of segments)if(!s.rail){
   for(const u of s.path||s.road.kind==='roundabout'?[0]:[-s.w/4,s.w/4])
     protect(point(s,u,-s.l/2),point(s,u,s.l/2),s.path?.51:1.43)
@@ -318,6 +336,7 @@ function cameraSolids(x,z,r,visit){
 }
 window.world={cameraSolids,furniture,fittings,addBlock,feature,nodes,route,nearest,nearestRoad,segments,surface,blocked,lights,trees,parked,fixtures,visible,cells,point,dist};
 if(window.worldArt)worldArt.decorate?.();
+for(const road of A.pavements||[])road.landing?.(world)
 A.lakes?.();
 A.northGrounds?.();
 A.cannon?.yard?.();

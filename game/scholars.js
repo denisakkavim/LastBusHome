@@ -862,8 +862,19 @@ function manufacturing(a){
 
 // A full-length rooflight marks the internal street. The southern
 // curtain wall shelters behind deep projecting sunbreaks.
+// Each full-height aluminium rib projects 81 cm beyond the lot. At the
+// pond corner the camera can otherwise swing inside the western return.
+const digitalEntry=11.18
+function digitalRibs(w,s,visit){
+  const wing=(w-digitalEntry)/2
+  for(let k=0;k<7;k++){
+    const x=s*(wing+digitalEntry)/2+wing*(k/6-.5)
+    visit(x,-.512,.16,.593,silver)
+    if(k===1||k===5)visit(x,-.389,.424,.329,copper)
+  }
+}
 function digital(a){
-  const {w,d,h,lod}=a,entry=11.18,wing=(w-entry)/2,offset=(wing+entry)/2,
+  const {w,d,h,lod}=a,entry=digitalEntry,wing=(w-entry)/2,offset=(wing+entry)/2,
     level=h/4,span=d*.252,rise=span*.328,angle=atan2(rise,span)
   B(0,h/2,d/2,w,h,d,0xa8aba3,'metal')
   faces(w,d,(len,idx)=>{
@@ -884,11 +895,7 @@ function digital(a){
           band(a,x,level*(.524+j),-.258,wing-1.057,2.072,24,ink,4)
           if(lod<2)metal(x,level*(.924+j),-.373,wing,.295,.661,tile)
         }
-        if(!lod)for(let k=0;k<7;k++){
-          const px=x+wing*(k/6-.5)
-          metal(px,h/2,-.512,.16,h,.593,silver)
-          if(k===1||k===5)metal(px,h/2,-.389,.424,h,.329,copper)
-        }
+        if(!lod)digitalRibs(w,s,(u,z,width,depth,tint)=>metal(u,h/2,z,width,h,depth,tint))
       }
       screen(a,0,h*.5,-.376,entry-.12,h-.075,8,4,ivory,sky)
       for(const s of side)metal(s*entry*.5,h/2,-.336,.362,h,.965,copper)
@@ -1560,6 +1567,10 @@ function install(b){
   }
   for(const [x,z,w] of planters)fit('planter',x,z,w,.893)
   if(b.name==='Mathematical Sciences')for(const k of side)fit('MSB planter',k*3.633,-1.211,.74,.74)
+  if(model.draw===digital)for(const s of side)digitalRibs(b.w,s,(u,v,w,d)=>{
+    const p=rooms.worldPoint(b,u,v-b.d*.5)
+    world.addBlock(p.x,p.z,w,d,b.yaw)
+  })
   if(b.name==='Zeeman Building')fit('Zeeman cycles',14.36,-3.79,7.16,2.25)
   fits.set(b.name,(kind,u)=>placed.has(kind+u))
 }
