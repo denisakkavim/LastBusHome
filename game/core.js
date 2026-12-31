@@ -286,7 +286,7 @@ function update(dt){
       p.jump-=dt*10.4;p.air=Math.max(0,(p.air||0)+p.jump*dt);
       if(!p.air){p.jump=0;if(!window.pond?.land(S))S.audio?.pulse(192,73,.135,.22,'noise')}
     }
-    p.umbrella=!S.wading&&(!S.room||S.room.openAir)&&S.rain>.62&&p.speed<4
+    p.umbrella=!atlas.priors?.inside(p.x,p.z)&&!S.wading&&(!S.room||S.room.openAir)&&S.rain>.62&&p.speed<4
   }
   if(S.hire?.car)ctx.nearby=S.local.concat(S.hire.car);
   bus.update(dt,ctx);
@@ -426,7 +426,7 @@ function camera(){
     }
     v.lights=lights.sort((a,b)=>d(a)-d(b)).slice(0,12)
   }
-  S.aisle?.view(v);rooms.view(S,v);
+  S.aisle?.view(v);rooms.view(S,v);atlas.priors?.view(S,v);
   if(S.menu)return S.title.view(v);
   S.after?.view(v);S.darkroom?.view(v);
   return S.portrait?Object.assign(v,S.portrait):v

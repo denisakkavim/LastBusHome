@@ -2008,7 +2008,7 @@ function crossingBusy(p,vehicles){
   return false;
 }
 function stroll(p,dt,ctx){
-  p.umbrella=ctx.rain>p.threshold;
+  p.umbrella=ctx.rain>p.threshold&&!atlas.priors?.inside(p.x,p.z);
   let rate=p.pace*(1+(p.travel ? .18*timetable.rush : 0)+timetable.wet*(p.umbrella ? .14 : .23));
   if(p.dist<.03){
     if(p.join)walkSegment(p,p.next);else walkTurn(p);

@@ -1574,3 +1574,139 @@ if(game.query.has('strip')){
   tap('Enter');final()
  }
 }
+
+// tools/shoot priors 'priors&save'. The save flag writes to the isolated
+// check namespace. The browser keeps its ordinary Continue save intact.
+if(game.test&&game.query.has('priors'))window.runTests=()=>{
+  const S=game,A=atlas.priors,stage=S.query.get('priors'),gl=S.renderer.gl
+  const q=n=>atlas.pois.find(o=>o.name===n),centre=q('Royal Priors'),p=S.p
+  let steps=0,checks=0,rides=0,pending=''
+  function test(ok,what){
+    if(!ok)throw Error('Priors '+what+' near '+[p.x,p.z].map(v=>v.toFixed(2))+' on '+[checks,steps,S.panel,pending])
+    checks++
+  }
+  const step=(n=1)=>{while(n--){S.update(1/30);steps++}}
+  function tap(code){
+    for(const type of ['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(type,{code,key:code,bubbles:true,cancelable:true}))
+  }
+  function stop(){
+    document.body.dataset.check=JSON.stringify({...S.stats,error:gl.getError(),frame:S.frames})
+    document.body.dataset.result=JSON.stringify({checks,steps,rides,stage:stage||'walk',state:S.jobs.priors||0})
+  }
+  function to(x,z){
+    const goal={x,z}
+    const n=Math.ceil(world.dist(goal,p)*17)+110
+    S.keys.add('KeyW')
+    for(let j=0;j<n&&world.dist(goal,p)>.125;j++){
+      S.yaw=Math.atan2(x-p.x,p.z-z)
+      step()
+    }
+    S.keys.clear();step(2)
+    test(world.dist(p,goal)<.16,'walk to '+[x,z])
+  }
+  function follow(goal){
+    const way=[...world.footRoute(p,goal),goal]
+    for(const o of way)to(o.x,o.z)
+  }
+  function ask(title){
+    S.render();tap('KeyF')
+    test(S.panel==='souvenir'&&S.$('sheet').querySelector('h1')?.textContent===title,'open '+title)
+  }
+  function select(){
+    tap('Enter');step(2);S.render()
+  }
+  function checkSave(){
+    const v=S.vault.check,copy=v.read(v.encode(S.journeyStore.current()))
+    test(copy.jobs.priors===S.jobs.priors&&world.dist(copy.p,p)<.001,'portable journey')
+    if(!S.query.has('save'))return
+    const y=p.y
+    test(S.save(),'save');S.warp(atlas.start);S.load()
+    test(world.dist(copy.p,p)<.001&&Math.abs(p.y-y)<.11&&S.jobs.priors===copy.jobs.priors,'resume')
+  }
+  function map(){
+    tap('KeyM');test(S.panel==='map','open map')
+    const input=S.$('search')
+    input.value='Royal Priors';input.dispatchEvent(new Event('input',{bubbles:true}))
+    const button=document.querySelector('#results button');test(!!button,'search');button.click()
+    test(document.querySelector('#pin h2')?.textContent===centre.name,'pin')
+  }
+  Object.assign(S,{hour:14.29,rain:1,rainTarget:1,autoRain:false,free:true,first:false,walkView:false,time:0})
+  delete S.jobs.priors
+  if(stage==='ride'){
+    pending='pickup'
+    test(S.fastTravel(q('The Piazza')),'start on campus')
+    step(2);S.render();map()
+    document.querySelector('#pin .callCab').click()
+    test(S.panel==='cab'&&document.querySelector('.mmPlate'),'quote')
+    select()
+    const t=S.hire.trip
+    test(!!t&&t.phase==='coming','booking')
+    follow(t.pickup)
+    for(let i=0;i<2300&&t.phase!=='waiting';i++)step()
+    test(t.phase==='waiting','arrival')
+    tap('KeyE');test(t.phase==='riding','board');step(30)
+    tap('KeyE');step(3)
+    test(!S.hire.trip&&world.dist(centre,p)<61,'skip to drop')
+    pending='street'
+    follow(centre);rides++
+  }else test(S.fastTravel(centre),'fast travel')
+  step(2);S.render()
+  test(!S.first&&!p.umbrella&&S.view.rain===0,'arcade')
+  if(stage==='pad'){
+    follow(A.spots.camera);S.yaw=-Math.PI/2
+    ask('Check the pink pad')
+    for(let i=1;i<=3;i++){
+      const glyphs=[...S.$('sheet').querySelector('.passage strong').textContent]
+      test(glyphs.length===2*i+1,'demo length')
+      select()
+      for(const glyph of glyphs.reverse()){
+        const key='←↑↓→'.indexOf(glyph)
+        test(key!==-1,'unknown arrow')
+        S.$('sheet').querySelectorAll('button')[key].click()
+      }
+    }
+    test(S.$('sheet').textContent.includes('Both pads work')&&!S.jobs.priors,'pad')
+    return stop()
+  }
+  pending='booth'
+  ask('Two frames');select()
+  test(S.goal?.name===A.spots.print.name,'booth route')
+  follow(A.spots.print);S.yaw=-Math.PI/2;ask('Try to look serious')
+  if(stage==='print')return stop()
+  select();test(S.jobs.priors===1,'take print')
+  pending='stairs'
+  to(-38.53,-357.76);to(-38.53,-364.04)
+  S.yaw=0;S.pitch=-.157;S.render()
+  test(p.y>2.03&&p.y<2.38&&!S.first,'rise and camera')
+  if(stage==='steps')return stop()
+  checkSave()
+  tap('KeyV');step();S.render();test(S.first&&S.view.y>p.y+1.46,'first person')
+  tap('KeyV');step();S.render()
+  pending='gallery'
+  to(-38.53,-370.221);to(-41.31,-370.221)
+  test(!S.first&&Math.abs(p.y-A.deck)<.068,'balcony')
+  if(stage==='gallery'){S.yaw=2.466;S.pitch=-.189;S.render();return stop()}
+  follow(A.spots.camera);S.yaw=-Math.PI/2;step(2);S.render()
+  map();if(stage==='map')return stop()
+  tap('Escape');test(!S.panel&&p.y>4.06,'back on balcony')
+  checkSave();ask('Player two');select();test(S.jobs.priors===2,'controller worked')
+  pending='return'
+  follow(A.spots.counter);S.yaw=Math.PI/2;step(4);S.render()
+  test(p.y<.1&&!S.goal&&world.dist(p,A.spots.counter)<.16,'descend and clear route')
+  ask('Two frames')
+  if(stage==='pair')return stop()
+  select();test(S.jobs.priors===3&&S.panel==='souvenir','reunited')
+  select();checkSave()
+  pending='courtyard'
+  follow({x:-21,z:-330})
+  to(-21,-316);S.yaw=0;S.render()
+  test(p.umbrella&&S.view.rain===1&&!S.first,'rain and camera outside')
+  if(stage==='court')return stop()
+  pending='bridge'
+  for(const [x,z,yaw] of [[-34.5,-351.834,0],[-34.5,-346.659,Math.PI]]){
+    S.warp({x,z},yaw);S.pitch=-1.009;step();S.render()
+    test(S.view.y<3.49,'bridge clearance')
+  }
+  test(gl.getError()===0,'WebGL')
+  stop()
+}

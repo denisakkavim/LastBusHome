@@ -38,9 +38,9 @@ const rows=new Map([
    [45,3,'Thorntons',0x453332,gold],[47,3,'H.SAMUEL',0x3b3430,gold]
  ]],
  [-327.5,[
-   [49,4.3,'SMIGGLE',0x1e728a],[51,4.3,'vodafone',red],[53,3.2,'GOHIL + GREY',0x38464d],
-   [55,3,'TONI&GUY',black],[57,3.3,'O₂',0x052463],[59,3,'NatWest',0x482e68],
-   [63,5.2,'Santander',0xcc1523],[67,2.92,'Joules',0x243849],
+   [49,4.3,'SMIGGLE',0x1e728a],[51,4.3,'vodafone',red],[53,2.8,'GOHIL + GREY',0x38464d],
+   [55,2.6,'TONI&GUY',black],[57,2.8,'O₂',0x052463],[59,5.6,'NatWest',0x482e68],
+   [63,3.9,'Santander',0xcc1523],[67,2.92,'Joules',0x243849],
    [69,3.2,'Specsavers',green],[71,2.99,'CHARNLEY’S',0x2e4153,gold],[73,8.9,'LLOYDS BANK',green]
  ]],
  [-276.5,[
@@ -59,6 +59,8 @@ G.paradeTypeface=(text,bg,fg)=>fonts.get(text+'|'+bg+'|'+fg)||priorType?.(text,b
 
 // Resolve anonymous plots once. The normal building closure in world.js
 // dispatches at draw time. Collisions must exist before any cell is built.
+const gate=atlas.priorsGate
+if(gate)gate.install()
 const blocks=new Map()
 for(const b of atlas.buildings){
   const row=rows.get(b.z)
@@ -95,6 +97,7 @@ window.building=(b,lod)=>{
   T(0,0,-b.d/2)
   run(layout,b.w,b.d,lod)
   P();P()
+  if(gate&&layout.head===49)gate.lowerEntrance(lod)
 }
 
 function run({units,scale,head},W,D,lod){
@@ -103,19 +106,25 @@ function run({units,scale,head},W,D,lod){
   // Beyond the middle cells use one envelope per row. Keep the lower
   // roof between the arcade and the bank so it survives the long view.
   if(lod===2){
-    function distant(x,w,h){
-      B(x,h/2,D/2,w,h,D,plaster,'stone')
+    function distant(x,w,h,entry=false){
+      const bottom=entry?3.81:0
+      B(x,(bottom+h)/2,D/2,w,h-bottom,D,plaster,'stone')
+      if(entry){
+        const shop=units.find(u=>u.n===59)
+        const cut=[shop.x-shop.w*.5,shop.x+shop.w*.5]
+        for(const [a,b] of [[x-w/2,cut[0]],[cut[1],x+w/2]])if(b-a>.001)B((a+b)/2,1.92,D/2,b-a,3.85,D,bone,'stone')
+      }
       G.roof(x,h+.64,D/2,w,1.334,D-.09,roof,'slate')
       bar(x,h-.172,-.104,w,.283,.332)
       for(let y of h>=12.4?[5.66,8.76,11.59]:[5.66,8.76])B(x,y,-.064,w-.213,1.274,.157,0x777b7c,'stone')
     }
     if(arcade){
-      const north=scale*18.1,south=scale*8.9
+      const north=scale*16.8,south=scale*8.9
       distant((W-north)/2,north,13.17)
-      distant((south-north)*.5,W-north-south,10.116)
+      distant((south-north)*.5,W-north-south,10.116,!!gate)
       distant((south-W)/2,south,13.24)
     }else distant(0,W,upper?13.47:12.91)
-    for(const unit of units)if(unit.name)B(unit.x,1.819,-.04,unit.w-.017,3.63,.15,unit.bg)
+    for(const unit of units)if(unit.name&&(!gate||unit.n!==59))B(unit.x,1.819,-.04,unit.w-.017,3.63,.15,unit.bg)
     return
   }
   function pier(x,y,z,w,h,tall){
@@ -171,24 +180,33 @@ function run({units,scale,head},W,D,lod){
       }
     }
   }
-  function shell(x,w,h,z,c){
-    const depth=D-z
-    B(x,3.58+(h-3.58)/2,z+depth/2,w,h-3.58,depth,c,'stone')
-    B(x,1.734,D/2+.348,w,3.814,D-.696,arch,'stone')
+  function shell(x,w,h,z,c,entry){
+    const depth=D-z,bottom=entry?3.827:3.58
+    B(x,(h+bottom)/2,z+depth/2,w,h-bottom,depth,c,'stone')
+    if(!entry){
+      // Allow the Lower Arcade cabinets to sit behind their glazing bars.
+      let left=x-w/2,right=x+w/2
+      if(gate&&arcade){
+        const u=units.find(u=>u.n===59)
+        if(abs(left-u.x-u.w/2)<.001)left+=.67
+        if(abs(right-u.x+u.w/2)<.001)right-=.67
+      }
+      B((left+right)/2,1.734,D/2+.348,right-left,3.814,D-.696,arch,'stone')
+    }
     G.roof(x,h+.69,D*.5,w,1.41,D-.18,roof,'slate')
     bar(x,h-.201,z,w,.23,.552)
-    if(mid){bar(x,3.741,z,w,.241,.317);return}
+    if(mid){if(!entry)bar(x,3.741,z,w,.241,.317);return}
     bar(x,h+.134,z,w,.449,.197,c)
     bar(x,h+.38,z,w,.085,.31)
     bar(x,h-.456,z,w,.115,.32,bone)
-    bar(x,3.693,z,w,.217,.366)
+    if(!entry)bar(x,3.693,z,w,.217,.366)
     if(h>=12.4){
       bar(x,10.491,z,w,.183,.383)
       if(near)bar(x,10.273,z,w,.109,.246,arch)
     }
   }
   function block(x,w,count,h,z,c,firstIndex=0,bank=false){
-    shell(x,w,h,z,c)
+    shell(x,w,h,z,c,gate&&firstIndex===59)
     const u=w/count
     for(let i=0;i<count;i++){
       const bayNo=firstIndex+i+1,xx=x+u*((count-1)/2-i),width=min(1.326,u*.594),
@@ -445,7 +463,7 @@ function run({units,scale,head},W,D,lod){
     for(let {n,w,x,v} of units)block(x,w,n===31?9:n===19?5:v,n===11||n===19?13.65:13.38,n%3===0?-.05:-.22,n===11?bone:plaster,n)
   }else if(arcade){
     block(W/2-4.3*scale,8.6*scale,5,13.246,-.113,plaster,49)
-    block(W/2-13.35*scale,9.5*scale,6,12.951,-.091,bone,53)
+    block(W/2-12.7*scale,8.2*scale,6,12.951,-.091,bone,53)
     for(let {n,w,x} of units.slice(5))if(n===73)stately(x,w)
     else block(x,w,n===63?4:2,n===59?11.54:10.121,-.081,n===69?arch:plaster,n)
   }else{
@@ -478,7 +496,7 @@ function run({units,scale,head},W,D,lod){
           B(xx+k*.528,2.014,-.235,.145,.064,.139,gold,'metal')
         }
       }
-    }else if(n!==73)retail(unit)
+    }else if(n!==73&&(!gate||n!==59))retail(unit)
     P()
   }
   if(near&&arcade){

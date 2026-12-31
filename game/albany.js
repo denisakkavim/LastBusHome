@@ -9,7 +9,7 @@ const stone=0xd5b986,buff=0xe3cca7,brick=0x9d4933,dark=0x73352c,ash=0xa29683
 const bricks=[0x9a4c38,0xac573d,0x943f2a,0x9d4230,0x964637,0x924635]
 const doors=[0x2b3b4f,0x568a7a,0x35494a,0x893930,0xd0c4ac,0x182e46,0x534140]
 const white=0xf0eada,brass=0xd2a963
-const plots=[],fixtures=[],surfaces=[],elevations=new Map()
+const elevations=new Map()
 const building=window.building
 // The map and model inspectors should see exactly the street's geometry.
 window.building=(lot,lod)=>{
@@ -28,26 +28,33 @@ function axis(name,x){
 function orient(line,u,v,yaw=0){
   return {...at(line,u,v),yaw:line.yaw+yaw}
 }
-function solid(o,u,v,w,d){
-  const p=at(o,u,v)
-  world.addBlock(p.x,p.z,w,d,p.yaw)
-  fixtures.push({...p,w,d})
+// Each street owns its own lists. Tests can replay one set of
+// model callbacks without replacing another road in the same cells.
+function street(type,origin){
+  const plots=[],fixtures=[],surfaces=[]
+  function solid(o,u,v,w,d){
+    const p=at(o,u,v)
+    world.addBlock(p.x,p.z,w,d,p.yaw)
+    fixtures.push({...p,w,d})
+  }
+  function feature(o,r,fn,lot){
+    const draw=lod=>{T(o.x,0,o.z,o.yaw);fn(lod);P()}
+    if(lot){draw.plot=lot;elevations.set(lot,draw)}
+    world.feature(o.x,o.z,r,draw)
+    surfaces.push(draw)
+  }
+  // Hold collision at the proper depth. Shop fronts face the pavement,
+  // and the projecting bays have their own static collision shape.
+  function plot(o,w,d,h,name,fn){
+    const mid=at(o,0,d*.5)
+    const lot={...mid,w,d,h,name,type,seed:origin+plots.length,area:'Coventry'}
+    atlas.buildings.push(lot);plots.push(lot)
+    world.addBlock(mid.x,mid.z,w,d,o.yaw)
+    feature(o,hypot(w*.5,d),fn,lot)
+  }
+  return {plots,fixtures,surfaces,solid,plot,feature,at,orient,disc,arch}
 }
-function feature(o,r,fn,lot){
-  const draw=lod=>{T(o.x,0,o.z,o.yaw);fn(lod);P()}
-  if(lot){draw.plot=lot;elevations.set(lot,draw)}
-  world.feature(o.x,o.z,r,draw)
-  surfaces.push(draw)
-}
-// Hold collision at the proper depth. Shop fronts face the pavement,
-// and the projecting bays have their own static collision shape.
-function plot(o,w,d,h,name,fn){
-  const mid=at(o,0,d*.5)
-  const lot={...mid,w,d,h,name,type:'albany',seed:1898+plots.length,area:'Coventry'}
-  atlas.buildings.push(lot);plots.push(lot)
-  world.addBlock(mid.x,mid.z,w,d,o.yaw)
-  feature(o,hypot(w*.5,d),fn,lot)
-}
+const {plots,fixtures,surfaces,solid,plot,feature}=street('albany',1898)
 function disc(x,y,z,d,c,mat='stone'){
   C(x,y,z,d,.055,d,c,mat,0,H)
 }
@@ -596,7 +603,8 @@ terrace(last,6,8,-1)
 albanyPub(orient(last,60,-7.93,PI))
 terrace(last,80,6,-1,{span:5.53,tile:true,shops:{0:'BROOMFIELD',3:'HARDWARE',5:'TAKE AWAY'}})
 college(at(last,103.2,15.415))
-telecom({x:899,z:-5828,yaw:.019})
+const butts=axis('The Butts',986)
+telecom(at(butts,111,17))
 // The pedestrian cut is kept out of the moving traffic graph. The
 // clipped fork on the game map leaves room for a short yard, not
 // Broomfield Road's full length.
@@ -678,5 +686,5 @@ trees(viaduct,[[8,15,8.8],[17,14,11.9],[23,-16,8.7],[41,-9.8,11.6],[53,14,8.2],[
 trees(first,[[33,-8.62,8.81],[42,-10.135,6.7],[55,-13.736,11.52],[8,13.962,8.1],[138,-25,6.6]])
 trees(last,[[41.673,9.762,7.623],[48.856,15.196,8.412],[66.5,12.142,6.221],[83.486,12.8,7.3],[138.753,11.937,7.2],[145.636,18.288,8.738],[151.262,29.615,7.43],[115.971,-9.531,6.723],[128.544,-10.133,8.579]])
 
-atlas.albany={plots,fixtures,surfaces,door:at(last,122.58,12.71)}
+atlas.albany={plots,fixtures,surfaces,street,butts,door:at(last,122.58,12.71)}
 })()

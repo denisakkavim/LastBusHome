@@ -46,6 +46,10 @@ path('Victoria Bridge',[-14.96,-13.84],[2.55,18.66])
 path('Victoria Bridge',[-3.04,-20.16],[15.4,13.9])
 path('The Parade',[-55.35,-84.38],[-40.2,-57.89],[-26,-32.3],[-20.7,-22.95],[-14.96,-13.84])
 path('The Parade',[-43.02,-91.42],[-3.04,-20.16])
+// The bandstand is reached under the two short-arm lamps from the
+// Pump Rooms, or across the diagonal from the Dormer Place crossing.
+path('Pump Room Gardens',[-55.35,-84.38],[-58.12,-88.54],[-85.64,-73.4],[-95.484,-72.15],[-107,-96],[-118.66,-98.73],[-118.66,-96.1])
+path('Pump Room Gardens',[-107,-96],[-77.75,-125])
 // The stripes in streets.js have about a metre to spare either side
 // of their centre. Favour the inside edge to pass the signal poles.
 const nw=[-77.75,-491.65],ne=[-64.95,-491.65],uw=[-79.1,-480.35],ue=[-66.25,-480.35]

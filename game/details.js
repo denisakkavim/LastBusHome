@@ -430,7 +430,7 @@ function priors(lod){
     B(0,7.171,j*4.75+.11,6.2,.163,.237,amber,'lamp')
   }
 }
-register(-62.09,-352,-H,30,priors);
+if(!atlas.priors)register(-62.09,-352,-H,30,priors);
 const stock=window.building;
 window.building=function(b,lod){
   if(b.decoration!=='hotel')return stock(b,lod);
