@@ -1553,25 +1553,38 @@ function drive(c,input,dt,blocked) {
 }
 // Local simulation. A road has two directed lanes, a roundabout just the
 // clockwise one supplied by the atlas. A timetable influences demand, while
-// individual agents keep continuous positions until well outside draw range.
-let nodes,links,goals,plazas,rng,clock,spawnAt,last;
+// deliberate clock jumps recast the people still out on the pavement.
+let nodes,links,goals,plazas,rng,footRand,clock,spawnAt,last,timetable;
 // A driver commits on reaching the turn curve, up to 6.9 m before a
 // roundabout. Stop on the straight while there is still room to give way.
 const roundabout={
   setback:8.5,
-  occupied(v){
-    for(const o of traffic)if(o.e.ring&&sqDist(o,v)<132)return true;
+  occupied(v,nearby){
+    for(const o of traffic)if(o.e?.ring&&sqDist(o,v)<132)return true;
+    // A booked taxi and the player's car don't have an ambient lane.
+    // Test which side of the island's tangent they're on. A second car
+    // in the queue behind us is close, but still outside the circle.
+    if(nearby&&v.cars){
+      const e=v.cars.find(j=>j.ring);
+      if(e)for(const o of nearby){
+        if(o.parked||sqDist(o,v)>=132)continue;
+        if((o.x-v.x)*e.dz-(o.z-v.z)*e.dx<2.4)return true;
+      }
+    }
     return false
   }
 };
 function init(atlas,graph) {
   traffic.length=people.length=0;
-  rng=G.rand(20181018);clock=spawnAt=0;last=null;
+  // A rain shower sends walkers indoors. It shouldn't change a driver's
+  // random choice of exit at the next roundabout.
+  rng=G.rand(20181018);footRand=G.rand(20181019);clock=spawnAt=0;last=null;
   nodes=new Map();links=[];goals=[];plazas=[];
   const gates=new Map();
   const signals=new Set(atlas.signals.map(p=>p.join(',')));
   for(const n of graph){
-    nodes.set(n,{n,x:n.x,z:n.z,cars:[],walk:[],signal:signals.has(n.x+','+n.z),ring:false,until:0});
+    nodes.set(n,{n,x:n.x,z:n.z,cars:[],walk:[],signal:signals.has(n.x+','+n.z),ring:false,until:0,
+      travel:0,study:0,night:0,garden:0});
   }
   for(const v of nodes.values()) for(const e of v.n.edges) {
     const u=nodes.get(e.to), road=e.road, kind=road.kind;
@@ -1596,35 +1609,55 @@ function init(atlas,graph) {
   for(const v of nodes.values()){
     v.setback=v.ring?roundabout.setback:v.wide?11.3:v.signal?10.65:9.3;
     // Acute forks need extra clearance for an outward turn across the
-    // approaching lane, especially Queens Road by Coventry station.
+    // approaching lane. The coach curve starts up to 10.5 m before the
+    // apex, so also leave room for a car's bonnet on the inside approach.
     if(v.cars.length>2)for(const a of v.cars)for(const b of v.cars){
       if(a===b)continue;
       const angle=abs(delta(a.yaw,b.yaw));
-      if(angle<1.06)v.setback=Math.max(v.setback,Math.min(18,(a.lane+b.lane+2.24)/sin(angle)+4.38));
+      if(angle<1.06)v.setback=Math.max(13.5,v.setback,Math.min(18,(a.lane+b.lane+2.24)/sin(angle)+4.38));
     }
   }
+  const hubs={club:'night',late:'night',travel:'travel',study:'study',library:'study',garden:'garden'};
   for(const goal of atlas.pois.concat(atlas.stops)){
+    const kind=purpose(goal);
+    const pull=hubs[kind];
     let at=null,dist=Infinity;
     for(const v of nodes.values()){
       if(!v.walk.length)continue;
       const d=sqDist(v,goal);
       if(d<dist){at=v;dist=d}
+      // A stop and a station can share a forecourt. Count that pull once.
+      if(pull&&d<196**2)v[pull]=Math.max(v[pull],1-d/196**2);
     }
-    if(at)goals.push({name:goal.name,text:goal.name+' '+(goal.kind||'stop'),at});
+    if(at)goals.push({name:goal.name,kind,x:goal.x,z:goal.z,at});
   }
 }
 // Offset to the left looking along the direction of travel.
 function along(e,d,offset=e.lane) {
   return [e.a.x+e.dx*d+e.dz*offset,e.a.z+e.dz*d-e.dx*offset];
 }
-function nextRoad(e) {
+function nextRoad(c,e) {
   const exits=e.b.cars;
+  // Pick the arm when joining an island. A succession of independent
+  // coin tosses used to take some drivers past even the only exit.
+  if(e.ring){
+    if(!c.exit){
+      const arms=[],seen=new Set();
+      for(let f=e;f&&!seen.has(f);f=f.b.cars.find(j=>j.ring)){
+        seen.add(f);
+        for(const j of f.b.cars)if(!j.ring&&j.a!==e.a)arms.push(j);
+      }
+      c.exit=arms.length?arms[Math.floor(rng()*arms.length)]:e.a.cars.find(j=>!j.ring);
+    }
+    return c.exit?.a===e.b?c.exit:exits.find(j=>j.ring)||exits[0];
+  }
+  c.exit=null;
   if(exits.length<2)return exits[0];
   let best=0, out;
   for(const j of exits){
     if(j.b===e.a)continue;
     const straight=cos(j.yaw-e.yaw)>.83;
-    const chance=rng()**(e.ring?1:straight?3:1);
+    const chance=rng()**(straight?3:1);
     if(chance>=best){best=chance;out=j}
   }
   return out||exits[0];
@@ -1632,7 +1665,7 @@ function nextRoad(e) {
 // Fit a tangent-continuous cubic through the two lane centres. Urban kerbs
 // produce tight left turns and broad right turns. A dead end gets a bulb.
 function route(c,e,s) {
-  const j=nextRoad(e);
+  const j=nextRoad(c,e);
   if(!j){c.gone=true;return}
   const bend=abs(delta(e.yaw,j.yaw)),turnBack=j.b===e.a;
   const d=turnBack?3.4:e.ring&&j.ring?1.65:6.9;
@@ -1679,7 +1712,7 @@ function allowed(c,remaining,nearby) {
     if(abs(x*fz-z*fx)<5.5)return false;
   }
   // At the give-way line, circulating traffic has priority.
-  if(v.ring)return !roundabout.occupied(v);
+  if(v.ring)return !roundabout.occupied(v,nearby);
   const opposite=v.owner&&cos(v.ownerYaw-e.yaw)<-.94&&cos(next.yaw-e.yaw)>.91&&v.through;
   if(v.until>clock&&v.owner!==c&&!opposite)return false;
   if(remaining<=blockDistance(v)+2 && !opposite){
@@ -1762,7 +1795,7 @@ function motor(c,dt,ctx) {
   for(const o of traffic)obstacle(o,false);
   for(const o of ctx.nearby)if(o.parked)pass(o);else obstacle(o,false);
   if(ctx.player)obstacle(ctx.player,true);
-  for(const p of people)if(p.crossing||p.e.path)obstacle(p,true);
+  for(const p of people)if(p.e.path||p.crossing&&!p.wait)obstacle(p,true);
   const prev=c.offset;
   c.offset=approach(c.offset,offset,dt*1.62);
   const angle=Math.atan2(c.offset-prev,dt*Math.max(6,c.speed));
@@ -1795,22 +1828,51 @@ function costs(goal) {
   }
   return cost;
 }
-function schedule(hour){
-  if(hour<6.5||hour>=22.5)return /stop|station|student|halls|pub/i;
-  if(hour<11)return /station|stop|math|science|library|university/i;
-  if(hour<14)return /garden|piazza|centre|park|precinct|square|market/i;
-  if(hour<18)return /arts|library|garden|street|campus|shop/i;
-  return /union|pub|stop|village|square|arts|station|bar/i;
+// Informal reasons to walk somewhere. The hours are illustrative.
+function purpose(g){
+  if(!g.kind||g.kind==='bus'||g.kind==='rail')return 'travel';
+  if(g.name==='The Library')return 'library';
+  if(/Vialli|Sicilian Pizza|Spicy Bites/.test(g.name))return 'late';
+  if(/Curiositea|Procaffeinate/.test(g.name))return 'food';
+  if(/Whitefields|Claycroft|Heronbank|Cryfield/.test(g.name))return 'halls';
+  if(/Physics|Engineering|Sciences|Humanities|Ramphal|Centre for|WMG|Laboratory|Warwick Medical/.test(g.name))return 'study';
+  if(g.kind==='square'||g.kind==='river'||g.kind==='water')return 'garden';
+  if(g.kind==='street'||g.kind==='district')return 'home';
+  return g.kind;
+}
+function schedule(h,rain=0){
+  const band=(a,b,r,t=h)=>clamp(Math.min(t-a,b-t)/r);
+  const day=band(5,21,3),morning=band(6,10.5,1.4),home=band(15,20,1.6);
+  const lunch=band(10.75,15,1.37),lessons=band(7,18.5,1.6),evening=band(16,24,2);
+  const late=h<5?h+24:h,clubs=band(19,26,1.45,late),food=band(21,27.45,1.6,late);
+  const rush=Math.max(morning,home);
+  return {
+    foot:.08+.73*day+.08*lessons+.11*lunch+.29*evening*(1-day)+.12*clubs,
+    wet:rain,rush,lessons,lunch,late:Math.max(clubs,.67*food),
+    trips:{
+      travel:.13+day+5*morning+4*home+evening,
+      study:lessons*(1.94+3*morning),library:.35+2*lessons+3*evening,
+      halls:.85+3*home+2*(1-day),
+      garden:(day+2*lunch)*(1-.94*rain),shopping:band(8,19,1.42)*(1.8+rain),
+      food:.41*day+4*lunch+2*morning,late:1.2*lunch+2*evening+8*food,
+      home:.35+home+1.5*(1-day),student:1.5*lunch+evening,
+      pub:lunch+4.6*evening,club:8*clubs,culture:day+1.4*evening
+    }
+  };
 }
 function destination(p) {
-  const pref=schedule(hourNow);let best=0,goal;
+  let best=Infinity,goal;
   for(const g of goals){
     const d=sqDist(p,g.at);
-    if(d<196||d>600*600)continue;
-    const score=rng()*(pref.test(g.text)?1.9:1)/(1+d*.000011);
-    if(score>best){best=score;goal=g}
+    if(d<196||d>600*600||g===p.goal)continue;
+    const interest=timetable.trips[g.kind]??timetable.trips.garden*.45;
+    if(!interest)continue;
+    // Exponential races sample relative weights. The nearest popular
+    // destination still gets passing trade bound for somewhere else.
+    const score=-Math.log(1-footRand())*(1+d*.000028)/interest;
+    if(score<best){best=score;goal=g}
   }
-  p.goal=goal;p.destination=goal?.name||p.e.road.name;
+  p.goal=goal;p.destination=goal?.name||p.e.road.name;p.travel=goal?.kind==='travel';
 }
 function curb(p,e,k=p.k){
   if(e.path)return k*(e.road.width>6?e.road.width*(.08+.032*(p.seed%9)):e.road.width*.163);
@@ -1821,6 +1883,7 @@ function endDistance(e,node) {
 }
 function walkTo(p,x,z) {
   p.tx=x;p.tz=z;
+  p.detour=undefined;p.probe=0;
   const dx=x-p.x,dz=z-p.z, len=Math.hypot(dx,dz);
   p.ux=len?dx/len:0;p.uz=len?dz/len:0;p.dist=len;
 }
@@ -1831,9 +1894,12 @@ function walkSegment(p,e) {
 function walkTurn(p) {
   const v=p.e.b;
   if(!p.goal||p.goal.at===v){
-    if(p.goal)p.rest=1.9+rng()*6;
+    if(p.goal){
+      p.rest=(p.travel?5.1:2)+footRand()*5;
+      p.facing=Math.atan2(p.goal.x-p.x,p.z-p.goal.z);
+    }
     destination(p);
-  }
+  }else if(timetable.trips[p.goal.kind]===0)destination(p);
   const cost=p.goal&&costs(p.goal);
   let best=Infinity,choice;
   for(const j of v.walk){
@@ -1843,7 +1909,7 @@ function walkTurn(p) {
       // Prefer a nearby pavement and avoid walking diagonally through a box
       // junction. Straight crossings are staged parallel to the kerb.
       const diag=abs(p.x-x)>5&&abs(p.z-z)>5&&!j.path&&!p.e.path;
-      const score=(cost?.get(j.b)??0)+gap*1.7+j.len+rng()*2+(diag?150:0);
+      const score=(cost?.get(j.b)??0)+gap*1.7+j.len+footRand()*2+(diag?150:0);
       if(score<best){best=score;choice={j,k,x,z,gap}}
     }
   }
@@ -1853,22 +1919,62 @@ function walkTurn(p) {
   p.wait=p.crossing;
   walkTo(p,x,z);
 }
-function stroll(p,dt,ctx){
-  p.umbrella=ctx.rain>p.threshold;
-  let rate=p.pace*(p.umbrella?1.14:1);
-  if(p.wait){
-    const v=p.e.b;
-    if(!v.signal||window.signal(v.n,p.e.yaw,hourNow)==='green'){
-      p.wait=false;
-      for(const c of traffic){
-        if(sqDist(c,p)<9*9&&c.speed>1.3){p.wait=true;break}
-      }
+// Look ahead along the pavement. Keep the walking line clear of a bin
+// or lamp until the heels have passed it.
+function sidestep(p,aim,ctx){
+  if(!ctx.blocked||p.wait||p.rest>0||p.dist<.55||sqDist(p,ctx)>78**2)return aim;
+  if(p.probe>clock)return p.detour??aim;
+  p.probe=clock+.2;
+  const free=q=>{
+    if(!p.join&&!p.e.path&&q*p.k+p.margin<.3)return false;
+    const x=p.x+q*p.uz,z=p.z-q*p.ux,front=Math.min(1.74,p.dist);
+    return !ctx.blocked(x+front*p.ux,z+front*p.uz,.3)
+      &&!ctx.blocked(x+.53*p.ux,z+.53*p.uz,.28)
+      &&!ctx.blocked(x,z,.23);
+  };
+  if(p.detour!==undefined&&p.clear>clock&&free(p.detour))return p.detour;
+  p.detour=undefined;
+  if(free(aim))return aim;
+  const lean=Math.sign(aim)||p.k;
+  for(const q of [.64,-.64,1.1,-1.1,1.56,-1.56,0]){
+    if(free(lean*q)){
+      p.clear=clock+.72;
+      return p.detour=lean*q;
     }
   }
-  if(p.rest>0){p.rest-=dt;rate=0}
-  if(p.wait)rate=0;
+  return aim;
+}
+function crossingBusy(p,vehicles){
+  for(const c of vehicles){
+    if(c.parked||!c.speed||abs(c.speed)<.8||sqDist(c,p)>46**2)continue;
+    const dx=p.x-c.x,dz=p.z-c.z,s=sin(c.yaw),u=cos(c.yaw);
+    if(abs(dx*u+dz*s)>6.5)continue;
+    // Include the back of a double decker. The driver braking for a
+    // pedestrian already crossing is the second line of defence.
+    const along=(dx*s-dz*u)*Math.sign(c.speed),end=size(c.type)[1]*.5+.55;
+    if(along> -end&&along<end+1.65*abs(c.speed))return true;
+  }
+  return false;
+}
+function stroll(p,dt,ctx){
+  p.umbrella=ctx.rain>p.threshold;
+  let rate=p.pace*(1+(p.travel ? .18*timetable.rush : 0)+timetable.wet*(p.umbrella ? .14 : .23));
   if(p.dist<.03){
     if(p.join)walkSegment(p,p.next);else walkTurn(p);
+  }
+  if(p.rest>0){
+    if(p.facing!==undefined)p.yaw+=clamp(delta(p.yaw,p.facing),-dt*2.8,dt*2.8);
+    p.rest-=dt;rate=0;
+  }
+  if(p.wait&&rate){
+    const v=p.e.b;
+    p.wait=(v.signal&&window.signal(v.n,p.e.yaw,hourNow)!=='green')
+      ||crossingBusy(p,traffic)||crossingBusy(p,ctx.nearby);
+    if(p.wait){
+      const scan=Math.atan2(p.ux,-p.uz)+.51*sin(1.7*clock+p.phase);
+      p.yaw+=clamp(delta(p.yaw,scan),-dt,dt);
+      rate=0;
+    }
   }
   // Give pedestrians on the same pavement a little room. Keep this shift
   // lateral to the current route so it cannot accumulate into route drift.
@@ -1881,17 +1987,28 @@ function stroll(p,dt,ctx){
       const front=dx*p.ux+dz*p.uz;
       if(front<-.58||front>3.43)continue;
       const lateral=dx*p.uz-dz*p.ux;
-      if(abs(lateral)>.72)continue;
+      const width=p.umbrella||q.umbrella?1.02:.72;
+      if(abs(lateral)>width)continue;
       if(front>0&&front<1.55&&q.ux*p.ux+q.uz*p.uz>.86&&abs(lateral)<.46)rate=Math.min(rate,(q.speed??q.pace)*.8+.088);
-      if(front>-.25)avoid=(lateral>.13?-.33:.33)*clamp((3.5-front)/1.95);
+      if(front>-.25)avoid=(lateral>.13?-.54:.54)*width*clamp((3.5-front)/1.95);
     }
   }
-  if(ctx.player&&!p.wait&&sqDist(ctx.player,p)<11){
-    const x=ctx.player.x-p.x,z=ctx.player.z-p.z;
+  if(ctx.player&&!p.wait&&sqDist(ctx.player,p)<24){
+    const a=ctx.player;
+    const x=a.x-p.x,z=a.z-p.z;
     const front=x*p.ux+z*p.uz,lateral=x*p.uz-z*p.ux;
-    if(front>-.66&&abs(lateral)<.66)avoid=lateral<0?.58:-.58;
+    const wide=p.umbrella||a.umbrella?1.02:.77;
+    if(front>-.65&&abs(lateral)<wide){
+      // Someone running towards us needs the space earlier.
+      const closing=rate-(a.speed||0)*(p.ux*sin(a.yaw||0)-p.uz*cos(a.yaw||0));
+      if(front<2.1+.58*closing){
+        avoid=(abs(lateral)<.09?p.k:-Math.sign(lateral))*wide;
+        if(front>0&&front<.94&&abs(lateral-(p.avoid||0))<.53)rate*=.38;
+      }
+    }
   }
-  p.avoid=approach(p.avoid||0,avoid,dt*.69);
+  avoid=sidestep(p,avoid,ctx)*clamp((p.dist-.23)*1.25);
+  p.avoid=approach(p.avoid||0,avoid,dt*1.16);
   const step=Math.min(p.dist,rate*dt);
   p.speed=rate;
   p.phase=(p.phase+step*4.25+dt*(rate?.06:.46))%tau;
@@ -1903,9 +2020,9 @@ function stroll(p,dt,ctx){
   const y=p.e.path?.032:p.crossing&&p.dist>1.29&&sqDist(p,p.e.b)<7.6**2?.017:.12;
   p.y=approach(p.y,y,dt*.65);
 }
-function nearbyLinks(ctx,radius){
+function nearbyLinks(ctx,radius,fresh){
   const cars=[],walk=[],r2=radius**2;
-  let carMetres=0,footMetres=0;
+  let carMetres=0,footMetres=0,weight=0,capacity=0;
   for(const e of links){
     const dx=ctx.x-e.a.x,dz=ctx.z-e.a.z;
     const along=dx*e.dx+dz*e.dz, side=dz*e.dx-dx*e.dz;
@@ -1915,8 +2032,17 @@ function nearbyLinks(ctx,radius){
     if(len<4)continue;
     if(e.walk&&e.len>7){
       const factor=e.path?1.45:e.road.name==='The Parade'?3.2:e.road.width>8?1.35:1;
-      footMetres+=len*factor;
-      walk.push({e,a,b,sum:footMetres});
+      const u=e.a,v=e.b;
+      const interest=timetable.foot+.21*timetable.rush*(u.travel+v.travel)+.13*timetable.lessons*(u.study+v.study)
+        +.26*timetable.late*(u.night+v.night)+.11*timetable.lunch*(u.garden+v.garden);
+      const shelter=1-timetable.wet*(.19+(e.path ? .11*(u.garden+v.garden) : 0));
+      const metres=len*factor*interest*shelter;
+      capacity+=len*factor;footMetres+=metres;
+      // Give the nearby pavements a little more of the simulation budget
+      // on arrival. Subsequent walkers still arrive from the outskirts.
+      const near=fresh?clamp(1-(side*side+((a+b)*.5-along)**2)/96**2):0;
+      weight+=metres*(1+near);
+      walk.push({e,a,b,sum:weight});
     }
     if(!e.path&&!e.ring&&e.len>21){
       const factor=e.road.kind==='motorway'?2.6:e.road.kind==='rural'?1.88:e.road.width>8?1.65:1;
@@ -1924,22 +2050,26 @@ function nearbyLinks(ctx,radius){
       cars.push({e,a,b,sum:carMetres});
     }
   }
-  return {cars,walk,carMetres,footMetres};
+  return {cars,walk,carMetres,footMetres,capacity,weight};
 }
-function sample(list,total){
-  const t=rng()*total;
+function sample(list,total,rand=rng){
+  const t=rand()*total;
   for(const item of list)if(item.sum>=t)return item;
   return list[list.length-1];
 }
+// Leave room for the 4.48 m chase camera and a passing umbrella in the
+// first frame after an arrival or clock jump. Normal walking closes the gap.
+const arrivalClearance=6.5;
 // Pairs pause on the wider pedestrian concourses before walking off
 // separately. They join the same pavement graph as passers-by.
-function gather(ctx,reset) {
+function gather(ctx,reset,limit) {
   if(ctx.hour<8||ctx.hour>20.7||ctx.rain>.81)return;
   for(const e of plazas) {
+    if(people.length+2>limit)break;
     if(!reset&&e.again>clock)continue;
     const [x,z]=along(e,.46*e.len,e.road.width*.281*(e.a.n.id%2?1:-1));
     const d=(ctx.x-x)**2+(ctx.z-z)**2;
-    if(d>111**2||d<(reset?4.5:29)**2)continue;
+    if(d>111**2||d<(reset?arrivalClearance+.83:29)**2)continue;
     const rand=G.rand((e.a.n.id+44)*3141+Math.floor(clock));
     for(const k of side){
       const p={x:x+k*e.dx*.83,z:z+k*e.dz*.83,seed:Math.floor(rand()*2147483647),
@@ -1950,21 +2080,26 @@ function gather(ctx,reset) {
     e.again=clock+55;
   }
 }
-function populate(ctx,reset) {
-  const {cars,walk,carMetres,footMetres}=nearbyLinks(ctx,183);
+function populate(ctx,reset,cut) {
+  timetable=schedule(ctx.hour,ctx.rain);
+  const {cars,walk,carMetres,footMetres,capacity,weight}=nearbyLinks(ctx,183,reset||cut);
   const hour=ctx.hour;
   const commuters=(hour>=7&&hour<10)||(hour>=15.5&&hour<18.7);
   const day=hour>6.8&&hour<19.5;
   const flow=commuters?1.22:day?1:(hour<5.5?.31:.67);
-  const demand=day?1:(hour>=19.5&&hour<22.6?.68:.27);
   const vehicles=carMetres?clamp(Math.round(carMetres/232*flow),3,Math.round(28*flow)):0;
-  const pedestrians=footMetres?Math.min(Math.ceil(footMetres/151*demand),Math.round(52*demand)):0;
-  // Retire only distant actors when the evening rush recedes.
+  const pedestrians=capacity?Math.min(52,Math.ceil(Math.min(52,capacity/151)*footMetres/capacity)):0;
+  // In continuous play, release one distant actor at a time. A walker
+  // who has reached their destination behind the camera can go inside.
   for(const [list,goal] of [[people,pedestrians],[traffic,vehicles]]){
     if(list.length<=goal)continue;
-    let far=128**2,drop=-1;
+    const eye=window.game?.view;
+    let far=list===people?145**2:128**2,drop=-1;
     for(let i=0;i<list.length;i++){
-      const d=sqDist(list[i],ctx);
+      const p=list[i];
+      let d=sqDist(p,ctx);
+      if(list===people&&eye&&d>43**2&&p.rest>0&&p.facing!==undefined
+        &&(p.x-eye.x)*sin(eye.yaw)-(p.z-eye.z)*cos(eye.yaw)<-4)d+=145**2;
       if(d>far){far=d;drop=i}
     }
     if(drop>=0)list.splice(drop,1);
@@ -1981,14 +2116,14 @@ function populate(ctx,reset) {
     if(sqDist(ctx,c)<(reset?10:106)**2||traffic.some(o=>sqDist(o,c)<121)||ctx.nearby.some(o=>sqDist(o,c)<(o.parked?225:74))) continue;
     traffic.push(c);
   }
-  gather(ctx,reset);
+  gather(ctx,reset||cut,pedestrians);
   for(let i=0;i<pedestrians*4&&people.length<pedestrians;i++){
-    const {e,a,b}=sample(walk,footMetres), d=a+rng()*(b-a);
+    const {e,a,b}=sample(walk,weight,footRand), d=a+footRand()*(b-a);
     if(d<endDistance(e,e.a)||d>e.len-endDistance(e,e.b)) continue;
-    const p={seed:Math.floor(rng()*2147483647),k:rng()<.5?1:-1,margin:.63+rng()*1.057,
-      pace:1.04+rng()*.68,phase:rng()*tau,threshold:.1+rng()*.91,rest:rng()<.113?rng()*8:0};
+    const p={seed:Math.floor(footRand()*2147483647),k:footRand()<.5?1:-1,margin:.63+footRand()*1.057,
+      pace:1.04+footRand()*.68,phase:footRand()*tau,threshold:.1+footRand()*.91,rest:footRand()<.113?footRand()*8:0};
     [p.x,p.z]=along(e,d,curb(p,e));p.yaw=e.yaw;p.y=e.path?.032:.12;
-    if(sqDist(p,ctx)<(reset?2:95)**2||people.some(o=>sqDist(o,p)<2.2)||ctx.blocked?.(p.x,p.z,.22)) continue;
+    if(sqDist(p,ctx)<(reset||cut ? arrivalClearance : 95)**2||people.some(o=>sqDist(o,p)<2.2)||ctx.blocked?.(p.x,p.z,.22)) continue;
     walkSegment(p,e);destination(p);people.push(p);
   }
 }
@@ -1998,11 +2133,15 @@ function prune(list,ctx,radius){
 function update(dt,ctx) {
   if(!links)return;
   const reset=!last||sqDist(ctx,last)>184*184;
+  // T and story waits can skip several hours between two frames. A normal
+  // midnight rollover is a continuous walk and must keep the cast in shot.
+  const elapsed=abs(ctx.hour-hourNow),cut=elapsed>.5&&elapsed<23.5;
   if(reset){traffic.length=people.length=0;spawnAt=0}
+  else if(cut){people.length=0;spawnAt=0}
   last={x:ctx.x,z:ctx.z};clock+=dt;hourNow=ctx.hour;
   if(clock>=spawnAt) {
     prune(traffic,ctx,213);prune(people,ctx,196);
-    populate(ctx,reset);spawnAt=clock+.65;
+    populate(ctx,reset,cut);spawnAt=clock+.65;
   }
   if(dt<=0)return;
   for(const p of people)stroll(p,dt,ctx);
