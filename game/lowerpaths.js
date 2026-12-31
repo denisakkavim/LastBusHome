@@ -2,7 +2,7 @@
 // paving over them or altering route choices for the U1 and other traffic.
 ;(()=>{
 'use strict'
-const W=world,{dist}=W,original=W.footRoute,points=new Map(),spans=[]
+const W=world,{dist,clearWalk:clear}=W,original=W.footRoute,points=new Map(),spans=[]
 const path=(name,...pairs)=>{
   const road={name,kind:'path',crossing:name==='Cross the Parade'}
   let a
@@ -107,23 +107,6 @@ function anchor(p){
   return hit
 }
 const local=p=>p.x>=-450&&p.x<=82&&p.z>=-521&&p.z<=241
-// The shortcut to Shades can look clear on the paving map but pass
-// straight through the side of a van. Test a proposed walk against
-// parked car rectangles, enlarged by the player's shoulder clearance.
-function clear(a,b){
-  if(!W.walkable(a,b))return false
-  const {abs,sin,cos}=Math,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,dx=b.x-mx,dz=b.z-mz
-  for(const car of W.parked){
-    const x=car.x-mx,z=car.z-mz
-    if(abs(x)>abs(dx)+5||abs(z)>abs(dz)+5||!car.parked||car===a||car===b)continue
-    // Separate on the car's two axes, then the normal to the walk.
-    const c=cos(car.yaw),s=sin(car.yaw),[w,l]=cast.size(car.type)
-    const u=dx*c+dz*s,v=dz*c-dx*s,r=w/2+.39,t=l/2+.39
-    if(abs(x*c+z*s)>abs(u)+r||abs(z*c-x*s)>abs(v)+t)continue
-    if(abs(x*dz-z*dx)<=r*abs(v)+t*abs(u))return false
-  }
-  return true
-}
 // For nearby venues, leave direct approaches alone unless the line
 // runs along a traffic lane or diagonally across the junction.
 function cutsRoad(a,b,d){

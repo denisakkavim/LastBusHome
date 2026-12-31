@@ -42,3 +42,33 @@ walk(at('Maths Pond'),destinations[0])
 walk(at('Mathematics'),at('Maths Pond'))
 walk(at('Computer Science'),at('Mathematical Sciences Building'))
 console.log(tested+' trips · '+samples+' samples · '+obstructed+' shore positions with blocked nearest junction')
+// Approaching from the road by the Piazza, or stepping off one of
+// these buses, used to turn a parked vehicle into the last waypoint.
+cast.init(atlas,world.nodes)
+bus.init(world.nodes,world.route)
+life.init()
+let nearCars=0
+function checkKerb(start,goal){
+  const route=[start,...world.footRoute(start,goal),goal]
+  for(let j=1;j<route.length;j++){
+    const a=route[j-1],b=route[j],n=Math.ceil(world.dist(a,b)/.11)
+    for(let k=1;k<=n;k++){
+      const p={x:a.x+(b.x-a.x)*k/n,z:a.z+(b.z-a.z)*k/n}
+      assert(!world.blocked(p.x,p.z,.25),goal.name+' obstruction')
+      for(const car of world.parked){
+        if(Math.abs(car.x-p.x)>6||Math.abs(car.z-p.z)>6)continue
+        const {x,z}=rooms.local(car,p),[w,l]=cast.size(car.type)
+        assert(Math.abs(x)>w/2+.25||Math.abs(z)>l/2+.25,goal.name+' through '+car.type)
+        nearCars++
+      }
+    }
+  }
+}
+checkKerb({x:-1176.7,z:-4115.1},at('The Piazza'))
+checkKerb({x:9,z:89},at("Vialli's"))
+checkKerb({x:-102,z:-399},at('Warwick Street'))
+for(let name of ['The Albany Theatre','Abbey Fields','Kenilworth Clock Tower','Mathematical Sciences Building']){
+  const q=at(name)
+  checkKerb(bus.nearest(q.x,q.z),q)
+}
+console.log(nearCars+' shoulder clearances at the kerb and on approaches from bus stops')

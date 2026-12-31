@@ -2,6 +2,36 @@
 (() => {
 'use strict'
 const clamp=x=>Math.min(1,Math.max(0,x)),{sin,cos,PI}=Math;
+function indexMesh(data){
+  const n=data.length/6;
+  if(!n||n>65535)return {data}; // 0xffff is reserved for primitive restart
+  // Compare all six words, including the normals, without converting
+  // floats to text. Keep the first occurrence of every distinct vertex.
+  const words=new Uint32Array(data.buffer,data.byteOffset,data.length);
+  const packed=new Uint32Array(words.length),refs=new Uint16Array(n);
+  const slots=new Uint16Array(2<<Math.ceil(Math.log2(n))),mask=slots.length-1;
+  let count=0;
+  for(let j=0;j<n;j++){
+    const start=j*6;
+    let key=0;
+    for(let k=0;k<6;k++)key=Math.imul(key^(key>>>16)^words[start+k],0x9e3779b1);
+    let at=(key^(key>>>16))&mask;
+    // Zero marks an empty slot. A hash collision only costs another probe.
+    while(slots[at]){
+      const base=(slots[at]-1)*6;
+      let k=0;
+      while(k<6&&packed[base+k]===words[start+k])k++;
+      if(k===6)break;
+      at=(at+1)&mask
+    }
+    if(!slots[at]){
+      for(let k=0;k<6;k++)packed[count*6+k]=words[start+k];
+      slots[at]=++count
+    }
+    refs[j]=slots[at]-1
+  }
+  return count===n?{data}:{data:new Float32Array(packed.buffer,0,count*6),refs}
+}
 window.createRenderer=canvas=>{
   const g=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});
   if(!g)throw Error('WebGL 2 unavailable. Open this file in Safari or Chrome with hardware acceleration enabled.');
@@ -295,22 +325,13 @@ window.createRenderer=canvas=>{
     g.bindVertexArray(null);g.blendEquation(g.FUNC_ADD);g.disable(g.BLEND)
   }
   const meshes={},indices={},reach={};
-  for(const [name,data] of Object.entries(G.meshes)){
+  for(const [name,source] of Object.entries(G.meshes)){
+    const {data,refs}=indexMesh(source);
     const b=g.createBuffer();g.bindBuffer(buf,b);g.bufferData(buf,data,g.STATIC_DRAW);meshes[name]=b;
-    // Preserve the exact triangle order and every crease in the normals.
-    // One index table per mesh serves all instances, including the shadows.
-    const n=data.length/6,words=new Uint32Array(data.buffer,data.byteOffset,data.length);
     let m=.53;
     for(let j=0;j<data.length;j+=6)m=Math.max(m,Math.abs(data[j]),Math.abs(data[j+1]),Math.abs(data[j+2]));
     reach[name]=m;
-    if(n>65535)continue; // 0xffff is a primitive restart in WebGL 2
-    const map=new Map(),refs=new Uint16Array(n);
-    for(let j=0;j<n;j++){
-      const key=words.subarray(j*6,j*6+6).join(',');
-      if(!map.has(key))map.set(key,j);
-      refs[j]=map.get(key)
-    }
-    if(map.size===n)continue;
+    if(!refs)continue;
     indices[name]=g.createBuffer();
     g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,indices[name]);g.bufferData(g.ELEMENT_ARRAY_BUFFER,refs,g.STATIC_DRAW)
   }
@@ -514,4 +535,5 @@ window.createRenderer=canvas=>{
   }
   return {frame,gl:g}
 }
+window.createRenderer.indexMesh=indexMesh;
 })();

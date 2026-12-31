@@ -67,7 +67,7 @@ function probe(){
     check(boxes.some(b=>b.p.name==='Newbold Terrace'),'Missing Newbold Terrace')
     for(const [query,place] of [['Leamington','The Parade'],['Coventry','Broadgate'],['Cannon Park','Cannon Park Shopping Centre'],['Cannon Park stop','Cannon Park'],['Spencer Street','Spencer Street'],['MS.02','Mathematics'],['AMMC','Advanced Materials Manufacturing Centre'],
       ['pub','The Benjamin Satchwell'],['bus','Parade'],['Nissan','My red Pixo'],['my car','My red Pixo'],
-      ['Warwick','The Piazza'],['Warwick Street','Warwick Street'],['home','Jo’s house'],['business','Warwick Business School']]){
+      ['Warwick','The Piazza'],['Warwick Street','Warwick Street'],['home','Jo’s house'],['Train Station','Royal Leamington Spa station'],['business','Warwick Business School']]){
       search(query)
       check($('#pin h2')?.textContent===place,query+' led to '+$('#pin h2')?.textContent)
       checkPage(query)

@@ -372,7 +372,7 @@ function map(){
       // Several SU venues share a building and therefore share every alias.
       // Prefer the requested door to a closer sibling. Keep distance order on ties.
       const exact=!query||name===query||short===query||nicknames.includes(query);
-      const rank=filter?0:nicknames.includes(query)?-1:exact?0:short.startsWith(query)?1:name.includes(query)?2:3;
+      const rank=nicknames.includes(query)?-1:filter?0:exact?0:short.startsWith(query)?1:name.includes(query)?2:3;
       matches.push({p,label,rank})
     }
     matches.sort((a,b)=>a.rank-b.rank);
