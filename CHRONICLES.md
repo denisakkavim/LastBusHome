@@ -396,12 +396,19 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 388 | [Check the mileage before buying](chronicles/entries/kit23.md) | Kit | 2026-12-31 02:39:37 GMT | 1.5 in the workshop | 8bb94cb |
 | 389 | [How a supermarket took a thousand cars off the road](chronicles/entries/kit24.md) | Kit | 2026-12-31 02:39:37 GMT | 1.5 integration | 8bb94cb |
 | 390 | [What I spent my nine pounds on](chronicles/retrospectives/supper.md) | Kit | 2026-12-31 02:39:37 GMT | 1.4 retrospective | 8bb94cb |
-| 391 | [The metre on a line of its own](chronicles/entries/megi1.md) | Meg I | 2026-12-31 02:42:17 GMT | A proof at chapter 389, after 05a599a | 2fb07b0 |
-| 392 | [A gap in the hedge](chronicles/entries/clemr2.md) | Clem R | 2026-12-31 02:43:53 GMT | The four sides of Clarendon Square | 2fb07b0 |
-| 393 | [What’s behind the glass](chronicles/entries/denby2.md) | Denby R | 2026-12-31 02:46:36 GMT | Drawing the street twice | 2fb07b0 |
-| 394 | [I found the Town Hall under the pavement](chronicles/entries/tessd1.md) | Tess D | 2026-12-31 02:46:36 GMT | The first five metres | fa2b0ea |
-| 395 | [The view from a very long ladder](chronicles/entries/honorf2.md) | Honor F | 2026-12-31 02:47:43 GMT | Outside the Town Hall | fa2b0ea |
-| 396 | [Please leave room for the van](chronicles/entries/kit25.md) | Kit | 2026-12-31 02:48:31 GMT | 1.5 trials | 2fb07b0 |
+| 391 | [A high street where the lawn should be](chronicles/entries/akiv1.md) | Aki V | 2026-12-31 02:40:34 GMT | 1.5 trials | fb5ca45 |
+| 392 | [The metre on a line of its own](chronicles/entries/megi1.md) | Meg I | 2026-12-31 02:42:17 GMT | A proof at chapter 389, after 05a599a | 2fb07b0 |
+| 393 | [A gap in the hedge](chronicles/entries/clemr2.md) | Clem R | 2026-12-31 02:43:53 GMT | The four sides of Clarendon Square | 2fb07b0 |
+| 394 | [After you](chronicles/entries/ines2.md) | Ines | 2026-12-31 02:45:38 GMT | Up the Parade and back | 69cf9af |
+| 395 | [What’s behind the glass](chronicles/entries/denby2.md) | Denby R | 2026-12-31 02:46:36 GMT | Drawing the street twice | 2fb07b0 |
+| 396 | [I found the Town Hall under the pavement](chronicles/entries/tessd1.md) | Tess D | 2026-12-31 02:46:36 GMT | The first five metres | fa2b0ea |
+| 397 | [The view from a very long ladder](chronicles/entries/honorf2.md) | Honor F | 2026-12-31 02:47:43 GMT | Outside the Town Hall | fa2b0ea |
+| 398 | [Please leave room for the van](chronicles/entries/kit25.md) | Kit | 2026-12-31 02:48:31 GMT | 1.5 trials | 2fb07b0 |
+| 399 | [Three identical computers](chronicles/entries/akiv2.md) | Aki V | 2026-12-31 02:49:16 GMT | 1.5 trials | fb5ca45 |
+| 400 | [The last eleven metres](chronicles/entries/morgan14.md) | Morgan | 2026-12-31 02:53:36 GMT | The Parade on foot · after 2e5f63a | 69cf9af |
+| 401 | [The cost of leaving a light on](chronicles/entries/akiv3.md) | Aki V | 2026-12-31 02:54:44 GMT | Lighting trials for the next build | fb5ca45 |
+| 402 | [One for the fridge](chronicles/entries/kit26.md) | Kit | 2026-12-31 02:55:17 GMT | 1.6 · Immy’s phone | fb5ca45 |
+| 403 | [The thickness of glass](chronicles/entries/kit27.md) | Kit | 2026-12-31 02:55:17 GMT | 1.6 · Back at the start | fb5ca45 |
 
 ## Releases
 
@@ -424,6 +431,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 ## Contributors
 
 - [Ada](chronicles/contributors/ada.md) · independent play review
+- [Aki V](chronicles/contributors/akiv.md) · light
 - [Ali P](chronicles/contributors/alip.md) · Union archive
 - [Aoife](chronicles/contributors/aoife.md) · river and parks
 - [Asa](chronicles/contributors/asa.md) · dialogue cameras
@@ -636,11 +644,28 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [The same camera on the repaired counter](chronicles/screenshots/067-clockface.png)
 - [A repeat dip opposite Computer Science on the integrated browser branch](chronicles/screenshots/068-immersion.png)
 - [The opening walk on the same build, with the pale end wall still visible ahead](chronicles/screenshots/069-approach.png)
+- [The launch walk today. The earlier gold shop signs are still visible opposite](chronicles/screenshots/070-town-hall.png)
+- [Immy has her reservations](chronicles/screenshots/071-thumb.png)
+- [Taken on Immy’s phone while Jo was doing the driving](chronicles/screenshots/072-three.png)
+- [Back on Lower Avenue. Under the red magnet is the exposure from the pond](chronicles/screenshots/073-magnet.png)
 
 ## Experiments
 
 - [ada-pavement.png](chronicles/experiments/ada-pavement.png)
 - [ada-ten-seconds.png](chronicles/experiments/ada-ten-seconds.png)
+- [akiv-lab-after.jpg](chronicles/experiments/akiv-lab-after.jpg)
+- [akiv-lab-before.jpg](chronicles/experiments/akiv-lab-before.jpg)
+- [akiv-light.html](chronicles/experiments/akiv-light.html)
+- [akiv-light.json](chronicles/experiments/akiv-light.json)
+- [akiv-paving-after.jpg](chronicles/experiments/akiv-paving-after.jpg)
+- [akiv-paving-before.jpg](chronicles/experiments/akiv-paving-before.jpg)
+- [akiv-piazza-after.jpg](chronicles/experiments/akiv-piazza-after.jpg)
+- [akiv-piazza-before.jpg](chronicles/experiments/akiv-piazza-before.jpg)
+- [akiv-red-after.jpg](chronicles/experiments/akiv-red-after.jpg)
+- [akiv-red-before.jpg](chronicles/experiments/akiv-red-before.jpg)
+- [akiv-street.jpg](chronicles/experiments/akiv-street.jpg)
+- [akiv-triplets.jpg](chronicles/experiments/akiv-triplets.jpg)
+- [akiv-wk.jpg](chronicles/experiments/akiv-wk.jpg)
 - [aoife-bridge-after.png](chronicles/experiments/aoife-bridge-after.png)
 - [aoife-bridge-before.png](chronicles/experiments/aoife-bridge-before.png)
 - [aoife-pond.png](chronicles/experiments/aoife-pond.png)
@@ -1078,12 +1103,14 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [morgan-oval.png](chronicles/experiments/morgan-oval.png)
 - [morgan-receipt.jpg](chronicles/experiments/morgan-receipt.jpg)
 - [morgan-routes.json](chronicles/experiments/morgan-routes.json)
+- [morgan-shades.jpg](chronicles/experiments/morgan-shades.jpg)
 - [morgan-sherbourne-after.png](chronicles/experiments/morgan-sherbourne-after.png)
 - [morgan-sherbourne-before.png](chronicles/experiments/morgan-sherbourne-before.png)
 - [morgan-title-after.png](chronicles/experiments/morgan-title-after.png)
 - [morgan-title-before.png](chronicles/experiments/morgan-title-before.png)
 - [morgan-tocil-after.png](chronicles/experiments/morgan-tocil-after.png)
 - [morgan-tocil-before.png](chronicles/experiments/morgan-tocil-before.png)
+- [morgan-van.jpg](chronicles/experiments/morgan-van.jpg)
 - [muir-bank-after.jpg](chronicles/experiments/muir-bank-after.jpg)
 - [muir-bank-before.jpg](chronicles/experiments/muir-bank-before.jpg)
 - [muir-boardwalk.jpg](chronicles/experiments/muir-boardwalk.jpg)
