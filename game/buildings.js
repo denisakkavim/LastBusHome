@@ -65,7 +65,9 @@ cutStone(false);cutStone(true);cutStone(false,3)
 for(const b of atlas.buildings)if(b.type==='ruins'||b.type==='cathedral'){
   const lamps=b.type==='ruins'
     ?[[-5,3.6,-3,2.05],[5,3.6,-3,2.05],[0,11,-3,2.2],[-13,2.5,1.4,1.74],[13,2.5,1.4,1.74],
-      [0,4.1,9,1.25],[-21,4,24,2],[21,4,24,2],[21,4,39,2],[-21,4,39,2],[0,3,49,2.35]]
+      [0,4.1,9,1.25],[-21,4,24,2],[21,4,24,2],[21,4,39,2],[-21,4,39,2],[0,3,49,2.35],
+      [-11.3,2.88,28.7,1.99],[11.3,2.88,28.7,1.99],[-5.1,3.63,46.14,1.86],[5.1,3.63,46.14,1.86],
+      [0,5.7,16.28,2.14]]
     :[[-22.95,9.6,4.36,3.15],[-11,5.3,-3.2,2.15],[10,5.3,-3.2,2.15],[0,3.9,-2,1.6]]
   const a=Math.cos(b.yaw),c=Math.sin(b.yaw)
   b.floodlights=lamps.map(([x,y,z,p])=>[b.x+x*a-(z-b.d/2)*c,y,b.z+x*c+(z-b.d/2)*a,p])
@@ -1518,6 +1520,11 @@ window.building = function (b,lod) {
     // Truncated footings still mark out the former colonnades.
     for(const [x,z] of ruinPlan.bases){
       pillar(x,.684,z,1.594,.341,ash)
+      if(near){
+        const u=x+Math.sign(x)*.479
+        B(u,1.306,z,.216,.236,.414,iron,'metal',0,0,-.527*Math.sign(x))
+        B(u+Math.sign(x)*.056,1.411,z,.174,.039,.324,0xffd798,'lamp',0,0,-.527*Math.sign(x))
+      }
       pillar(x,.922,z,1.274,.153,dust)
       if(near){
         pillar(x,1.082,z,1.074,.187,smoke)

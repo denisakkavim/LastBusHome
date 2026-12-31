@@ -50,6 +50,9 @@ function circuit(){
     key('KeyF');choose(answer);frame()
   }
   try{
+    const trees=world.fittings.filter(o=>o.kind==='precinct tree')
+    ok(trees.length>=25&&trees.every(b=>world.blocked(b.x,b.z,.02)&&world.nearestRoad(b.x,b.z).gap>=3.699),
+      'solid churchyard trees clear of footways')
     key('KeyM');key('Slash')
     const field=S.$('search')
     field.value=court.name;field.dispatchEvent(new Event('input',{bubbles:true}));key('Enter')
@@ -65,6 +68,12 @@ function circuit(){
     const top=S.room
     ok(top!==court&&S.p.y>40&&S.first===view,'reach the gallery in the same view')
     const y=S.p.y
+    const wall=(x,z)=>{
+      const point=rooms.worldPoint(top,x,z)
+      return rooms.wall(top,point.x,point.z,.25)
+    }
+    const a=top.w/2
+    ok(wall(0,a)&&wall(-a,a)&&wall(a,a)&&wall(0,.01)&&wall(0,a*2-.01),'solid lantern and all four parapets')
     function roof(x,z){
       to(top,x,z);frame()
       ok(S.room===top&&Math.abs(S.p.y-y)<.01,'remain on deck')
@@ -91,6 +100,9 @@ function circuit(){
     find('Two timbers','Put it back')
     S.hour=19;S.rain=S.rainTarget=.93;tick(3);frame()
     ok(S.view.lights.length>0&&S.view.rain>.92,'evening lights and rain')
+    to(court,0,15.05);S.yaw=1.57;frame()
+    const light=rooms.worldPoint(court,0,50.1)
+    ok(S.view.lights.some(a=>Math.hypot(a[0]-light.x,a[2]-light.z)<.1),'altar still lit from west end')
     to(court,0,4.7);to(court,0,-1.53)
     ok(!S.room&&S.nearDoor?.room===court&&!world.blocked(S.p.x,S.p.z,.25),'walk back onto pavement')
     key('KeyE');to(court,0,6.53);to(court,1.41,8.536)

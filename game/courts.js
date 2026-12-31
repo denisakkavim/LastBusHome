@@ -500,3 +500,44 @@ for(let j=0;j<13;j++){
     world.feature(x,z,h,lod=>worldArt.tree(x,z,h,j*3453+74,Math.max(1,lod)))
 }
 })()
+
+// Cathedral precinct. The street graph and the approach to the memorial
+// stay open. Use the same clearance test as the other courtyard plantings.
+;(()=>{
+  const group=[
+    // Autumn planting on the lawns by Holy Trinity.
+    [1463,-5956,7.4],[1477,-5954.5,6.4],[1490.4,-5955,8.1],
+    [1499.8,-5981.4,7.1],[1503.4,-5993.8,8.7],[1502,-6004,7.5],
+    // South churchyard and the approach from Bayley Lane.
+    [1467,-5901,6.8],[1478.4,-5897.2,8.1],[1491.8,-5902.3,7.8],
+    [1505,-5900.8,7.1],[1517.7,-5902.4,8.6],[1510.8,-5889.3,8.6],
+    // Beyond the apse, with a clear view to the east.
+    [1534.1,-5915.8,7.3],[1540,-5926.6,5.7],[1559.3,-5925.2,7.7],
+    [1574.1,-5923.3,6.8],[1572,-5904.6,8.1],[1549.2,-5903.7,7.4],
+    [1542.1,-5916.3,10.2],[1552.3,-5915.4,8.8],[1563.7,-5917.4,10.9],
+    [1559.4,-5905.1,8.2],[1576.8,-5914.1,9.4],[1585.3,-5901,8.7],
+    // Keep the baptistry clear from the university side of the square.
+    [1568.8,-6013.3,8.5],[1570.2,-5997.2,7.4],[1584.9,-6018.2,7.2],
+    [1584.5,-5958.5,6.8],[1588.3,-5920.2,7.2],
+    [1606,-5946.2,8.4],[1619.3,-5935,7.9],[1631.8,-5923,9.9],
+    [1611,-5919.4,7.3],[1629.3,-5906.4,8.7],[1608.4,-5897.1,7.1]
+  ]
+  for(const [x,z,h] of group){
+    if(world.blocked(x,z,Math.max(4.3,h*.47))||world.nearestRoad(x,z).gap<3.7)continue
+    if(!world.furniture('precinct tree',x,z,.33,.33))continue
+    const seed=(x*811671+z*914573)|0
+    world.feature(x,z,h,lod=>{
+      worldArt.tree(x,z,h,seed,lod)
+      if(!lod&&x>1515&&x<1599&&z< -5952&&z> -5996)
+        G.box(x,-.041,z,1.36,.028,1.36,0x46473c,'metal')
+    })
+  }
+  world.feature(1553,-5961,54,lod=>{
+    const paving=(x,z,w,d,c)=>G.box(x,-.139,z,w,.205,d,c,'paving')
+    paving(1557,-5962.9,85.8,21.8,0x968d81)
+    paving(1590.9,-5943.8,17.9,16.4,0x91867c)
+    paving(1572,-5985.2,25.9,22.8,0x90847c)
+    if(!lod)for(let j=0;j<6;j++)
+      G.box(1518+j*13.9,-.047,-5962.9,.368,.035,21.81,0x7a7069,'stone')
+  })
+})()

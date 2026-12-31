@@ -194,6 +194,12 @@ const rubble=[
 const court=rooms.add({name:'Cathedral ruins',aliases:['Old Cathedral','St Michael’s','Cuckoo Lane'],...gate,
   w:plot.w,d:plot.d+1.1,door:2.39,seamless:true,openAir:true,sound:'quiet',draw(){},
   blocks:rubble,
+  lighting(v){
+    // Keep the sanctuary lit from the west end. The nearest twelve
+    // outside sources otherwise displace its lamps around the midpoint.
+    if(game.room!==court||v.hour>=8&&v.hour<=15.9)return v.lights||[]
+    return plot.floodlights.slice(5)
+  },
   floor(x,z){
     if(z<2.655)return max(-.012,min(.53,(z-1.07)*.344))
     if(abs(x)<3.597&&z>52.046&&z<55.513)return .897
