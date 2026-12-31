@@ -22,9 +22,9 @@ The building models in `game/scholars.js` are original exterior interpretations 
 
 ## What remains approximate
 
-The lot positions come from `game/campus.js`, `game/square.js` and `game/central.js`. The revised [Academic Square](MATHS.md) puts IMC and Computer Science on opposite sides of the alley to Mathematical Sciences. Distances and angles remain compressed. The science blocks stand in for a much more interconnected collection of ranges. They share one architectural system, with different stair bays, laboratory equipment and frontage treatments. The observed architectural motifs do not verify the number or positions of individual windows, precise façade colours, tree positions, signage, roof plant or current path alignments.
+The lot positions come from `game/square.js` and `game/fit-science.js` on the grid in `game/fit.js`. The revised [Academic Square](MATHS.md) puts IMC and Computer Science on opposite sides of the alley to Mathematical Sciences. Distances and angles remain compressed. The science blocks stand in for a much more interconnected collection of ranges. They share one architectural system, with different stair bays, laboratory equipment and frontage treatments. The observed architectural motifs do not verify the number or positions of individual windows, precise façade colours, tree positions, signage, roof plant or current path alignments.
 
-These façades preserve the room entrances in [FACULTIES.md](FACULTIES.md). The high-level bridges and doors onto them are scenery. Use the lit ground-floor canopies to enter. Stairs, fins and other shallow projections mostly share the original rectangular building collisions. The canopy supports, signs, planting, cycle shelter and bollards are separately registered through the world compiler's safe-placement test. The bicycle shelter uses a single obstruction.
+These façades preserve the room entrances in [FACULTIES.md](FACULTIES.md). Climb beside the Library for its upper entrance and the crossing to Sciences. Use the lit ground-floor canopies elsewhere. Stairs, fins and other shallow projections mostly share the original rectangular building collisions. The canopy supports, signs, planting, cycle shelter and bollards are separately registered through the world compiler's safe-placement test. The bicycle shelter uses a single obstruction.
 
 ## Maintenance and checks
 
@@ -34,10 +34,11 @@ Run `node tools/check-buildings.js`, `node tools/check-atlas-world.js` and `node
 
 | Test camera | Tuple |
 | --- | --- |
-| Physics from the Science Concourse | `-1176.57,-4506.28,-.113,.368,14.5,.1,1,2` |
-| Engineering | `-1075.51,-4519.59,-1.064,.26,14.5,.1,1,2` |
-| Humanities | `-1039.59,-4508.75,1.521,.26,14.5,.1,1,2` |
-| Sciences | `-1115.01,-4522.35,-1.235,.26,14.5,.1,1,2` |
+| Physics from the Science Concourse | `-1217.75,-4454.58,.297,.295,14.5,.1,1,2` |
+| Engineering | `-1087.62,-4490.84,-1.568,.295,14,.125,1,2` |
+| Humanities | `-1065.75,-4418.43,-.072,.26,14.5,.1,1,2` |
+| Sciences | `-1162.59,-4493.25,2.938,.26,14.5,.1,1,2` |
+| Warwick Business School | `-1269.32,-4437.27,-1.70,.17,14,.08,1,2` |
 | Academic Square from the pond | `-979.006,-4594.53,-.303,.04,15.33,.03,1,1` |
 | Computer Science from IDL | `-983.53,-4590.60,-.824,.12,15.5,.14,1,2` |
 | Mathematical Sciences and IMC | `-1082.77,-4651.408,1.962398,.37,15,0,1,2` |

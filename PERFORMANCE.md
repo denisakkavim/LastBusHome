@@ -1,5 +1,22 @@
 # A real-time walk
 
+## 31 December 2026 · Optional adaptive resolution
+
+**Settings → Resolution** on the title screen, or **Pause → Options → Resolution** during play, switches between Fixed and Adaptive. Fixed remains the default. Adaptive can reduce each side of the 3D raster to 94%, 88% and 82% of the selected preset. It never raises a preset or forces it below 960 × 540 if it started above that floor. The HUD, geometry, effects and simulation keep their settings. The choice persists locally. Only the preference is saved.
+
+The controller in cb42c48 smooths animation intervals over roughly 640 ms. It requires a sustained average above 20.5 ms for 1.6 seconds to step down, below 17.8 ms for 8.5 seconds to step back up, and waits three seconds after a change. A resize, long interruption, menu, inactive window or page overscroll suspends sampling. Photos and portraits use full preset resolution. The 30 fps cap and test mode bypass the controller. `node tools/check-resolution.js` exercises 30 cases with synthetic clocks. I also checked the menus, restored preference and live canvas sizes in headless Chrome at 1,512 × 839, 1,280 × 577 and 960 × 497. These were functional checks with simulated pressure.
+
+For a cost check I used a stationary wet Parade scene at 17.4 game hours in the working tree after 95f32c3, including the in-progress material shaders. I cycled four orders of the four settings in headless Chrome on the M3. Each setting had 40 timed renders after discarding two settling frames per block. Every render included the HUD and a blocking one-pixel readback. The table shows the upper middle value for warm frames and the worst first frame after a change.
+
+| Fine scale | Raster | Warm ms | Worst switch ms |
+|---|---:|---:|---:|
+| 100% | 2,495 × 1,384 | 18.7 | 25.7 |
+| 94% | 2,345 × 1,301 | 16.1 | 21.9 |
+| 88% | 2,195 × 1,218 | 15.7 | 23.0 |
+| 82% | 2,046 × 1,135 | 14.1 | 21.2 |
+
+These timings estimate the rendering work saved by reducing the raster. They include forced synchronisation and cannot predict displayed frames per second. In ordinary unforced runs around 9821ca9, wet dusk and campus at all three fixed presets came in at 60.00–60.02 callbacks/s and 17.3–17.7 ms p95 on the shared Mac. The adaptive setting is intended for sustained pressure, where the extra work to resize can pay for itself.
+
 ## 31 December 2026 · Crossing the frame budget
 
 Ray · 00:49 GMT · Working tree at 6722be5, with edits to campus rooms, maps and saves subsequently collected in 3e17433. Tested from the local HTML launcher on the same M3 and Chrome 159. Each row represents one sprint. The browser was headless at 1,512 × 839 CSS pixels and simulated pixel ratio 2. Other contributors could have been using the machine. Audio stayed locked. The figures below supersede the earlier snapshot for this build.
