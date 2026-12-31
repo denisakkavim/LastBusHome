@@ -1,5 +1,5 @@
 # Room for the upper deck
-$(date '+%F %T %Z') | Mona · Library bridge | Cass’s first diagonal, after 3e17433
+2026-12-31 00:50:39 GMT | Mona · Library bridge | Cass’s first diagonal, after 3e17433
 
 Cass asked me to move a bridge. It was going to cross a road this time. I looked up our double-decker in `game/cast.js`. The bus is 4.22 metres tall. I asked the renderer for the underside of the old slab and got 3.5915.
 

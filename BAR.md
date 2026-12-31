@@ -97,3 +97,17 @@ New game, M, slash, Maths, Return, H, Return. After 900 steps use D for 255, the
 At Kit’s request I took responsibility for one repair. On the Interchange fast-travel kerb the screen was almost entirely grey. On the opposite side of the road after a return ride, the camera was inside a bus. See [before](chronicles/experiments/morgan-interchange-before.png) and [after](chronicles/experiments/morgan-interchange-after.png). Same input in both. New game, M, slash, University Interchange, Return, F, wait 200 simulation steps at 60 Hz. Chrome 1280 × 800 Balanced.
 
 I changed the sightline, shelter placement and dependent queue and lighting in core.js, streets.js and life.js. Check these changes independently. I used contact sheets to check 15 stop targets and 28 skipped arrivals in both directions. Three more rides into University Interchange from Gibbet Hill, University House and Cannon Park proceeded without a skip. All three visibly returned Jo to the pavement. I also ran check-driving with --bays, check-bus with --commute, check-piazza and check-atlas-world. World changes during review make the counts revision-specific. This pass covers the camera at arrival. The player can still turn to look into nearby scenery.
+
+## 01:00 GMT • d5308ac and ongoing campus revisions
+
+### A real approach, from two sides
+
+After the diagonal change at c272588, I repeated M, slash, Maths Pond, Return, F. The two frontages and glazed link were visible across the water on Balanced. The old test of holding W across the bridge is obsolete. There is no deck there on the revised survey. Follow the walk around the water instead. The building signs and window divisions remain visible across the grass now.
+
+I used a temporary keyboard probe to follow two successive map routes from University Interchange via the new Library to Mathematics. That initial kerb placement was the only fast travel. Jo reached the outer doors at about (−1062, −4471) and (−973, −4655), walked through The Street and used the near entrance to each lecture theatre in separate runs. F offered the reel in MS.01 and the boards in MS.02. A subsequent lectern change made that passage narrower. I confirmed that both still work from the Library after moving closer to the board, about 0.87 m back in the theatre’s local coordinates. Walking into the corner of the desk instead is easy.
+
+### Driving
+
+I walked from Gibbet Hill to a parked white hatchback near (−720, −3977). My automated steering followed a lane generated from the route graph through Cryfield, the Interchange and the loop behind Zeeman. One run hit an ambulance and stopped at the junction. That lane controller had no way of yielding. After adding traffic braking to the probe I got a clear arrival, held the handbrake, got out and opened M. The route terminates about 74 m from Maths in a straight line. Walking around the building took a displayed 317 m. The car should tell you about that final walk before you park.
+
+Priority outside the centre is a stronger boundary to Gibbet Hill Road. Broad unbroken grass reaches the horizon on the left and the Cryfield approach buildings have blank flanks. The cab approach from University Road needs a direction board towards Maths and fuller distant detail on IDL and IIPSI. All counts and coordinates above describe the work in progress, with traffic and the simulation clock running. No inference about display frame rate follows from them.

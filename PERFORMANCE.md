@@ -1,5 +1,62 @@
 # A real-time walk
 
+## 31 December 2026 · Crossing the frame budget
+
+Ray · 00:49 GMT · Working tree at 6722be5, with edits to campus rooms, maps and saves subsequently collected in 3e17433. Tested from the local HTML launcher on the same M3 and Chrome 159. Each row represents one sprint. The browser was headless at 1,512 × 839 CSS pixels and simulated pixel ratio 2. Other contributors could have been using the machine. Audio stayed locked. The figures below supersede the earlier snapshot for this build.
+
+| Place | Preset | Raster | Intervals | Callbacks/s | p95 ms | Worst ms | Peak JS MiB | Peak static MiB |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Parade | Economy | 1,210 × 671 | 156 | 59.99 | 17.9 | 21.4 | 63.23 | 0.74 |
+| Parade | Balanced | 1,693 × 940 | 157 | 60.01 | 17.2 | 20.8 | 125.04 | 1.21 |
+| Parade | Fine | 2,495 × 1,384 | 130 | 49.70 | 27.4 | 28.6 | 105.19 | 1.59 |
+| Piazza | Economy | 1,210 × 671 | 157 | 60.02 | 17.4 | 18.1 | 68.16 | 1.03 |
+| Piazza | Balanced | 1,693 × 940 | 156 | 60.00 | 17.7 | 22.6 | 139.93 | 1.64 |
+| Piazza | Fine | 2,495 × 1,384 | 117 | 44.92 | 29.3 | 96.1 | 115.41 | 2.15 |
+
+All six completed 16.42–16.52 game metres each with one game frame per observed animation callback. The browser reported no WebGL errors at the end of the samples. Fine had 16 gaps over 25 ms on the Parade and 21 in the Piazza. Two campus gaps exceeded 33⅓ ms. The longest was interval ten. Nothing in the trace identifies the reason for that particular stall.
+
+Keep Balanced as the default. Measurements here describe browser scheduling over 2.6 seconds of motion after warmup. They cannot establish what a person sees on a physical display or how a full commute fares in the packaged Mac app. JS peaks are sampled used heap and can include prior pages. Static peaks are the renderer's retained instance byte counter. Neither measures total memory.
+
+### The rendering experiment
+
+The slower result proved hard to repeat. A second Fine control reached 60.00 and 59.99 callbacks/s before changing its output. Two trial variants separately disabled four-sample anti-aliasing and reduced pixel density to 1.4×. Both clustered around 60 as well. The game's median JavaScript loop took 1.6 ms on the Parade and 1.4 ms on campus in these control runs. That measures issuing the work and running the simulation and HUD. The GPU can still be busy afterwards.
+
+To compare renderer costs below the refresh interval I captured the same camera, scene and moving geometry once per simulation step and drew each step three times in a temporary test page. I alternated all six orders evenly. A used ordinary draws, B skipped batches outside the horizontal extent of the shadow map, C also indexed vertices with identical position and normal bits. The table gives the upper middle of 48 timings in milliseconds per variant after 12 warmup steps. Each timing includes rendering and a blocking one-pixel readback. These are **cost comparisons**, unsuitable for deriving display frame rates.
+
+| Fine | A | B | C | C faster than A | Median instanced draws A → C |
+|---|---:|---:|---:|---:|---:|
+| Parade | 16.4 | 15.9 | 15.2 | 47 of 48 | 702 → 657 |
+| Campus | 15.2 | 14.9 | 14.5 | 34 of 48 | 450 → 413 |
+
+<details>
+<summary>Paired measurements in tenths of a millisecond, C minus A</summary>
+
+```
+parade -8 -2 -3 -19 -12 -23 -12 -1 -14 -8 -15 -7 -9 -15 -10 -8 -11 -5 -12 -6 -17 -9 -18 -5 -9 -1 -14 -13 -13 -8 -13 -20 -15 -2 -7 -16 -13 -19 -11 -20 -21 -16 -10 -5 -21 0 -12 -13
+campus -3 -11 -6 -12 -12 -6 2 -8 -12 1 4 -11 0 -1 -13 -4 -12 -5 -17 8 -13 -3 -1 -17 -13 -9 1 10 -6 -25 -7 0 -7 -7 3 -13 -8 0 4 -1 -1 -4 1 9 0 -16 -2 -14
+```
+
+</details>
+
+The integrated change in c0028e0 also measures the local extent of each mesh to keep the culling test conservative. Two separate WebGL canvases drew matching inputs with the previous and proposed renderers. All 50,304,360 pixel positions matched in RGB. The test covered one Fine starting frame and eight more places in all three presets, including the A452, Broadgate, the Pump Rooms and campus in daylight, rain and darkness. Instanced draws across those 25 frames fell from 7,569 to 7,145. Index buffers add two bytes per referenced vertex for meshes that have repeated vertices and fit the 16-bit path. This storage is separate from the static instance counter.
+
+### Motion check after integration
+
+Ray · 00:54 GMT · Same test and display settings with the updated renderer. Campus geometry was also changing during this session. The opening seconds may overlap a separate GPU check. Use the interleaved comparison above to judge the change itself.
+
+| Place | Preset | Intervals | Callbacks/s | p95 ms | Worst ms | Peak JS MiB | Peak static MiB |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Parade | Economy | 156 | 60.00 | 17.6 | 19.3 | 79.73 | 0.73 |
+| Parade | Balanced | 157 | 60.01 | 18.1 | 21.4 | 134.76 | 1.21 |
+| Parade | Fine | 157 | 60.03 | 17.7 | 19.2 | 116.91 | 1.59 |
+| Piazza | Economy | 157 | 60.02 | 17.7 | 18.4 | 86.70 | 1.04 |
+| Piazza | Balanced | 157 | 60.02 | 17.6 | 18.7 | 163.16 | 1.64 |
+| Piazza | Fine | 156 | 59.98 | 17.6 | 18.5 | 112.89 | 2.13 |
+
+All 940 post-integration intervals were below 25 ms. The same production benchmark remains available below. The temporary cost and pixel comparisons used separate instrumentation.
+
+## 30 December 2026 · Earlier renderer
+
 Ray · 30 December 2026 · [Inspect all frame intervals offline](chronicles/experiments/ray-frames.html)
 
 These are short samples of the game in development around commits 801bf9c and 7dda1a5. Headless Chrome 159 reported Apple M3 through ANGLE Metal. Each test loaded a local copy of the launcher with the real game scripts, HUD and production animation loop. No virtual time, no graphics readback during sampling, no external libraries. The test starts movement through the gameplay key set. Audio remained locked.
@@ -17,7 +74,7 @@ Each row contains three separate 2.6-second observations following at least 550 
 
 A deliberately harsher Balanced test moved the character directly to the Pump Rooms, Kenilworth, the Piazza and Broadgate while the game continued running. In 439 intervals over 7.315 seconds, the first callback following the Kenilworth jump took 30.7 ms and the first after the Piazza jump took 32.4 ms. All others finished within 25 ms. These discontinuous jumps test the cost of changing the visible world. They do not represent a normal uninterrupted drive.
 
-## Memory
+### Memory in the earlier renderer
 
 Chrome's highest sampled JavaScript heap was 93.72 MiB on the wet Fine pass. Presets ran consecutively in one process with page reloads and no forced collection. The heap can include prior pages. Renderer counters on the discontinuous route put retained static instance data at a high of 2.11 MiB and an ending value of 0.44 MiB. The 4,096 × 4,096 RGBA8 sign texture alone implies 64 MiB of nominal texel storage. None of the above gives a whole-system or total GPU memory figure.
 
