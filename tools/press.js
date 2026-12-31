@@ -104,6 +104,10 @@ const pairs=[
   ['The Pixo','pixo-before','pixo-after','Start at a headlamp and follow the curve of the bonnet.'],
   ['At the wheel','dash-before','dash-after','Count the dials. Then look through the windscreen at the view past the pillar.'],
   ['The Parade','parade-before','parade-after','Find Planet Bong, then follow the row of windows above it. Which neighbours changed?'],
+  ['The Precinct','precinct-before','precinct-after','Follow the shopfronts down the hill to the spire.'],
+  ['Charlotte Street','charlotte-before','charlotte-after','Count the iron balconies. Then find the porch at number 19.'],
+  ['Academic Square','pond-before','pond-after','Which way would you walk to the Maths entrance?'],
+  ['Sherbourne','sherbourne-before','sherbourne-after','Watch the ground at the base of the block.'],
   ['Science Concourse','science-before','science-after','Look at the shutters on the right, then follow the new gallery over Library Walk.']
 ].map(([name,a,b,hint])=>({name,left:frame(a),right:frame(b),hint})).filter(p=>p.left&&p.right&&(p.left.note||p.right.note));
 function compareLink(p){
@@ -891,7 +895,7 @@ if(preview){
   const check=page.replace('</body>',()=>'<script>('+testReader.toString()+')();</script></body>');
   fs.writeFileSync(path.join(out,'chronicles','proof.html'),check)
 }
-fs.writeFileSync(path.join(out,'chronicles','index.html'),page);
+fs.writeFileSync(path.join(out,'chronicles','index.html'),page.replace(/^[ \t]+$/gm,''));
 fs.writeFileSync(path.join(out,'CHRONICLES.md'),archiveMD);
 console.log(preview?'Previewed .work/otis/chronicles/index.html with':'Published',notes.length,'chapters,',pictures.length,pictures.length===1?'frame,':'frames,',commits.length,'commits and',people.length,'profiles.');
 

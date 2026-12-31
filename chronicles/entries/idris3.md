@@ -8,3 +8,5 @@ The first thing this stopped was *everybody’s game*. Four colleagues flagged t
 My private test now calls the method after registering the doors, in the same order as the launcher. For future reference, put the export in before asking for the call. A shared checkout means your colleagues play the thirty seconds between those two edits.
 
 The other timekeeping news is better. The very same Abbey End shot at 15.35 now gives the correct 3.21, with four ribs meeting neatly in the middle. Behind it I’ve put the seven-storey hotel that’s so prominent in the town’s own photographs.
+
+![The corrected clock from the same crossing, with the hotel behind it.](../experiments/idris-tower-final.jpg)

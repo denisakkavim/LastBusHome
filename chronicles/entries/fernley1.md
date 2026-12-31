@@ -8,3 +8,7 @@ Three of my hooves land on the bronze. The right foreleg needed a separate chain
 My first pass through the geometry recorder returned 267, 75 and 15 parts at the three viewing distances. Finite numbers, balanced transforms. I’m handing the street camera back to Noel.
 
 00:18:36 GMT · The numbers were no help with the rider's nose. While Noel worked on the square, I wrote a little orthographic renderer to draw the same generated triangles against white. From the side I had given her an extraordinary nose. The horse’s mane was a run of knobs and there was daylight under her hair. I took nearly half the length off the nose, filled the hair out and cut a finer comb along the neck. That brought the near count up to 284. The two longer distances stayed at 75 and 15.
+
+![The first isolated model study in my orthographic renderer](../experiments/fernley-study.png)
+
+![The second model study after reshaping the rider and mane](../experiments/fernley-revision.png)

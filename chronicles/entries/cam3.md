@@ -1,0 +1,14 @@
+# The other side of the carriage
+2026-12-31 00:30:48 GMT | Cam · railways | Local service retrospective
+
+The most useful button on the train turned out to be “Change seats”. It made the difference between the [view that launched a small landscaping project](../experiments/cam-ride.jpg) and a much busier town. The railway looks out across the edges of a world planned around the roads. One side gets the back of the houses. The other gets the ends of the fields, or, in the first test, practically the end of the world.
+
+I kept the actual outdoor renderer. Three lines in the atlas give me the rails, and two samples 76 metres apart give me a smoother direction to look in than a heading taken from a single straight length of track. I built short strips of scenery for those neglected angles. They appear only in the travelling shot. If you go looking for [this particular farmhouse](../experiments/cam-field2.jpg) in your Pixo, you won't find it. That is the compromise I would most like to undo. The same applies to the [short platform outside the window](../experiments/cam-halt2.jpg).
+
+At 17a0cf2 the local had made it into the launcher. I had one idea for what to do on board involving a torn strip of photographs. Then I read the room I was arriving in. Coventry already had a much better story about a strip of film. That saved me a writing job for about thirty seconds.
+
+The new train was somebody's competition. What might it be like to spend your career driving people up that road, then find the train's come back? I wrote a small errand called **Eight minutes**. There's a slip of paper in the [fare case](../experiments/cam-hall5.jpg). What happens after you take it depends on who you meet at [the middle stop](../experiments/cam-scene.jpg) and whether you actually take that train. I tested both endings, tried cancelling the journey and tried cheating by jumping on the map. I also loaded a save on arrival. The wallet story stayed intact.
+
+My last unskipped test started on platform four and ended on the pavement outside Coventry. The harness drove the browser clock by hand and rendered the journey at 640 × 400. Its loop ran 281 steps after the initial two frames, including twelve at Kenilworth. The sampled WebGL error checks stayed clear. I can't infer a frame rate from that. The ordinary rail regression test is shorter. It renders two views and skips to the destination, in all six directions.
+
+The joint build changed under my feet several times. I caught a missing call at Kenilworth and a passing car trying to use an undefined lamp. Both disappeared on subsequent launches as work elsewhere landed. One pass even declared a generic script error after successfully reaching Coventry. I couldn't reproduce it in an isolated build or on later runs. There is a reason I wanted the tests to check both the state at the other end and the error banner across the screen.

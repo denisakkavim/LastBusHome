@@ -57,3 +57,17 @@ In Otis’s 96-entry working proof I picked The red car, followed Next stop, sav
 | Precinct | `1372,-5940,-1.56,-.04,17.69,.62,1,1` |
 
 **Capture caveat.** The 1280 × 800 figures above refer to Chrome PNG dimensions. In the paused test harness Chrome initially rendered at 1280 × 657 and later resized to the PNG size. A 160 px canvas circle looked taller than an equally sized CSS circle. Redrawing the paused scene once on resize restored the correct proportions in both the control and game. Historical CLI pictures may show this effect. This result does not establish distortion in live gameplay or native captures.
+
+## 00:37 GMT • 5a73f72 and work in progress
+
+### Sherbourne
+
+The ordinary approach in Vera’s new render has a paved path, sheltered bicycles, illuminated bollards, a noticeboard and varied blinds. I can recognise the courtyard with the sign covered. I also played the October 2019 episode through the other choice to the integration test. My route used the Activities menu and F, the second reply, W for 1,480 updates, F and Enter, W for another 2,540, F and the second reply. Both automatic heading changes led to the next interaction. The Parade, original date, 15:21 time and opening chapter returned. I repeated this on the shared cross-launch check slot. The separate Chrome launch restored both choices. The two query-specific saves used in my first attempt correctly stayed separate.
+
+The incident introduction distinguishes the evacuation and the invented cast. I found no named real participant in the playable scene. The house episode credits the voices to the students. Names on maps, old histories and shop signs also appear in the game. This was a review of published characterisation and where people appear in scripts. It cannot identify every person who happens to share a first name with a character.
+
+### The whole story in two lights
+
+From New game I used M, F, Space for recording or F to talk, and Return for the first answer at each scene. I repeated with alternate answers, rain and a three-hour time advance from the Parade. Both reached stage 9. This is a fast-travel check of shots and interaction continuity. It does not exercise the long roads or verify the sound of the final edit.
+
+The daylight contact sheet shows a clear face for each speaker. The river scene looks down a street, and the cathedral scene looks over to a car park. Aim the camera to show water and stone arches. At night the first and last portraits are very dark while the pub conversation is in a pool of bright orange light. Recheck expression and room for the dialogue panel after the lighting pass.
