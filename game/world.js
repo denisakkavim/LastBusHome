@@ -203,7 +203,24 @@ for(const b of A.buildings){
   if(b.floodlights)lights.push(...b.floodlights)
   feature(b.x,b.z,hypot(b.w,b.d)/2,Object.assign(lod=>building(b,lod),{plot:b}))
 }
-const rng=G.rand(2018);
+// A bay's seed and position identify its car in saved journeys. These
+// states come from the 1.4 generator immediately before the named joins.
+// Resume each unchanged stretch independently when editing a road or
+// inserting a new one. Keys use map coordinates, never array indices.
+const streetSeeds=new Map([
+  ['Cannon Hill Road/-541/-4575',3865650519],
+  ['Canley Road/-590/-4984',3715710763],
+  ['Bishop Street/1400/-6320',4288799771],
+  ['Regent Street/1/-298',3267420211],
+  ['Christchurch Gardens/-72/-486',2017233495],
+  ['Social Sciences/-1203/-4378',2525447838],
+  ['Westwood Way/-1483/-4755',1077058922],
+  ['Millburn Hill Road/-1237/-4943',4130952604],
+  ['Westwood House/-1088/-5046',572103214],
+  ['Charter Avenue/-534/-5098',3863801],
+  ['The Tiltyard/-1245/-2612',250097161]
+])
+let rng=G.rand(2018);
 function plant(x,z,h){
   let seed=floor(rng()*1e9);
   if(A.courts?A.courts.clear(x,z,.25):x> -1603&&x< -1577&&z> -4528&&z< -4504)return; // Sherbourne Block 5 forecourt
@@ -223,6 +240,8 @@ function plant(x,z,h){
 for(const [x,z,h] of A.trees)plant(x,z,h||8);
 for(const s of segments){
   const {x,z,l,w,paved,path,yaw,road,a,b}=s,r=w/2;
+  const resume=streetSeeds.get(road.name+'/'+Math.round(a.x)+'/'+Math.round(a.z));
+  if(resume!==undefined)rng=G.rand(resume);
   feature(x,z,l/2+w,lod=>worldArt.street(s,lod));
   if(s.rail)continue;
   if(paved&&road.kind!=='bridge'){
@@ -244,7 +263,7 @@ for(const s of segments){
         const seed=floor(rng()*1e8);
         // At a fork a bay along one road can stick into the next. Reserve
         // the largest van's horizontal half diagonal, after seeding.
-        if(road.noParking||at(grid,50,p.x,p.z).some(q=>q!==s&&roadGap(q,p.x,p.z)<2.9))continue;
+        if(road.noParking||road.name==='Bishop Street'&&b.z===-6012||at(grid,50,p.x,p.z).some(q=>q!==s&&roadGap(q,p.x,p.z)<2.9))continue;
         parked.push({...p,parked:true,type,seed,speed:0,yaw:yaw+(side>0?PI:0)})
       }
     }
