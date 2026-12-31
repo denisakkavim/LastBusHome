@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p .work/qa
-for check in atlas atlas-world rooms theatres primrose colly buildings figures lettering nameplates pond central north medical hallmap lakes piazza piazza-plan union union-life rootes resolution south leam cast driving bus priority tour hire; do
+for check in atlas atlas-world rooms theatres primrose colly buildings figures lettering nameplates pond central north medical hallmap lakes piazza piazza-plan union union-life rootes cannon mall basket cannon-bus resolution south leam cast driving bus priority tour hire; do
   echo "Testing $check"
   if ! node "tools/check-$check.js" --commute --bays >".work/qa/$check.txt" 2>&1; then
     tail -50 ".work/qa/$check.txt"; exit 1
@@ -29,6 +29,7 @@ browser)
   done
   node tools/check-colly.js --browser
   node tools/check-splash.js
+  node tools/check-basket.js --browser --route
   for check in civic supper jet kenilworth cab experience footprints; do
     echo "Testing $check"
     if ! node "tools/check-$check.js" --all --south --story >".work/qa/browser-$check.txt" 2>&1; then

@@ -1468,6 +1468,15 @@ function drive(c,input,dt,blocked) {
 // clockwise one supplied by the atlas. A timetable influences demand, while
 // individual agents keep continuous positions until well outside draw range.
 let nodes,links,goals,plazas,rng,clock,spawnAt,last;
+// A driver commits on reaching the turn curve, up to 6.9 m before a
+// roundabout. Stop on the straight while there is still room to give way.
+const roundabout={
+  setback:8.5,
+  occupied(v){
+    for(const o of traffic)if(o.e.ring&&sqDist(o,v)<132)return true;
+    return false
+  }
+};
 function init(atlas,graph) {
   traffic.length=people.length=0;
   rng=G.rand(20181018);clock=spawnAt=0;last=null;
@@ -1498,7 +1507,7 @@ function init(atlas,graph) {
     links.push(q);
   }
   for(const v of nodes.values()){
-    v.setback=v.ring?5.3:v.wide?11.3:v.signal?10.65:9.3;
+    v.setback=v.ring?roundabout.setback:v.wide?11.3:v.signal?10.65:9.3;
     // Acute forks need extra clearance for an outward turn across the
     // approaching lane, especially Queens Road by Coventry station.
     if(v.cars.length>2)for(const a of v.cars)for(const b of v.cars){
@@ -1583,12 +1592,7 @@ function allowed(c,remaining,nearby) {
     if(abs(x*fz-z*fx)<5.5)return false;
   }
   // At the give-way line, circulating traffic has priority.
-  if(v.ring){
-    for(const o of traffic){
-      if(o!==c&&o.e.ring&&sqDist(o,v)<132)return false;
-    }
-    return true;
-  }
+  if(v.ring)return !roundabout.occupied(v);
   const opposite=v.owner&&cos(v.ownerYaw-e.yaw)<-.94&&cos(next.yaw-e.yaw)>.91&&v.through;
   if(v.until>clock&&v.owner!==c&&!opposite)return false;
   if(remaining<=blockDistance(v)+2 && !opposite){
@@ -1933,5 +1937,5 @@ function draw(ctx) {
     if(d<180**2)car(c,d<33**2?0:d<83**2?1:2);
   }
 }
-window.cast={person,size,car,drive,traffic,people,init,draw,update};
+window.cast={person,size,car,drive,traffic,people,init,draw,update,roundabout};
 })();

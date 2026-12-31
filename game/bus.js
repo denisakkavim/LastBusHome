@@ -82,6 +82,9 @@ function compile(line,names,graph,route){
     const chord=Math.sqrt(sq(u,v)),arm=chord*.38;
     const dot=e.dx*next.dx+e.dz*next.dz;
     const bend=min(e.speed,next.speed,dot<.58?4.25:dot<.91?7.4:18);
+    // Stop the nose before the same line as cars. A bus centred on the
+    // line would block the outside lane used by traffic leaving the island.
+    if(!e.ring&&next.ring)gates.push({node:e.b,s:length+d-driverLength-cast.roundabout.setback,ring:true});
     if(lights.has(key(e.b)))gates.push({node:e.b,s:length+d-8-driverLength,yaw:e.yaw});
     for(let k=1;k<=10;k++){
       const t=k*.1,r=1-t,p=3*r*r*t,q=3*r*t*t;
@@ -234,6 +237,10 @@ function step(c,dt,ctx){
   for(const gate of run.gates){
     const d=gate.s-c.s;
     if(d<-.02||d>65)continue;
+    if(gate.ring){
+      if(sq(c,ctx)<285*285&&cast.roundabout.occupied(gate.node))clearance=min(clearance,max(0,d));
+      continue
+    }
     const light=window.signal?.(gate.node,gate.yaw,ctx.hour);
     if(light==='red'||light==='prepare'||(light==='amber'&&d>c.speed*c.speed*.13))clearance=min(clearance,max(0,d));
   }
