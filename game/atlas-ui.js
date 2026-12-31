@@ -1,4 +1,4 @@
-/* Printed bus colours, live graph. Wide view is useful between towns. */
+/* Route book, district overview and door-to-door travel. */
 (() => {
 'use strict'
 const S=game,{$}=S,U=S.ui,{dist}=world,{abs,min,max,hypot,PI,round,atan2}=Math;
@@ -24,78 +24,102 @@ function directions(){
     const da=atan2(dx,-dz)-yaw,t=atan2(Math.sin(da),Math.cos(da));
     let e=b.edges?.find(e=>e.to===c);
     if(!e||d<4||abs(t)<.57||i===1&&abs(t)<2.24)continue;
-    const direction=abs(t)>2.24?'Turn back':t>0?'Right':'Left';
-    turn=direction+' in '+U.fmt(d)+'<br>'+e.road.name;break
+    const arrow=abs(t)>2.24?'↶':t>0?'↱':'↰';
+    turn='<span>'+arrow+'  '+U.fmt(d)+' · '+e.road.name+'</span><br>';break
   }
-  const route=distance(path);
-  return (turn?turn+'<br>':'')+'<b>'+key(q)+' · '+U.fmt(route)+'</b>'
+  return turn+'<b>'+key(q)+' · '+U.fmt(distance(path))+'</b>'
+}
+let resize=null,keys=null;
+function dismiss(){
+  if(resize)window.removeEventListener('resize',resize);
+  resize=keys=null
 }
 function map(){
   const a=S.focus(),pixo=world.parked[0],top=S.story.dest();
   const items=[pixo,...atlas.pois,...bus.platforms].sort((p,q)=>dist(p,a)-dist(q,a));
   U.panel('map',`<div class="mapbook">
-    <aside><header><small>WARWICKSHIRE &nbsp; / &nbsp; OCT 2018</small><h1>Find a place</h1>
-      <input id="search" type="search" placeholder="Street, place or bus stop" aria-label="Search places">
+    <aside><header><small>West Midlands &nbsp; / &nbsp; ${U.time()}</small><h1>Route book</h1>
+      <div class="find"><input id="search" type="search" placeholder="Find a street, place or stop" aria-label="Find a place" autocomplete="off" spellcheck="false"><kbd>/</kbd></div>
       <div id="shortcuts"></div><div id="regions"></div></header>
       <div id="results"></div>
+      <footer class="shellHint"><span><kbd>↑ ↓</kbd>Place</span><span><kbd>WASD</kbd>Pan</span><span><kbd>Esc</kbd>Back</span></footer>
     </aside>
-    <main><canvas id="plan"></canvas><div id="tools"></div><div id="key">N ↑ &nbsp;&nbsp; <span>━ U1</span> &nbsp; <em>━ 11</em> &nbsp; ● Landmarks &nbsp; ▲ You</div>
+    <main><canvas id="plan"></canvas><div id="tools"></div><div id="key"><b>N ↑</b><span>━ U1</span> <em>━ 11</em> <span class="open"><i class="doorIcon"></i> Enter</span></div>
     <div id="pin"></div></main></div>`);
-  let view={x:a.x,z:a.z},px=1.05,region='All',selected=S.goal||top||pixo,drag,zoom=1;
+  let view={x:a.x,z:a.z},px=1.05,region='All',selected=S.goal||top||pixo,drag,zoom=1,rows=[],routePreview=[],activeButton,labels=[];
   const canvas=$('plan'),ctx=canvas.getContext('2d'),search=$('search');
   function button(el,text,click,cls=''){
     let b=document.createElement('button');b.textContent=text;b.onclick=click;b.className=cls;el.append(b);return b
   }
   function route(q){U.close();S.navigate(q);S.say('Route set  ·  '+key(q),1.4)}
-  function choose(o,centre=true){
-    selected=o;if(centre){view={x:o.x,z:o.z};px=max(px,1.51)}
-    const el=$('pin'),walk=world.route(a,o,!!S.car);
-    const tr=trip(o);
-    el.innerHTML='<div><small>'+district(o)+' · '+U.fmt(distance([a,...walk,o]))+' by '+(S.car?'road':'path')+'</small><h2>'+key(o)+(o.entry?' · Walk in':'')+'</h2>'+
+  function travel(){
+    if(S.jobs.run)return;
+    U.close();S.fastTravel(selected)
+  }
+  function highlight(scroll=false){
+    activeButton?.classList.remove('active');
+    activeButton=rows.find(row=>row.p===selected)?.button;
+    activeButton?.classList.add('active');
+    if(scroll)activeButton?.scrollIntoView({block:'nearest'})
+  }
+  function choose(o,centre=true,scroll=false){
+    selected=o;
+    if(centre){view={x:o.x,z:o.z};px=max(px,1.51)}
+    const el=$('pin'),walk=world.route(a,o,!!S.car),tr=trip(o);
+    routePreview=[a,...walk,o];
+    el.innerHTML='<div><small>'+district(o)+'  /  '+U.fmt(distance(routePreview))+(S.car?' by road':' on foot')+(o.entry?'  /  Open door':'')+'</small><h2>'+key(o)+'</h2>'+
       (tr&&dist(a,o)>400?'<p>From '+tr.start.name+' · '+tr.title+' · walk '+U.fmt(dist(tr.end,o))+'</p>':'')+'</div><div class="directions"></div>';
     let controls=el.lastChild;
-    button(controls,'Set route',()=>route(o),'hot');
+    button(controls,'Set route',()=>route(o),'setRoute');
     if(tr&&dist(a,o)>400)button(controls,'Find bus',()=>{S.busGoal=o;route(tr.start)});
-    if(!S.jobs.run)button(controls,'Fast travel',()=>{
-      U.close();S.fastTravel(o)
-    });
+    if(!S.jobs.run)button(controls,'Fast travel',travel,'travel');
     else button(controls,'Finish shift first',()=>{U.close();S.say('Finish the delivery to fast travel')});
-    draw()
+    highlight(scroll);draw()
   }
   const controls=$('tools');
   button(controls,'＋',()=>scale(1.7));button(controls,'−',()=>scale(1/1.7));
   button(controls,'Centre',()=>{view={x:a.x,z:a.z};px=1.48;draw()});
   button(controls,'Clear',()=>{U.close();S.navigate(null);S.busGoal=null});
   button(controls,'Close ×',U.close);
-  if(top)button($('shortcuts'),'Story',()=>choose(top),'hot');
-  button($('shortcuts'),'Pixo',()=>choose(pixo));
-  button($('shortcuts'),'Bus',()=>choose(bus.nearest(a.x,a.z)));
-  button($('shortcuts'),'Inside',()=>{region='All';search.value='inside';refresh()});
+  if(top)button($('shortcuts'),'Story',()=>choose(top,true,true),'hot');
+  button($('shortcuts'),'Pixo',()=>choose(pixo,true,true));
+  button($('shortcuts'),'Bus',()=>choose(bus.nearest(a.x,a.z),true,true));
+  button($('shortcuts'),'Inside',()=>{search.value='inside';refresh(true)},'doors');
   const norm=x=>x.toLowerCase().replace(/['’]/g,'');
   const streets=atlas.roads.filter(r=>!['rail','path'].includes(r.kind)).map(r=>{
     let [x,z]=r.points[Math.floor(r.points.length/2)];return {x,z,name:r.name,kind:'street'}
   });
-  function refresh(){
-    $('results').replaceChildren();
+  function refresh(select=false){
+    $('results').replaceChildren();rows=[];
     const query=norm(search.value.trim()),seen=new Set();
     for(const p of query?[...items,...streets]:items){
       let label=key(p),id=label+(p.lines?'stop':'');
       if(seen.has(id)||!norm(label+' '+district(p)+(p.entry?' inside '+p.aliases:'')).includes(query))continue;
-      if(region!=='All'&&!(district(p)+' '+S.area(p)).includes(region))continue;
+      const area=p.area||S.area(p).replace('University of ','').replace('Royal Leamington Spa','Leamington');
+      if(region!=='All'&&area!==region)continue;
       seen.add(id);
       let b=button($('results'),'',()=>choose(p));
-      b.innerHTML='<span>'+label+'<small>'+district(p)+(p.entry?' · Walk in':'')+'</small></span><span>'+U.fmt(dist(a,p))+'</span>'
+      b.className=p.entry?'doorRow':p.lines?'stopRow':p===pixo?'carRow':p===top?'storyRow':'';
+      b.innerHTML='<span>'+label+'<small>'+district(p)+(p.entry?' · Walk in':'')+'</small></span><span>'+U.fmt(dist(a,p))+'</span>';
+      rows.push({p,button:b})
     }
-    if(!seen.size)$('results').textContent='No places found. Try All or another street.'
+    if(!seen.size)$('results').textContent='No matches. Try All or another street.';
+    else if(select)choose(rows[0].p,true,false);
+    highlight()
   }
   function chooseRegion([name,x,z,range]){
     view={x,z};px=min(canvas.clientWidth,canvas.clientHeight)/range;
     region=name;search.value='';
     for(let b of $('regions').children)b.classList.toggle('hot',b.textContent===name);
-    refresh();draw()
+    refresh();
+    if(name!=='All'&&rows.length){
+      const hub={Warwick:'The Piazza',Leamington:'The Parade',Coventry:'Broadgate'};
+      choose(rows.find(r=>r.p.name===hub[name])?.p||rows[0].p,false,true)
+    }
+    else draw()
   }
   for(let r of districts)button($('regions'),r[0],()=>chooseRegion(r),r[0]===region?'hot':'');
-  search.oninput=refresh;
+  search.oninput=()=>refresh(true);
   function scale(value){px=min(6,max(.065,px*value));draw()}
   function draw(){
     let w=canvas.clientWidth,h=canvas.clientHeight;
@@ -104,33 +128,41 @@ function map(){
     U.plot(ctx,view,px*zoom,0,false);
     ctx.scale(zoom,zoom);
     const xy=o=>[(o.x-view.x)*px+w/2,(o.z-view.z)*px+h/2];
-    const drawn=[];
+    const drawn=labels=[];
     function label(p,t,colour,important=false){
       let [x,y]=xy(p);if(x<0||y<0||y>h||x>w)return;
-      ctx.font=(important?'bold 14px':'600 11px')+' -apple-system,Arial';
+      ctx.font=(important?'bold 14px ':'600 11px ')+'"Helvetica Neue",Arial';
       const width=ctx.measureText(t).width+12;
-      let left=min(w-width-4,max(4,x+8)),top=y-10;
-      if(!important&&drawn.some(b=>b.x<left+width&&b.x+b.w>left&&abs(b.y-top)<21))return;
-      drawn.push({x:left,y:top,w:width});ctx.fillStyle=colour;
-      ctx.beginPath();ctx.arc(x,y,important?6:3,0,PI*2);ctx.fill();
-      ctx.fillStyle=important?colour:'#faf7efed';ctx.fillRect(left,top,width,20);
-      ctx.fillStyle=important?'white':colour;ctx.textBaseline='middle';ctx.fillText(t,left+6,y+.5)
+      let left=min(w-width-4,max(4,x+10)),top=y-10;
+      if(!important&&(top<49||top>h-126||drawn.some(b=>b.x<left+width&&b.x+b.w>left&&abs(b.y-top)<22)))return;
+      drawn.push({x:left,y:top,w:width,p});ctx.fillStyle=colour;
+      if(!p.entry||important){ctx.beginPath();ctx.arc(x,y,important?6:3,0,PI*2);ctx.fill()}
+      ctx.fillStyle=important?colour:'#102127eb';ctx.fillRect(left,top,width,20);
+      ctx.fillStyle=important?'#102127':colour;ctx.textBaseline='middle';ctx.fillText(t,left+6,y+.5)
     }
+    ctx.lineJoin='round';ctx.lineCap='round';
+    const trace=(points,c,r)=>{
+      ctx.strokeStyle=c;ctx.lineWidth=r;ctx.beginPath();for(let p of points)ctx.lineTo(...xy(p));ctx.stroke()
+    };
     for(let c of bus.cars.filter((c,i,arr)=>arr.findIndex(e=>e.route===c.route)===i)){
-      ctx.strokeStyle=c.route==='U1'?'#306aa1':'#157968';ctx.lineWidth=2.5;
-      ctx.beginPath();for(let p of c.run.points)ctx.lineTo(...xy(p));ctx.stroke()
+      trace(c.run.points,c.route==='U1'?'#69b7ed':'#5ec1a3',2.6)
     }
+    if(routePreview.length){
+      trace(routePreview,'#14272e95',6);
+      if(!S.car)ctx.setLineDash([5,5]);
+      trace(routePreview,'#ffd377',3.1);ctx.setLineDash([])
+    }
+    if(selected&&px>=.26)label(selected,key(selected),'#ffd377',true);
     if(px<.26){
-      for(let [name,x,z] of districts.slice(1))label({x,z},name,'#143c42',true)
+      for(let [name,x,z] of districts.slice(1))label({x,z},name,'#87f2cb',true)
     }else{
-      for(let p of bus.platforms)label(p,p.lines.join('·')+' '+p.name,'#1a6271');
-      for(let p of atlas.pois)label(p,p.name,'#233e40');
-      if(px>1.84)for(let p of streets)label(p,p.name,'#817662')
+      for(let p of bus.platforms)label(p,p.lines.join('·')+' '+p.name,'#86cfff');
+      for(let p of atlas.pois)label(p,p.name,p.entry?'#87f2cb':'#f4ecd9');
+      if(px>1.84)for(let p of streets)label(p,p.name,'#babfbb')
     }
-    if(selected)label(selected,key(selected),'#bb4428',true);
-    if(px<.26)label(a,'You','#17553f',true)
+    if(px<.26){const [x,y]=xy(a);ctx.fillStyle='#fff5dd';ctx.beginPath();ctx.arc(x,y,5,0,2*PI);ctx.fill()}
   }
-  canvas.onwheel=e=>{e.preventDefault();scale(e.deltaY>0?.82:1.22)};
+  canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(max(-.35,min(.35,-e.deltaY*.005))))};
   canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,ox:view.x,oz:view.z};canvas.setPointerCapture(e.pointerId)};
   canvas.onpointermove=e=>{
     if(!drag)return;view.x=drag.ox-(e.clientX-drag.x)/px;view.z=drag.oz-(e.clientY-drag.y)/px;draw()
@@ -139,13 +171,43 @@ function map(){
     if(!drag)return;
     let click=hypot(e.clientX-drag.x,e.clientY-drag.y)<6;drag=null;
     if(!click)return;
+    const hit=labels.find(o=>e.offsetX>=o.x&&e.offsetX<=o.x+o.w&&e.offsetY>=o.y&&e.offsetY<=o.y+20);
+    if(hit){
+      const section=districts.find(r=>r[0]===hit.p.name&&r[1]===hit.p.x&&r[2]===hit.p.z);
+      if(section)chooseRegion(section);
+      else if(hit.p===a&&!items.includes(a)){view={x:a.x,z:a.z};px=1.5;draw()}
+      else choose(hit.p,true,true);
+      return
+    }
     const q={x:view.x+(e.offsetX-canvas.clientWidth/2)/px,z:view.z+(e.offsetY-canvas.clientHeight/2)/px};
     let p=items.reduce((p,r)=>dist(q,r)<dist(q,p)?r:p);
-    if(dist(q,p)*px<22)choose(p,false);
+    if(dist(q,p)*px<22)choose(p,false,true);
     else if(!world.blocked(q.x,q.z,.42))choose({...q,name:'Map pin'},false)
+  };
+  canvas.onpointercancel=()=>{drag=null};
+  resize=draw;window.addEventListener('resize',draw);
+  keys=e=>{
+    const k=e.code,text=e.target===search;
+    if(['ArrowUp','ArrowDown'].includes(k)&&rows.length){
+      if(!text&&e.target?.tagName==='BUTTON')e.target.blur();
+      let i=rows.findIndex(r=>r.p===selected);
+      if(i<0)i=k==='ArrowUp'?0:-1;
+      choose(rows[(i+rows.length+(k==='ArrowUp'?-1:1))%rows.length].p,true,true)
+    }else if(text){
+      if(k==='Enter'||k==='NumpadEnter'){
+        search.blur();if(rows.length)choose(rows.find(r=>r.p===selected)?.p||rows[0].p,true,true)
+      }else return false
+    }else if(k==='Slash'){search.focus();search.select()}
+    else if(k==='KeyF'){if(!e.repeat)travel()}
+    else if((k==='Enter'||k==='NumpadEnter')&&e.target?.tagName!=='BUTTON'){route(selected)}
+    else if(['Equal','Minus','NumpadAdd','NumpadSubtract'].includes(k)){scale(['Equal','NumpadAdd'].includes(k)?1.25:.8)}
+    else if(['KeyA','KeyD','KeyW','KeyS'].includes(k)){
+      view.x+=((k==='KeyD')-(k==='KeyA'))*55/px;view.z+=((k==='KeyS')-(k==='KeyW'))*55/px;draw()
+    }else return false;
+    return true
   };
   refresh();choose(selected,false);
   if(dist(selected,a)>550)chooseRegion(districts[0])
 }
-S.guide={map,directions,trip}
+S.guide={map,directions,trip,dismiss,keys:e=>keys?.(e)}
 })();

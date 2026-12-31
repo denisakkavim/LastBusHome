@@ -67,7 +67,7 @@ function reset(S){
 }
 function enter(S,g,auto=false){
   let a=g.room;
-  S.streetView=S.first;S.room=a;S.gate=g;S.nearDoor=null;S.nearCar=S.nearStop=S.near=null;
+  S.p.air=S.p.jump=0;S.streetView=S.first;S.room=a;S.gate=g;S.nearDoor=null;S.nearCar=S.nearStop=S.near=null;
   S.take=0;S.canRecord=false;S.first=true;S.pitch=-.065;S.redraw=true;
   if(!(a.seamless&&auto)){
     S.yaw=a.yaw+PI;

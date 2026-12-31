@@ -90,7 +90,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *name) {
     self.window.backgroundColor = [NSColor colorWithSRGBRed:.063 green:.16 blue:.18 alpha:1];
 
     WKWebViewConfiguration *cfg = [[WKWebViewConfiguration alloc] init];
-    if (self.test) cfg.websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore;
+    if (self.test && ![self.test isEqual:@"seedJourney"] && ![self.test isEqual:@"resumeJourney"]) cfg.websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore;
     cfg.mediaTypesRequiringUserActionForPlayback = WKAudiovisualMediaTypeNone;
     [cfg.userContentController addScriptMessageHandler:self name:@"capture"];
     if (self.test && ![self.test isEqual:@"live"]) {
@@ -271,7 +271,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *name) {
         @"if(!window.game?.frames)throw Error('No rendered frames');"
         @"const gl=game.renderer.gl,check=JSON.parse(document.body.dataset.check||'{}'),result=document.body.dataset.result||'';"
         @"if(game.query.has('audio')&&!result.startsWith('audio '))return 'wait';"
-        @"if(['smoke','story','save','bench','interiors','journey'].some(k=>game.query.has(k))&&!result)throw Error('No test result');"
+        @"if(['pool','seedJourney','resumeJourney','smoke','story','save','bench','interiors','journey'].some(k=>game.query.has(k))&&!result)throw Error('No test result');"
         @"if(game.test&&!check.frame)throw Error('No test frame');"
         @"if(game.query.has('look')){let yaw=game.yaw;nativeLook(100,100);if(game.yaw!==yaw)throw Error('Release failed')}"
         @"if(check.error||gl.getError()||gl.isContextLost())throw Error('WebGL error');"

@@ -191,3 +191,28 @@ if(game.query.has('journey')){
   capture();document.body.dataset.result=passes.join(' → ')
  }
 }
+if(game.query.has('pool')){const c=runTests;window.runTests=()=>{game.activities.check();c()}}
+if(game.query.has('seedJourney')||game.query.has('resumeJourney')){
+ const initial=runTests;
+ window.runTests=()=>{
+   const S=game,seed=S.query.has('seedJourney');
+   if(!S.menu||S.save())throw Error('Unprotected title screen');
+   function button(label){
+     const b=[...document.querySelectorAll('#opening button')].find(el=>el.textContent===label);
+     if(!b)throw Error('Missing option '+label);b.click()
+   }
+   if(seed){
+     button('New game');if(S.menu)button('Replace save');
+     S.fastTravel(atlas.pois.find(o=>o.name==='Sherbourne'));S.update(.016);S.use();
+     if(S.room?.name!=='Sherbourne')throw Error('Not in flat');
+     S.hour=20.73;S.jobs.pay=27;
+     if(!S.save())throw Error('Write failed');
+     S.render()
+   }else{
+     button('Continue');
+     if(S.menu||S.jobs.pay!==27||S.nearDoor?.name!=='Sherbourne'||Math.abs(S.hour-20.73)>.01)throw Error('Restart lost position or progress');
+     S.clearCheck()
+   }
+   initial();document.body.dataset.result=seed?'New game → Sherbourne → saved':'Continue → Sherbourne position, clock and pay restored'
+ }
+}

@@ -1,0 +1,31 @@
+#sheet[data-kind=pool]{
+ --felt-ink:#102127;--felt-paper:#fff5dd;--felt-gold:#ffd377;--felt-mint:#87f2cb;
+ display:grid;align-content:center;justify-content:center;overflow:auto;padding:0;
+ color:var(--felt-paper);background:radial-gradient(ellipse at center,#18232162,#080e13f7 87%);
+ font-family:"Avenir Next","Helvetica Neue",sans-serif;
+ backdrop-filter:blur(12px) brightness(.54)
+}
+#baize{width:min(94vw,122vh,1180px);margin:auto;display:grid;gap:clamp(7px,1.3vh,14px)}
+#baize header,#baizeDeck,#baize footer {display:flex;align-items:center;gap:clamp(12px,2vw,30px)}
+#baize header {align-items:end;justify-content:space-between}
+#baize h1{font:850 clamp(24px,4.4vh,50px)/1 "Avenir Next","Helvetica Neue",sans-serif;letter-spacing:-.04em;text-transform:uppercase;margin:4px 0 0}
+#baize small,#baize footer{color:var(--felt-mint);font-size:clamp(10px,1.55vh,13px);font-weight:800;letter-spacing:.12em;text-transform:uppercase;line-height:1.15}
+#baizeTable{width:100%;display:block;filter:drop-shadow(0 1.5vh 1.4vh #0b070984);cursor:crosshair;touch-action:none}
+#baizeGoal{margin-left:auto;padding-right:1.3vw;align-self:center;color:var(--felt-gold);font-weight:850;text-transform:uppercase;letter-spacing:.09em;font-size:clamp(13px,2.5vh,23px)}
+#baize .baizeCount{border-left:1px solid #d8f5e559;padding-left:1.8vw;min-width:8%}
+#baize .baizeCount strong{display:block;font-variant-numeric:tabular-nums;font-size:clamp(26px,4.3vh,48px);font-weight:750;line-height:1}
+#baizeDeck{padding-top:.45vh}
+#baize .baizePower{display:grid;flex:1}
+#baizeStrength{color:var(--felt-gold)}
+#baizeBars{cursor:pointer;accent-color:var(--felt-gold);height:15px;padding:0;margin:5px 0 0;min-width:100px}
+#sheet[data-kind=pool] button{
+  cursor:pointer;font-family:inherit;font-size:clamp(11px,1.74vh,16px);letter-spacing:.045em;text-transform:uppercase;
+  font-weight:800;border:0;border-radius:2px;background:#183137;padding:1.1vh 1.7vw;color:var(--felt-paper)
+}
+#sheet[data-kind=pool] button#baizeStrike{background:var(--felt-gold);color:var(--felt-ink)}
+#sheet[data-kind=pool] button:hover,#sheet[data-kind=pool] button:focus-visible{outline:2px solid var(--felt-mint);outline-offset:2px}
+#sheet[data-kind=pool] button:disabled{opacity:.6;cursor:default}
+#baizeLine{font-size:clamp(13px,1.99vh,21px);line-height:1.27;margin:0;min-height:2.54em;display:grid;align-content:center;color:var(--felt-paper);font-weight:600}
+#baize footer{justify-content:space-between;font-size:clamp(9px,1.45vh,13px);letter-spacing:.06em;color:#c4d8ca;flex-wrap:wrap;gap:5px;border-top:1px solid #c4d8ca5c;padding-top:1vh}
+@media(max-height:620px){#baize{width:min(94vw,111vh);gap:5px}}
+@media(max-width:660px){#baize .baizeCount:last-child{display:none}#baize .baizeCount{padding:0;border:0}#baizeGoal{margin:0}#baizeDeck{gap:6px}#baize header{gap:7px}}

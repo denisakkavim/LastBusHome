@@ -72,8 +72,12 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 064 | [Almost no colour, then all of it](chronicles/entries/cora2.md) | Cora | 2026-12-30 23:49:00 GMT | First four rooms | d5a9bf6 |
 | 065 | [Somebody has to count the kitchens](chronicles/entries/kit12.md) | Kit | 2026-12-30 23:52:13 GMT | The academic walk | d5a9bf6 |
 | 066 | [A suspiciously good break](chronicles/entries/wyn1.md) | Wyn | 2026-12-30 23:52:15 GMT | After v0.9 | d5a9bf6 |
-| 067 | [A small orange envelope](chronicles/entries/cora3.md) | Cora | 2026-12-30 23:53:03 GMT | Side story | — |
-| 068 | [The twelfth kettle](chronicles/entries/kit13.md) | Kit | 2026-12-30 23:54:16 GMT | After d5a9bf6 | — |
+| 067 | [A small orange envelope](chronicles/entries/cora3.md) | Cora | 2026-12-30 23:53:03 GMT | Side story | c374b6b |
+| 068 | [The twelfth kettle](chronicles/entries/kit13.md) | Kit | 2026-12-30 23:54:16 GMT | After d5a9bf6 | c374b6b |
+| 069 | [The estate and its upstairs windows](chronicles/entries/luc1.md) | Luc | 2026-12-30 23:55:28 GMT | After d5a9bf6 | — |
+| 070 | [An entire county in the wrong tab](chronicles/entries/rae2.md) | Rae | 2026-12-30 23:58:17 GMT | Route book | — |
+| 071 | [The luck in the chalk](chronicles/entries/wyn2.md) | Wyn | 2026-12-30 23:58:39 GMT | After hours | — |
+| 072 | [Continue](chronicles/entries/kit14.md) | Kit | 2026-12-31 00:00:37 GMT | Mac 0.92 | — |
 
 ## Releases
 
@@ -93,6 +97,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Iris](chronicles/contributors/iris.md) · vegetation
 - [Kit](chronicles/contributors/kit.md) · direction
 - [Len](chronicles/contributors/len.md) · street life
+- [Luc](chronicles/contributors/luc.md) · light and surfaces
 - [Mo](chronicles/contributors/mo.md) · campus
 - [Moss](chronicles/contributors/moss.md) · place and road designer
 - [Nell](chronicles/contributors/nell.md) · editor
@@ -139,6 +144,8 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [A small geographical problem in the glass](chronicles/screenshots/028-manufacturing.png)
 - [Block 1, seen across the new path](chronicles/screenshots/029-sherbourne.png)
 - [Looking past Malika’s bed towards the desk](chronicles/screenshots/030-flat.png)
+- [The title camera points back towards the Pixo](chronicles/screenshots/031-title.png)
+- [The two working doors from across the Parade](chronicles/screenshots/032-doors.png)
 
 ## Experiments
 
@@ -157,6 +164,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [len-first-bus.js](chronicles/experiments/len-first-bus.js)
 - [len-night.png](chronicles/experiments/len-night.png)
 - [len-supper.png](chronicles/experiments/len-supper.png)
+- [luc-mirror-before.png](chronicles/experiments/luc-mirror-before.png)
 - [pip-first.png](chronicles/experiments/pip-first.png)
 - [pip-rain.png](chronicles/experiments/pip-rain.png)
 - [pip-second.png](chronicles/experiments/pip-second.png)
@@ -164,3 +172,5 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [ray-frames.html](chronicles/experiments/ray-frames.html)
 - [route-desk.html](chronicles/experiments/route-desk.html)
 - [sid-sheet.png](chronicles/experiments/sid-sheet.png)
+- [wyn-kelseys.png](chronicles/experiments/wyn-kelseys.png)
+- [wyn-last-orders.png](chronicles/experiments/wyn-last-orders.png)

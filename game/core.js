@@ -79,7 +79,7 @@ function warp(o,yaw=PI){
   rooms.reset(S);
   if(S.passenger){S.passenger.boarded=false;S.passenger=null}
   if(S.car){S.car.speed=0;S.car.parked=true;S.car.interior=false;S.car.running=false;S.car.crank=0;S.car.lights=false;S.car=null}
-  Object.assign(p,{x:o.x,z:o.z,yaw,speed:0,y:world.surface(o.x,o.z)});
+  Object.assign(p,{x:o.x,z:o.z,yaw,speed:0,jump:0,air:0,y:world.surface(o.x,o.z)});
   Object.assign(S,{yaw,redraw:true,pitch:-.12,first:false,look:0});lastRoute=-1
 }
 function fastTravel(o){
@@ -112,7 +112,8 @@ function use(){
   S.story?.interact()
 }
 function key(e){
-  if(e.metaKey||e.altKey||e.ctrlKey)return;
+  if(S.menu||e.metaKey||e.altKey||e.ctrlKey)return;
+  if(S.activities?.key(e))return;
   if(e.target?.tagName==='INPUT'&&e.code!=='Escape')return;
   if(S.panel&&e.code!=='Escape'){
     if(!e.repeat&&/^Digit[1-9]$/.test(e.code))document.querySelectorAll('#sheet button')[+e.key-1]?.click();
@@ -124,8 +125,12 @@ function key(e){
   S.audio?.unlock();
   if(S.ui.handle(e))return;
   let k=e.code;keys.add(k);
+  if(k==='KeyB')S.activities.open();
   if(k==='KeyE')use();
   if(k==='KeyF'&&!S.car&&!S.passenger)S.room?rooms.inspect(S):S.story?.interact();
+  if(k==='Space'&&!S.car&&!S.passenger&&!S.canRecord&&!S.story.here()&&!p.air&&!p.jump){
+    p.jump=3.95;S.audio?.pulse(164,71,.082,.06)
+  }
   if(k==='KeyI')startEngine();
   if(k==='KeyV'){S.first=!S.first;S.pitch=S.first?-.045:-.15}
   if(k==='KeyL'&&S.car){S.headlights=(S.headlights+1)%3;say(['Lights · Auto','Lights · On','Lights · Off'][S.headlights])}
@@ -140,6 +145,7 @@ function update(dt){
   if(S.autoRain)S.rainTarget=max(0,min(1,.32-.68*cos(S.time/73)));
   S.rain+=((S.rainTarget??.17)-S.rain)*min(1,dt*.29);
   const a=focus(),c=S.car;
+  if(a!==p){p.jump=0;p.air=0}
   S.local=world.parked.filter(o=>abs(a.x-o.x)<233&&abs(a.z-o.z)<233);
   const ctx={x:a.x,z:a.z,hour:S.hour,rain:S.rain,player:a===p?p:null,nearby:S.local,blocked:world.blocked};
   let gas=down('KeyW'),reverse=down('KeyS'),left=down('KeyA'),right=down('KeyD');
@@ -175,6 +181,10 @@ function update(dt){
     p.phase+=2*PI*dt*p.speed/(1.55+.25*max(0,p.speed-2));
     const floor=rooms.walk(S,gas);
     p.y+=((floor??world.surface(p.x,p.z))-p.y)*min(1,dt*19);
+    if(p.jump||p.air){
+      p.jump-=dt*10.4;p.air=Math.max(0,(p.air||0)+p.jump*dt);
+      if(!p.air){p.jump=0;S.audio?.pulse(192,73,.135,.22,'noise')}
+    }
     p.umbrella=(!S.room||S.room.openAir)&&S.rain>.62&&p.speed<4
   }
   bus.update(dt,ctx);
@@ -207,12 +217,19 @@ function camera(){
       x+=-.56*cos(a.yaw)+3.93*sin(a.yaw);z+=-.56*sin(a.yaw)-3.93*cos(a.yaw);y=3.48
     }else y=p.y+1.58+.026*sin(2*p.phase)*min(1,p.speed)
   }else{
+    // Entrance surrounds project forward of the building collision box.
+    if(!S.room&&a===p)for(const g of rooms.gates){
+      const d=dist(p,g);if(d>6.6)continue;
+      const q=rooms.local(g,p),dot=cos(Y-g.yaw);
+      if(abs(q.x)<2.9&&q.z<0&&dot>.12)distance=min(distance,max(.14,(-q.z-.44)/dot))
+    }
     for(let i=.32;i<distance;i+=.24)if(S.room?rooms.wall(S.room,x-sin(Y)*i,z+cos(Y)*i,.19,true):world.blocked(x-sin(Y)*i,z+cos(Y)*i,.22)){
       distance=max(.1,i-.33);break
     }
     let back=distance*cos(S.pitch);
     x-=sin(Y)*back;z+=cos(Y)*back;y=max(.46,y-sin(S.pitch)*distance+(c?.78:S.passenger?.91:.34))
   }
+  if(a===p)y+=p.air||0;
   const scale=min(devicePixelRatio||1,[.74,1,1.5][S.detail],Math.sqrt([920000,1950000,3500000][S.detail]/(innerWidth*innerHeight)));
   let v={x,y,z,yaw:Y,interior:F&&a!==p,pitch:S.pitch,hour:S.hour,rain:S.rain,time:S.time,detail:S.detail,
     w:Math.round(innerWidth*scale),h:Math.round(innerHeight*scale),far:[238,332,465][S.detail],
@@ -228,6 +245,7 @@ function camera(){
     v.lights=lights.sort((a,b)=>d(a)-d(b)).slice(0,12)
   }
   rooms.view(S,v);
+  if(S.menu)return S.title.view(v);
   return S.portrait?Object.assign(v,S.portrait):v
 }
 function render(){
@@ -250,15 +268,16 @@ function render(){
   bus.draw(S.ctx);cast.draw(S.ctx);life.draw(S);
   S.story?.draw();county.trains(S);window.details?.tick(S.hour)
   }
-  if(a===p&&!S.portrait&&!S.first&&dist(p,v)>.52)cast.person(p,0);
+  if(!S.menu&&a===p&&!S.portrait&&!S.first&&dist(p,v)>.52)cast.person(p,0);
   rooms.actors(S);
   S.stats=renderer.frame(v,groups,G.end());
-  S.ui.paint();S.frames++
+  if(!S.menu){S.ui.paint();S.markers.paint(v)}S.frames++
 }
 function loop(now){
+  if(S.menu&&now-last<41)return void requestAnimationFrame(loop);
   if(S.limit&&now-last<31)return void requestAnimationFrame(loop);
   const dt=min(.085,max(0,(now-last)/1000));last=now;
-  if(!S.panel){
+  if(S.menu){S.title.tick(dt);render()}else if(!S.panel){
     update(dt);render()
   }
   requestAnimationFrame(loop)
@@ -267,7 +286,9 @@ function start(){
   renderer=createRenderer($('screen'));S.renderer=renderer;
   cast.init(atlas,world.nodes);bus.init(world.nodes,world.route);life.init();
   for(let pl of bus.platforms)world.feature(pl.x,pl.z,4,lod=>worldArt.shelter(pl,lod));
-  rooms.setup();S.ui.init();S.story?.init();S.load?.();
+  rooms.setup();S.ui.init();S.story?.init();
+  if(!test||query.has('title')||query.has('seedJourney')||query.has('resumeJourney'))S.title.open();
+  else S.load();
   document.addEventListener('keydown',key);
   document.addEventListener('keyup',e=>keys.delete(e.code));
   window.addEventListener('blur',()=>{keys.clear();S.save?.()});

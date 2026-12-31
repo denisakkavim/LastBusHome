@@ -27,7 +27,7 @@ function person(p,lod=0) {
   const y=p.y??.12, h=hero?1:(.91+(n%18)*.009);
   const x=p.x+(p.avoid||0)*(p.uz||0), z=p.z-(p.avoid||0)*(p.ux||0);
   G.shadow(x,y+.014,z,.72,.71,p.yaw||0);
-  push(x,y,z,p.yaw||0);
+  push(x,y+(p.air||0),z,p.yaw||0);
   if (lod>1) {
     for(const k of side) B(k*.1,.45*h,walk*k*.12,.149,.83*h,.18,pants,fleece,0,-k*walk*.38);
     C(0,1.13*h,0,.52,.65*h,.36,coat,fleece);
@@ -43,7 +43,7 @@ function person(p,lod=0) {
     C(x,h*(Y+y)/2,h*(Z+z)/2,w,h*sqrt(H*H+D*D)+.041,w+extra,col,fleece,0,Math.atan2(D,H));
   }
   for(const k of side) {
-    const x=k*.098, q=-k*c, lift=Math.max(0,q)*amt, ankle=.099+(.12+.23*run)*lift;
+    const x=k*.098, q=-k*c, lift=Math.max(0,q)*amt+(p.air||0)*(k>0?.62:.31), ankle=.099+(.12+.23*run)*lift;
     const back=k*walk*(.302+.113*run)+lift*run*.19;
     const reach=hip-ankle, span=sqrt(reach*reach+back*back);
     const bend=sqrt(Math.max(.001,.422*.422-.25*span*span))/span;
@@ -83,7 +83,7 @@ function person(p,lod=0) {
     const x=(.247+.023*amt)*k, held=(radio||dev||umbrella||coffee)&&k===1;
     const gesture=talk&&k<0?.5+.5*sin(3.72*now)*cos(1.11*now):0;
     const swing=(.132+.119*run)*walk*k+.011*breath;
-    const elbowY=.247+run*.057, elbowZ=held?-.02:.064-swing-.05*gesture;
+    const elbowY=.247+run*.057, elbowZ=held?-.02:.064-swing-.05*gesture-(p.air||0)*.33;
     const wristY=held?.343:.019+.068*abs(walk)+run*.17+.28*gesture;
     const wristZ=held?-.234:elbowZ-.125-.098*run-swing*.4-.117*gesture;
     limb(x,.49,0,elbowY,elbowZ,.147,coat);
