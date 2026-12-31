@@ -109,6 +109,23 @@ const frame=name=>plates.find(p=>path.parse(p.src).name.replace(/^\d+-/,'')===na
 // The editors choose pairs by reading the authors’ descriptions. Do not
 // automatically align two studies merely because their filenames are similar.
 const series=[
+ ['Door to door',[
+  ['The odometer','backwards','clockface','The counter has to be legible from the driver’s seat.'],
+  ['The wipers','ellisv-before','ellisv-after','Watch the arcs in the windscreen.'],
+  ['Regent Court','clemr-acourt','clemr-fcourt','New balconies and the entrance arch.'],
+  ['East Parade','blythe-oldcorner','blythe-dcorner','Which window was bricked up?'],
+  ['A new key','blythe-atimpson','blythe-dtimpson','Look through the blue shopfront.'],
+  ['Stop for the 11','ionam-stop','ionam-stopd','Two passes on the stop opposite Tesco.'],
+  ['The supermarket','giles-fcold','giles-fc4','The same place in the world before and after moving the centre.'],
+  ['The other side','giles-fcold6','giles-fc6','Look for the petrol canopy.'],
+  ['Dusk on campus','willb-dusk-out','willb-dusk-home','Walk from the interchange towards Maths.'],
+  ['Around the corner','willb-turn-out','willb-turn-home','Keep an eye on the wall by the pond.'],
+  ['Albany Road','denby-before','denby-after','Cross the tracks.'],
+  ['Earlsdon','loue-before','loue-after','Pick out the clock and the corner.'],
+  ['Pool Meadow','willp-meadow-before','willp-meadow-after','Read the name as you cross the forecourt.'],
+  ['Neon','veel-neon-before','veel-neon-after','What does a club do with its afternoons?'],
+  ['One slice','pipn-cube','pipn-bread','A change of diet on Lower Avenue.']
+ ]],
  ['Town & country',[
   ['Victoria Bridge','tamsinp-bridge-old','tamsinp-bridge-new','Keep an eye on the second tower, just left of the rose.'],
   ['Priory Terrace','tamsinp-north-old','tamsinp-north-new','Find the smaller clock. It takes its time from Jo.'],

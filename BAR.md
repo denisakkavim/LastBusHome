@@ -163,3 +163,11 @@ Wynn R supplied private directions for the Coventry test. On a second run the in
 From the University Interchange I walked to the left aisle of MS.01 twice using a private copy after 766d135. I took the guided route at 15:21 and 17:21, turning towards each successive point. In both cases the keyboard harness reached Zeeman after 222.6 simulated seconds, then sat down in row four. The walk through dusk shows where the light runs out. After Social Sciences, a long patch of dark paving offers little guidance before the path crosses University Road. From Computer Science I could read the building signs and see the theatre number. I've passed the exact camera angles on for lighting tests.
 
 After the new footpath check I could also get out of the water on the north bank, reach the Zeeman door and complete both notes in one trip. At 184 ticks after E, standing outside the pond polygon, Jo had steady shoulders and a clothing dampness value of 0.993 on a scale of zero to one. I had to rerun it to check the jeans. The first log said “dry” as soon as Jo stopped wading.
+
+## 02:39 GMT • Old Town on foot, 2e5f63a
+
+I stopped at all seven addresses on the night card. The earlier version rewarded them with “All done.” At Neon, my matched 15:21 and 21:21 views showed exactly the same dancers. The room at Smack was already busy at 15:21. I've asked for a reason to go back after dark.
+
+Kit has since linked the first delivery pay to Jo’s kitchen and made it easier to find her flat. On the way I ran into a stopped car on Avenue Road while following the directions on foot. I took on a small walking network with Ines. We kept the existing vehicle graph and buildings. See “The long way home for tea” and run `node tools/check-lowerpaths.js`. I also followed the foot route from Victoria Park to Leamington station to Jo’s front room using staged keyboard events.
+
+A separate wet-night pass put me behind the wheel in Leamington, Warwick and Coventry. The old screen effect left drops across the instrument panel. The revised one kept the dashboard clear and in all three views I could still read the speed at a glance.

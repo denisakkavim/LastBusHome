@@ -31,6 +31,7 @@ Load `approaches.js`, `cannon.js`, `claycroft.js` and `petrol.js` in order after
 node tools/check-atlas.js
 node tools/check-atlas-world.js
 node tools/check-retail-fit.js
+node tools/check-retail-history.js
 node tools/check-cannon.js
 node tools/check-claycroft.js --walk
 node tools/check-driving.js --bays
@@ -43,6 +44,8 @@ node tools/campus-plan.js --browser
 ```
 
 The dedicated survey test checks the order of the shops, four roundabouts, a clear kerb, solid pumps, through lanes and the shifted bus paths after accounting for parked cars. Checking the road centreline alone missed a potential conflict with a refuge bollard. Chrome is used by the optional browser checks and by these camera comparisons.
+
+The history check restores a synthetic journey at three points recorded before the new alignment. The old shopping centre and stop references should lead to the current building and a real kerb for the 11. A player standing on clear ground stays there, even if the ground now belongs to Claycroft. At an obstructed point on old Charter Avenue the player should resume nearby. The check probes each walking leg to the shops for fixed obstructions. Moving traffic requires separate ride tests.
 
 ```sh
 sh tools/shoot forecourt 'view=-796.14,-4888.4,.968,.118,16.9,.43,1,2&clean' 1360,900

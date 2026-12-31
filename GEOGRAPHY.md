@@ -58,3 +58,8 @@ After the first build, the player supplied [Warwick’s June 2024 master plan](h
 ## Inside the Union and Cannon Park
 
 [Union South and SUHQ](UNION.md) are separate buildings. The connecting order of the upstairs pub, gallery, café, two-floor club and other venues follows [a set of public directions](UNION-SURVEY.md). Interior spans are compressed differently from exterior spans. See the [Cannon Park field notes](CANNON-RESEARCH.md) and [playable arcade](CANNON.md) for the 2018 retailer evidence and which shops have actual rooms. [Physics, the IMC, IDL and medical teaching spaces](LABS.md) combine known academic activities with original practicals.
+
+### In and out of town
+- [Cannon Park survey](CANNON-FIT.md), [Claycroft](CLAYCROFT.md), [the shopping frontage](RETAIL.md) and [the interior](CANNON.md) give the dated evidence and corrections to the road, store, petrol station and pedestrian approach. The route through the stores is condensed.
+- See [the east pavement of the Parade](PARADE-EAST.md), [Regent Street](REGENCY.md), [Earlsdon](EARLSDON.md) and [Albany Road](ALBANY.md) for decisions about frontage lengths and individual elevations.
+- [The city centre](CROSSCHEAPING.md) and [Pool Meadow](DISPATCH.md) include an invented empty bay, a 2018 interpretation of the entrance and fictional drop-offs.
