@@ -28,10 +28,12 @@ const rows=[
 let ride
 const saved=()=>S.jobs.deck||[0,0,0,0]
 const total=()=>saved().filter(Boolean).length
-function board(bus){
+function board(bus,stop){
   const outward=bus.run.calls[0].name
   const i=bus.route==='U1'?(outward==='Railway Station'?0:3):(outward==='University Interchange'?1:2)
-  ride={bus,i,row:rows[i],target:bus.target.name,mode:'offer',rang:-Infinity}
+  const stops=atlas.lines.find(l=>l.name===bus.route).stops
+  const stamp={from:stops.indexOf(typeof stop==='string'?stop:stop.name),to:stops.indexOf(bus.target.name),at:Math.floor(S.hour*60)%1440}
+  ride={bus,i,stamp,row:rows[i],target:bus.target.name,mode:'offer',rang:-Infinity}
 }
 function leave(){ride=null}
 function talk(title,lines,actions){
@@ -53,7 +55,8 @@ function ask(){
   if(mode==='sleep')return talk('Not a peep',[r.who+' is asleep. '+t+' is '+Math.ceil(c.remaining)+' m away.',
     'Ring with G in the last 100 m. The bus still stops if you miss it.'],[['Keep watch'],['Leave it',()=>{ride.mode='offer'}]])
   if(c.remaining<20)return S.say('Nearly there  ·  Catch up on the next bus')
-  talk('Wake me up, will you?',[r.item,'“'+r.ask+'”','“I’m getting off with you. Ring for <b>'+t+'</b> in the last hundred metres?”'],
+  const item=i===3&&S.jobs.dips?'Immy checks your pockets. “Good. The bus pass has dried flat. Look at the goose on the corner.” She’s drawn it in biro.':r.item
+  talk('Wake me up, will you?',[item,'“'+r.ask+'”','“I’m getting off with you. Ring for <b>'+t+'</b> in the last hundred metres?”'],
     [['I’ll watch for it',()=>{ride.mode='sleep';S.say('G in the last 100 m   ·   E skips the favour as well as the ride',5)}],['Another time']])
 }
 function chime(){
@@ -69,7 +72,11 @@ function bell(){
   if(c.remaining>100){ride.mode='early';return talk('One stop too soon',[r.early,'Still '+Math.ceil(c.remaining)+' m to go. Try another bus to earn this ticket.'],[['Keep riding']])}
   const d=max(1,Math.ceil(c.remaining))
   const best=S.jobs.deck??=[0,0,0,0]
-  best[i]=best[i]?min(d,best[i]):d
+  if(!best[i]||d<best[i]){
+    best[i]=d
+    const bundle=S.jobs.singles??=[null,null,null,null]
+    bundle[i]=ride.stamp
+  }
   ride.mode='done'
   S.save()
   talk('Just in time',[r.waking,'<b>'+r.note+'</b> in ballpoint on the back. You rang with '+d+' m to go. '+total()+' of four tickets in B.'],
@@ -84,23 +91,44 @@ function prompt(){
   }
   return '<b>E</b> Skip to '+target+' &nbsp; <b>F</b> '+(mode==='done'?'Ticket':r.who)+' &nbsp; <b>V</b> '+(S.first?'Outside':'Upstairs')
 }
-function ticket(){
+// Each back has one ballpoint drawing. The fronts remember where that
+// particular ride began and ended. Older saves kept only the distance.
+const sketches=[
+  'M6 39L62 38M17 37L18 24L35 25L33 38M26 25L10 10L26 3L41 17L37 21L31 16L36 12M18 38Q30 33 43 37M45 30L52 25M48 34L60 33M46 23L48 17',
+  'M12 8L52 5L55 39L15 42L12 8L14 16L52 13M20 12L28 11M45 10L46 10M48 26C44 12 22 16 23 29C24 43 49 39 48 26M27 28Q32 22 37 28Q41 32 45 26M55 15L61 19L60 36L55 39',
+  'M32 3L38 8L39 34L32 39L18 34L19 8L24 3L32 3M32 3L32 1M29 8Q27 5 26 9T29 8M3 30L14 35M43 8L51 2M45 13L59 10M9 24L13 26M25 17L22 25L29 24M27 20L27 29M36 17Q29 22 32 27Q38 31 36 24L31 24',
+  'M2 41L65 40M14 40L13 22L31 8L51 24L50 40M6 25L31 6L57 26M39 12L38 6L44 6L45 17M19 26L19 21L24 21L24 26ZM37 26L37 21L42 21L42 26ZM27 40L27 31L33 31L33 40M41 3Q42 0 51 3T65 2'
+]
+function slip(r,i,reverse){
+  const d=saved()[i],stamp=S.jobs.singles?.[i]
+  const head='<span>'+r.route+'</span>'+r.who
+  const shell='<div class="single'+(!d?' unissued':reverse?' pen':' printed')+'">'
+  if(!d)return shell+'<div>'+head+'</div><em>To '+r.short+'</em></div>'
+  const when=stamp?String(Math.floor(stamp.at/60)).padStart(2,'0')+':'+String(stamp.at%60).padStart(2,'0'):'OCT 18'
+  const stops=atlas.lines.find(l=>l.name===r.route).stops
+  const travel=stamp?stops[stamp.from]+'<br>→ '+stops[stamp.to]:'Towards '+r.short+'<br>Oct 2018'
+  return shell+'<div>'+head+'<span>'+d+' m</span></div>'+
+    (reverse?'<svg viewBox="0 0 67 44" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="'+sketches[i]+'"/></svg>'+
+      '<em>'+r.note+'</em>':'<div>'+travel+'</div><div>'+when+'<span>STUDENT · SINGLE</span></div>')+'</div>'
+}
+function ticket(back=true){
   const record=saved(),n=total()
-  let lines=rows.map((r,i)=>'<p><b>'+r.route+' → '+r.short+'</b> &nbsp; '+r.who+' &nbsp; '+(record[i]?'“'+r.note+'”  ·  '+record[i]+' m':'—')+'</p>')
+  const lines=['<div class="wallet">'+rows.map((r,i)=>slip(r,i,back)).join('')+'</div>']
   if(n===4)lines.push('<p>Four tickets. Dev has taped the short edges together. “Pull it open.” A little concertina book. He’s left room at the end for a rail ticket.</p>')
-  else lines.unshift('<p>Find a seat on each service in both directions. Talk with F. If you promise to wake someone, ring with G in the last 100 m before you get off.</p>')
+  else lines.push('<p>Talk with <b>F</b> on board. Agree to wake your neighbour and ring with <b>G</b> in the last 100 m. Your closest call in each direction goes in the book.</p>')
   const actions=[]
+  if(n)actions.push([back?'Turn them over':'Read the notes',()=>ticket(!back)])
   if(!S.jobs.run&&!S.passenger&&!S.car&&!S.hire?.riding){
     const k=record.findIndex(d=>!d)
     if(k>=0){
       const row=rows[k],p=bus.platforms.find(q=>q.name===row.from)
       if(p){
-        lines.push('<p>Next up &nbsp; '+row.route+' from '+row.from+' to '+row.to+'.</p>')
+        lines.push('<p>Try the <b>'+row.route+'</b> from '+row.from+' to '+row.to+'.</p>')
         actions.push(['Route to '+row.from,()=>S.navigate(p)],['Fast travel to the stop',()=>S.fastTravel(p)])
       }
     }
   }
-  S.ui.card('souvenir','Upstairs   /   '+n+' of 4',n===4?'A book of singles':'Wake me up',lines.join(''),[...actions,['Put the tickets away']])
+  S.ui.card('tickets','Upstairs   /   '+n+' of 4',n===4?'A book of singles':'Wake me up',lines.join(''),[...actions,['Put the tickets away']])
 }
 function draw(c){
   if(!ride||ride.bus!==c)return

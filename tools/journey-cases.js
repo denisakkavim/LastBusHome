@@ -7,6 +7,7 @@ function journeyCases(base){
     visits:['Jo’s house',"Kelsey's",'Mathematics','Sherbourne','Cannon Park Shopping Centre'],
     finds:['Jo’s house/Ring binder',"Kelsey's/Pool with Fran",'Sherbourne/The kettle'],
     jobs:{
+      singles:[{from:2,to:6,at:923},{from:1,to:4,at:61},{from:6,to:1,at:1439},null],
       deck:[1,57,100,0],priors:2,aardvark:5,
       pixoLog:{miles:38.17,zero:25.5,fitted:false},run:null,left:-.004,pay:18,stamps:["Kelsey's",'The Dirty Duck'],teas:['Sherbourne'],
       campus:['Mathematics','Cannon Park Shopping Centre'],cabStop:'The Piazza',
@@ -39,6 +40,10 @@ function journeyCases(base){
     'late result typo':j=>j.letting.result='expired',
     'pool layout off end':j=>j.poolLevel=3,
     'scoreboard off end':j=>j.jet.ending=4,
+    'ticket without an arrival':j=>j.singles[3]={from:6,to:2,at:300},
+    'wrong direction':j=>j.singles[0].to=1,
+    'absent stop':j=>j.singles[1].to=8,
+    'late timetable':j=>j.singles[2].at=1440,
     'extra ticket':j=>j.deck.push(12),
     'missing ticket':j=>j.deck.pop(),
     'early bell':j=>j.deck[1]=101,

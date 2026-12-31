@@ -86,7 +86,7 @@ function exit(){
 }
 function board(stop,dest){
   let c=bus.call(stop,dest);if(!c)return;
-  c.boarded=true;S.passenger=c;S.deck?.board(c);S.yaw=c.yaw;S.pitch=-.22;S.first=false;
+  c.boarded=true;S.passenger=c;S.deck?.board(c,stop);S.yaw=c.yaw;S.pitch=-.22;S.first=false;
   say(c.route+'  /  '+dest)
 }
 // The platform normal points into the road. Look along the kerb to leave

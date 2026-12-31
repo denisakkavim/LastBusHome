@@ -1769,6 +1769,17 @@ if(game.query.has('bell')){
   check(data.jobs.deck.every(d=>d>0&&d<=60),'all four saved')
   press('KeyB');choose('Upstairs')
   check(S.$('sheet').textContent.includes('concertina'),'collection')
+  check(document.querySelectorAll('.wallet .pen svg').length===4,'ballpoint drawings')
+  if(mode==='backs'){shot('backs');return}
+  choose('Turn them over')
+  for(const [i,t] of [...document.querySelectorAll('.wallet .printed')].entries()){
+    const [from,to]=trips[i]
+    check(t.textContent.includes(from)&&t.textContent.includes(to),'both stops for '+from)
+    check(data.jobs.singles[i].at<1440,'issue time in save')
+  }
+  check(document.querySelectorAll('.wallet .printed').length===4,'all tickets')
+  if(mode==='fronts'){shot('fronts');return}
+  choose('Read the notes')
   shot('tickets')
  }
 }

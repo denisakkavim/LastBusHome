@@ -26,6 +26,14 @@ function fields(required,optional={}){
 }
 const item=fields({index:small,paid:int(55,315)})
 const lettingChoice=one('shift','dusk','split','rebel')
+const single=fields({from:int(0,63),to:int(0,63),at:int(0,1439)})
+function validSingles(v){
+  return v.length===4&&v.every((s,i)=>{
+    if(!s)return true
+    const limit=atlas.lines.find(r=>r.name===(i===0||i===3?'U1':'11')).stops.length
+    return s.from<limit&&s.to<limit&&(i<2?s.from<s.to:s.from>s.to)
+  })
+}
 const activities={
   // If adding a persistent activity, describe its small serialisable state here.
   pay:v=>count(v)&&v%9===0,run:one(null,'Victoria Park','Lakeside','Pool Meadow'),left:range(-1,210),
@@ -55,6 +63,7 @@ const activities={
   postscript:fields({source:small,start:range(0,30),keys:bool,sent:bool}),
   nightlight:fields({drink:one('tea','coffee'),step:int(1,3)},{recorded:bool}),
   deck:check(list(int(0,100),4),v=>v.length===4),
+  singles:check(list(nil(single),4),validSingles),
   pixoLog:check(fields({miles:elapsed,zero:elapsed,fitted:bool}),o=>o.zero<=o.miles),
   flyloft:phase,priors:phase,aardvark:int(0,9),
   arden:fields({},{order:bool,amended:bool,tea:bool,alarm:one('06.53')}),relief:phase,
@@ -65,7 +74,7 @@ const activities={
   waveStart:elapsed,waveFreeze:bool,mtcStory:either,idlWave:one(0,20,30),idlWhen:elapsed,
   idlPass:bool,ammcLevel:either,ammcStart:elapsed,mecAcross:bool,pixoClip:int(0,4),iinmScale:int(1,3),gibbetCup:either,tocilPrint:either
 }
-const jobs=check(fields({},activities),j=>(!j.pixoLog?.fitted||j.pixoClip===4)&&(!j.house?.takeaway||j.pay>=9)&&(!j.run||j.left>0&&atlas.pois.some(p=>p.name===j.run)))
+const jobs=check(fields({},activities),j=>(!j.singles||j.deck&&j.singles.every((s,i)=>!s||j.deck[i]>0))&&(!j.pixoLog?.fitted||j.pixoClip===4)&&(!j.house?.takeaway||j.pay>=9)&&(!j.run||j.left>0&&atlas.pois.some(p=>p.name===j.run)))
 
 const east=range(-1950,2600),south=range(-6740,900)
 const point=fields({x:east,z:south,yaw:angle})
