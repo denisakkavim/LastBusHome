@@ -38,3 +38,9 @@ After that cut, `node tools/check-onfoot.js` tested 1,400 routes from Academic S
 ## 1.3 · 31e4d11
 
 Frozen native and Chrome suites passed on 31 December. The 33 Mac reports include the initial build gate. The linked browser journey passed 29 and 839 checks over two launches. Interior traversal reached 376,387 samples on 70 room plans with 74 gates. Two Satchwell doors share one pin, giving 73 enterable markers. `tools/campus-plan.js --browser` exercised 91 named subjects. Eighty-eight have a corresponding game feature, with three plan-only references. A pairing is evidence of a comparison, not a scale or survey guarantee.
+
+### 31 December, Cannon Park rebuild
+
+A comparison with the 1.4 export using (type, seed, original x and z to three decimal places) matched 164 of 1,330 vehicle keys before the correction in dcb3dcc and 1,251 afterwards. I tried each of the other 79 as the active car in a synthetic portable save carrying it to the clear bay on Bishop Street. All 79 loaded and exported under the same key. At the original locations 66 could resume in the vehicle and 13 resumed on foot. Only the play space was simulated. No player profile was opened.
+
+Repeat the permanent cases with `node tools/check-retired.js` and `node tools/check-retail-history.js`. The first one restores cars across a map change, tests an occupied bay and repeats a transfer. The second checks three historic pedestrian starts. The separate `node tools/check-logbook.js` decodes the physical dashboard at the mesh level.

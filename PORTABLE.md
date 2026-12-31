@@ -24,3 +24,9 @@ Run these from the repository root.
 - `node tools/check-vault.js` checks three synthetic journeys, malformed copies, occupancy changes, interrupted writes, optional fields, the previous slot, and stale pagehide events. Its scan for newly saved activities catches direct property access. Computed keys need a manual review.
 - `node tools/check-vault.js --browser` adds title settings, import cancellation, a Blob download, a File selection, replacement, recovery and transfer into a new empty slot over three real reloads in a dedicated Chrome profile. It supplies an in-memory picker and intercepts the final system download. No personal files are involved.
 - `tools/shoot vault vault` and `'Last Bus Home.app/Contents/MacOS/LastBusHome' --self-test vault` exercise a chapter, an ignition attempt, free roam, validation, backup and resume. Native test mode always suppresses dialogs, including the explicit bridge cancellation test. Only a person selecting a real destination can verify Finder or browser download preferences.
+
+## When a parking bay disappears
+
+The original bay key also describes the car. A journey brought forward across a road rebuild can recreate a vehicle from a removed bay, including its type, colour seed and ignition count. The game first restores cars with existing bays and checks a returning vehicle against the current scenery and parked vehicles. An unsafe return can leave you on foot nearby. Driving progress, the story and the shopping list are independent of whether a vehicle fits.
+
+The Pixo’s glovebox counter starts from a fictional 071628. Per-car trip tracking begins with the version that added the counter. The field book retains your older combined distance. Other cars show session mileage only.

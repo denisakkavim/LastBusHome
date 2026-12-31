@@ -78,6 +78,30 @@ function save(){
   try{localStorage.setItem(id,JSON.stringify(snapshot()));S.options();last=S.time;return true}
   catch{disabled=true;S.say('Local storage unavailable. This session won’t be saved.',6);return false}
 }
+// The road a vehicle came from can disappear while Jo has it across town.
+// Its original bay key carries its type and colour seed. Keep that identity
+// for the next trip too. Never turn the old array index into a different car.
+function guestCar(m){
+  const [,type,x,z,yaw,attempt,id]=m
+  const seed=Number(id?.split('/')[1])
+  if(!['taxi','van','estate','hatch'].includes(type)||!id.startsWith(type+'/')||
+    !Number.isInteger(seed)||seed<0||seed>=1e8||!valid({x,z,yaw}))return
+  const [w,l]=cast.size(type),s=Math.sin(yaw),c=Math.cos(yaw)
+  // Conservative clearance specifically for the cross-version case.
+  const nearby=world.parked.filter(p=>Math.abs(x-p.x)<7&&Math.abs(z-p.z)<7)
+  for(let i=-3;i<=3;i++)for(let j=-1;j<=1;j++){
+    const d=i*(l/2-.25)/3,u=j*(w/2-.25)
+    const a=x+s*d+c*u,b=z-c*d+s*u
+    if(world.blocked(a,b,.27))return
+    for(const p of nearby){
+      const [pw,pl]=cast.size(p.type),dx=a-p.x,dz=b-p.z
+      const v=Math.sin(p.yaw),h=Math.cos(p.yaw)
+      if(Math.abs(dx*h+dz*v)<pw/2+.27&&Math.abs(dx*v-dz*h)<pl/2+.27)return
+    }
+  }
+  const car={x,z,yaw,seed,type,attempt,parked:true,speed:0}
+  bays.set(car,id);byBay.set(id,car);world.parked.push(car)
+}
 function load(){
   if(testReadOnly)return;
   if((cross||S.query.has('journey')||S.query.has('vault'))&&!S.frames)return;
@@ -90,6 +114,18 @@ function load(){
   for(const [i,type,x,z,yaw,attempt,id] of data.moves){
     const o=id?byBay.get(id):world.parked[i];
     if(o?.type===type&&valid({x,z,yaw}))Object.assign(o,{x,z,yaw,attempt,parked:true,speed:0})
+  }
+  // Restore existing vehicles first, so a returning visitor cannot occupy
+  // the space left by a car which was itself driven to another address.
+  const away=data.moves.filter(m=>m[6]&&!byBay.has(m[6]))
+  if(away.length){
+    const active=away.find(m=>m[6]===data.bay)
+    if(active)guestCar(active)
+    for(const m of away)if(m!==active&&!byBay.has(m[6]))guestCar(m)
+    if(active&&!byBay.has(data.bay)){
+      const kerb=refuge(data.p)
+      if(kerb){data.p=kerb;data.recovered=true}
+    }
   }
   S.car=null;S.warp(data.p,data.p.yaw);
   if(data.deck&&!data.recovered)S.bridge?.restore(data.deck);
