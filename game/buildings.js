@@ -433,65 +433,6 @@ window.building = function (b,lod) {
       pane(x,h-.91,-.046,w/n*.71,.79,glass,'glass')
     }
   }
-  function pumpRooms() {
-    // HE 1381439. Twelve central columns, two flanking pairs, two pavilions.
-    const run=w*.568, col=0xb98062, stone=0xd1b291, range=w*.746, wing=w*.127
-    wall(10.21,stone,'stone',3.26,d-3.26,range)
-    R(0,11.51,D+1.59,range+.18,2.76,d-3.19,slate,'slate')
-    for (const [y,h,z,d] of [[5.42,.32,1.63,3.49],[6.04,1.04,1.68,3.64],[6.64,.24,1.67,3.87],[7.48,.15,1.75,3.99],[10.26,.34,3.27,.98]])
-      bar(y,h,z,d,pale,range+.12)
-    for (let i=0;i<12;i++)column(X(i,12,run),.55,.42,.61,4.87,col)
-    for(const sign of sides) {
-      for(let j=0;j<2;j++)column(sign*(run*.5+.67+j*1.66),.55,.42,.62,4.87,col)
-      const centre=sign*(W-wing*.5)
-      wall(7.31,stone,'stone',.11,d-.11,wing,centre)
-      R(centre,8.3,D,d,2.11,wing+.14,slate,'slate',pi*.5)
-      bar(6.77,.38,D,d+.73,pale,wing+.14,centre)
-      bar(7.66,.24,0,.51,pale,wing+.27,centre)
-      if(far){
-        for(let j=0;j<3;j++)B(centre+X(j,3,wing*.97),3.5,-.04,wing*.22,4.98,.15,glass,'sash')
-        for(let j=0;j<6;j++)B(sign*(W+.08),3.56,D+1+X(j,6,d-4),.14,4.86,2.35,glass,'sash')
-      }else{
-        for(let i=0;i<3;i++){
-          let x=centre+X(i,3,wing*.97)
-          arch(x,-.04,.99,wing*.22,5,glass,'sash',pale)
-          B(x+wing*.16,3.6,-.025,.31,6,.34,cream,'stone')
-        }
-        T(sign*W,0,D+1,sign*pi*.5)
-        for(let k=0;k<6;k++)arch(X(k,6,d-4),-.08,1.13,2.35,5.04,glass,'sash')
-        bar(.67,.55,-.06,.55,cream,d-2)
-        bar(6.83,.22,-.06,.46,cream,d-2)
-        P()
-      }
-    }
-    if(far){
-      for(let i=0;i<9;i++)for(const y of [2.88,8.51])
-        B(X(i,9,range),y,3.16,1.84,y>5?2.4:3.57,.2,glass,'sash')
-      return
-    }
-    for(let i=0;i<4;i++)bar(.106+i*.11,.14,.91+.16*i,5.14-.32*i,stone,range+.14)
-    for(let i=0;i<9;i++){
-      let x=X(i,9,range)
-      pane(x,8.51,3.18,1.76,2.43,glass,'sash')
-      bar(7.21,.18,3.12,.41,cream,2.19,x)
-      if(!i||i===4||i===8){
-        B(x,2.19,3.14,2.23,3.57,.23,0x234937,'wood')
-        for(const sign of sides)pane(x+sign*.49,2.64,2.97,.77,1.81,glass,'glass')
-        pane(x,4.52,3.09,2.18,.74,glass,'sash')
-      }else pane(x,2.87,3.15,1.92,3.54,glass,'sash')
-    }
-    label(0,6.03,-.167,12,.62,'R O Y A L   P U M P   R O O M S',pale,iron)
-    for(let i=0;i<17;i++)bar(7.07,.79,.24,.53,cream,.49,X(i,17,range))
-    if(near){
-      for(let i=0;i<78;i++)C(X(i,78,range),7.1,.21,.116,.72,.116,pale,'stone')
-      for(let i=0;i<35;i++)if(Math.abs(X(i,35,range))>6.2)bar(6.04,.79,-.149,.19,cream,.31,X(i,35,range))
-      for(let k of sides){
-        let x=k*range*.465
-        B(x,3.34,.018,1.06,3.24,.102,k===1?0x305e61:0x963825)
-        label(x,4.3,-.061,.87,.44,k===1?'SPA':'ART',k===1?0x305e61:0x963825,pale)
-      }
-    }
-  }
   function clock(x,y,z,r) {
     C(x,y,z,2.29*r,.23,2.29*r,iron,'metal',0,pi/2)
     C(x,y,z-.1,2*r,.22,2*r,pale,'lamp',0,pi/2)
@@ -502,67 +443,6 @@ window.building = function (b,lod) {
     }
     B(x+r*.23,y+r*.21,z-.24,r*.082,.692*r,.084,iron,'plain',0,0,-.82)
     B(x-r*.32,y+r*.12,z-.251,.078*r,.78*r,.084,black,'plain',0,0,1.18)
-  }
-  function townHall() {
-    const c=0xa54e38
-    wall(h,c,'brick',1.92)
-    bar(h,.49,D+1,d-1.41,cream,w+.19)
-    R(0,h+1.73,D+1,w,3.5,d-1.5,slate,'slate')
-    const tx=-W+3.55 // southern end, not the middle, of the west elevation
-    wall(23.9,c,'brick',0,8.5,6.7,tx)
-    wall(14.9,stone,'stone',0,4.7,7.42)
-    for(const y of [5.05,12.93,15.06])bar(y,.35,1.2,2.9,cream,w+.06)
-    T(tx,0,0)
-    for(const y of [15.62,19.21,23.84])bar(y,.35,4.24,9.06,cream,7.26)
-    K(0,26.41,4.2,8.9,5.4,8.9,slate,'slate')
-    C(0,28.59,4.2,2.79,3.01,2.79,cream,'stone')
-    E(0,30.1,4.2,3.12,2.17,3.12,slate,'metal')
-    C(0,31.89,4.2,.13,2.22,.13,brass,'metal')
-    for(let j=0;j<4;j++) {
-      T(0,0,4.24,pi/2*j)
-      clock(0,21.56,j%2?-3.41:-4.28,1.56)
-      P()
-    }
-    P()
-    for(const s of sides) {
-      const x=s*(W-3.14)
-      wall(15.62,c,'brick',.7,6.51,6.28,x)
-      R(x,17.22,4.09,6.93,3.34,6.93,slate,'slate',pi/2)
-      if(far)continue
-      arch(x,.6,1.34,3.44,3.46)
-      arch(x,.59,6.41,3.4,5.38)
-      for (let j=0;j<3;j++) {
-        const xx=s*(4.95+3*j)
-        arch(xx,1.76,.85,1.91,3.52)
-        arch(xx,1.76,6.34,1.91,5.38)
-      }
-      for (const t of sides) {
-        const xx=x+t*2.67
-        B(xx,8,.44,.65,15.98,.63,stone,'stone')
-        C(xx,16.65,.44,.52,1.54,.52,cream,'stone')
-        E(xx,17.41,.44,.74,.76,.74,cream,'stone')
-        B(tx+s*3.13,12.01,4.25+t*4.03,.62,23.95,.83,cream,'stone')
-        K(tx+s*3.13,25.38,4.25+t*4.03,.98,3.21,.98,stone,'stone')
-      }
-      T(s*W,0,D+1.5,s*pi*.5)
-      for(const y of [5.04,12.96])bar(y,.39,-.09,.49,cream,d-2.1)
-      for(let i=0;i<6;i++)for(const y of [1,6.19])arch(X(i,6,d-2),-.11,y,1.92,y===1?3.41:5.52)
-      P()
-    }
-    if(far)return
-    for(let i=0;i<3;i++) {
-      arch((i-1)*1.73,-.12,6.56,1.42,5.16)
-      pane(tx+(i-1)*1.53,17.36,-.04,.84,2.18)
-    }
-    arch(0,-.12,.36,3,4.39,oak,'wood')
-    bar(5.21,.67,-.73,2.39,pale,8.55)
-    for(let s of sides)for(let x of [1.71,3.32,3.86]){
-      column(x*s,-1.62,.72,.43,4.18,cream)
-      column(x*s,-.39,.72,.43,4.18,cream)
-      column(x*s,-.43,6.14,.46,6.18,pale)
-    }
-    label(0,5.21,-1.96,5.17,.57,'TOWN HALL',stone,iron)
-    for(let i=0;i<6;i++)bar(.12+.12*i,.16,-.64+.1*i,1.72-.2*i,cement,5.14)
   }
   function saints() {
     // West porch in the bell tower, not the centre of the nave. The survey
@@ -2442,8 +2322,8 @@ window.building = function (b,lod) {
   switch(type){
     case 'terrace':case 'cottage':case 'farm': houses();break
     case 'industrial': shed();break
-    case 'pump': pumpRooms();break
-    case 'townhall': townHall();break
+    case 'pump': paradeCivic.pumpRooms(b,lod);break
+    case 'townhall': paradeCivic.townHall(b,lod);break
     case 'saints': saints();break
     case 'pavilion': glasshouse();break
     case 'station': leamStation();break

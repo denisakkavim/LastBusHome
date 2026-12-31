@@ -51,6 +51,7 @@ function nearestRoad(x,z,all=true){
   return {road,gap:best}
 }
 function surface(x,z){
+  const rise=window.paradeCivic?.stair(x,z);if(rise!==undefined)return rise;
   let {road,gap}=nearestRoad(x,z);
   if(!road)return -.04;
   if(gap<=0)return road.path?.035:0;

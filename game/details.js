@@ -16,47 +16,248 @@ function rod(a,b,d,c,mat='metal'){
   C((x+X)*.5,(y+Y)*.5,(z+Z)*.5,d,hypot(r,Y-y),d,c,mat,atan2(x-X,Z-z),atan2(r,Y-y))
 }
 function tier(y,h,w,c,d=w){B(0,y,0,w,h,d,c,'stone')}
-function victoria(lod){
-  const red=0x995e53,deep=0x734b46;
-  tier(.055,.19,2.42,stone);tier(.26,.31,2.19,deep);tier(.54,.27,1.99,red);
-  tier(1.92,2.6,1.47,red);tier(3.44,.47,1.62,deep);tier(3.79,.24,1.91,red);
-  if(!lod){
-    for(let h of [.71,.82,3.17,3.3])tier(h,.09,1.69,deep);
-    S(0,2.6,-.741,1.11,.19,'V I C T O R I A',red,0xf0d49d);
-    S(0,2.27,-.741,.97,.101,'QUEEN  EMPRESS',red,0xf0d49d);
-    S(0,2.07,-.741,.87,.138,'1837   –   1901',red,0xf0d49d);
-    B(.744,1.72,0,.03,.41,.74,bronze,'metal');
-    S(.762,1.79,0,.65,.088,'14 NOVEMBER 1940',bronze,gold,H);
-    S(.762,1.63,0,.64,.084,'ONE INCH',bronze,gold,H);
+// Static stonework. One mesh keeps the robe, mantle and veil together
+// so a loose fold costs triangles only when this part of town is visible.
+const victoria=(()=>{
+  const verts=[]
+  function sweep(rows,n,point,closed=true){
+    const grid=rows.map((row,j)=>Array.from({length:closed?n:n+1},(_,i)=>point(row,i/n,j)))
+    const bound=(j,max)=>Math.min(Math.max(j,0),max)
+    const at=(j,i)=>grid[bound(j,grid.length-1)][closed?(i+n)%n:bound(i,n)]
+    const diff=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]]
+    for(let j=0;j<grid.length;j++)for(let i=0;i<grid[j].length;i++){
+      const [x,y,z]=diff(at(j,i+1),at(j,i-1))
+      const [u,v,w]=diff(at(j+1,i),at(j-1,i))
+      const normal=[v*z-w*y,w*x-u*z,u*y-v*x],len=hypot(...normal)
+      at(j,i).push(...normal.map(q=>q/len))
+    }
+    for(let j=1;j<grid.length;j++)for(let i=0;i<n;i++){
+      const a=at(j-1,i),b=at(j,i),c=at(j,i+1),d=at(j-1,i+1)
+      verts.push(...a,...b,...c,...a,...c,...d)
+    }
   }
-  // Record the small displacement in metres, along an arbitrary local axis.
-  T(.0254,3.91,0);
-  tier(.072,.16,1.5,marble);
-  K(0,1.29,.07,1.56,2.48,1.44,marble,'stone');
-  E(0,1.65,.04,.96,1.44,.82,marble);
-  E(0,2.46,-.06,.47,.61,.49,marble);
-  C(0,2.76,-.061,.46,.21,.41,pale);
-  if(lod<2){
-    E(0,2.2,.15,.73,1.12,.68,cream);
-    E(0,1.94,-.11,1.17,.51,.77,milk);
-    K(0,2.96,-.065,.49,.28,.42,marble);
-    E(0,2.44,-.307,.076,.1,.087,cream);
+  // Sideways drift, generous folds in the train and a smooth bodice.
+  sweep([
+    // height, half-width, front and back, pleat depth, turn, lean
+    [.116,.487,-.513,.424,.061,.048,.042],
+    [.199,.516,-.55,.468,.071,.051,.026],
+    [.321,.481,-.521,.465,.067,.012,.011],
+    [.673,.452,-.451,.398,.064,-.048,-.013],
+    [1.14,.389,-.362,.341,.055,-.122,-.034],
+    [1.35,.376,-.317,.293,.034,-.151,-.007],
+    [1.483,.41,-.333,.312,.018,-.1,.021],
+    [1.612,.371,-.311,.299,.009,-.09,.019],
+    [1.894,.442,-.403,.286,.014,-.132,.011],
+    [2.049,.414,-.347,.307,.009,-.164,.009],
+    [2.193,.298,-.245,.236,.008,-.199,-.002],
+    [2.258,.151,-.195,.154,.003,0,-.01]
+  ],36,([y,w,f,b,h,t,lean],u)=>{
+    const a=2*PI*u+t,drift=a+.089*sin(a*3-.31*y)
+    const fold=h*(.88*cos(9*drift)+.4*sin(6*a+1.6*y)+.14*cos(3*a-.65))
+    return [lean+(w+fold)*sin(a),y-.28*fold,(f+b)*.5-((b-f)*.5+fold)*cos(a)]
+  })
+  // A sweep with open ends. The train is heaviest on the kerb side.
+  sweep([
+    [.109,.634,.529,.116,.68,.046],[.18,.661,.543,.113,.657,.068],
+    [.276,.632,.533,.116,.692,.073],[.653,.551,.474,.11,.862,.078],
+    [1.129,.494,.389,.101,.808,.061],[1.549,.472,.352,.064,.831,.04],
+    [1.932,.473,.362,.029,.751,.024],[2.142,.395,.3,.002,.759,.012],
+    [2.235,.183,.167,-.036,.679,.003]
+  ],32,([y,w,r,z,angle,h],u)=>{
+    const a=angle+2*(PI-angle)*u+.072*sin(2.3*y)
+    const fold=h*(cos(9*a+.51*y)+.48*sin(a*5-y))
+    const edge=(u===0||u===1)?.058:0
+    return [(w+fold-edge)*sin(a),y-.218*fold,z-(r+fold+edge*.6)*cos(a)]
+  },false)
+  // Soft fur at the shoulders folds towards a brooch below the throat.
+  sweep([
+    [1.979,.414,.311],[2.006,.466,.353],[2.074,.503,.372],
+    [2.164,.421,.317],[2.227,.254,.247],[2.267,.108,.144]
+  ],20,([y,w,d],u)=>{
+    const a=2*PI*u,r=.013*sin(8*a+.57)
+    return [(w+r)*sin(a),y-.063*cos(a)+r,-.038-(d+r)*cos(a)]
+  })
+  // Crown veil spilling over the back of the shoulders, open at the face.
+  sweep([
+    [1.514,.238,.118,.322,1.902],[1.552,.293,.145,.315,1.671],
+    [1.984,.276,.196,.21,1.729],[2.146,.315,.284,.119,1.49],
+    [2.301,.232,.261,.014,1.352],[2.502,.213,.243,-.049,1.169],
+    [2.665,.185,.212,-.059,1.167],[2.709,.114,.152,-.061,.154]
+  ],16,([y,w,d,z,a],u)=>{
+    const t=a+2*(PI-a)*u
+    const p=.021*(2.81-y)*sin(t*8+.757*y)
+    return [(w+p)*sin(t)-.014,y+.051*cos(t)+p,z-(d+p)*cos(t)]
+  },false)
+  // Small forms worn down to the same stone. Keep their soft normals
+  // on eight triangles apiece and submit them with the larger drapery.
+  function bead(x,y,z,w,h,d){
+    const pole=k=>[x,y+k*h,z,0,k,0]
+    const point=i=>[x+w*cos(i*H),y,z+d*sin(i*H),cos(i*H),0,sin(i*H)]
+    for(let i=0;i<4;i++)verts.push(...point(i),...pole(1),...point(i+1),...point(i),...point(i+1),...pole(-1))
+  }
+  for(const k of sides){
+    // Cross-sections turn around the elbow, changing height and grade
+    // for the orb hand and the one raised to the sceptre.
+    const lift=k===1?.417:.071,wrist=k===1?.463:.388,turn=H+lift
+    sweep([
+      [.358,2.153,-.068,.021,0],[.369,2.096,-.062,.126,0],
+      [.386,2.029,-.066,.163,0],[.433,1.893,-.069,.136,0],
+      [.456,1.758,-.062,.16,.141],[.464,1.662,-.069,.146,.639],
+      [.475,1.613,-.109,.128,1.324],[.472,1.632,-.17,.134,1.589],
+      [.46,1.649+lift*.19,-.233,.127,turn],
+      [wrist,1.654+lift*.372,-.384,.103,turn],
+      [wrist,1.654+lift*.376,-.399,.122,turn],
+      [wrist,1.656+lift*.407,-.427,.13,turn],
+      [wrist,1.658+lift*.417,-.439,.088,turn],
+      [wrist,1.662+lift*.421,-.479,.073,turn]
+    ],10,([x,y,z,r,t],u)=>{
+      const a=u*2*PI,rad=r*(1+.051*cos(4*a-y*8))
+      return [x*k+rad*cos(a),y-rad*sin(a)*sin(t),z+rad*sin(a)*cos(t)]
+    })
+    // Front depths measured over the robe at the centre of each stone.
+    const z=k<0?[-.414,-.396,-.376,-.376,-.344]:[-.408,-.383,-.362,-.354,-.303]
+    for(let i=0;i<5;i++){
+      const a=(.096+.162*i)*k
+      bead(.025+.411*sin(a),1.882+.181*(1-cos(2.13*a)),z[i],.042,.033,.042)
+    }
+    for(let i=0;i<4;i++){
+      const f=i-1.5
+      sweep([[-1,.26],[-.62,.88],[.49,1],[1,.35]],5,([t,r],u)=>{
+        const x=.022*r*cos(2*PI*u),y=.024*r*sin(2*PI*u)
+        return k===1?[.466+f*.007+t*.065,1.834+.036*f+y,-.599+x+.028*t*t]:
+          [-.378+.038*f+x,1.715+t*.035,-.607+y+.008*t*t]
+      })
+    }
+  }
+  // Nose, jaw and jowls are continuous. Press shallow orbits into a
+  // single surface so the face still reads looking up from the kerb.
+  sweep([
+    [-.232,.012,-.157,-.135],[-.21,.082,-.209,-.076],[-.184,.125,-.214,.027],
+    [-.143,.144,-.223,.059],[-.109,.165,-.218,.147],[-.091,.174,-.224,.162,-.018],
+    [-.068,.182,-.219,.194,-.05],[-.032,.181,-.215,.207,-.035],
+    [-.009,.184,-.211,.218,-.024,.011],[.011,.183,-.21,.219,-.019,.01],
+    [.034,.177,-.216,.215,-.01,-.008],[.073,.181,-.207,.193],
+    [.127,.16,-.193,.174],[.19,.115,-.136,.128],[.227,.051,-.063,.063]
+  ],18,([y,w,f,b,nose=0,orbit=0],u)=>{
+    const a=2*PI*u,s=sin(a),c=cos(a),k=abs(s)*(.581+.419*s*s)
+    const x=Math.sign(s)*w*k,front=Math.sqrt(Math.max(0,1-k*k))
+    const lobe=(p,r)=>Math.exp(-p*p/(r*r))
+    const depth=nose*lobe(x,.026)+orbit*lobe(abs(x)-.072,.04)
+    const z=(b+f)*.5+(c>0?depth-.5*(b-f)*front:.5*(b-f)*front)
+    return [x-.014,y+2.49+.106*z,z-.126*y-.076]
+  })
+  G.define('procession',verts)
+  return function(lod){
+    const red=0xa66d64,mid=0x925b55,deep=0x754841,rim=0xba8273
+    tier(.055,.19,2.42,stone)
+    tier(.222,.18,2.19,mid)
+    tier(.397,.176,2.03,red)
+    tier(.55,.138,1.93,mid)
+    tier(1.92,2.63,1.47,red)
+    tier(3.295,.147,1.638,mid)
+    tier(3.493,.273,1.704,red)
+    tier(3.78,.259,1.91,red)
+    if(!lod){
+      for(let [y,h,w,c] of [
+        [.31,.036,2.106,rim],[.471,.043,2.021,rim],[.619,.056,1.812,deep],
+        [.682,.072,1.786,rim],[.74,.083,1.692,red],[.796,.055,1.587,mid],
+        [3.119,.042,1.566,mid],[3.163,.047,1.617,rim],[3.208,.046,1.583,deep],
+        [3.396,.067,1.743,deep],[3.623,.061,1.776,deep],[3.681,.056,1.844,mid],
+        [3.876,.042,1.901,rim]
+      ])tier(y,h,w,c)
+      // Condense the lettering to stay legible in a pavement camera.
+      const gilt=0xe9c59b,tint=0x99645c
+      S(0,2.584,-.739,1.07,.165,'V I C T O R I A',tint,gilt)
+      S(0,2.373,-.739,.94,.116,'QUEEN EMPRESS',tint,gilt)
+      S(0,2.208,-.739,.84,.123,'1837  –  1901',tint,gilt)
+      S(0,1.825,-.739,1.048,.092,'SHE WROUGHT HER PEOPLE',tint,gilt)
+      S(0,1.709,-.739,.647,.093,'LASTING GOOD',tint,gilt)
+      S(0,2.473,.739,.565,.108,'ERECTED',tint,gilt,PI)
+      S(0,2.327,.739,1.077,.102,'BY THE PEOPLE OF',tint,gilt,PI)
+      S(0,2.155,.739,.934,.129,'LEAMINGTON',tint,gilt,PI)
+      S(0,1.828,.739,.959,.094,'OCTOBER 11TH  1902',tint,gilt,PI)
+      T(.743,1.728,0,H)
+      B(0,0,0,.858,.446,.027,bronze,'metal')
+      for(const k of sides){
+        B(k*.403,0,-.016,.009,.401,.009,patina,'metal')
+        B(0,k*.198,-.016,.811,.009,.009,patina,'metal')
+        for(const s of sides)E(k*.379,.174*s,-.018,.024,.024,.012,tea,'metal')
+      }
+      S(0,.129,-.017,.637,.071,'A GERMAN BOMB MOVED',bronze,gilt)
+      S(0,.047,-.017,.662,.071,'THIS STATUE ONE INCH',bronze,gilt)
+      S(0,-.035,-.017,.589,.071,'ON ITS PLINTH ON THE',bronze,gilt)
+      S(0,-.124,-.017,.581,.079,'14TH NOVEMBER 1940',bronze,gilt)
+      P()
+    }
+    T(.0254,3.91,0) // as recorded on the plate, direction interpreted
+    tier(.072,.16,1.5,marble)
+    const veil=0xcbc7bc,fold=0xafa99e,shadow=0x97948d
+    if(lod){
+      K(0,1.29,.07,1.56,2.48,1.44,marble,'stone')
+      E(0,1.66,.04,.972,1.401,.825,marble)
+      E(0,2.47,-.066,.438,.574,.474,marble)
+      C(0,2.776,-.058,.407,.243,.389,pale)
+      if(lod===2){P();return}
+      E(0,2.08,.172,.694,1.196,.648,veil)
+      E(0,2.02,-.068,1.041,.479,.744,milk)
+    }else{
+      G.procession(0,0,0,1,1,1,marble)
+      E(-.011,2.257,-.067,.318,.311,.302,veil)
+      E(.038,2.026,-.418,.164,.193,.051,fold)
+      E(.038,2.026,-.443,.139,.162,.04,pale)
+      E(.038,2.026,-.463,.069,.099,.038,veil)
+    }
+    const orb=[-.374,1.88,-.554]
     for(const k of sides){
-      rod([.46*k,1.99,0],[.6*k,1.51,-.2],.307,marble,'stone');
-      rod([.6*k,1.51,-.2],[.49*k,1.67,-.54],.225,pale,'stone');
-      E(.49*k,1.69,-.55,.204,.217,.217,marble)
+      const wrist=k===1?[.463,1.829,-.492]:[-.388,1.693,-.505]
+      E(...wrist,.181,.189,.212,marble)
+      if(lod){
+        const elbow=[k*.469,1.629,-.083]
+        rod([.367*k,2.017,-.064],elbow,.289,marble,'plain')
+        rod(elbow,wrist,.235,pale,'plain')
+      }else E(wrist[0]+k*.048,wrist[1]-.031,-.541,.121,.143,.155,pale)
     }
-    C(.5,2,-.585,.056,1.83,.056,marble,'stone',0,0,-.08);
-    E(.564,2.93,-.585,.122,.159,.116,pale);
-    E(-.49,1.91,-.59,.322,.33,.322,marble);
-    B(-.49,2.134,-.59,.026,.158,.026,marble);B(-.49,2.144,-.59,.108,.028,.028,marble);
-    if(!lod)for(let i=0;i<12;i++){
-      let a=i*PI/6;
-      rod([sin(a)*.653,.213,cos(a)*.653+.08],[sin(a)*.379,1.58,cos(a)*.378+.04],.141,i%2?marble:cream,'stone')
+    C(.516,2.153,-.568,.052,1.388,.052,marble,'plain',0,0,-.142)
+    E(.618,2.878,-.568,.097,.156,.1,pale)
+    E(...orb,.313,.319,.314,marble)
+    B(orb[0],2.091,orb[2],.029,.149,.028,marble)
+    B(orb[0],2.112,orb[2],.115,.031,.031,marble)
+    if(!lod){
+      C(orb[0],orb[1],orb[2],.312,.032,.318,pale)
+      C(orb[0],orb[1],orb[2],.321,.032,.324,pale,0,0,H)
+      C(.61,2.806,-.568,.101,.048,.111,veil,'plain',0,0,-.142)
+      B(.631,3.007,-.568,.027,.105,.025,marble)
+      B(.631,3.014,-.568,.082,.031,.025,marble)
+      E(.417,1.464,-.568,.077,.092,.077,pale)
+      T(-.014,2.49,-.076,0,-.113)
+      E(0,.028,.074,.437,.461,.423,veil)
+      for(const k of sides){
+        E(.106*k,.128,-.114,.239,.129,.109,veil,'plain',.71*k,0,-k*.585)
+        E(.175*k,.045,-.054,.063,.174,.179,veil,'plain',0,.157,-k*.171)
+        E(.19*k,-.087,-.048,.048,.076,.049,pale)
+        E(.069*k,-.008,-.188,.069,.019,.016,fold,'plain',k*.321)
+        E(.029*k,-.135,-.221,.073,.01,.012,shadow,'plain',k*.207,0,-k*.067)
+      }
+      C(0,.219,.022,.252,.051,.248,veil)
+      C(0,.24,.022,.26,.021,.263,milk)
+      E(0,.243,.025,.22,.147,.223,veil)
+      for(let k=0;k<4;k++){
+        const a=PI*k/2
+        T(0,.251,.022,a)
+        B(0,.006,-.113,.038,.08,.028,pale)
+        B(0,.02,-.11,.071,.028,.031,pale)
+        rod([0,.053,-.108],[0,.117,-.01],.026,marble,'plain')
+        P()
+      }
+      E(0,.373,.022,.071,.058,.069,pale)
+      B(0,.445,.022,.027,.11,.023,marble)
+      B(0,.46,.022,.083,.027,.029,marble)
+      P()
     }
+    P()
   }
-  P()
-}
+})()
+
 register(-63.31,-176.5,-H,7,victoria,[[0,0,2.14,2.14]],.098);
 place('Queen Victoria',-65.5,-177.4);
 function memorial(lod){
@@ -352,6 +553,7 @@ function allSaintsHands(hour,a){
 function tick(hour){
   const a=window.game?.focus?.();
   allSaintsHands(hour,a)
+  paradeCivic.hands(hour,a)
   if(a&&hypot(a.x-clx,a.z-clz)>146)return;
   T(clx,0,clz);
   for(const [scale,length,depth] of [[1,1.97,-1.203],[12,1.356,-1.287]]){

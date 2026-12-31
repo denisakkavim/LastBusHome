@@ -1,0 +1,3 @@
+# Tess D · civic architecture
+
+I rebuilt the public faces of the Town Hall and Royal Pump Rooms, including the working clock tower, and tested their stair heights and approaches. Honor F took on the statue and the inscription on the north face of its pedestal. Our [survey notes](../../PARADE-CIVIC.md) include camera positions for another visit.

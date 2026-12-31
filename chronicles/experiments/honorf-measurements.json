@@ -1,0 +1,384 @@
+{
+  "early": {
+    "meshBytes": 0,
+    "labels": 5,
+    "lowestMetres": 0.058,
+    "topMetres": 7.108,
+    "halfWidthMetres": 1.21,
+    "history": [
+      {
+        "lod": 0,
+        "instances": 48,
+        "triangles": 1514
+      },
+      {
+        "lod": 1,
+        "instances": 26,
+        "triangles": 964
+      },
+      {
+        "lod": 2,
+        "instances": 11,
+        "triangles": 272
+      }
+    ]
+  },
+  "final": {
+    "meshBytes": 221184,
+    "labels": 13,
+    "lowestMetres": 0.058,
+    "topMetres": 7.067,
+    "halfWidthMetres": 1.21,
+    "history": [
+      {
+        "lod": 0,
+        "instances": 93,
+        "triangles": 5782
+      },
+      {
+        "lod": 1,
+        "instances": 26,
+        "triangles": 904
+      },
+      {
+        "lod": 2,
+        "instances": 13,
+        "triangles": 296
+      }
+    ]
+  },
+  "method": "Unindexed vertex bytes for the new procession mesh and submitted instance + triangle counts for the isolated landmark, in the coordinate frame used by the Parade. Renderer counters describe whole frames, including repeated draws in shadow and reflection passes. No display timing was measured.",
+  "browser": "Offline Chrome, headless 1280 × 800",
+  "frames": [
+    {
+      "name": "Existing sculpture and existing Town Hall",
+      "query": "clean",
+      "measured": {
+        "calls": 613,
+        "parts": 56922,
+        "bytes": 2938432,
+        "movingBytes": 144576,
+        "movingMeshes": 56,
+        "labels": 236,
+        "samples": 2,
+        "error": 0,
+        "frame": 1
+      }
+    },
+    {
+      "name": "Existing sculpture and existing Town Hall",
+      "query": "view=-68.3,-176.5,1.571,.588,14,0,1,2&clean",
+      "measured": {
+        "calls": 838,
+        "parts": 79316,
+        "bytes": 3590976,
+        "movingBytes": 153152,
+        "movingMeshes": 57,
+        "labels": 266,
+        "samples": 4,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "Existing sculpture and existing Town Hall",
+      "query": "view=-65.4,-176.5,1.571,.25,16,0,1,2&clean",
+      "measured": {
+        "calls": 741,
+        "parts": 75235,
+        "bytes": 3677184,
+        "movingBytes": 150272,
+        "movingMeshes": 57,
+        "labels": 277,
+        "samples": 4,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "Existing sculpture and existing Town Hall",
+      "query": "view=-63.31,-178.72,3.142,.1,16,0,1,2&clean",
+      "measured": {
+        "calls": 734,
+        "parts": 71209,
+        "bytes": 3516416,
+        "movingBytes": 148992,
+        "movingMeshes": 56,
+        "labels": 272,
+        "samples": 4,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "Existing sculpture and existing Town Hall",
+      "query": "view=-72,-178,1.71,.22,16.0222,0,1,1&clean",
+      "measured": {
+        "calls": 616,
+        "parts": 56293,
+        "bytes": 3222400,
+        "movingBytes": 156480,
+        "movingMeshes": 56,
+        "labels": 247,
+        "samples": 2,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "New sculpture and existing Town Hall",
+      "query": "clean",
+      "measured": {
+        "calls": 614,
+        "parts": 57044,
+        "bytes": 2941312,
+        "movingBytes": 144576,
+        "movingMeshes": 56,
+        "labels": 244,
+        "samples": 2,
+        "error": 0,
+        "frame": 1
+      }
+    },
+    {
+      "name": "New sculpture and existing Town Hall",
+      "query": "view=-72,-178,1.71,.22,16.0222,0,1,1&clean",
+      "measured": {
+        "calls": 617,
+        "parts": 56415,
+        "bytes": 3225280,
+        "movingBytes": 156480,
+        "movingMeshes": 56,
+        "labels": 255,
+        "samples": 2,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "New sculpture and existing Town Hall",
+      "query": "view=-68.3,-176.5,1.571,.588,14,0,1,2&clean",
+      "measured": {
+        "calls": 839,
+        "parts": 79438,
+        "bytes": 3593856,
+        "movingBytes": 153152,
+        "movingMeshes": 57,
+        "labels": 274,
+        "samples": 4,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "New sculpture and existing Town Hall",
+      "query": "view=-65.4,-176.5,1.571,.25,16,0,1,2&clean",
+      "measured": {
+        "calls": 742,
+        "parts": 75357,
+        "bytes": 3680064,
+        "movingBytes": 150272,
+        "movingMeshes": 57,
+        "labels": 285,
+        "samples": 4,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "New sculpture and existing Town Hall",
+      "query": "view=-63.31,-178.72,3.142,.1,16,0,1,2&clean",
+      "measured": {
+        "calls": 735,
+        "parts": 71331,
+        "bytes": 3519296,
+        "movingBytes": 148992,
+        "movingMeshes": 56,
+        "labels": 280,
+        "samples": 4,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "New sculpture and existing Town Hall",
+      "query": "view=-60.7,-176.5,-1.571,.198,12,0,1,2&optic=.79&clean",
+      "measured": {
+        "calls": 585,
+        "parts": 70143,
+        "bytes": 3582976,
+        "movingBytes": 134144,
+        "movingMeshes": 57,
+        "labels": 279,
+        "samples": 4,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "New sculpture and existing Town Hall",
+      "query": "view=-67.08,-182.34,2.568,.494,14,0,1,2&optic=.45&clean",
+      "measured": {
+        "calls": 603,
+        "parts": 60221,
+        "bytes": 3350912,
+        "movingBytes": 139456,
+        "movingMeshes": 56,
+        "labels": 269,
+        "samples": 4,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "New sculpture and existing Town Hall",
+      "query": "view=-66.5,-176.5,1.57,.12,15,0,1,2&optic=.57,6.015&clean",
+      "measured": {
+        "calls": 527,
+        "parts": 65636,
+        "bytes": 3680064,
+        "movingBytes": 152320,
+        "movingMeshes": 57,
+        "labels": 285,
+        "samples": 4,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "New sculpture and existing Town Hall",
+      "query": "view=-68.3,-176.5,1.571,.51,18.2,1,1,2&clean",
+      "measured": {
+        "calls": 666,
+        "parts": 54138,
+        "bytes": 3593856,
+        "movingBytes": 128960,
+        "movingMeshes": 59,
+        "labels": 274,
+        "samples": 4,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "New sculpture and existing Town Hall",
+      "query": "view=-68,-179,2.059,.35,15.25,0,0,0&clean",
+      "measured": {
+        "calls": 226,
+        "parts": 18588,
+        "bytes": 3138624,
+        "movingBytes": 153152,
+        "movingMeshes": 56,
+        "labels": 244,
+        "samples": 0,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "New sculpture with Tess D’s new Town Hall",
+      "query": "clean",
+      "measured": {
+        "calls": 631,
+        "parts": 58095,
+        "bytes": 2965312,
+        "movingBytes": 145088,
+        "movingMeshes": 56,
+        "labels": 248,
+        "samples": 2,
+        "error": 0,
+        "frame": 1
+      }
+    },
+    {
+      "name": "New sculpture with Tess D’s new Town Hall",
+      "query": "view=-72,-178,1.71,.22,16.0222,0,1,1&clean",
+      "measured": {
+        "calls": 634,
+        "parts": 57645,
+        "bytes": 3261888,
+        "movingBytes": 156992,
+        "movingMeshes": 56,
+        "labels": 260,
+        "samples": 2,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "New sculpture with Tess D’s new Town Hall",
+      "query": "view=-68.3,-176.5,1.571,.588,14,0,1,2&clean",
+      "measured": {
+        "calls": 862,
+        "parts": 80900,
+        "bytes": 3630464,
+        "movingBytes": 153664,
+        "movingMeshes": 57,
+        "labels": 279,
+        "samples": 4,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "New sculpture with Tess D’s new Town Hall",
+      "query": "view=-67.08,-182.34,2.568,.494,14,0,1,2&optic=.45&clean",
+      "measured": {
+        "calls": 626,
+        "parts": 61673,
+        "bytes": 3387520,
+        "movingBytes": 139968,
+        "movingMeshes": 56,
+        "labels": 274,
+        "samples": 4,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "New sculpture with Tess D’s new Town Hall",
+      "query": "view=-68.3,-176.5,1.571,.51,18.2,1,1,2&clean",
+      "measured": {
+        "calls": 680,
+        "parts": 55089,
+        "bytes": 3630464,
+        "movingBytes": 129472,
+        "movingMeshes": 59,
+        "labels": 279,
+        "samples": 4,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "New sculpture with Tess D’s new Town Hall",
+      "query": "view=-66,-181.77,2.753,.377,15.25,0,1,1&clean",
+      "measured": {
+        "calls": 642,
+        "parts": 53159,
+        "bytes": 3119296,
+        "movingBytes": 138368,
+        "movingMeshes": 56,
+        "labels": 249,
+        "samples": 2,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    {
+      "name": "New sculpture with Tess D’s new Town Hall",
+      "query": "view=-63.31,-178.72,3.142,.1,16,0,1,2&clean",
+      "measured": {
+        "calls": 756,
+        "parts": 72604,
+        "bytes": 3555904,
+        "movingBytes": 149504,
+        "movingMeshes": 56,
+        "labels": 285,
+        "samples": 4,
+        "error": 0,
+        "frame": 2
+      }
+    }
+  ]
+}

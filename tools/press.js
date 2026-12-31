@@ -112,6 +112,8 @@ const series=[
  ['Door to door',[
   ['The odometer','backwards','clockface','The counter has to be legible from the driver’s seat.'],
   ['The wipers','ellisv-before','ellisv-after','Watch the arcs in the windscreen.'],
+  ['Town Hall','tessd-oldentrance','tessd-aentrance','The full depth of the portico.'],
+  ['Victoria','honorf-rough','honorf-crown','An exercise in stone drapery.'],
   ['Regent Court','clemr-acourt','clemr-fcourt','New balconies and the entrance arch.'],
   ['East Parade','blythe-oldcorner','blythe-dcorner','Which window was bricked up?'],
   ['A new key','blythe-atimpson','blythe-dtimpson','Look through the blue shopfront.'],
@@ -123,7 +125,7 @@ const series=[
   ['Albany Road','denby-before','denby-after','Cross the tracks.'],
   ['A college stage','avish-gap','avish-stage','The rehearsal beyond the theatre doors.'],
   ['Glass on Albany','denby-doorbefore','denby-doorafter','How many faces does a window need?'],
-  ['Clarendon Square','clemr-asqentry','clemr-dsqentry','Four terraces and a garden.']
+  ['Clarendon Square','clemr-asqentry','clemr-dsqentry','Four terraces and a garden.'],
   ['Earlsdon','loue-before','loue-after','Pick out the clock and the corner.'],
   ['Pool Meadow','willp-meadow-before','willp-meadow-after','Read the name as you cross the forecourt.'],
   ['Neon','veel-neon-before','veel-neon-after','What does a club do with its afternoons?'],
