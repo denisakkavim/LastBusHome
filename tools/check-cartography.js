@@ -80,9 +80,13 @@ function probe(){
       const items=[...document.querySelectorAll('#results button span:first-child')].map(b=>b.firstChild.textContent)
       check(items.length===expected.length&&expected.every(n=>items.includes(n)),q+' found '+items.join(', '))
     }
-    const pubs=['The Benjamin Satchwell',"Kelsey's",'The Dirty Duck','The Jet']
+    const pubs=['The Benjamin Satchwell',"Kelsey's",'The Dirty Duck','The Jet','The Aardvark']
     const clubs=['Smack','Neon','Shades','The Copper Rooms','Kasbah']
     category('pubs',pubs);category('clubs',clubs);category('nightclub',clubs);category('nightlife',[...pubs,...clubs])
+    const rail=atlas.pois.filter(p=>p.kind==='rail').map(p=>p.name)
+    category('train',rail)
+    category('Railway Station',[...rail,'Railway Station'])
+    check(document.querySelector('#results .stopRow')?.textContent.startsWith('Railway Station'),'U1 stop lost among rail pins')
     category('café',['Procaffeinate','Curiositea','Rootes Building'])
     for(const q of ['bus','U1','11'])category(q,bus.platforms.filter(p=>q==='bus'||p.lines.includes(q)).map(p=>p.name))
     choose('#regions','Warwick')

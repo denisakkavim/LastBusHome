@@ -40,11 +40,11 @@ const aliases={
 function category(query){
   switch(query){
     case 'pub':case 'pubs':case 'bar':case 'bars':case 'pint':
-      return p=>p.kind==='pub'||p.name==='The Jet'
+      return p=>p.kind==='pub'||p.name==='The Jet'||p.name==='The Aardvark'
     case 'club':case 'clubs':case 'nightclub':case 'nightclubs':case 'night club':case 'night clubs':
       return p=>p.kind==='club'
     case 'nightlife':case 'night out':
-      return p=>p.kind==='club'||p.kind==='pub'||p.name==='The Jet'
+      return p=>p.kind==='club'||p.kind==='pub'||p.name==='The Jet'||p.name==='The Aardvark'
     case 'bus':case 'buses':case 'stop':case 'stops':case 'bus stop':case 'bus stops':
       return p=>!!p.lines
     case 'u1':case '11':
@@ -184,16 +184,23 @@ function driveDirections(a,q,path){
   let turn='',d=0;
   const angle=t=>atan2(Math.sin(t),Math.cos(t));
   let road=path.road;
-  for(let i=0;i<path.length;i++){
+  // Pulling out by the Town Hall, a northbound trip starts facing
+  // south. Clear the cars opposite before steering right. The nearest
+  // junction slips behind us during the manoeuvre, so keep the turn
+  // cue anchored to the gap in the parked cars, not that junction.
+  const gap=atlas.pixo.z+34-a.z;
+  if(road?.name==='The Parade'&&gap<45&&gap>-12&&Math.cos(a.yaw)<-.27&&
+      path.slice(0,2).some(v=>v.z<a.z-12&&abs(v.x-atlas.pixo.x)<7)){
+    const action=gap>21?'Turn when clear':gap>6?'Slow to 10 mph':a.speed>5.6?'S  Brake for U-turn':'Turn when clear';
+    turn='↷  '+(gap>6?U.fmt(gap)+' · ':'')+action
+  }
+  for(let i=0;!turn&&i<path.length;i++){
     const prev=path[i-1]||a,b=path[i],c=path[i+1],out=edgeRoad(b,c);
     d+=dist(prev,b);
     const heading=i?bearing(prev,b):path.approach,ring=road?.kind==='roundabout';
     // Use the actual car's heading, never a camera swung towards a shop.
     if(!i&&!ring&&d>7&&remaining>45&&abs(angle(heading-a.yaw))>2.33){
-      // Leave enough room to clear the two cars opposite the Pixo.
-      const gap=atlas.pixo.z+34-a.z;
-      const parade=road?.name==='The Parade'&&gap>4&&gap<45&&Math.cos(a.yaw)<-.77;
-      turn='↶  '+(parade?U.fmt(gap)+' · ':'')+'Turn when clear';break
+      turn='↷  Turn when clear';break
     }
     if(!out)break;
     const cue=metres=>metres<8?'now':U.fmt(metres);
@@ -214,7 +221,7 @@ function driveDirections(a,q,path){
     }
     const t=angle(bearing(b,c)-heading);
     if(abs(t)>.55&&(road?.name!==out.name||abs(t)>2.35||abs(t)>1.3&&b.edges.filter(e=>e.road.kind!=='path').length>2)){
-      turn=(abs(t)>2.35?'↶':t>0?'↱':'↰')+'  '+cue(d)+' · '+out.name;break
+      turn=(abs(t)>2.35?'↷':t>0?'↱':'↰')+'  '+cue(d)+' · '+out.name;break
     }
     road=out
   }
@@ -355,7 +362,9 @@ function map(){
     for(const {p,label,name,short,nicknames,terms} of query?index:index.slice(0,items.length)){
       const id=label+(p.lines?'stop':'');
       if(seen.has(id))continue;
-      const match=filter?filter(p):terms.includes(query)||nicknames.some(n=>n.includes(query));
+      // The U1 has a stop called Railway Station. Its exact name needs
+      // to survive the train category even when a rail pin is nearer.
+      const match=filter?name===query||filter(p):terms.includes(query)||nicknames.some(n=>n.includes(query));
       if(!match)continue;
       const area=p.area||S.area(p).replace('University of ','').replace('Royal Leamington Spa','Leamington');
       if(region!=='All'&&area!==region)continue;

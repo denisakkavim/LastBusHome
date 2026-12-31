@@ -50,4 +50,4 @@ for (const row of Object.values(totals)) {
 console.log('Mean instances per lot, including labels')
 console.table(totals)
 console.log(atlas.buildings.length,'lots;', G.labels.length,'distinct labels;',seen.size,'mesh types')
-assert.ok(G.labels.length<1024,'Architecture exhausted the label atlas')
+assert.ok(G.labels.length<G.labelCapacity,'Architecture exhausted the label atlas')

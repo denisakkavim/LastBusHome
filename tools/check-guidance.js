@@ -34,7 +34,19 @@ for(const q of atlas.pois){
 }
 assert.deepEqual(world.nodes.map(n=>n.edges.length),edges,'Routing mutated the world graph')
 assert(guide.carRoute(pixo,place('Houses for Visiting Mathematicians')).metres<400,'Wrong side of Gibbet Hill')
-assert.match(read(pixo,piazza),/↶.*34 m/)
+assert.match(read(pixo,piazza),/↷.*34 m/)
+for(let d=34;d>=-2;d--){
+  const car={...pixo,z:pixo.z+34-d,speed:4.4}
+  const text=read(car,piazza)
+  assert(text.includes('↷'),text)
+  if(d>6)assert(text.includes(d+' m · '),text)
+  if(d<=21&&d>6)assert(text.includes('10 mph'),text)
+  if(d<=6){
+    assert(text.includes('Turn when clear'),text)
+    assert(read({...car,speed:11},piazza).includes('Brake'))
+  }
+  assert(!read(car,place('Royal Pump Rooms')).includes('↷'))
+}
 assert.match(read({...pixo,yaw:0},piazza),/2nd exit.*Kenilworth Road/)
 // Follow the last three Coventry junctions through the once-disappearing
 // middle of each approach. Use bearings and lengths from the atlas.
@@ -61,7 +73,7 @@ for(const [from,to,turn] of [
 assert.match(read(lane(trip.at(-2),trip.at(-1),4),broad),/Find parking.*on foot/)
 const pumps=place('Royal Pump Rooms')
 for(const [x,z,yaw] of [[-32,-713,158],[-8,-638,168],[-49,-562,-123]]){
-  assert.doesNotMatch(read({x,z,yaw:yaw*Math.PI/180},pumps),/[↱↰↶]/,'Unnecessary bend cue')
+  assert.doesNotMatch(read({x,z,yaw:yaw*Math.PI/180},pumps),/[↱↰↶↷]/,'Unnecessary bend cue')
 }
 console.log(atlas.pois.length+' destinations, '+walks+' walk segments, '+turns+' turn samples, Parade and Kenilworth Road passed')
 if(process.argv.includes('--browser'))launch()
@@ -95,6 +107,24 @@ function browser(){
   check(/by road.+on foot/.test($('#pin small').textContent),'Split distances on preview')
   $('#pin .setRoute').click()
   check(S.goal.name==='Broadgate'&&!S.panel,'Set route')
+  // Stay on the live road through the first manoeuvre. Read the same
+  // cue used in the HUD and slow down before starting the U-turn.
+  key('KeyI');tick(80)
+  check(S.car.running,'Restart Pixo')
+  let slowing=false,turning=false
+  for(let i=0;i<900&&S.car.yaw<Math.PI*2-.18;i++){
+    const cue=S.guide.directions()
+    if(cue.includes('10 mph'))slowing=true
+    if(slowing&&cue.includes('Turn when clear'))turning=true
+    S.keys.clear()
+    if(!slowing||S.car.speed<4.38)S.keys.add('KeyW')
+    else if(S.car.speed>4.54)S.keys.add('KeyS')
+    if(turning)S.keys.add('KeyD')
+    tick(1)
+    if(S.bump||world.nearestRoad(S.car.x,S.car.z,false).gap>0)throw Error('Turn left the road')
+  }
+  S.keys.clear()
+  check(turning&&S.car.yaw>6.1&&S.car.x< -72,'Join northbound traffic')
   const arrival=frame(849,-5714,62)
   if(mode==='approach')return finish()
   check(/↰.*Ring Road/.test(arrival),'Early left on Albany')
