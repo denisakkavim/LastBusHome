@@ -15,9 +15,9 @@ function proof(){
   const pages=path.join(out,'chronicles');
   fs.mkdirSync(pages,{recursive:true});
   for(const name of ['entries','retrospectives','experiments','contributors','screenshots'].map(n=>'chronicles/'+n).concat(
-     fs.readdirSync(root).filter(n=>/\.md$/.test(n)&&n!=='CHRONICLES.md'),['game','tools','Last Bus Home.html'])){
+     fs.readdirSync(root).filter(n=>/\.md$/.test(n)&&n!=='CHRONICLES.md'),['game','tools','Last Bus Home.html','CAMPUS-PLAN.html'])){
     const dst=path.join(out,name);
-    if(!fs.existsSync(dst))fs.symlinkSync(path.relative(path.dirname(dst),path.join(root,name)),dst)
+    if(fs.existsSync(path.join(root,name))&&!fs.existsSync(dst))fs.symlinkSync(path.relative(path.dirname(dst),path.join(root,name)),dst)
   }
 }
 
@@ -30,6 +30,13 @@ const pad=n=>(''+n).padStart(3,'0');
 const pretty=s=>s.split('/').pop().replace(/\.[^.]+$/,'').replace(/^\d+[-_]/,'').replace(/[-_]/g,' ').replace(/^\w/,v=>v.toUpperCase());
 const pictures=list('screenshots',/\.(png|jpe?g|webp)$/i).map((src,id)=>({id,src,alt:pretty(src)}));
 const ideaFiles=list('experiments',/^[^\.]/), firstIn={}, commits=[];
+// Keep the numbered contact sheet separate from the studies, diagrams and
+// diagnostic images. Both can be enlarged or compared from the manuscripts.
+const studies=ideaFiles.filter(src=>/\.(png|jpe?g|webp)$/i.test(src)).map((src,i)=>({
+  src,id:pictures.length+i,study:true,alt:pretty(src),key:'study-'+path.parse(src).name
+}));
+const plates=pictures.concat(studies);
+const plateBySrc=new Map(plates.map(p=>[p.src,p]));
 let tags=[];
 try {
   const log=git('log','--reverse','--date=iso','--format=!%h%x09%ad%x09%s','--name-status');
@@ -43,6 +50,7 @@ try {
 } catch(err){console.warn('Incomplete Git metadata',err.message)}
 function link(src){
   if(/^https:\/\//i.test(src))return src;
+  if(/^\.\.\/index\.html#[a-z0-9-]+$/i.test(src))return src.slice(src.indexOf('#'));
   if(/^https?:|^data:|^javascript:|^\//i.test(src))return '#';
   return esc(path.posix.normalize('entries/'+src));
 }
@@ -59,7 +67,7 @@ const notes=[...list('entries',/\.md$/),...list('retrospectives',/\.md$/)].map(s
 notes.forEach((n,i)=>{
   n.num=pad(i+1); n.key=(n.retro?'retro-':'')+n.src.split('/')[1].slice(0,-3);
   for(const [,alt,src] of n.body.matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g)){
-    const p=pictures.find(p=>p.src===link(src));
+    const p=plateBySrc.get(link(src));
     if(p&&!p.note){p.alt=alt;p.note=n}
   }
 });
@@ -97,8 +105,11 @@ function inline(s){
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g,(_,caption,src)=>src.endsWith(".wav")?`<strong>${caption}</strong> <audio aria-label="${caption}" controls preload="none" src="${link(src)}"></audio>`:`<a href="${link(src)}">${caption}</a>`);
 }
 const book=new Map(notes.map(n=>[n.key,n]));
-const frame=name=>pictures.find(p=>p.src.replace(/^screenshots\/\d+-/,'').replace(/\.png$/,'')===name);
-const pairs=[
+const frame=name=>plates.find(p=>path.parse(p.src).name.replace(/^\d+-/,'')===name);
+// The editors choose pairs by reading the authors’ descriptions. Do not
+// automatically align two studies merely because their filenames are similar.
+const series=[
+ ['Town & country',[
   ['Jephson Gardens','iris-before','iris-after','Look through the branches at the sky. Iris cut holes in the leaves.'],
   ['Town Hall','pavement','pavement-lit','Watch the row of windows opposite the steps. What’s behind the glass?'],
   ['The Pixo','pixo-before','pixo-after','Start at a headlamp and follow the curve of the bonnet.'],
@@ -106,13 +117,94 @@ const pairs=[
   ['The Parade','parade-before','parade-after','Find Planet Bong, then follow the row of windows above it. Which neighbours changed?'],
   ['The Precinct','precinct-before','precinct-after','Follow the shopfronts down the hill to the spire.'],
   ['Charlotte Street','charlotte-before','charlotte-after','Count the iron balconies. Then find the porch at number 19.'],
+  ['Mill Bridge','aoife-bridge-before','aoife-bridge-after','Follow the footpath across the water towards the boathouse.'],
+  ['Clemens Street','fran-before','fran-after','A little ivy and a few passers-by change the view beside the canal.'],
+  ['Brunswick Street','dee-street','dee-street2','Look above the shop windows for new paint and brickwork.'],
+  ['Country lane','dot-lane-before','dot-lane-after','Find the new way into the field on the right.']
+ ]],
+ ['Warwick campus',[
   ['Academic Square','pond-before','pond-after','Which way would you walk to the Maths entrance?'],
+  ['The plan','giles-before','giles-after','Giles pinned both drawings through Computing. See which other buildings move.'],
   ['Sherbourne','sherbourne-before','sherbourne-after','Watch the ground at the base of the block.'],
-  ['Science Concourse','science-before','science-after','Look at the shutters on the right, then follow the new gallery over Library Walk.']
-].map(([name,a,b,hint])=>({name,left:frame(a),right:frame(b),hint})).filter(p=>p.left&&p.right&&(p.left.note||p.right.note));
+  ['Science Concourse','science-before','science-after','Look at the shutters on the right, then follow the new gallery over Library Walk.'],
+  ['Library Road','mona-span-before','mona-span-after','Look for the tree on the left of the crossing.'],
+  ['Library sign','mona-library-before','mona-library-after','A change to the sign made the building easier to spot from the path.'],
+  ['Zeeman','cass-plainmath','cass-livemath','Look through the slats beyond the fountain.'],
+  ['WMG','cass-plainimc','cass-liveimc','Watch the grey shutter below the lettering.'],
+  ['Humanities','cass-plainarts','cass-livearts','Look for the offices on the right.'],
+  ['The lake','muir-bank-before','muir-bank-after','A thin line of trees becomes a wood.']
+ ]],
+ ['Across the threshold',[
+  ['Digital Lab','avery-before','avery-final','Turn towards the orange wall, then trace the staircase up to the armchairs.'],
+  ['Medical School','finchl-med-old','finchl-med-final','The new hall has a queue. Can you spot the signs for the lecture theatre?'],
+  ['Life Sciences','finchl-life-old','finchl-life-final','Finch stood in the same doorway on both visits.'],
+  ['Coventry ruins','joel-close-old','joel-close-stage3','Look through the west gate from six metres away.'],
+  ['Cathedral glass','willem-west-before','willem-west-after','Find the light behind the screen of the new cathedral.'],
+  ['Bronze','willem-column','willem-exposed','Watch the corner on the approach from Priory Street.'],
+  ['The old well','oriel-plate','oriel-correct','How much of the inscription can you see below the blue steel?'],
+  ['The 11','morgan-cannon-before','morgan-cannon-after','The camera used to go through the bus to see the shops.'],
+  ['Shultern Lane','norap-7','norap-9','Which way does Aldi face?']
+ ]],
+ ['The Union & shops',[
+  ['Terrace Bar','terrace-before','terrace-after','Look past the sofas for the white sail. Then count the diamonds on the glass.'],
+  ['The Piazza','willb-sail-before','willb-sail-after','Look up at the canopy from underneath.'],
+  ['The Atrium','cyh-first','cyh-later','The first sign for the pub hid the pub. Follow the top of the staircase.'],
+  ['The queue','ferna-early','ferna-late','Follow the turn in the queue outside the Copper Rooms.'],
+  ['Copper Rooms 1','lenm-first','lenm-door','Behind the bar on the right, somebody has finally started work.'],
+  ['Copper Rooms 2','lenm-first-two','lenm-second','Can you see the person behind the decks?'],
+  ['The Dirty Duck','bessr-entry-before','bessr-entry-after','Look down before going out of the first-floor door.'],
+  ['Whitefields','bessr-balcony-before','bessr-balcony-after','Bess found a view of the halls from the balcony. Look at their windows.'],
+  ['Rootes Grocery','ren-glass-before','ren-glass-after','Study the gap between the handles on the automatic doors.'],
+  ['Cannon Park','norap-3','norap-4','Try to see the entrance to the shopping centre from the bus stop.']
+ ]],
+ ['People & places',[
+  ['Immy','simi-immy-before','simi-immy-after','Look at Immy’s face and the lighting behind her. Both changed in this interval.'],
+  ['Students','simi-stats-before','simi-stats-after','The second student now carries a shoulder bag.'],
+  ['The cast','quinn-compare-before','quinn-compare-after','Compare the hands and silhouettes of the leads.'],
+  ['The Pump Rooms','quinn-story-before','quinn-story-after','Move the divider across the face in the foreground.'],
+  ['Assembly','sal-assembly-before','sal-assembly-after','How much of the room did the vault take up?'],
+  ['Kasbah','pipc-Kasbahpre','pipc-Kasbahpost','Look at the sleeves on the dance floor.'],
+  ['Smack','pipc-Smackpre','pipc-Smackpost','See how far the light from the bulbs reaches.'],
+  ['Neon','pipc-Neonpre','pipc-Neonpost','Watch the dancers and the glow behind them.'],
+  ['FarGo','cy-before','cy-after','Look at the diners beside the kitchen exit, then follow the path through the yard.']
+ ]],
+ ['New rooms',[
+  ['Physics','aster-physics-before','aster-physics-final','Watch what happens to a familiar classroom at the Physics doorway.'],
+  ['IMC','aster-imc-before','aster-imc-final','Compare the welcome into the manufacturing centre.'],
+  ['Teaching Centre','aster-mtc-before','aster-mtc-final','Follow the changes at the reception desk.'],
+  ['RaW','sorrel-brick','sorrel-repair','Look at the table where the exterior wall has come indoors.'],
+  ['Whitefields stairs','zeph-descent','zeph-descentclear','A concrete step looked perfectly fine from above. Try coming down.'],
+  ['The lettering','zeph-close','zeph-closefinal','Look closely at the curves on the sign.'],
+  ['Rootes aisle','ren-shop-old','ren-shop-current','The walk through the front door now leads to lunch.'],
+  ['Vialli’s','raef-old-night','raef-ship-night','The same street corner at ten. See how far into the shop you can look.']
+ ]],
+ ['Light & detail',[
+  ['Wet road','luc-mirror-before','luc-mirror-after','Start with the cars reflected in the Parade.'],
+  ['The river','luc-river-before','luc-river-after','Watch the surface of the Leam as the wind crosses it.'],
+  ['Glazing bars','luc-edge-before','luc-edge-after','Look for the finest white lines at the Town Hall camera.'],
+  ['Foot shadows','luc-ground-before','luc-ground-after','Check the pavement just under the shoes.'],
+  ['Shop glass','sol-shop-before','sol-shop-after','Slide between the two versions of the same panes.'],
+  ['Flower beds','jas-walk-before','jas-walk-new','Look closely at the petals on the edge of the border.'],
+  ['Verge','jas-green-before','jas-green-new','See where the planting starts alongside the pavement.']
+ ]],
+ ['What went wrong',[
+  ['The fringe','simi-hair','simi-repair','Those dark blades came from the back of somebody’s head.'],
+  ['Bus shelter','morgan-interchange-before','morgan-interchange-after','Look for a pair of feet under the shelter.'],
+  ['Umbrella','morgan-brolly-before','morgan-brolly-after','How much of the cathedral can you see behind Jo?'],
+  ['Tocil','morgan-tocil-before','morgan-tocil-after','The camera lost Jo at the turn into the kitchen.'],
+  ['The fifth wall','morgan-sherbourne-before','morgan-sherbourne-after','See how the camera behaves when you look down.'],
+  ['Title screen','morgan-title-before','morgan-title-after','Compare the proportions of the circles.'],
+  ['Site entrance','felix-site-tree','felix-site-clear','The lorry driver would like to know where the tree went.'],
+  ['The diary','otis-old','otis-new','Two earlier editions of this diary at the same window size.'],
+  ['Reading routes','merrin-before','merrin-after','Look below the title and along the film strip.']
+ ]]
+];
+const pairs=series.flatMap(([group,sets])=>sets.map(([name,a,b,hint])=>({
+  group,name,left:frame(a),right:frame(b),hint,key:'compare-'+a
+}))).filter(p=>p.left&&p.right&&(p.left.note||p.right.note));
 function compareLink(p){
   const i=pairs.findIndex(a=>a.left===p||a.right===p);
-  return i<0?'':`<a class="compare-link" href="#compare" data-pair="${i}">Compare ↔</a>`
+  return i<0?'':`<a class="compare-link" href="#${pairs[i].key}" data-pair="${i}">Compare ↔</a>`
 }
 function pic(p,cls='',lazy=true){
   return `<a class="image ${cls}" href="${esc(p.src)}" data-plate="${p.id}" aria-label="Enlarge ${esc(p.alt)}"><img${dimensions(p.src)} ${lazy?'loading="lazy"':''} src="${esc(p.src)}" alt="${esc(p.alt)}"></a>`
@@ -125,7 +217,7 @@ function prose(body){
     return block.split(/(!\[[^\]]*\]\([^)]+\))/).filter(x=>x.trim()).map(part=>{
       const m=part.match(/^!\[(.*?)\]\((.*?)\)$/);
       if(!m)return '<p>'+inline(part)+'</p>';
-      const src=link(m[2]),p=pictures.find(p=>p.src===src);
+      const src=link(m[2]),p=plateBySrc.get(src);
       return `<figure>${p?pic(p):'<img'+dimensions(src)+' loading="lazy" src="'+src+'" alt="'+esc(m[1])+'">'}<figcaption>${esc(m[1])} ${p?compareLink(p):''}</figcaption></figure>`;
     }).join('');
   }).join('')
@@ -150,25 +242,57 @@ function chapter(n,i){
   </article>`;
 }
 const textCount=notes.reduce((sum,n)=>sum+(n.body.replace(/\]\([^)]+\)/g,']').replace(/!\[/g,'[').match(/[\p{L}\p{N}]+(?:['’.-][\p{L}\p{N}]+)*/gu)||[]).length,0);
+const plateText=p=>{
+  const pair=pairs.find(a=>a.left===p||a.right===p);
+  return [p.src,p.note?.title,p.note?.stage,pair?.name].filter(Boolean).join(' · ')
+}
 const catalog=[...notes.map(n=>[n.key,n.num+' · '+n.title,n.author+' · '+n.stage+' · '+n.date,n.body.replace(/\]\([^)]+\)/g,']').replace(/[`\[\]*]/g,'')+' '+(n.commit||'')]),
   ...people.map(p=>['writer-'+sign(p.name),p.name,'Studio · '+p.role,p.body]),
   ...tags.map(t=>['git-'+t.id,t.name+' · '+t.title,'Release · '+t.id,'']),
   ...commits.map(c=>['git-'+c.id,c.title,'Commit '+c.id+' · '+c.date,'']),
-  ...pictures.map(p=>['p'+p.id,p.alt,'Screenshot '+pad(p.id+1),p.src])];
+  ...pairs.map(p=>[p.key,p.name,'Comparison · '+p.group,p.hint]),
+  ...pictures.map(p=>['p'+p.id,p.alt,'Screenshot '+pad(p.id+1),plateText(p)]),
+  ...studies.map(p=>[p.key,p.alt,'Study'+(p.note?' · '+p.note.author+' · '+p.note.num:''),plateText(p)])];
 // Reading routes are small selections, distinct from the full chronology.
 const routes=[
   ['The red car',['kit6','pip5','rex1','rex2','kit11']],
+  ['The short route',['kit5','kit6','rowan1','rex2','simi3','kit17','kit19','kit20','retro-release','norap1','barlow2','joel1']],
+  ['Where the map went wrong',['rowanw1','kit17','rowanw3','giles2','mona3','kit19','kit20']],
+  ['A night at the Union',['alip1','lenm1','bessr1','barlow1','lenm2','cyh2','ren1','bessr3','barlow2','barlow3','ren2','kit21','zeph2']],
+  ['The weekly shop',['noorc1','franc1','stephc1','noorc3','franc2','norap1','morgan11','norap2','norap3','halw3']],
+  ['Leamington on foot',['rowan1','nellie1','luc1','vera1','mae1','morgan2','joyce2','fran2','fran3','oriel2','raef1']],
+  ['An hour in Kenilworth',['idris1','idris2','idris3','idris4']],
+  ['Across Coventry',['cora2','noel1','fernley1','cy2','noel2','jem1','jem3','pipc3','joel1','willem1']],
   ['Our first streets',['moss1','fern2','kit5','retro-first','rowan1','rowan2']],
-  ['After hours',['dee1','dee2','nellie1','kit10','nellie3','nellie4','wyn1','wyn2']],
-  ['A walk across campus',['mo1','mo2','tess2','tess3','tess4','kit12','kit13']],
-  ['Inside the story',['kit6','ada1','retro-actors','cora3','wyn2']],
-  ['What went wrong',['kit2','moss1','kit8','iris2','ray2','rex2','kit14']],
+  ['After hours',['dee1','dee2','nellie1','kit10','nellie3','nellie4','wyn1','wyn2','jem1','pipc3']],
+  ['Behind the doors',['tess3','fen3','mona4','averyn1','finchl2','ren2','kit21','aster2']],
+  ['A walk across campus',['mo1','mo2','tess2','tess3','tess4','kit12','kit13','fen2','mona4','vera4']],
+  ['Inside the story',['kit6','ada1','retro-actors','cora3','wyn2','asa1']],
+  ['What went wrong',['kit2','moss1','kit8','iris2','ray2','rex2','kit14','simi3','morgan7','morgan10']],
+  ['Making the light',['iris1','luc1','luc3','luc4','luc5','sol1','sol2','sol3','ray4']],
+  ['Most recent chapters',notes.slice(-10).map(n=>n.key)],
   ['Retrospectives',notes.filter(n=>n.retro).map(n=>n.key)],
   ['Illustrated chapters',notes.filter(n=>n.body.includes('![')).map(n=>n.key)]
 ].map(([name,keys])=>({name,stops:notes.filter(n=>keys.includes(n.key))})).filter(r=>r.stops.length);
+function ticket(name,cls,text){
+  const i=routes.findIndex(r=>r.name===name);
+  if(i<0)return '';
+  const r=routes[i];
+  return `<a class="${cls}" data-route="${i}" href="#${r.stops[0].key}">${text(r)}</a>`;
+}
+const short=ticket('The short route','read',r=>'Read '+r.stops.length+' highlights <span>↓</span>');
+const guides=[
+  ['Where the map went wrong','square','A pond goes missing. A bridge passes every test. Then a map arrives.'],
+  ['A night at the Union','terrace-sunset','Find the way from the Copper Rooms to the bar overlooking the Piazza.'],
+  ['The weekly shop','norap-5','A receipt, a car park and a very convincing picture of the wrong supermarket.']
+].map(([name,photo,copy])=>{
+  const p=frame(photo);
+  if(!p)return '';
+  return ticket(name,'feature',r=>`<img src="${p.src}" alt="" loading="lazy"><div><small class="mini">${r.stops.length} chapters &nbsp; ↗</small><h3>${esc(name)}</h3><p>${esc(copy)}</p></div>`)
+}).join('');
 const routeMenu=routes.map((r,i)=>`<option value="${i}">${esc(r.name)} · ${r.stops.length}</option>`).join('');
-const seats=[['Royal Leamington Spa','rowan1'],['Kenilworth','idris1'],['University of Warwick','kit12'],['Coventry','cora2']];
-const covers=['pavement-lit','iris-lake','arts','bar','evening','parade'].map(frame).filter(Boolean);
+const seats=[['Royal Leamington Spa','Leamington on foot'],['Kenilworth','An hour in Kenilworth'],['University of Warwick','A walk across campus'],['Coventry','Across Coventry']];
+const covers=['pavement-lit','iris-lake','ms02','bar','terrace-sunset','lakeside'].map(frame).filter(Boolean);
 if(!covers.length&&pictures.length)covers.push(pictures[0]);
 function jacket(p,i){
   return `<figure class="cover"${i?' hidden':''}>${pic(p,'',false)}<span class="jacket">Frame ${pad(p.id+1)}</span>
@@ -180,7 +304,11 @@ function card(c){
   ${ink.length?'<div class="tally">Entries '+ink.map(chip).join('')+'</div>':''}
   ${prints.length?'<div class="tally">Frames '+prints.map(p=>'<a href="#p'+p.id+'" class="chip" title="'+esc(p.alt)+'">'+pad(p.id+1)+'</a>').join('')+'</div>':''}</div></li>`
 }
-const experiments=ideaFiles.map(src=>`<a class="test" href="${esc(src)}">${/\.(png|jpe?g|webp)$/i.test(src)?'<img src="'+esc(src)+'" loading="lazy" alt="">':''}<span>${esc(src.split('/')[1])}<b>↗</b></span></a>`).join('');
+const experiments=ideaFiles.filter(src=>!plateBySrc.has(src)).map(src=>
+  `<a class="test" href="${esc(src)}"><span>${esc(path.basename(src))}<b>↗</b></span></a>`
+).join('');
+const studyGrid=studies.map(p=>`<figure id="${esc(p.key)}">${pic(p)}
+ <figcaption>${esc(p.alt)}<span>${p.note?'<a href="#'+p.note.key+'">Read '+p.note.num+' ↗</a>':''} ${compareLink(p)} ${hash(firstIn[p.src])}</span></figcaption></figure>`).join('');
 // Match the launcher's pre-core registration order so later extensions
 // to the atlas and the room register also appear on the printed plans.
 const scope=require('node:vm').createContext({});
@@ -200,14 +328,19 @@ function plan(name,x,z){
   const pt=([a,b])=>Math.round(a-x)+','+Math.round(b-z);
   const fill=(pl,c)=>pl.filter(f=>near(f.points)).map(f=>`<polygon points="${f.points.map(pt).join(' ')}" fill="${c}"/>`).join('');
   const roads=atlas.roads.filter(f=>near(f.points)).map(f=>`<polyline points="${f.points.map(pt).join(' ')}" fill="none" stroke="${f.kind==='rail'?'#927d64':f.kind==='path'?'#fff8df':'#fffef4'}" stroke-width="${f.width+1}"/>`).join('');
-  const bld=atlas.buildings.filter(b=>near([[b.x,b.z]])).map(b=>`<rect x="${Math.round(b.x-x-b.w/2)}" y="${Math.round(b.z-z-b.d/2)}" width="${Math.round(b.w)}" height="${Math.round(b.d)}" fill="${b.name?'#a93921':'#365b55'}" transform="rotate(${Math.round(b.yaw*180/Math.PI)} ${pt([b.x,b.z])})"/>`).join('');
+  const bld=atlas.buildings.filter(b=>near(b.outline||[[b.x,b.z]])).map(b=>{
+    const fill=b.name?'#a93921':'#365b55',tip=b.name?'<title>'+esc(b.name)+'</title>':'';
+    if(b.outline?.length>=3)return `<polygon points="${b.outline.map(pt).join(' ')}" fill="${fill}">${tip}</polygon>`;
+    return `<rect x="${Math.round(b.x-x-b.w/2)}" y="${Math.round(b.z-z-b.d/2)}" width="${Math.round(b.w)}" height="${Math.round(b.d)}" fill="${fill}" transform="rotate(${Math.round(b.yaw*180/Math.PI)} ${pt([b.x,b.z])})">${tip}</rect>`
+  }).join('');
   const gates=rooms.gates.filter(g=>near([[g.x,g.z]])).map(g=>`<circle cx="${Math.round(g.x-x)}" cy="${Math.round(g.z-z)}" r="6" fill="#efbb54" stroke="#133b38" stroke-width="2.5"><title>${esc(g.name)}</title></circle>`).join('');
   return `<figure><svg viewBox="-390 -390 780 780" role="img" aria-label="Game plan of ${name}"><rect x="-390" y="-390" width="780" height="780" fill="#ddd8c6"/>${fill(atlas.parks,'#a4b68e')}${fill(atlas.water,'#71a4b4')}${roads}${bld}${gates}</svg><figcaption>${name}</figcaption></figure>`
 }
 const plans=[['Royal Leamington Spa',0,-65],['University of Warwick',-1050,-4350],['Coventry',1400,-5940]].map(v=>plan(...v)).join('');
+const diagram=fs.existsSync(path.join(root,'CAMPUS-PLAN.html'))?'<a href="../CAMPUS-PLAN.html">Check the Warwick plan against the game ↗</a>':'';
 const archiveMD=[
   '# Last Bus Home · development journal','',
-  '[Open the illustrated edition](chronicles/index.html) · [Frames](chronicles/index.html#plates) · [Studio](chronicles/index.html#studio) · [Workshop](chronicles/index.html#workshop)','',
+  '[Open the illustrated edition](chronicles/index.html) · [Frames](chronicles/index.html#plates) · [Compare views](chronicles/index.html#compare) · [Studio](chronicles/index.html#studio) · [Workshop](chronicles/index.html#workshop)','',
   'The sequence follows the times on the bylines. Each hash identifies the commit that first added the manuscript. Run `node tools/press.js` to refresh both indexes.','',
   '| No. | Chapter | Byline | Written | Milestone | First filed |','|---|---|---|---|---|---|',
   ...notes.map(n=>`| ${n.num} | [${n.title}](chronicles/${n.src}) | ${n.author} | ${n.date} | ${n.stage} | ${n.commit||'—'} |`),
@@ -251,11 +384,13 @@ h1{font-size:clamp(68px,9.4vw,148px);line-height:.87;letter-spacing:-.045em;marg
 h1 i{font-weight:400;letter-spacing:-.047em}
 h1 em{color:var(--red)}
 .deck{font:clamp(17px,1.52vw,24px)/1.46 var(--book);max-width:33ch;letter-spacing:-.018em;color:var(--copy)}
-.tickets{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;margin-top:clamp(25px,2.4vw,36px)}
-.read{font-size:12px;gap:21px;background:var(--red);color:#162f28;padding:14px 18px}
+.tickets{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin-top:clamp(25px,2.4vw,36px)}
+.read{font-size:12px;gap:14px;background:var(--red);color:#162f28;padding:14px 15px}
 .read:hover{background:#ffe0a7;color:#162f28}
 .read span{font:22px/.9 var(--s)}
 .late,.resume{font:bold 14px/1.4 var(--s);border-bottom:1px solid}
+.tickets .late{font-size:13px}
+.tickets .resume{color:var(--red)}
 .film{min-width:0}
 .strip{display:flex;gap:9px}
 .strip button{flex:1;overflow:hidden;opacity:.72;position:relative}
@@ -278,6 +413,17 @@ figcaption{padding-top:10px;line-height:1.55;text-transform:none}
 .stop:hover:before{background:var(--red)}.stop:first-child{padding-left:0}.stop:last-child{padding-right:0}
 .stop:before{width:10px;height:10px;border:3px solid var(--red);border-radius:50%;content:""}
 .stop:first-child:before,.stop:last-child:before{background:var(--red)}
+#guide{border-bottom:1px solid var(--ink);padding:26px 0 30px}
+#guide .row{gap:10px;flex-wrap:wrap;padding-bottom:18px}
+#guide h2{font-family:var(--m)}
+#guide .late{font-size:13px}
+.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.2vw,36px)}
+.feature{display:grid;grid-template-rows:auto 1fr;gap:12px}
+.feature img{aspect-ratio:2.36;object-fit:cover}
+.feature h3{font-size:clamp(24px,2.1vw,31px);line-height:1.09;letter-spacing:-.038em;margin:7px 0}
+.feature p{font:16px/1.42 var(--book);color:var(--copy);max-width:42ch}
+.feature:hover h3{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.feature small{font-weight:600;letter-spacing:1px;color:var(--red)}
 .section{padding-top:68px;margin-top:20px}
 #journal{display:grid;grid-template-columns:minmax(250px,29%) minmax(0,690px);gap:clamp(40px,8vw,132px);align-items:start;padding-top:46px;margin-bottom:40px}
 aside{position:sticky;top:100px;display:flex;flex-direction:column;max-height:calc(100vh - 128px)}
@@ -295,7 +441,9 @@ aside .row{padding-bottom:16px;gap:8px}
 .keep{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--red)}
 .keep:before{display:block;width:10px;height:15px;background:currentColor;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);content:""}
 .reading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font:600 14px var(--s);background:#e8e4d2;padding:15px}
-.reading a{color:var(--red)}
+.reading a{color:var(--red)}.reading button{border-bottom:1px solid;font-size:13px}
+.reading{gap:12px 18px}.reading a{margin-left:auto}
+.chapter footer a{white-space:nowrap}
 
 #contents a[aria-current]{color:var(--red);background:#eee9dc}
 #contents a[aria-current] strong{font-weight:700}
@@ -304,6 +452,8 @@ aside .row{padding-bottom:16px;gap:8px}
 .serial{display:flex;gap:12px;align-items:center}
 .code{background:var(--red);padding:5px 8px 4px;color:#fff;white-space:nowrap;font-size:12px}
 .chapter{margin-bottom:65px}
+.chapter:focus-visible{outline:none}
+.chapter:focus-visible .code{outline:2px solid #c6822e;outline-offset:3px}
 .chapter h3{font-size:clamp(43px,4.7vw,68px);letter-spacing:-.035em;line-height:1.02;margin:22px 0}
 .info,.chapter footer{gap:10px;flex-wrap:wrap;line-height:1.5;font-size:14px}
 .info{border-bottom:1px solid var(--edge);padding-bottom:18px}
@@ -325,10 +475,19 @@ aside .row{padding-bottom:16px;gap:8px}
 .still figcaption a{text-decoration:underline}
 .still figcaption span{display:flex;align-items:baseline;gap:16px;margin-top:8px}
 .compare-link{font:bold 13px var(--s);letter-spacing:0;color:var(--red)}
-.compare .row{flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.compare{position:relative;scroll-margin-top:0}
+.compare .target{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none}
+.compare .row{flex-wrap:wrap;gap:10px;margin-bottom:13px}
 .compare .mini{color:#dae0d5}
 .compare h3{margin-bottom:0}
-.pairs{display:flex;flex-wrap:wrap;gap:8px}
+.pairs{display:none}
+.choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-content:start;min-width:0}
+.choices select{font:600 14px var(--s);max-width:none;width:100%;padding:10px}
+.choices button{color:var(--paper)}
+.turn{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.turn button{font:600 13px var(--s);padding:7px 0}
+.turn button:hover{color:#f4c47a}
+#scene{background:#efbd6e;border-color:#efbd6e}
 .pairs button,#kind button{border:1px solid #5c7c72;padding:10px 15px;text-align:center;font:600 14px var(--s)}
 .pairs button:is(:hover,[aria-pressed=true]),#swap:hover{background:#efbd6e;color:#142f2d;border-color:#efbd6e}
 .hint{font:19px/1.4 var(--book);padding:14px 0 20px}
@@ -343,7 +502,14 @@ mark{color:#142f2d;background:#f5cf82}
 
 .compare{margin-bottom:45px;padding:clamp(15px,3vw,42px);background:var(--ink);color:var(--paper)}
 .compare h3,.work h3,.profile h3{font-size:clamp(30px,3.2vw,54px);letter-spacing:-.045em;margin-bottom:12px}
-.compare .actions{gap:18px;margin-top:18px}
+.compare .actions{gap:18px;margin-top:12px}
+.studies{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 18px}
+.studies figcaption{font-size:13px;line-height:1.4}
+.studies figcaption span{gap:10px;flex-wrap:wrap}
+.studies img{aspect-ratio:1.66}
+.still figcaption span{flex-wrap:wrap}
+.still figure{min-width:0;overflow-wrap:anywhere}
+#matches a{overflow-wrap:anywhere}
 .compare label{display:flex;gap:9px;align-items:center;min-width:0;font-size:13px;flex:1}.compare select{flex:1;min-width:0;max-width:100%}
 select{padding:7px;border:1px solid var(--edge);background:var(--paper);color:var(--ink);border-radius:2px;max-width:min(32vw,330px)}
 #split{position:relative;aspect-ratio:1.6;overflow:hidden;background:#0d2725;--at:50%}
@@ -402,15 +568,29 @@ dialog::backdrop{background:rgba(10,23,26,.8)}
 #name{line-height:1.45;text-align:center}
 @media(min-width:1000px){
   .compare{display:grid;grid-template-columns:minmax(200px,22%) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;gap:0 28px;padding:clamp(25px,2.6vw,39px)}
-  .compare .row,.pairs,.hint{grid-column:1}
+  .compare .row,.choices,.hint{grid-column:1}
   .compare .row{display:block}
   .compare .row h3{line-height:1.04;margin-bottom:12px}
-  .pairs{display:grid;grid-template-columns:1fr;align-content:start}
-  .pairs button{text-align:left;padding:12px 15px}
-  .hint{font-size:18px;padding:18px 0 0}
-  .hint a{display:block;margin:9px 0 0}
-  #split{grid-column:2;grid-row:1/4;min-width:0;align-self:center}
+  .choices{grid-template-columns:1fr}
+  #scene{display:none}
+  .pairs{display:grid;grid-template-columns:1fr;align-content:start;gap:5px}
+  .pairs button{text-align:left;padding:7px 10px;font-size:13px}
+  .turn{padding:0}
+  .turn button{padding:7px 0}
+  .choices select{font-size:14px}
+  .compare .row h3{font-size:clamp(27px,2.6vw,45px)}
+  .hint{font-size:17px;padding:8px 0 0}
+  .hint a{display:inline-block;margin:9px 12px 0 0}
+  #split{grid-column:2;grid-row:1/4;min-width:0;width:100%;align-self:center}
   .compare .actions{grid-column:2;grid-row:4;margin-top:14px}
+}
+@media(min-width:1000px) and (max-height:840px){
+  .compare{padding:22px 26px}
+  .pairs button{padding:6px 8px}
+  .compare .row h3{font-size:28px}
+  .pairs{gap:4px}
+  .hint{padding-top:3px}
+  #split{max-height:calc(100vh - 208px)}
 }
 @media(max-width:960px){
   .stop{font-size:10px;padding:0 8px;gap:7px;letter-spacing:.4px}
@@ -433,7 +613,12 @@ dialog::backdrop{background:rgba(10,23,26,.8)}
   .tickets{margin-top:18px}
   .log li .tally{display:block}
   #viewer .bar{letter-spacing:0}
-  .pairs button{font-size:13px}
+  .features{grid-template-columns:1fr;gap:20px}
+  .feature{grid-template-columns:minmax(100px,33%) 1fr;grid-template-rows:auto;align-items:center;gap:15px}
+  .feature img{aspect-ratio:1.5}
+  .feature h3{font-size:26px;margin:4px 0}
+  .feature p{font-size:15px}
+  #guide{padding:19px 0}
   .hint{font-size:17px}
   .trace{padding:20px;grid-template-columns:1fr}
   .section>.row{padding-bottom:18px}
@@ -459,6 +644,9 @@ dialog::backdrop{background:rgba(10,23,26,.8)}
   .stats{grid-template-columns:repeat(2,1fr)}
   .log li{grid-template-columns:auto 1fr;gap:5px 18px}
   .log li div{grid-column:1/-1;overflow-wrap:anywhere}
+  .byline,.log,.bio,.profile{overflow-wrap:anywhere}
+  .cover figcaption{gap:12px}
+  #journal{min-width:0}
   .mapgrid,.steps{grid-template-columns:1fr}
   .end .row{flex-wrap:wrap;gap:20px}
 }
@@ -467,16 +655,27 @@ dialog::backdrop{background:rgba(10,23,26,.8)}
   .mast{gap:10px}
   nav{font-size:12px;gap:14px}
   .byline,.still,.tests{grid-template-columns:minmax(0,1fr)}
-  .chapter h3{font-size:39px}
+  .chapter h3{font-size:39px;overflow-wrap:anywhere}
+  .chapter .info{align-items:baseline}
+  .chapter footer>span:last-child{gap:12px;flex-wrap:wrap}
+  .cover figcaption{gap:9px}
   .chapter footer{gap:15px}
   .compare .actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
   #swap{grid-column:2;grid-row:1/3}
-  .compare select{font-size:14px;width:70px}
+  .compare label select{font-size:14px;width:70px}
   .compare label{width:100%}
-  .pairs{display:grid;grid-template-columns:1fr 1fr}
-  .pairs button{padding:10px 4px}
+  .feature img{aspect-ratio:1}
+  .feature h3{font-size:23px}
+  .feature p{font-size:14px}
+  #guide h2{font-size:10px;letter-spacing:.6px}
+  #guide .late{font-size:12px}
+  .choices select{width:100%;font-size:13px;padding:10px 5px}
+  .reading{font-size:13px;padding:12px;gap:10px}
+  .reading a{margin-left:0}
+  .reading button{font-size:12px}
   .stop{font-size:9px;letter-spacing:.1px}
-  .tickets{gap:12px 18px}
+  .tickets{gap:12px 18px;display:grid;grid-template-columns:max-content auto;justify-content:start;justify-items:start}
+  .tickets .read{grid-column:1/-1}
   .keys{display:none}
   .read{gap:9px;font-size:11px;padding:12px 14px}
   .stat{font-size:34px}
@@ -495,18 +694,24 @@ dialog::backdrop{background:rgba(10,23,26,.8)}
 @media(max-width:370px){
   nav{gap:8px;font-size:11px}
   h1{font-size:56px}
-  .stops{display:none}
+  .stops{display:grid;gap:8px 4px}
+  .stop{white-space:nowrap;font-size:8px;letter-spacing:0;gap:4px}
+  .feature{grid-template-columns:minmax(78px,28%) 1fr}
+  .feature h3{font-size:21px}
+  .choices{grid-template-columns:1fr}
   .section h2{font-size:36px}
 }
-@media print{.night{background:white;color:var(--ink)}.night .deck{color:var(--ink)}.tickets,.strip,.keep,.reading,#mast,.read,aside,.chapter footer,.compare,.end,dialog{display:none}#journal{display:block}.chapter{break-before:page}.chapter figure,header,h3,.profile{break-inside:avoid}.copy{font-size:13pt}}
+@media print{article.chapter[hidden]{display:block!important}#guide{display:none}.night{background:white;color:var(--ink)}.night .deck{color:var(--ink)}.tickets,.strip,.keep,.reading,#mast,.read,aside,.chapter footer,.compare,.end,dialog{display:none}#journal{display:block}.chapter{break-before:page}.chapter figure,header,h3,.profile{break-inside:avoid}.copy{font-size:13pt}}
 `;
 
 
 const mapline=read('game/atlas.js').match(/function lot\([^]*?\n\}/)?.[0]||'';
-const options=pictures.map(p=>`<option value="${p.id}">${pad(p.id+1)} · ${esc(p.alt)}</option>`).join('');
+const options=[['Numbered frames',pictures],['Studies',studies]].map(([name,group])=>
+  `<optgroup label="${name}">${group.map((p,i)=>`<option value="${p.id}">${p.study?'S':''}${pad(i+1)} · ${esc(p.alt)}</option>`).join('')}</optgroup>`
+).join('');
 const playLink=fs.existsSync(path.join(root,'Last Bus Home.html'))?'<a href="../Last%20Bus%20Home.html">Open the game ↗</a>':'';
 const json=value=>JSON.stringify(value).replaceAll('<','\\u003c');
-function reader(catalog, shots, pairs, routes){
+function reader(catalog, shots, pairs, routes, mainFrames){
 'use strict';
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
 const viewer=$('#viewer'), finder=$('#finder'), query=$('#search'), results=$('#matches');
@@ -523,7 +728,7 @@ strip.forEach((b,i)=>b.onclick=()=>{
 // Search all words, but ignore typographic differences in local names.
 const fold=v=>v.normalize('NFD').replace(/\p{M}/gu,'').replace(/['’‘]/g,'').toLowerCase();
 const searchRows=catalog.map(row=>{
-  const id=row[0], category=id.startsWith('writer-')?2:id.startsWith('git-')?3:/^p\d+$/.test(id)?4:1;
+  const id=row[0], category=id.startsWith('writer-')?2:id.startsWith('git-')?3:id.startsWith('compare-')?4:/^p\d+$/.test(id)||id.startsWith('study-')?5:1;
   return {row,category,key:fold(row.join(' ')),heading:fold(row[1])}
 });
 let kind=0;
@@ -569,23 +774,42 @@ function show(i){
  index=(i+shots.length)%shots.length;
  const [src,caption,key,num]=shots[index];
  $('#large').src=src;$('#large').alt=caption;$('#original').href=src;
- $('#name').textContent=caption;$('#number').textContent='Frame '+(index+1)+' of '+shots.length;
+ $('#name').textContent=caption;
+ $('#number').textContent=index<mainFrames?'Frame '+(index+1)+' of '+mainFrames:
+   'Study '+(index-mainFrames+1)+' of '+(shots.length-mainFrames);
  const source=$('#source');
  source.hidden=!key;source.textContent='Read '+num+' ↗';if(key)source.href='#'+key;else source.removeAttribute('href');source.onclick=()=>viewer.close();
  const pair=pairs.findIndex(([l,r])=>l===index||r===index);
  $('#paired').hidden=pair<0;
+ if(pair>=0)$('#paired').href='#'+pairs[pair][3];
  $('#paired').onclick=()=>{viewer.close();compare(pair)};
  if(!viewer.open)viewer.showModal()
 }
 all('[data-plate]').forEach(a=>a.onclick=e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();show(+a.dataset.plate)});
-$('#prev').onclick=()=>show(index-1);$('#next').onclick=()=>show(index+1);
+function stepImage(d){
+ const offset=index<mainFrames?0:mainFrames;
+ const size=offset?shots.length-mainFrames:mainFrames;
+ show(offset+((index-offset+d+size)%size))
+}
+$('#prev').onclick=()=>stepImage(-1);$('#next').onclick=()=>stepImage(1);
 if(shots.length===1)$('#prev').hidden=$('#next').hidden=true;
 const left=$('#then'),right=$('#now'),split=$('#split');
+const collection=$('#collection'),scene=$('#scene'),buttons=all('.pairs button');
+function group(i){
+ collection.value=pairs[i][4];
+ scene.replaceChildren();
+ buttons.forEach((el,k)=>{
+   el.hidden=pairs[k][4]!==collection.value;
+   if(!el.hidden)scene.add(new Option(el.textContent,k))
+ });
+ scene.value=i
+}
 function refresh(){
  const l=+left.value,r=+right.value;
  all('#split img').forEach((el,i)=>{const [src,alt]=shots[i?r:l];el.src=src;el.alt=alt});
  const pair=pairs.findIndex(([a,b])=>l===a&&r===b);
- all('.pairs button').forEach((el,k)=>el.setAttribute('aria-pressed',pair===k));
+ if(pair>=0)group(pair);else scene.selectedIndex=-1;
+ buttons.forEach((el,k)=>el.setAttribute('aria-pressed',pair===k));
  const hint=$('.hint');
  hint.textContent=pair<0?'Free comparison. Camera positions and times can differ.':pairs[pair][2];
  const links=new Set();
@@ -605,16 +829,35 @@ if(split){
  left.onchange=right.onchange=refresh;
  $('#swap').onclick=()=>{[left.value,right.value]=[right.value,left.value];refresh()};
  $('#split input').oninput=e=>split.style.setProperty('--at',e.target.value+'%');
- all('[data-pair]').forEach(a=>a.onclick=()=>compare(+a.dataset.pair));
- compare(0);
+ const lookup=()=>pairs.findIndex(p=>'#'+p[3]===location.hash);
+ function reveal(i){
+   compare(i);
+   // A link from a chapter or search result keeps this pair addressable.
+   // Avoid creating a history entry for every turn through the contact sheet.
+   try{history.replaceState(null,'','#'+pairs[i][3])}catch{}
+ }
+ collection.onchange=()=>reveal(pairs.findIndex(p=>p[4]===collection.value));
+ scene.onchange=()=>reveal(+scene.value);
+ buttons.forEach((b,i)=>b.onclick=()=>reveal(i));
+ all('a[data-pair]').forEach(a=>a.onclick=()=>compare(+a.dataset.pair));
+ for(const d of [-1,1]){
+   $(d<0?'#earlier':'#later').onclick=()=>{
+     const i=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+     reveal(i<0?0:(i+d+buttons.length)%buttons.length)
+   }
+ }
+ addEventListener('hashchange',()=>{const i=lookup();if(i>=0)compare(i)});
+ compare(Math.max(0,lookup()));
 }
 
 // Saving a place is deliberate. File URLs may deny access to storage.
 const topics=all('.chapter'), links=all('#contents a'), box=$('#contents'), route=$('#route'), jump=$('#jump');
 const keeps=all('.keep'), storageKey='mill-weir.chronicle.place';
-let saved='';
-function mark(place){
- saved=place;
+const routeKey=storageKey+'.route';
+let saved='',savedRoute='';
+function selectedRoute(){return route.value?route.selectedOptions[0].text.split(' · ')[0]:''}
+function mark(place,name=''){
+ saved=place;savedRoute=place?name:'';
  keeps.forEach((b,i)=>{
    const active=topics[i].id===place;
    b.setAttribute('aria-pressed',active);b.textContent=active?'Saved ✓':'Save place'
@@ -624,79 +867,116 @@ function mark(place){
    a.hidden=i<0;
    if(i>=0){
      a.href='#'+saved;a.textContent='Resume '+links[i].querySelector('small').textContent+' ↗';
-     a.title=topics[i].querySelector('h3').textContent
+     a.title=topics[i].querySelector('h3').textContent;
+     a.onclick=e=>{
+       if(e.metaKey||e.ctrlKey||e.shiftKey)return;
+       e.preventDefault();
+       // Route numbers and the set of recent entries can change between
+       // editions. Prefer the same chapter if it is no longer on this route.
+       const option=[...route.options].find(o=>o.text.split(' · ')[0]===savedRoute&&routes[o.value]?.includes(saved));
+       route.value=option?.value||'';setRoute(true,topics[i])
+     }
    }
  }
 }
-try{mark(localStorage.getItem(storageKey)||'')}catch{}
+try{mark(localStorage.getItem(storageKey)||'',localStorage.getItem(routeKey)||'')}catch{}
 keeps.forEach((b,i)=>b.onclick=()=>{
  const place=topics[i].id;
- mark(place===saved?'':place);
- try{if(saved)localStorage.setItem(storageKey,saved);else localStorage.removeItem(storageKey)}
+ mark(place===saved?'':place,selectedRoute());
+ try{
+   for(const [key,value] of [[storageKey,saved],[routeKey,savedRoute]]){
+     if(value)localStorage.setItem(key,value);else localStorage.removeItem(key)
+   }
+ }
  catch{if(saved)b.textContent='Saved for this visit'}
 });
 
 let last=-1,queued=false,itinerary=topics;
+const ordinal=new Map(topics.map((t,i)=>[t,i]));
+const journal=$('#journal');
 function progress(){
  queued=false;
- $('#prog').style.width=100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+'%';
- // Seek the active article without asking the browser to measure every page.
- let lo=0,hi=topics.length;
+ const size=journal.getBoundingClientRect();
+ $('#prog').style.width=100*Math.min(1,Math.max(0,(94-size.top)/Math.max(1,size.height-innerHeight+94)))+'%';
+ // Bisection must only read positions of visible articles. Hidden chapters
+ // have a top of zero and can upset both the keyboard and the timetable.
+ let lo=0,hi=itinerary.length;
  while(lo+1<hi){
    const mid=(lo+hi)>>1;
-   if(topics[mid].getBoundingClientRect().top<Math.max(innerHeight*.31,150))lo=mid;else hi=mid
+   if(itinerary[mid].getBoundingClientRect().top<Math.max(innerHeight*.31,150))lo=mid;else hi=mid
  }
- if(last===lo)return;
- links[last]?.removeAttribute('aria-current');last=lo;
- const a=links[lo];a.setAttribute('aria-current','location');
- jump.value=a.hidden?'#'+itinerary[0].id:'#'+topics[lo].id;
- if(a.hidden||!box.clientHeight)return;
+ const next=ordinal.get(itinerary[lo]);
+ if(last===next)return;
+ links[last]?.removeAttribute('aria-current');last=next;
+ const a=links[last];a.setAttribute('aria-current','location');
+ jump.value='#'+topics[last].id;
+ if(!box.clientHeight)return;
  const t=a.getBoundingClientRect(),b=box.getBoundingClientRect();
  if(t.bottom>b.bottom||t.top<b.top)box.scrollTop+=t.top-b.top-box.clientHeight*.35;
 }
 function request(){if(!queued){queued=true;requestAnimationFrame(progress)}}
-function setRoute(navigate){
- const keys=routes[route.value];
+function go(target){
+ const anchor='#'+target.id;
+ if(location.hash!==anchor)location.hash=anchor;
+ target.scrollIntoView();target.focus({preventScroll:true})
+}
+function link(text,hash){
+ const a=document.createElement('a');a.textContent=text;a.href='#'+hash;
+ return a
+}
+function setRoute(navigate,at){
+ const here=at||topics[last];
+ const keys=routes[route.value],name=selectedRoute();
  itinerary=keys?keys.map(k=>document.getElementById(k)):topics;
- const here=topics[last];
- jump.replaceChildren();
+ const stops=new Map(itinerary.map((t,j)=>[t,j]));
+ const list=document.createDocumentFragment();
  topics.forEach((t,i)=>{
-   const j=itinerary.indexOf(t),line=t.querySelector('.reading');
-   links[i].hidden=j<0;
-   if(j>=0)jump.add(new Option(links[i].querySelector('small').textContent+' · '+t.querySelector('h3').textContent,'#'+t.id));
-   line.hidden=!keys||j<0;
-   if(line.hidden)return;
-   const next=itinerary[j+1];
-   const step=document.createElement('a');
-   step.href=next?'#'+next.id:'#journal';step.textContent=next?'Next stop →':'End of route ↑';
-   line.replaceChildren(route.selectedOptions[0].text.split(' · ')[0]+' · '+(j+1)+' / '+itinerary.length,step);
+   const j=stops.get(t);
+   links[i].hidden=t.hidden=j===undefined;
+   if(t.hidden)return;
+   list.append(new Option(links[i].querySelector('small').textContent+' · '+t.querySelector('h3').textContent,'#'+t.id));
+   const line=t.querySelector('.reading');
+   line.hidden=!keys;
+   const next=itinerary[j+1],prev=itinerary[j-1];
+   const footer=t.querySelector('footer span:last-child');
+   const nextLink=()=>next?link(keys?'Next stop →':'Next →',next.id):keys?link('More routes ↑','guide'):link('Gallery →','plates');
+   footer.replaceChildren(...(prev?[link('← Previous',prev.id)]:[]),nextLink());
+   if(keys){
+     const clear=document.createElement('button');
+     clear.textContent='Show all entries';
+     clear.onclick=()=>{route.value='';setRoute(true,t)};
+     line.replaceChildren(name+' · '+(j+1)+' / '+itinerary.length,nextLink(),clear)
+   }
  });
+ jump.replaceChildren(list);
+ $('#total').textContent=itinerary.length+' entries';
  links[last]?.removeAttribute('aria-current');last=-1;
- const target=keys?itinerary[0]:here;
- if(target&&navigate){
-   const anchor='#'+target.id;
-   if(location.hash===anchor)target.scrollIntoView();else location.hash=anchor;
-   target.focus({preventScroll:true})
- }
- request()
-};
+ const target=stops.has(at)?at:keys?itinerary[0]:here;
+ if(target&&navigate)go(target);
+ progress()
+}
 route.onchange=()=>setRoute(true);
-// A search result, bookmark, or chapter link can leave a selected route.
-// Keep the chosen destination and restore the main timetable around it.
+all('[data-route]').forEach(a=>a.onclick=e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey)return;
+ e.preventDefault();route.value=a.dataset.route;
+ setRoute(true,document.getElementById(a.hash.slice(1)))
+});
+// Searches, bookmarks and the browser's Back action can leave the route.
+// Reveal the destination before scrolling to a previously hidden anchor.
 addEventListener('hashchange',()=>{
-  const target=document.getElementById(location.hash.slice(1));
-  if(route.value&&topics.includes(target)&&!itinerary.includes(target)){
-    route.value='';setRoute(false);progress()
-  }
+ const target=document.getElementById(location.hash.slice(1));
+ if(route.value&&ordinal.has(target)&&target.hidden){
+   route.value='';setRoute(true,target)
+ }
 });
 jump.onchange=e=>location.hash=e.target.value;
 document.addEventListener('keydown',e=>{
  if(e.metaKey||e.ctrlKey||e.altKey)return;
- if(viewer.open){if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1);return}
+ if(viewer.open){if(e.key==='ArrowLeft')stepImage(-1);if(e.key==='ArrowRight')stepImage(1);return}
  if(finder.open||e.target.matches('input,select,textarea,[contenteditable]'))return;
  if(e.key==='/'){e.preventDefault();$('#find').click();return}
  if(!['j','k'].includes(e.key.toLowerCase()))return;
- if(topics[0].getBoundingClientRect().top>innerHeight*.31){location.hash=itinerary[0].id;return}
+ if(itinerary[0].getBoundingClientRect().top>innerHeight*.31){location.hash=itinerary[0].id;return}
  const at=itinerary.indexOf(topics[last]);
  const next=itinerary[at<0?0:at+(e.key.toLowerCase()==='j'?1:-1)];
  if(next)location.hash=next.id
@@ -718,8 +998,9 @@ Mill Weir Studio</a>
 <div class="night"><section class="wrap hero">
 <div><div class="eyebrow">A developer’s diary</div>
 <h1>Last Bus<br> <i>Home</i><em>.</em></h1>
-<p class="deck">How we turned a student commute from Leamington Spa to the University of Warwick into a game set in autumn 2018.</p>
-<div class="tickets"><a href="#${notes[0].key}" class="read">Start reading <span>↓</span></a>
+<p class="deck">How we turned a student commute through Leamington Spa, Warwick campus and Coventry into a game set in autumn 2018.</p>
+<div class="tickets">${short}
+<a href="#${notes[0].key}" class="late" data-route="">All ${notes.length} entries ↓</a>
 <a href="#${notes.at(-1).key}" class="late">Latest entry ↘</a><a class="resume" hidden></a></div>
 </div>
 <div class="film">
@@ -728,20 +1009,30 @@ Mill Weir Studio</a>
 </div>
 </section></div>
 <div class="wrap">
-<div class="stops" aria-label="Find a story by place" role="group">${seats.map(([s,k])=>book.has(k)?`<a class="stop" href="#${k}" title="${esc(book.get(k).title)}">${s}</a>`:`<span class="stop">${s}</span>`).join('')}</div>
+<div class="stops" aria-label="Read by place" role="group">${seats.map(([s,name])=>ticket(name,'stop',r=>'<span>'+s+'<small class="sr"> · '+r.stops.length+' chapters</small></span>')).join('')}</div>
+${guides?`<section id="guide" aria-labelledby="routes-title">
+<div class="row"><h2 class="eyebrow" id="routes-title">Warwick, after lectures</h2>
+<a href="#compare" class="late">Compare ${pairs.length} pairs ↔</a></div>
+<div class="features">${guides}</div></section>`:'<span id="guide"></span>'}
 <div id="journal">
-<aside><div class="row"><h2>Timetable</h2><span class="mini">${notes.length} entries</span></div>
+<aside><div class="row"><h2>Timetable</h2><span class="mini" id="total">${notes.length} entries</span></div>
 <select id="route" aria-label="Choose a reading route"><option value="">All entries in order</option>${routeMenu}</select>
 <div id="contents">${notes.map(n=>`<a href="#${n.key}"><small>${n.num}</small><strong>${esc(n.title)}<span>${esc(n.author)} · ${esc(n.date.slice(8,10))} ${esc(new Date(n.date.slice(0,10)).toLocaleString("en-GB",{month:"short",timeZone:"UTC"}))} ${esc(n.date.slice(11,16))}${n.retro?' · Retrospective':''}${n.body.includes('![')?' · Illustrated':''}</span></strong></a>`).join('')}</div>
 <select id="jump" class="mobile" aria-label="Jump to chapter">${notes.map(n=>`<option value="#${n.key}">${n.num} · ${esc(n.title)}</option>`).join('')}</select>
-<div class="jump"><a href="#${notes.at(-1).key}">Latest entry ↘</a> <a class="resume" hidden></a></div>
+<div class="jump"><a href="#guide">Reading routes ↑</a> <a href="#${notes.at(-1).key}">Latest entry ↘</a> <a class="resume" hidden></a></div>
 <div class="keys"><kbd>J</kbd> Next <kbd>K</kbd> Back <kbd>/</kbd> Search</div></aside>
 <div>${notes.map(chapter).join('\n')}</div></div>
 <section class="section" id="plates">
-  <div class="row"><h2>Contact sheet</h2><span class="eyebrow">Game frames / ${pad(pictures.length)}</span></div>
+  <div class="row"><h2>Contact sheet</h2><a class="late" href="#studies">${studies.length} workshop images ↓</a><span class="eyebrow">Game frames / ${pad(pictures.length)}</span></div>
   ${pictures.length<2?'':`<div class="compare" id="compare">
   <div class="row"><h3>Across two frames</h3><span class="mini">Drag the divider or press ← →</span></div>
+  <div class="choices">
+  ${pairs.map(p=>`<span class="target" id="${p.key}"></span>`).join('')}
+  <select id="collection" aria-label="Comparison theme">${[...new Set(pairs.map(p=>p.group))].map(g=>`<option>${esc(g)}</option>`).join('')}</select>
   <div class="pairs">${pairs.map((p,i)=>`<button data-pair="${i}" aria-pressed="false">${esc(p.name)}</button>`).join('')}</div>
+  <select id="scene" aria-label="Choose comparison"></select>
+  <div class="turn"><button id="earlier">← Previous</button><button id="later">Next pair →</button></div>
+  </div>
   <div class="hint" aria-live="polite"></div>
   <div id="split"><img alt="Left comparison"><img alt="Right comparison"><div></div><input type="range" min="0" max="100" value="50" aria-label="Reveal more of the left image"></div>
   <div class="actions"><label>Left <select id="then">${options}</select></label><button id="swap" aria-label="Swap frames" title="Swap frames">⇄</button><label>Right <select id="now">${options}</select></label></div>
@@ -758,7 +1049,7 @@ Mill Weir Studio</a>
  <h3>From plot to pixel</h3>
  <p class="bio">Three plans drawn directly from the game’s atlas. Each shows a 780-metre square in game units, north at the top. Rust picks out named lots. The map is a compressed interpretation of the area.</p>
  <div class="mapgrid">${plans}</div>
- <p class="bio">${atlas.roads.length} lines include paths, stretches of road and railway. Among them sit ${atlas.buildings.length} building footprints and ${atlas.stops.length} bus stops. The room register lists ${rooms.all.length} spaces and ${rooms.gates.length} entrances. Gold rings mark entrances on these plans.</p>
+ <p class="bio">${atlas.roads.length} lines include paths, stretches of road and railway. Among them sit ${atlas.buildings.length} building footprints and ${atlas.stops.length} bus stops. The room register lists ${rooms.all.length} spaces and ${rooms.gates.length} entrances. Gold rings mark entrances on these plans. ${diagram}</p>
  <div class="steps">
  <section><small class="topline">01 · Atlas →</small><strong>Describe a lot</strong>Moss places a footprint and gives it a height, orientation and seed. Victoria Bridge sits at the origin of this grid.</section>
  <section><small class="topline">02 · Geometry →</small><strong>Build the frontage</strong>Fern’s routines choose parts by viewing distance. The geometry recorder collects shapes and colours into batches.</section>
@@ -772,6 +1063,9 @@ Mill Weir Studio</a>
   <p>Follow the gaps between frames as Jo crosses the county. Ray found two long intervals hiding in an ordinary average.</p>
   <a href="experiments/ray-frames.html">Explore the thirteen traces ↗</a> <a href="#ray2">Read Ray’s account ↗</a></div>`:''}
  <div class="tests">${experiments}</div>
+ <h3 id="studies">The working pictures</h3>
+ <p class="bio">From the contributors’ notebooks, ${studies.length} images including trial renders, plans and test sheets. Open one to enlarge it or return to the <a href="#compare">comparison desk</a>.</p>
+ <div class="still studies">${studyGrid}</div>
  <p class="bio">${['ARCHITECTURE','GEOGRAPHY','TESTING','CHANGELOG','PROGRESS','ROADMAP'].map(doc=>'<a href="../'+doc+'.md">'+doc.toLowerCase()+'</a>').join(' · ')}</p>
  ${tags.length||notes.some(n=>n.retro)?`<h3>Releases &amp; retrospectives</h3><div class="releases">${tags.map(t=>`<a href="#git-${t.id}"><b>${esc(t.name)}</b>${esc(t.title)}</a>`).join('')}${notes.filter(n=>n.retro).map(n=>`<a href="#${n.key}"><b>${n.num}</b>${esc(n.title)}</a>`).join('')}</div>`:''}
  <h3 id="history">The commit book</h3>
@@ -782,19 +1076,20 @@ Mill Weir Studio</a>
 <dialog id="finder" aria-label="Search archive">
  <div class="bar">Search the archive<button aria-label="Close search"><span class="mini">Close</span> ×</button></div>
  <input id="search" type="search" aria-label="Search full text" placeholder="Title, author or keyword" autocomplete="off">
- <div id="kind" role="group" aria-label="Search in"><button aria-pressed="true">All</button><button>Chapters</button><button>Studio</button><button>History</button><button>Frames</button></div>
+ <div id="kind" role="group" aria-label="Search in"><button aria-pressed="true">All</button><button>Chapters</button><button>Studio</button><button>History</button><button>Comparisons</button><button>Images</button></div>
  <output id="count"></output><div id="matches"></div>
 </dialog>
-<dialog id="viewer" aria-label="Game frame">
+<dialog id="viewer" aria-label="Archive image">
  <div class="bar"><span id="number"></span><a id="source"></a><a id="paired" href="#compare">Compare ↔</a><a id="original" target="_blank" rel="noopener">Original ↗</a><button aria-label="Close">×</button></div>
  <img id="large" alt=""><div class="actions"><button id="prev">← Previous</button><p id="name"></p><button id="next">Next →</button></div>
 </dialog>
 <script>
 (${reader.toString()})(
  ${json(catalog)},
- ${json(pictures.map(p=>[p.src,p.alt,p.note?.key,p.note?.num]))},
- ${json(pairs.map(({left,right,hint})=>[left.id,right.id,hint]))},
- ${json(routes.map(r=>r.stops.map(n=>n.key)))}
+ ${json(plates.map(p=>[p.src,p.alt,p.note?.key,p.note?.num]))},
+ ${json(pairs.map(({left,right,hint,key,group})=>[left.id,right.id,hint,key,group]))},
+ ${json(routes.map(r=>r.stops.map(n=>n.key)))},
+ ${pictures.length}
 );
 </script></body></html>`;
 // Spot transcription errors while the author can still fix the source.
@@ -816,7 +1111,7 @@ for(const [,url] of markup.matchAll(/\b(?:href|src)="([^"]+)"/g)){
 function testReader(){
   const $=q=>document.querySelector(q),all=q=>Array.from(document.querySelectorAll(q));
   const key='mill-weir.chronicle.place';
-  let checks=0, prior;
+  let checks=0, prior, priorRoute;
   function check(ok,label){
     if(!ok)throw Error(label);
     checks++
@@ -825,7 +1120,7 @@ function testReader(){
   addEventListener('load',async()=>{
     let result;
     try{
-      prior=localStorage.getItem(key);
+      prior=localStorage.getItem(key);priorRoute=localStorage.getItem(key+'.route');
       const chapters=all('.chapter').length;
       check(document.body.scrollWidth<=innerWidth,'Page overflow at '+innerWidth);
       check(all('#contents a').length===chapters&&all('#jump option').length===chapters,'Timetable count');
@@ -840,6 +1135,17 @@ function testReader(){
         check(b.getAttribute('aria-pressed')==='true'&&$('#then').value!==$('#now').value,'Comparison pair');
         check(all('.hint a').some(a=>document.getElementById(a.hash.slice(1))),'Missing account for '+b.textContent)
       });
+      const selection=$('#collection');
+      for(const opt of selection.options){
+        selection.value=opt.value;fire(selection,'change');
+        check(all('.pairs button:not([hidden])').length===$('#scene').options.length,'Mobile and desktop comparison list');
+        check(!$('.pairs button[aria-pressed=true]').hidden,'Selected comparison is visible');
+        check(document.body.scrollWidth<=innerWidth,'Pair overflow at '+innerWidth)
+      }
+      const scene=$('#scene');scene.selectedIndex=1;fire(scene,'change');
+      const pick=$('#then').value;
+      $('#later').click();check($('#then').value!==pick,'Next pair');
+      $('#earlier').click();check($('#then').value===pick,'Previous pair');
       const left=$('#then').value;
       $('#swap').click();
       check($('#now').value===left,'Swap');
@@ -854,36 +1160,77 @@ function testReader(){
       check($('#large').src===source&&$('#source').hash==='#rex2','Back to car');
       $('#paired').click();
       check(!$('#viewer').open&&$('#split img').src===source,'From viewer to pair');
+      $('#study-norap-3 .image').click();
+      check($('#viewer').open&&$('#source').hash==='#norap1'&&!$('#paired').hidden,'Workshop photo linked to author');
+      $('#paired').click();check($('#split img').src.endsWith('/norap-3.jpg'),'Workshop pair');
       const route=$('#route');
       route.selectedIndex=1;fire(route,'change');
       check(all('#contents a:not([hidden])').length===all('#jump option').length,'Mobile route');
       check(!$('#kit6 .reading').hidden&&$('#kit6 .reading a').hash==='#pip5','Next stop');
+      check(all('.chapter:not([hidden])').length===all('#jump option').length,'Scroll stays on route');
+      check($('#kit6 footer span:last-child a').hash==='#pip5','Footer next');
+      check($('#pip5 footer span:last-child a').hash==='#kit6','Footer previous');
+      document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'j',bubbles:true}));
+      check(location.hash==='#pip5','Keyboard next follows route');
       location.hash='#ada1';
       await new Promise(resolve=>setTimeout(resolve,90));
       check(route.value===''&&all('#contents a:not([hidden])').length===chapters,'Leaving route');
       check(location.hash==='#ada1'&&$('#jump').value==='#ada1','Preserve destination');
+      for(const pick of all('.tickets .read,.feature,.stop')){
+        pick.click();
+        const visible=all('.chapter:not([hidden])');
+        check(visible.length===all('#jump option').length&&visible.length<chapters,'Themed edition');
+        check(location.hash==='#'+visible[0].id,'Start at first selected chapter');
+        check(visible.every((v,i)=>v.id===all('#jump option')[i].value.slice(1)),'All chapters in order');
+        check(visible.at(-1).querySelector('footer span:last-child a:last-child').hash==='#guide','Last chapter returns to routes')
+      }
+      const end=all('.chapter:not([hidden])').at(-1);
+      end.querySelector('.reading button').click();
+      check(location.hash==='#'+end.id&&all('.chapter[hidden]').length===0,'Full timetable keeps chapter');
+      check($('#jump').value===location.hash,'Retain mobile choice');
+      route.selectedIndex=1;fire(route,'change');
       const save=$('#rex2 .keep');
       if(save.getAttribute('aria-pressed')==='true')save.click();
       save.click();
       check($('.tickets .resume').hash==='#rex2'&&!$('.tickets .resume').hidden,'Bookmark');
       check(localStorage.getItem(key)==='rex2','Stored bookmark');
+      $('.feature').click();
+      check($('#rex2').hidden,'Different route hides saved chapter');
+      $('.tickets .resume').click();
+      check(route.selectedIndex===1&&location.hash==='#rex2'&&!$('#rex2').hidden,'Resume the saved route');
+      check($('#jump').value==='#rex2','Resume at saved stop');
       save.click();check($('.tickets .resume').hidden,'Clear bookmark');
+      route.value='';fire(route,'change');
       const search=$('#search');
       $('#find').click();check($('#finder').open&&document.activeElement===search,'Search');
       for(const [q,k] of [['kelseys','wyn1'],["viAlli's",'nellie4'],['KELSEY’S','wyn2'],['The Direction of a Window','cora1']]){
         search.value=q;fire(search,'input');
         check(all('#matches a').some(a=>a.hash==='#'+k),'Missing result for '+q)
       }
-      search.value='pixo';fire(search,'input');
+      search.value='terrace bar';fire(search,'input');
+      all('#kind button')[4].click();
+      check($('#matches a')?.hash==='#compare-terrace-before','Comparison search');
+      $('#matches a').click();
+      await new Promise(resolve=>setTimeout(resolve,90));
+      check($('#split img').src.includes('terrace-before')&&!$('#finder').open,'Search to comparison');
+      check(Math.abs($('#compare').getBoundingClientRect().top-94)<4,'Divider under mast');
+      $('#find').click();search.value='pixo';fire(search,'input');
       all('#kind button').at(-1).click();
-      check($('#matches a')&&all('#matches a').every(a=>/^#p\d+$/.test(a.hash)),'Filter frames');
+      check($('#matches a')&&all('#matches a').every(a=>/^#(p\d+$|study-)/.test(a.hash)),'Filter frames');
       all('#kind button')[1].click();
       check($('#matches mark')&&all('#matches a').every(a=>$(a.hash).classList.contains('chapter')),'Highlight');
       $('#matches a').click();check(!$('#finder').open,'Follow search result');
+      check(all('.studies figure').length+all('.still:not(.studies) figure').length===$('#then').options.length,'All images available to compare');
+      check(all('.mapgrid svg')[1].querySelector('polygon[fill="#a93921"]'),'Irregular campus roof');
+      check(all('#contents a').length===all('.chapter:not([hidden])').length,'Restored complete edition');
       result='PASS · '+checks+' checks · '+innerWidth+' px · '+chapters+' chapters'
     }catch(e){result='FAIL after '+checks+' checks · '+e.message}
     finally{
-      try{if(prior!=null)localStorage.setItem(key,prior);else localStorage.removeItem(key)}catch{}
+      try{
+        for(const [name,value] of [[key,prior],[key+'.route',priorRoute]]){
+          if(value!=null)localStorage.setItem(name,value);else localStorage.removeItem(name)
+        }
+      }catch{}
       document.body.dataset.results=result;
       const note=document.createElement('pre');
       note.textContent=result;
