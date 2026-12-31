@@ -99,3 +99,22 @@ for(let i=0;i<=264;i++){
 assert(turned>25&&resumed>15,'Did the throwers notice the splash and carry on?')
 console.log(students.length,'on the dry afternoon,',rain.length,'in rain,',frames,'draws, maximum handoff',Math.round(seam*1000),'mm')
 console.log(turned,'wave frames,',resumed,'airborne after the splash')
+
+// Step through the middle and stop for longer than a full exchange.
+// The current flight should finish. Nobody should throw a second disc
+// through Jo, even if the camera renders twice for every tick.
+pond.reset(S)
+Object.assign(p,at(-34,53.4))
+let held=0
+for(let i=0;i<330;i++){
+  const t=20+i/30,{rim,team}=sample(t)
+  assert(rim,'Lost the disc on a crossing')
+  if(i>112){
+    assert(rim.y<1.17&&team.some(q=>q.grip),'Threw at a spectator')
+    assert.deepEqual(sample(t).rim,rim,'Repeated picture prolonged a wait')
+    held++
+  }
+}
+Object.assign(p,at(-35,46))
+assert(Array.from({length:90},(_,i)=>sample(31+i/30).rim.y).some(y=>y>1.82),'Never restarted play')
+console.log(held,'observations, waited for Jo and resumed after she left')

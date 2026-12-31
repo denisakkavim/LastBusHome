@@ -356,6 +356,13 @@ const square=(()=>{
   const at=(u,v)=>{const [x,z]=point(u,v);return {x,z}};
   const benches=[],centre=at(-33,53);
   const team=[{...at(-40.76,52.33),seed:174},{...at(-24.94,54.23),seed:549}];
+  // The grass is public. Give way along the full strip between players.
+  const dx=team[1].x-team[0].x,dz=team[1].z-team[0].z,length=hypot(dx,dz);
+  function crossing(p){
+    const x=p.x-team[0].x,z=p.z-team[0].z;
+    const along=(dx*x+dz*z)/length;
+    return along>-.46&&along<length+.46&&abs(dx*z-dz*x)<1.78*length
+  }
   const face=(p,q)=>atan2(q.x-p.x,p.z-q.z);
   const angle=(a,b,t)=>a+t*atan2(sin(b-a),cos(b-a));
   const ease=x=>{const t=min(1,max(0,x));return t*t*(3-2*t)};
@@ -432,11 +439,12 @@ const square=(()=>{
     B(0,.024,0,.144,.004,.039,cherry,'plain',spin);
     P()
   }
-  // Pause after a catch, never in flight. Store only the preceding pause
-  // and its endpoint. Repeated renders for a photo cannot add extra time.
-  let last,delay=0,until=0;
+  // Wait with the disc in one hand. A splash gets a wave after the
+  // catch. If Jo walks through the game, leave space for as long as she
+  // needs. Repeated renders at one time (e.g. photos) cannot prolong it.
+  let last,delay=0,from=0,until=0,waving=false;
   const period=3.59,flight=1.83;
-  function moment(S){
+  function moment(S,focus){
     const t=S.time+.93,k=S.p?.pondKit;
     if(k&&last!==k){
       last=k;
@@ -444,15 +452,27 @@ const square=(()=>{
       if(start>until){
         const phase=(start-delay)%period;
         const wait=phase>period-.38?period+flight+.41-phase:max(0,flight+.41-phase);
-        until=start+wait+3.05;
-        delay+=3.05
+        from=start+wait;until=from+3.05;delay+=3.05;
+        waving=true
       }
     }
-    const left=until-t;
-    return [t-delay+max(0,min(3.05,left)),ease((3.05-left)/.45)*ease(left/.55)]
+    if(crossing(focus)){
+      const phase=(t-delay)%period;
+      if(t>until&&phase>=flight+.41&&phase<period-.08){
+        from=until=t;waving=false
+      }
+      if(t>=from&&t<=until){
+        const extra=max(0,t+.71-until);
+        until+=extra;delay+=extra
+      }
+    }
+    const left=until-t,age=t-from;
+    const turn=ease(age/.45)*ease(left/.55);
+    const wave=turn*(waving?.98:.39*ease((1.31-age)/.7));
+    return [t-delay+max(0,min(until-from,left)),turn,wave]
   }
   function play(S,focus,view){
-    const [time,turn]=moment(S);
+    const [time,turn,wave]=moment(S,focus);
     // The right arm reaches out to meet the rim, drops it to the hip,
     // then extends again with the shoulder as the throw leaves the hand.
     const n=Math.floor(time/period),t=time-n*period;
@@ -466,7 +486,7 @@ const square=(()=>{
       const bearing=face(base,team[1-i]);
       const ready=holding?-.61*lean:.21*lean;
       let p={...base,y:-.041,speed:0,rest:0,yaw:angle(bearing+ready,face(base,S.p||focus),turn),
-        customer:{reach},hail:!holding?turn*.98:0};
+        customer:{reach},hail:holding?0:wave};
       if(world.dist(p,focus)<6)p=makeRoom(p,focus);
       const h=.91+p.seed%18*.009;
       const d=world.dist(p,view),detail=d<22||turn>0&&d<33;
@@ -474,7 +494,7 @@ const square=(()=>{
       // at its fully extended position. The middle model has no hands.
       const grip=local(p,detail?.276:.243,detail?-.52:-.19);
       hands.push({...grip,y:p.y+h*(detail?1.04:.9)});
-      if(d<.55)continue;
+      if(d<.55||world.dist(p,focus)<.34)continue;
       if(holding&&detail)p.grip=(x,y,z)=>rim(x,y-.032,z-.134,0,.096+.28*(1-reach));
       cast.person(p,detail?0:d<47?1:2);
       if(holding&&!detail)rim(grip.x,p.y+.9*h,grip.z,0,.241)

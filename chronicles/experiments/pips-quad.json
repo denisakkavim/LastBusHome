@@ -1,0 +1,158 @@
+{
+  "description": "Headless Chrome generated frames at 1280 by 800 in private copies of the game, before and after campus life. These are renderer counters. No time or frame rate is implied.",
+  "scope": "life.js changes and the p.grip callback in cast.js. The throwers moved during trials. Only the third pilot appears under pilot.",
+  "queries": {
+    "air": "dip=air&clean",
+    "strip": "strip=first&clean",
+    "wade": "dip=wade&clean",
+    "wide": "Academic grid -44,74 facing -34,41 pitch .018 first-person, 15:00, rain .07, detail 1",
+    "near": "Academic grid -32,54 facing -29,52 pitch -.117 first-person, 15:00, rain .07, detail 1",
+    "front": "Academic grid -57,39.4 facing 0,38 pitch -.014 first-person, 15:00, rain .07, detail 1"
+  },
+  "counters": {
+    "air": {
+      "first": {
+        "calls": 436,
+        "parts": 50798,
+        "bytes": 3941680,
+        "movingBytes": 88896,
+        "movingMeshes": 84,
+        "labels": 332,
+        "samples": 2,
+        "error": 0,
+        "frame": 3
+      },
+      "pilot": {
+        "calls": 436,
+        "parts": 51252,
+        "bytes": 3941680,
+        "movingBytes": 99392,
+        "movingMeshes": 84,
+        "labels": 332,
+        "samples": 2,
+        "error": 0,
+        "frame": 3
+      }
+    },
+    "strip": {
+      "first": {
+        "calls": 378,
+        "parts": 50479,
+        "bytes": 4222576,
+        "movingBytes": 84864,
+        "movingMeshes": 88,
+        "labels": 339,
+        "samples": 2,
+        "error": 0,
+        "frame": 35
+      },
+      "pilot": {
+        "calls": 381,
+        "parts": 51091,
+        "bytes": 4222576,
+        "movingBytes": 98176,
+        "movingMeshes": 88,
+        "labels": 339,
+        "samples": 2,
+        "error": 0,
+        "frame": 35
+      }
+    },
+    "front": {
+      "first": {
+        "calls": 430,
+        "parts": 55045,
+        "bytes": 3961200,
+        "movingBytes": 69696,
+        "movingMeshes": 84,
+        "labels": 335,
+        "samples": 2,
+        "error": 0,
+        "frame": 2
+      },
+      "pilot": {
+        "calls": 451,
+        "parts": 56427,
+        "bytes": 3961200,
+        "movingBytes": 98432,
+        "movingMeshes": 84,
+        "labels": 335,
+        "samples": 2,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    "near": {
+      "first": {
+        "calls": 446,
+        "parts": 55951,
+        "bytes": 4020080,
+        "movingBytes": 84480,
+        "movingMeshes": 84,
+        "labels": 347,
+        "samples": 2,
+        "error": 0,
+        "frame": 2
+      },
+      "pilot": {
+        "calls": 467,
+        "parts": 56723,
+        "bytes": 4020080,
+        "movingBytes": 100544,
+        "movingMeshes": 84,
+        "labels": 347,
+        "samples": 2,
+        "error": 0,
+        "frame": 2
+      }
+    },
+    "wade": {
+      "first": {
+        "calls": 432,
+        "parts": 51760,
+        "bytes": 3942512,
+        "movingBytes": 111040,
+        "movingMeshes": 84,
+        "labels": 332,
+        "samples": 2,
+        "error": 0,
+        "frame": 5
+      },
+      "pilot": {
+        "calls": 438,
+        "parts": 52572,
+        "bytes": 3942512,
+        "movingBytes": 128832,
+        "movingMeshes": 84,
+        "labels": 332,
+        "samples": 2,
+        "error": 0,
+        "frame": 5
+      }
+    },
+    "wide": {
+      "first": {
+        "calls": 358,
+        "parts": 50533,
+        "bytes": 3912304,
+        "movingBytes": 90880,
+        "movingMeshes": 84,
+        "labels": 332,
+        "samples": 2,
+        "error": 0,
+        "frame": 2
+      },
+      "pilot": {
+        "calls": 379,
+        "parts": 51146,
+        "bytes": 3912304,
+        "movingBytes": 97984,
+        "movingMeshes": 84,
+        "labels": 332,
+        "samples": 2,
+        "error": 0,
+        "frame": 2
+      }
+    }
+  }
+}

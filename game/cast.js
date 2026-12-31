@@ -1077,8 +1077,14 @@ function person(p,lod=0){
     if(fitted){
       const a=(elbowY-wristY)*h,b=(elbowZ-wristZ)*h
       const len=sqrt(a*a+b*b),dx=elbowX-wristX
-      G.wristFold((wristX+elbowX)/2,(wristY+elbowY)*h/2,(elbowZ+wristZ)*h/2,.872*frame,
-        (sqrt(len*len+dx*dx)+.106)/.336,.929*frame,coat,fleece,0,Math.atan2(b,a),-Math.atan2(dx,len))
+      const pitch=Math.atan2(b,a),roll=-Math.atan2(dx,len),span=sqrt(len*len+dx*dx)
+      // Cut the sleeve off at the wrist. Align the ribbing with the
+      // forearm so a bent hand cannot poke the cuff through the coat.
+      const u=.5+.014/span
+      G.wristFold(wristX+dx*u,wristY*h+a*u,wristZ*h+b*u,.872*frame,
+        (span+.074)/.336,.929*frame,coat,fleece,0,pitch,roll)
+      const v=.002/span
+      if(!lod)C(wristX+dx*v,wristY*h+a*v,wristZ*h+b*v,.109*frame,.041,.115*frame,trim,'wool',0,pitch,roll)
     }else limb(x,wristY,wristZ,elbowY,elbowZ,.129*frame,coat,1.053);
     if(lod)continue;
     if(!fitted)E(x,elbowY*h,elbowZ*h,.13,.131,.139,coat,fleece);
@@ -1087,7 +1093,7 @@ function person(p,lod=0){
     const curl=seated?1.432:carrying?1.912:held?1.33:Math.atan2(elbowZ-wristZ,elbowY-wristY)*.73
     push(wristX,wristY*h,wristZ*h,seated?-.112*k:-k*(.093+.47*wave),curl,seated?0:-k*.118)
     if(seated)push(0,0,0,-k*1.181)
-    C(0,.026,0,.108*frame,.048,.115,trim,'wool');
+    if(!fitted)C(0,.026,0,.108*frame,.048,.115,trim,'wool');
     if(!carrying){
       if(close||hail)hand(k,held||parcel||run>.62,hail||wave,hero,glove,mat);
       else{
@@ -1108,7 +1114,7 @@ function person(p,lod=0){
     if(parcel)game.delivery.bag(order,x,wristY*h,wristZ*h,swing,k);
     if(brace){pop();pop()}
     if(k>0&&pole){
-      push(x,.34*h,-.242*h,0,-.27);
+      push(x,.34*h,-.242*h,0,-.211,.149);
       C(0,.21,0,.032,.69,.032,0x576466,chrome);
       C(0,-.078,0,.029,.049,.029,0x2ba77f);
       C(0,.55,0,.051,.231,.051,ink,'metal',0,pi/2);
@@ -1138,8 +1144,8 @@ function person(p,lod=0){
     if(k>0&&prop==='flask'){
       push(x-.043,wristY*h+.02,wristZ*h-.085,.12,-.094);
       G.flaskWall(0,0,0,1,1,1,0x369893,chrome)
-      C(0,-.091,0,.09,.022,.09,aluminiumCoat,chrome);
-      C(0,.09,0,.091,.022,.091,aluminiumCoat,chrome);
+      C(0,-.091,0,.094,.022,.094,aluminiumCoat,chrome);
+      C(0,.09,0,.094,.022,.094,aluminiumCoat,chrome);
       C(0,.109,0,.095,.022,.095,ink);
       C(-.012,.125,-.013,.054,.019,.046,ink);
       B(0,.055,-.043,.078,.028,.008,cream);

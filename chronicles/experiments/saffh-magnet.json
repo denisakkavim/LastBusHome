@@ -1,0 +1,183 @@
+{
+  "date": "2026-12-31 03:23 GMT",
+  "launch": "Private Mac test bundle, four page loads in one nonpersistent WKWebView store. The private runner waits through document reloads.",
+  "measure": "Mean absolute channel difference between 256x64 source tile and an independent reduction of the saved JPEG, 0–255, including alpha.",
+  "observations": "Runs 3 and 4 log differences in place of the pass condition. Run 5 restores the assertion, max mean error 1. The time of each picture is in game time.",
+  "loadEvent": {
+    "gl": "WebGL 2.0",
+    "phases": [
+      {
+        "checks": 105,
+        "notes": [
+          "dry shoes, F cancel, airborne warp",
+          "map resumes, 12 full, 2 removed, 2 new, 1575733 chars"
+        ]
+      },
+      {
+        "checks": 58,
+        "notes": [
+          {
+            "decode": 96.62698364257812,
+            "load": 96.62698364257812,
+            "avgSrc": 0,
+            "avgDecode": 32.876983642578125,
+            "avgLoad": 32.876983642578125
+          },
+          "magnet 19:22 mean Δ 96.627",
+          "with ingredients Put the ingredients back, Look at the photo strip",
+          {
+            "decode": 126.97564697265625,
+            "load": 126.97564697265625,
+            "avgSrc": 0,
+            "avgDecode": 63.22564697265625,
+            "avgLoad": 63.22564697265625
+          },
+          "magnet 15:21 mean Δ 126.976",
+          "cooked and served toasties"
+        ]
+      },
+      {
+        "checks": 33,
+        "notes": [
+          {
+            "decode": 126.97564697265625,
+            "load": 126.97564697265625,
+            "avgSrc": 0,
+            "avgDecode": 63.22564697265625,
+            "avgLoad": 63.22564697265625
+          },
+          "magnet 15:21 mean Δ 126.976",
+          "bare fridge"
+        ]
+      },
+      {
+        "checks": 46,
+        "notes": [
+          "bare fridge",
+          "bare fridge",
+          "10 removed, empty album, camera reloaded"
+        ]
+      }
+    ]
+  },
+  "afterDecode": {
+    "gl": "WebGL 2.0",
+    "phases": [
+      {
+        "checks": 105,
+        "notes": [
+          "dry shoes, F cancel, airborne warp",
+          "map resumes, 12 full, 2 removed, 2 new, 1575733 chars"
+        ]
+      },
+      {
+        "checks": 58,
+        "notes": [
+          {
+            "decode": 0,
+            "load": 0,
+            "avgSrc": 32.876983642578125,
+            "avgDecode": 32.876983642578125,
+            "avgLoad": 32.876983642578125
+          },
+          "magnet 19:22 mean Δ 0.000",
+          "with ingredients Put the ingredients back, Look at the photo strip",
+          {
+            "decode": 0,
+            "load": 0,
+            "avgSrc": 63.22564697265625,
+            "avgDecode": 63.22564697265625,
+            "avgLoad": 63.22564697265625
+          },
+          "magnet 15:21 mean Δ 0.000",
+          "cooked and served toasties"
+        ]
+      },
+      {
+        "checks": 33,
+        "notes": [
+          {
+            "decode": 0,
+            "load": 0,
+            "avgSrc": 63.22564697265625,
+            "avgDecode": 63.22564697265625,
+            "avgLoad": 63.22564697265625
+          },
+          "magnet 15:21 mean Δ 0.000",
+          "bare fridge"
+        ]
+      },
+      {
+        "checks": 46,
+        "notes": [
+          "bare fridge",
+          "bare fridge",
+          "10 removed, empty album, camera reloaded"
+        ]
+      }
+    ]
+  },
+  "rechecked": {
+    "gl": "WebGL 2.0",
+    "phases": [
+      {
+        "checks": 105,
+        "notes": [
+          "dry shoes, F cancel, airborne warp",
+          "map resumes, 12 full, 2 removed, 2 new, 1575733 chars"
+        ]
+      },
+      {
+        "checks": 58,
+        "notes": [
+          "magnet 19:22 mean Δ 0.000",
+          "with ingredients Put the ingredients back, Look at the photo strip",
+          "magnet 15:21 mean Δ 0.000",
+          "cooked and served toasties"
+        ]
+      },
+      {
+        "checks": 33,
+        "notes": [
+          "magnet 15:21 mean Δ 0.000",
+          "bare fridge"
+        ]
+      },
+      {
+        "checks": 46,
+        "notes": [
+          "bare fridge",
+          "bare fridge",
+          "10 removed, empty album, camera reloaded"
+        ]
+      }
+    ]
+  },
+  "chrome": [
+    "Seed 105 checks dry shoes, F cancel, airborne warp map resumes, 12 full, 2 removed, 2 new, 1591433 chars",
+    "Continue 58 checks magnet 19:22 mean Δ 0.000 with ingredients Put the ingredients back, Look at the photo strip magnet 15:21 mean Δ 0.000 cooked and served toasties",
+    "Replace 33 checks magnet 15:21 mean Δ 0.000 bare fridge",
+    "Continue 46 checks bare fridge bare fridge 10 removed, empty album, camera reloaded"
+  ],
+  "permanentTest": {
+    "date": "2026-12-31 03:26 GMT",
+    "runner": "node tools/check-contact.js. The first two runs use --webkit --magnet and --webkit. The third uses Chrome. The private launcher hosts fresh child pages inside the unchanged native player.",
+    "results": [
+      "Seed 105 checks dry shoes, F cancel, airborne warp map resumes, 12 full, 2 removed, 2 new, 1583261 chars",
+      "Continue 17 checks magnet 19:22 mean Δ 0.000",
+      "Seed 105 checks dry shoes, F cancel, airborne warp map resumes, 12 full, 2 removed, 2 new, 1583261 chars",
+      "Continue 58 checks magnet 19:22 mean Δ 0.000 with ingredients Put the ingredients back, Look at the photo strip magnet 15:21 mean Δ 0.000 cooked and served toasties",
+      "Replace 33 checks magnet 15:21 mean Δ 0.000 bare fridge",
+      "Continue 46 checks bare fridge bare fridge 10 removed, empty album, camera reloaded",
+      "Seed 105 checks dry shoes, F cancel, airborne warp map resumes, 12 full, 2 removed, 2 new, 1597365 chars",
+      "Continue 58 checks magnet 19:22 mean Δ 0.000 with ingredients Put the ingredients back, Look at the photo strip magnet 15:21 mean Δ 0.000 cooked and served toasties",
+      "Replace 33 checks magnet 15:21 mean Δ 0.000 bare fridge",
+      "Continue 46 checks bare fridge bare fridge 10 removed, empty album, camera reloaded"
+    ],
+    "negativeControl": [
+      "Seed 105 checks dry shoes, F cancel, airborne warp map resumes, 12 full, 2 removed, 2 new, 1583261 chars",
+      "Continue 16 checks",
+      "Magnet matches JPEG, mean error 96.62673950195312  @  / Jo’s house / Jo’s house  ·  V changes view / F Fridge • cook for three / "
+    ]
+  }
+}

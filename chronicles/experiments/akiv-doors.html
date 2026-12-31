@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Before you go in · Aki V · Mill Weir</title>
+<style>
+:root{color-scheme:light;--paper:#efeee4;--black:#11282a;--gold:#f3ba53;--red:#ac3b22;--rule:#b7bcb2}
+*{box-sizing:border-box}
+body{margin:auto;background:var(--paper);font:17px/1.4 Georgia,serif;color:var(--black)}
+main,header{max-width:1280px;margin:auto;padding:0 4.5vw}
+header,nav,.ticket,.phase,.label,.foot,.shutter,.cap{display:flex;align-items:center}
+header,.ticket,.cap,.foot{justify-content:space-between}
+header{padding-block:20px;margin-bottom:18px;border-bottom:1px solid var(--rule)}
+nav{gap:16px}
+a{color:inherit;text-underline-offset:4px}
+small,button,.label,.foot,td,th,.kicker,.numbers{font:600 12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.06em}
+small,.label,.kicker,.foot,th{text-transform:uppercase}
+.kicker,small{color:var(--red)}
+h1{margin:0 0 15px;font:normal clamp(34px,5.5vw,76px)/1.05 Georgia,serif;letter-spacing:-.046em}
+h2{font:normal 29px/1.15 Georgia,serif;letter-spacing:-.025em;margin:.55em 0}
+p{margin:.5em 0 .9em}
+.ticket{padding-bottom:14px;border-bottom:3px solid}
+.ticket i{white-space:nowrap}.ticket p{max-width:29em;font-size:16px;margin-left:20px}
+.grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;margin:22px 0 30px}
+[data-stop]{text-align:left;display:grid;grid-template-columns:26px 1fr;align-items:start;background:none;border:0;padding:16px 0;background:none;border-top:1px solid var(--rule);color:inherit;width:100%;font:19px Georgia,serif}
+[data-stop] span{font:600 12px/1.8 ui-monospace,Menlo,monospace}
+[data-stop][aria-pressed=true]{color:var(--red)}
+[data-stop][aria-pressed=true] span:before{content:"● ";display:block;line-height:inherit}
+[data-stop][aria-pressed=true] span{font-size:0}
+[data-stop][aria-pressed=true] span:before{font-size:15px}
+button{cursor:pointer}
+button:hover{text-decoration:underline;text-underline-offset:3px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+.plate{background:var(--black);color:var(--paper);padding:13px 16px 14px}
+.phase{gap:9px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.phase button{color:var(--paper);border:1px solid #657574;background:transparent;border-radius:3px;padding:6px 10px;letter-spacing:0}
+.phase button[aria-pressed=true]{color:var(--black);background:var(--gold);border-color:var(--gold)}
+figure{margin:0}
+.shutter{position:relative;overflow:hidden;aspect-ratio:1.6;background:#263739}
+.shutter img{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+#top{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#edge{position:absolute;top:0;height:100%;border-left:2px solid var(--gold);left:var(--split)}
+#control{margin:12px 0 0;width:100%;accent-color:var(--gold);cursor:ew-resize}
+[hidden]{display:none!important}
+.cap{margin-top:4px}
+.label{font-weight:400;letter-spacing:.07em}
+#detail{padding-top:1em;border-top:1px solid var(--rule);font-size:17px}
+#why{font-size:15px}
+table{width:100%;border-spacing:0}
+td,th{border-top:1px solid var(--rule);padding:10px 4px;text-align:right}
+td:first-child,th:first-child{text-align:left}
+.arrange{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding-top:12px;border-top:3px solid}
+.foot{border-top:1px solid var(--rule);margin:24px 0 36px;padding-top:16px;gap:1em;flex-wrap:wrap;font-size:11px}
+@media(max-width:810px){.grid{grid-template-columns:1fr;gap:12px}.ticket{display:block}.ticket p{margin:0}.route{display:flex;gap:10px}[data-stop]{display:block;font-size:16px;padding:5px 0}[data-stop] span{display:block}#detail{margin-bottom:.4em;padding-top:.4em}#why{font-size:14px;margin:.2em 0}.plate{padding:10px}.phase{gap:5px}.phase button{padding:5px}.arrange{grid-template-columns:1fr;gap:6px}.foot,.label,small{font-size:10px}.cap{gap:9px}.phase button{font-size:11px}}
+@media(max-width:500px){header{padding-block:12px}nav{font-size:14px;gap:9px}small{letter-spacing:0}.grid{gap:8px}.plate{padding:6px}.phase{margin-bottom:6px}.phase button{font-size:10px;padding:4px}td,th{font-size:10px;padding:7px 1px;letter-spacing:0}.route{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}[data-stop]{font-size:15px;align-self:start}#why{font-size:13px}.foot{display:grid;grid-template-columns:1fr 1fr}.foot span{grid-column:span 2}}
+
+</style>
+<header><small>Mill Weir · Light study 03</small><nav><a href="../index.html#akiv9">Diary</a><a href="../../FOYERS.md">Workshop notes</a></nav></header>
+<main>
+<section class="ticket"><h1>Before you go in</h1><p>I wanted to recognise each of these rooms while I was still standing on the pavement. Try the three views at each stop. <i>— Aki V</i></p></section>
+<section class="grid">
+ <aside>
+ <small>Choose an entrance</small>
+ <div class="route">
+ <button data-stop="station" aria-pressed="true"><span>01</span>Royal Leamington Spa</button>
+ <button data-stop="coventry" aria-pressed="false"><span>02</span>Coventry station</button>
+ <button data-stop="cannon" aria-pressed="false"><span>03</span>Cannon Park</button>
+ </div>
+ <p id="detail" aria-live="polite"></p>
+ <p id="why"></p>
+ </aside>
+ <figure class="plate">
+ <div class="phase">
+ <button data-phase="arrival" aria-pressed="false">Approach</button>
+ <button data-phase="after" aria-pressed="true">Compare glass</button>
+ <button data-phase="inside" aria-pressed="false">Step inside</button>
+ </div>
+ <div class="shutter" style="--split:33%">
+ <img id="base" src="akiv-station-after.jpg" alt="Looking through the glass towards the platform stairs">
+ <img id="top" src="akiv-station-before.jpg" alt="Opaque blue glass">
+ <div id="edge"></div>
+ </div>
+ <input id="control" type="range" min="0" max="100" value="33" aria-label="Percentage of the window showing the old glass">
+ <figcaption class="cap"><span id="caption" class="label">Old glass · new glass</span><span class="label">15:00 · Balanced</span></figcaption>
+ </figure>
+</section>
+<section class="arrange">
+ <div>
+ <small>Field measurements</small>
+ <h2>How much does a window cost?</h2>
+ <p>Each number on the right is the median difference between two draws of the same frame in Chrome on the M3. The older shader saw plain glass. The new one saw the room. Both had the extra texture in memory. I alternated which one went first and waited for one pixel to come back from the graphics chip each time.</p>
+ </div>
+ <div>
+ <table aria-label="Median extra milliseconds per draw">
+ <tr><th>Extra ms</th><th>Glass</th><th>Approach</th><th>Elsewhere</th></tr>
+ <tr><td>Economy</td><td>+0.2</td><td>+0.2</td><td>0.0</td></tr>
+ <tr><td>Balanced</td><td>+0.1</td><td>+0.1</td><td>0.0</td></tr>
+ <tr><td>Fine</td><td>+0.3</td><td>+0.1</td><td>0.0</td></tr>
+ </table>
+ <p>Three scenes per column. Twelve pairs to warm up and 36 measured, giving 108 pairs per cell. Elsewhere means the Parade in two weathers and the Digital Lab. This test says little about long drives or opening the game.</p>
+ </div>
+</section>
+<section class="foot"><span>31 December 2026 · Local captures reduced to 1,120 × 700</span><a href="akiv-doors.json">Read the 972 pairs ↗</a><a href="../index.html#akiv8">The clock story ↗</a></section>
+</main>
+<script>
+const stopData={
+ station:['Follow the two lines on the floor to the stairs. Then look for the two hanging lamps and the ticket windows to the left.','The handle in the middle hides much of the clock. A small sidestep in the game brings it into view.'],
+ coventry:['I took the time off the departures board in the glass. The train names remain. Go in to see what’s due.','The outside clock and the one beyond the doorway both read the hour from the game. The white dots belong to the door itself.'],
+ cannon:['Look at the line of trolleys on the right. Then look along the tiles towards the coffee shop.','The view through the door can’t reproduce each wheel at the right depth. The angle changes a little when you step inside.']
+}
+const $=s=>document.querySelector(s)
+let stop='station',phase='after'
+function draw(){
+ const both=phase==='after'
+ $('#base').src='akiv-'+stop+'-'+phase+'.jpg'
+ $('#base').alt=stopData[stop][0]
+ $('#top').src='akiv-'+stop+'-before.jpg'
+ for(const id of ['#top','#edge','#control'])$(id).hidden=!both
+ $('#detail').textContent=stopData[stop][0]
+ $('#why').textContent=stopData[stop][1]
+ $('#caption').textContent=both?'Old glass · new glass':phase==='arrival'?'The approach':'Inside the room'
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.stop===stop||b.dataset.phase===phase))
+}
+for(const button of document.querySelectorAll('button'))button.onclick=()=>{stop=button.dataset.stop||stop;phase=button.dataset.phase||phase;draw()}
+$('#control').oninput=e=>$('.shutter').style.setProperty('--split',e.target.value+'%')
+draw()
+</script>
+</html>
