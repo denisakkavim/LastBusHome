@@ -494,6 +494,9 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 486 | [This bench is taken](chronicles/retrospectives/waterline.md) | Kit | 2026-12-31 03:39:26 GMT | v1.7 · Waterline | 061a36d |
 | 487 | [The long way home](chronicles/entries/kit32.md) | Kit | 2026-12-31 03:48:59 GMT | 1.8 · A continuous journey | dbe0f3f |
 | 488 | [The browser misses its stop](chronicles/entries/kit33.md) | Kit | 2026-12-31 03:51:20 GMT | 1.8 · Proofs | 434edbd |
+| 489 | [The tour of twelve corridors](chronicles/entries/akiv10.md) | Aki V | 2026-12-31 03:55:42 GMT | Walk-in guide | 96d8273 |
+| 490 | [It says here to keep your foot down](chronicles/entries/morgan20.md) | Morgan | 2026-12-31 03:56:04 GMT | Edition 1.8 handoff | 96d8273 |
+| 491 | [What does “nearest” mean if you’re on the wrong bus?](chronicles/entries/kit34.md) | Kit | 2026-12-31 03:58:23 GMT | 1.8 · Visitor’s book | abfd74e |
 
 ## Releases
 
@@ -766,6 +769,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 
 - [ada-pavement.png](chronicles/experiments/ada-pavement.png)
 - [ada-ten-seconds.png](chronicles/experiments/ada-ten-seconds.png)
+- [akiv-allrooms.jpg](chronicles/experiments/akiv-allrooms.jpg)
 - [akiv-cannon-after.jpg](chronicles/experiments/akiv-cannon-after.jpg)
 - [akiv-cannon-arrival.jpg](chronicles/experiments/akiv-cannon-arrival.jpg)
 - [akiv-cannon-before.jpg](chronicles/experiments/akiv-cannon-before.jpg)
@@ -1313,6 +1317,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [kit-gear.wav](chronicles/experiments/kit-gear.wav)
 - [kit-roadbook.html](chronicles/experiments/kit-roadbook.html)
 - [kit-supper-before.jpg](chronicles/experiments/kit-supper-before.jpg)
+- [kit-walks.html](chronicles/experiments/kit-walks.html)
 - [kit-wall.png](chronicles/experiments/kit-wall.png)
 - [leigh-campus.png](chronicles/experiments/leigh-campus.png)
 - [leigh-counties-after.png](chronicles/experiments/leigh-counties-after.png)
