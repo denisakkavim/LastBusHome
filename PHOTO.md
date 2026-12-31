@@ -34,3 +34,5 @@ To reproduce the full six-stop check, run `tools/shoot camera-roll 'photo&reel'`
 ### Three pictures at Maths Pond
 
 At the bank, face the water. When the jump prompt appears, press **F** and ask Immy to take one for the fridge. Walk into the jump with **W + Space**. She takes a burst using her own camera angle on the bank. You still choose your own view with **V**. The result occupies one print on the roll, visible with **X**. The timings under the exposures follow actual game time. Press **F** again at the lip or move away to cancel. A jump without a request never adds to the album.
+
+The latest strip also goes under a magnet at Jo’s house. Use **B** and choose Home. At the fridge, when you’re between recipes, use **F** and look at the strip to reopen it in colour. Removing the print from the local album takes it off the fridge too. This follows the album across new games on the same device. It does not travel with an exported journey.

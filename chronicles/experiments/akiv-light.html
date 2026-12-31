@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who left the light on? · Mill Weir Studio</title>
+<style>
+:root{color-scheme:light;--paper:#f4efdf;--ink:#113837;--rule:#aebbae;--hot:#b13e22;--sun:#f9be61}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.44 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1170px;margin:auto;padding:28px clamp(14px,4vw,57px) 60px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,footer{border-block:4px solid var(--ink);border-bottom-width:1px;padding:12px 0}
+a{color:inherit;text-underline-offset:.18em}
+header,a,small,.label{font:700 12px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.072em;text-transform:uppercase}
+h1,h2,p{margin:0}
+h1,h2{font:normal clamp(2.25rem,6vw,5.1rem)/1 Georgia,serif;letter-spacing:-.055em}
+h1{margin:38px 0 14px}
+.intro{max-width:47em;margin-bottom:27px}
+h2{font-size:clamp(1.96rem,4.1vw,3.3rem);margin:0 0 13px}
+button,select{color:inherit;background:none;border:1px solid var(--ink);padding:10px 14px;cursor:pointer;line-height:1.24;border-radius:0;min-height:42px;font-family:inherit;font-size:15px;font-weight:650}
+button[aria-pressed=true]{background:var(--ink);color:#fff}
+button:hover,select:hover{box-shadow:inset 0 -4px var(--sun)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+#plates,#quality{display:flex;flex-wrap:wrap;gap:5px}
+#plates button{flex:1}
+figure{margin:12px 0 0}
+.compare{width:100%;position:relative;aspect-ratio:8/5;background:#243232;isolation:isolate;--cut:31.5%;overflow:hidden}
+.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.compare span{position:absolute;inset:12px auto auto 12px;color:white;background:var(--ink);padding:4px 10px}
+.compare .end{left:auto;right:12px}
+#position{position:absolute;inset:0;width:100%;height:100%;appearance:none;opacity:0;margin:0;cursor:ew-resize;touch-action:pan-y}
+.compare:focus-within{outline:3px solid var(--hot);outline-offset:3px}
+.compare i{position:absolute;inset:0 auto 0 var(--cut);border-left:2px solid var(--sun)}
+.compare i:before{content:"↔";font:700 22px/40px system-ui;text-align:center;width:40px;height:40px;border-radius:50%;position:absolute;top:50%;left:-1px;translate:-50% -50%;color:var(--ink);background:var(--sun)}
+figcaption{padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+figcaption .no{font-weight:700;color:var(--hot);margin-right:.5em}
+#methods{margin:45px 0 15px}
+#methods p{max-width:46em}
+.controls{margin:20px 0 10px}
+select{max-width:100%}
+#board{background:#0d3434;color:#ebf3e6;padding:20px clamp(10px,3vw,34px)}
+#board .label{color:#b7d0c8}
+#headline{border-bottom:1px dotted #80ada1;padding-bottom:15px;margin-bottom:8px}
+#metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#metrics strong{display:block;font:500 clamp(1.35rem,3.5vw,2.65rem)/1.35 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.03em}
+#delta{color:var(--sun)}
+.plot{position:relative;margin:23px 0 8px;padding-left:48px;user-select:none}
+.axis{position:absolute;left:0;top:0;bottom:0;width:44px;text-align:right;font-size:12px;color:#b7d0c8}
+.axis span{position:absolute;right:5px;translate:0 -50%}
+.axis span:nth-child(2){top:50%}.axis span:last-child{top:100%}
+#bars{height:196px;background:linear-gradient(transparent calc(50% - .5px),#b7d0c8 50%,transparent calc(50% + .5px));border-block:1px solid #426868;display:flex;gap:0}
+.tick{flex:1;position:relative;cursor:crosshair}
+.tick[data-current]{background:#264f50;box-shadow:inset 0 0 0 1px #8db6a9}
+.tick i{position:absolute;left:21%;width:58%;min-height:1.5px;background:#f09169}
+.tick i.less{background:#93e4ce}.tick i.same{background:white}
+#pair{margin:6px 0 5px;width:100%;accent-color:var(--sun);cursor:ew-resize}
+.readout{margin-top:12px;font-size:15px;min-height:2.1em}
+.readout b{font-weight:700;color:var(--sun)}
+#sentence{max-width:57em;margin:16px 0}
+.note{display:grid;grid-template-columns:1fr 1fr;gap:28px;border-top:1px solid var(--rule);padding:22px 0 31px;font-size:16px}
+.note p b{display:block;margin-bottom:6px}
+footer{font-size:13px}
+@media(max-width:660px){#plates{display:grid;grid-template-columns:1fr 1fr}#quality{width:100%}#quality button{flex:1}select{width:100%}.note{grid-template-columns:1fr;gap:14px}.label{font-size:10px}#metrics{gap:5px}#bars{height:150px}.plot{padding-left:34px}.axis{width:34px;font-size:10px}.readout{min-height:4em}#board{padding:15px}button{padding-inline:9px;font-size:13px}}
+</style>
+</head><body>
+<main>
+<header><b>Mill Weir Studio &nbsp; / &nbsp; Light studies</b><a href="../index.html#akiv3">Return to Aki’s diary ↗</a></header>
+<h1>Who left the light on?</h1>
+<p class="intro">I changed the way light falls on glass, coat sleeves, puddles and paving stones. Here are four frames with the camera held still. Slide the brass line or move it with the arrow keys to compare the two versions.</p>
+<nav id="plates" aria-label="Location"></nav>
+<figure>
+<div class="compare" id="split">
+<img id="after" alt=""><img id="before" alt="">
+<span class="label">Earlier</span><span class="label end">Later</span><i aria-hidden="true"></i>
+<input type="range" min="0" max="1000" value="315" id="position" aria-label="Percentage of earlier image">
+</div>
+<figcaption aria-live="polite"><span class="no" id="plateNo"></span><span id="caption"></span></figcaption>
+</figure>
+<section id="methods">
+<h2>What did the light cost?</h2>
+<p>I gave the old and new renderers the same list of things to draw. They took turns going first. You can examine any pair of renders below. Amber bars mean the new version took longer. Mint means it finished sooner. The scale adjusts to the largest change in each scene.</p>
+</section>
+<div class="row controls">
+<select aria-label="Timing scene" id="scene"></select>
+<div id="quality" role="group" aria-label="Graphics preset"></div>
+</div>
+<section id="board" aria-label="Rendering time difference by pair">
+<div class="row" id="headline"><span class="label" id="pixels"></span><span class="label">36 pairs &nbsp; / &nbsp; milliseconds</span></div>
+<div id="metrics">
+<div><span class="label">Earlier median</span><strong id="old"></strong></div>
+<div><span class="label">Later median</span><strong id="next"></strong></div>
+<div><span class="label">Median change</span><strong id="delta"></strong></div>
+</div>
+<div class="plot">
+<div class="axis" aria-hidden="true"><span id="high"></span><span>0</span><span id="low"></span></div>
+<div id="bars" aria-hidden="true"></div>
+</div>
+<input id="pair" type="range" min="1" max="36" value="18" aria-label="Pair number">
+<div class="readout" id="readout" aria-live="polite"></div>
+</section>
+<p id="sentence">The third number is the median of the 36 individual changes. Taking the difference between the first two numbers can give you another answer. For an even count I use the upper middle observation.</p>
+<div class="note">
+<p><b>Replaying a view</b>I ran twelve warm-up pairs first. Each timed draw included a synchronous one-pixel read to wait for the GPU. The pictures above used Balanced at 1,280 × 800. The timing replay used a different window size and a shorter list of views. A pedestrian may have moved between runs.</p>
+<p><b>Apple M3 · 31 December 2026</b>Headless Chrome 159, WebGL 2 on ANGLE Metal. These brief measurements on a shared machine cover drawing a still scene. The rest of a game frame includes simulation, preparing the models, the interface and display timing. The <a href="akiv-light.json">record</a> includes six separate short walks.</p>
+</div>
+<footer><span>Last Bus Home &nbsp; / &nbsp; Aki V</span><a href="akiv-light.json">Explore the observations →</a><a href="../index.html#akiv3">Back to the book ↗</a></footer>
+</main>
+<script>
+'use strict'
+const readings=[[["start",1210,671,[[6.4,8.7],[8.8,7.7],[8.3,9.1],[9.1,8.6],[9,9],[9.2,9.8],[9.1,8.8],[9.6,9],[4.8,8.8],[4.5,4.2],[4.7,4.5],[4.7,4.7],[4.7,4.5],[4.1,4.3],[4.6,4.5],[4.3,4.7],[4.4,4.5],[3.9,4.5],[4.5,4.6],[4.5,4.7],[4.4,4.7],[4.9,4.5],[4.3,4.6],[4.6,4.7],[5.1,4.6],[4.6,4.5],[4.6,4.5],[4.7,4.7],[4.6,5.2],[4.6,4.6],[4.5,4.8],[4.4,5.6],[4.5,4.4],[4.5,5.4],[4.2,4.6],[5.5,4.9]]],["wet",1210,671,[[5.7,6.9],[6.9,5.9],[7.8,5.7],[6.8,10.2],[5.4,7],[5,4.7],[9.3,4.5],[4.4,4.8],[4.5,4.4],[4.1,5.1],[4.3,4],[4.1,4.3],[4.1,4.1],[4.2,4.8],[4.4,4],[4,4.1],[4,3.9],[4.4,4.2],[4.2,3.9],[3.8,4.1],[4.1,4],[3.8,4.4],[4.4,4.4],[3.6,4.3],[4.3,3.9],[4.1,4.2],[4.4,4.1],[3.5,4.6],[4.4,4],[3.7,4.2],[4.1,4.1],[3.7,4.8],[4.4,4.7],[5,4.5],[4.2,4.5],[4.8,4.7]]],["night",1210,671,[[5.3,5.2],[5.5,4.9],[5.4,5.2],[5.7,5.3],[5.4,5.4],[5.6,5.4],[5.1,6.1],[5.5,5.6],[5.4,5.4],[6.4,5.4],[6.1,5.4],[5.4,5.3],[5.4,6.2],[5.3,6.7],[6,5.8],[6.5,5.4],[6.5,5.6],[5.6,6.9],[5.7,6.1],[6.6,6],[6.7,6.5],[5.7,6.2],[5.5,6.5],[6.8,6.4],[6.7,5.7],[6.6,6.7],[6.1,6.6],[6.6,7.6],[6.6,6.7],[7.8,6.6],[6.7,8.2],[6.8,7.8],[9,6.9],[6.6,8.4],[10,6.8],[6.7,8.8]]],["red",1210,671,[[8.5,8.1],[9.7,8.5],[8.6,8.4],[9.7,8.6],[8.7,8.4],[10,8.5],[8.7,8.2],[8.9,8.6],[4.1,7.1],[5.5,6.2],[6.8,4.1],[6.2,5.3],[4.3,4.3],[3.9,3.9],[5.3,9.2],[4.5,4.5],[3.7,3.4],[3.6,3.7],[3.8,3.4],[3.5,3.6],[3.5,3.7],[3.4,3.5],[3.6,3.5],[3.5,3.7],[3.9,3.5],[3.5,3.7],[3.6,3.4],[3.5,3.5],[3.6,3.4],[3.8,3.4],[3.6,3.3],[3.5,3.7],[3.9,3.5],[3.5,4.3],[3.8,3.4],[3.5,3.5]]],["pond",1210,671,[[2.9,3.4],[3.6,3.5],[3.4,3.2],[3.2,3.6],[3.7,3.5],[3.6,3],[3.7,3.5],[3.8,3.6],[3.7,3.7],[3.7,3.4],[4.1,3.2],[3.3,3.5],[3.3,3.2],[4.3,3.5],[3.8,3.7],[4.3,4],[3.4,3.5],[3.8,4.3],[3.6,3.6],[3.7,4.2],[3.6,4.3],[3.6,4.9],[3.9,4.4],[4.2,4.3],[4.2,4.4],[3.9,4],[4.4,4.3],[4.6,4.4],[4.5,4.3],[4.8,4.3],[4.4,4.2],[4.8,4.2],[5.4,4.8],[4.5,4.3],[6.1,4.2],[4.5,5]]],["zen",1210,671,[[6.6,7.3],[6.7,6.3],[7.5,6.5],[6.7,7.2],[6.6,6.3],[7.3,6.4],[7,6.5],[6.7,7.3],[6.6,6.6],[6.7,7.8],[6.6,6.6],[6.8,6.3],[3.7,6.2],[3.6,3.2],[3.6,4],[3.7,3.3],[3.3,3.2],[3.4,4],[3.3,3.3],[3.4,4.2],[3.3,3.6],[3.5,3.6],[3.6,3.7],[3.4,3.2],[3.7,3.5],[3.7,3.3],[3.6,3.4],[3.7,3.9],[3.6,3.3],[3.5,3.6],[4.2,3.4],[3.6,3.6],[3.9,3.5],[3.6,3.1],[3.6,3.4],[4.7,3.6]]],["lab",1210,671,[[5.4,5.4],[6.5,5.2],[6.9,5],[5.2,5.6],[5.2,6.9],[5.1,7.9],[5.2,5],[7.4,5.2],[6.3,7.2],[5.3,8],[6.3,5.2],[8.2,5.2],[6.6,8.2],[8,8],[8.2,8],[6.7,15.7],[11.3,9],[5.8,7.9],[5.4,9.2],[5.7,4],[5.3,4.8],[4.1,4.2],[4.6,4.7],[4.4,4.3],[4.5,5.2],[4.5,4.8],[4.5,4.5],[4.3,4.3],[4.3,4.4],[4.2,4.1],[4.4,4.3],[4.1,4.3],[4.3,4.3],[4.2,4],[3.7,4.2],[3.7,4.2]]],["deck",1210,671,[[3.4,3.8],[3.5,3.6],[3.5,3.6],[3.6,3.4],[3.5,3.8],[3.5,3.5],[3.6,3.3],[3.5,3.4],[3.6,3.5],[3.7,3.7],[3.3,4.4],[3.6,3.4],[3.4,3.5],[3.7,3.6],[3.5,3.5],[3.5,4.2],[3.5,3.3],[3.6,3.7],[3.6,3.8],[3.4,3.2],[3.6,4.2],[3.6,3.4],[4,3.7],[3.3,3.5],[4.4,3.3],[3.5,3.5],[3.8,3.6],[4,3.6],[4.3,3.7],[4,3.7],[3.6,3.8],[4,4.1],[3.6,4.3],[4.1,3.7],[3.4,3.7],[3.6,3.9]]],["arts",1210,671,[[5.2,4.6],[5.1,5.4],[4.9,5],[4.8,5.1],[5.1,4.9],[6.3,5],[6.9,4.9],[4.9,4.9],[5,7.3],[5.1,7.6],[6.8,5],[6.9,5.1],[5.5,8.5],[6.9,8.1],[7.9,5.1],[6.7,8.3],[7.2,7.8],[7.6,7.6],[8.7,7.9],[8,9.5],[7.7,8],[7.8,9],[8.6,8.1],[8.1,8.9],[7.9,8],[7.8,7.8],[8.9,7.7],[8.7,8.7],[7.1,8],[7.8,6.2],[2.9,3.3],[3.1,3],[3,3.2],[3,2.9],[3.4,3.1],[2.8,3.2]]],["union",1210,671,[[3.5,3.5],[3.5,3.9],[3.7,4],[4,3.7],[3.7,3.5],[3.9,4.2],[3.5,3.6],[3.6,3.5],[3.6,3.7],[3.5,3.4],[3.4,3.8],[3.6,3.4],[3.7,3.5],[3.5,3.8],[3.6,3.7],[3.6,4.2],[3.7,3.7],[3.5,3.7],[3.6,3.7],[3.4,3.4],[4.2,3.9],[3.8,3.7],[3.7,4.3],[4.3,3.8],[4.1,4.1],[4.1,3.7],[3.9,3.6],[4.2,4],[3.7,4.3],[3.8,3.8],[4,3.9],[4.1,4],[4.6,4.2],[3.8,3.7],[4.2,3.7],[4,3.7]]]],[["start",1693,940,[[10.4,10.2],[10.6,10.2],[10.2,10.7],[10.5,10.8],[12.1,10.9],[11.5,13.4],[9.5,9.9],[9.7,9.4],[9.3,10.3],[9.2,9.4],[9.1,9.3],[9.5,9.4],[9.5,9.1],[8.7,9.4],[9.3,8.9],[9.7,8.8],[8.9,9.5],[9.2,8.7],[9.4,9.1],[9,9.2],[9.8,9.3],[8.9,9.1],[9.1,10.2],[9,8.9],[8.9,9.3],[9.2,8.9],[9.3,9.1],[9.3,9.4],[9.4,9.4],[11.1,8.9],[11,8.8],[10.1,9],[9,9.2],[9.3,9.7],[9.6,8.9],[9.3,9.3]]],["wet",1693,940,[[11.4,11.3],[10.4,11.5],[11,11.3],[11.7,12.3],[13.4,12.1],[14.6,11],[10.6,15.2],[10.6,17.1],[11.3,10.7],[10.1,10.2],[14.9,10.2],[11.2,12],[12.4,10.6],[10.6,12.8],[10.1,12.3],[12.9,9.8],[10.1,9.4],[11.2,10.1],[9.8,9.5],[13.4,10.7],[9.6,9.8],[10.4,10],[10,9.4],[9.1,9.3],[9.4,9.3],[9.5,8.8],[8.7,9.4],[9.4,9.1],[9.5,9.1],[9.1,9.3],[9.2,9.2],[9.2,9.2],[9.3,9.1],[9.7,10],[9.8,9.5],[9.5,9.4]]],["night",1693,940,[[10.4,10.6],[10.7,14.1],[10.6,10.8],[10.3,11.9],[10.3,10.8],[10.9,10.4],[10.5,10.4],[10.3,10.5],[10.5,10.3],[10.9,10.3],[10.5,10.9],[10.4,11.3],[10.5,10.4],[11.6,10.4],[11.3,10.6],[10.5,11.1],[10.3,11.3],[11.5,11.7],[12.1,10.7],[11.7,10.5],[11.1,11],[11.1,11.5],[11.1,11.6],[11.3,11.1],[11.6,11.2],[13.1,11.2],[11.3,12.3],[11.8,12.5],[11.5,11.4],[12.6,12.3],[13.6,12],[12.6,11.9],[12.6,12.9],[14.5,12.5],[13.1,13.1],[12.8,13.4]]],["red",1693,940,[[15.9,14.7],[10.7,12.4],[10.2,14.8],[12.3,14.6],[10.4,12.7],[11.6,11.1],[10.4,14.2],[10.7,14.3],[10.3,10.1],[14.3,13.9],[10.3,9.5],[9.6,9.2],[9.1,15],[8.9,9.4],[11.1,8.7],[9.5,10],[9.6,10.2],[9.2,8.3],[8.4,8.4],[8.1,8],[7.8,8.1],[7.9,7.9],[8,8.1],[8.4,7.9],[8.6,8],[8.3,7.9],[7.8,7.8],[8.2,8.1],[8.1,7.7],[8.3,8],[8.3,7.8],[8.3,8],[8.6,8.4],[8.4,8.4],[12.7,9.7],[10.5,8.1]]],["pond",1693,940,[[6.7,6.6],[7,6.4],[6.5,6.5],[6.6,6.3],[6.4,6.6],[6.9,6.3],[6.6,6.5],[6.5,6.5],[6.6,6.5],[7,6.3],[6.8,6.7],[6.6,6.6],[8.3,6.6],[7.5,7],[7.2,6.7],[6.8,6.5],[7.1,7],[7.5,6.8],[7.3,6.9],[7.2,6.9],[6.9,7.1],[7.2,7.1],[7.3,7],[8.1,7],[7,7.5],[7.5,7.1],[7.5,7.4],[7.4,7.4],[7.9,7.4],[7.6,7.7],[8.2,7.4],[7.5,8.2],[8,7.5],[8.7,8.8],[9.1,8.2],[8.4,8.6]]],["zen",1693,940,[[11.5,11.4],[15.6,14.6],[13.8,14.9],[15.3,14.2],[18.3,16.7],[18.8,17.8],[17.6,17.4],[18.8,16.3],[9.2,17.4],[8.1,8.3],[9.3,8.3],[8.4,8.4],[9,7.7],[8.7,8.7],[9.2,7.9],[9,9.3],[9.3,8.3],[12.4,13.9],[10.6,8.1],[8.6,13.4],[8.5,8.5],[13.9,8.7],[9.9,8],[8.3,11],[11.9,8.4],[10.3,7.9],[9,9.8],[8.4,8.2],[15.6,8.4],[8.8,11.3],[7.8,8.8],[8.6,8.5],[7.9,10.4],[9.7,7.5],[14.2,7.7],[8.1,8.2]]],["lab",1693,940,[[8.5,8.6],[8.4,8.1],[8.4,8.4],[8.4,8.1],[8.5,8.1],[8.4,8.4],[8.6,8.7],[11.9,9.3],[8.3,10.2],[8.7,8.1],[8.2,8.2],[8.7,9.9],[8.7,8.1],[8.6,8.9],[8.3,8.1],[8.8,9],[8.3,9.4],[8,8],[8.4,7.6],[8,7.8],[8.3,8.3],[7.9,8],[8.3,9.1],[7.8,7.9],[8.5,7.6],[8,8.1],[8.4,7.6],[8,8.2],[8.1,7.6],[8.1,8.2],[9.8,7.4],[7.9,8.4],[9.7,8.1],[7.9,8.3],[8.4,7.8],[8.1,8.4]]],["deck",1693,940,[[8.7,7.9],[10.4,8.3],[8.5,8.6],[9.4,8.3],[8.6,8.7],[9.1,8.1],[8.8,9],[9.3,9.7],[10.1,8.9],[9.5,8.6],[9.2,9.3],[10.6,9.3],[10,10.7],[10,9.8],[11.1,9.4],[10.6,10.5],[11.7,10.7],[11,11.2],[11.5,12.5],[11.4,13.2],[14.7,13.1],[11.7,19.1],[12.3,21],[11.1,19],[10.8,16.3],[10.5,18],[8.9,10.7],[8.3,7.8],[9.4,8],[8.2,8],[8.1,8.1],[7.9,8],[7.9,7.4],[7.8,8.5],[7.7,7.4],[7.7,8.7]]],["arts",1693,940,[[7.8,8.1],[7.8,7.9],[8.3,7.3],[7.4,7.7],[7.9,7.2],[7.2,9.2],[7.8,7.4],[7.5,7.5],[7.4,7.6],[7.4,7.2],[7,7.6],[7.9,8.6],[7.5,7.3],[7.8,7.6],[7.9,7.6],[7,7.5],[7.9,7.3],[7.7,8.4],[7.5,7.9],[7.6,8],[7.8,7.9],[7.9,8.1],[9.6,7.7],[7.9,8.6],[9.5,7.7],[8,9],[8.1,7.9],[8,10.1],[8.5,7.9],[8.6,8.1],[8.1,8.4],[8.3,9.1],[8.5,8.4],[8.9,8.4],[8.8,8.4],[9,9]]],["union",1693,940,[[7.5,7.8],[8.2,7.5],[10.8,8.1],[7.4,7.7],[7.1,7.1],[7.5,7.2],[7.2,7.4],[7.4,7.3],[7,6.9],[6.9,7.1],[7,6.6],[6.8,7],[6.6,6.8],[7.4,6.8],[6.6,6.6],[6.6,7.1],[6.6,6.6],[6.7,6.7],[6.9,6.8],[6.4,6.6],[6.7,6.4],[6.6,6.6],[6.8,6.6],[6.5,6.5],[6.4,6.5],[6.7,6.8],[6.6,6.6],[6.9,6.7],[6.5,6.6],[6.8,6.6],[6.4,6.5],[6.5,6.4],[6.9,6.9],[6.9,6.7],[7,6.7],[6.8,6.6]]]],[["start",2495,1384,[[14.8,14.6],[14.7,15.3],[14.8,14.8],[15.6,16.9],[14.9,15],[15.2,14.7],[14.6,14.4],[14.9,15],[15,14.6],[14.8,14.9],[15.1,14.5],[14.6,14.8],[18.3,15.1],[15.4,17.7],[14.7,15.1],[15,15],[14.7,15.1],[15.1,14.5],[19.8,15.6],[16.6,18.8],[14.5,15.4],[15,14.4],[14.5,14.8],[14.8,14.5],[15,14.6],[15.2,14.6],[15.1,14.5],[14.5,14.5],[14.9,14.5],[15.2,14.3],[14.7,14.9],[15,14.4],[14.8,14.7],[14.7,15.6],[15,14.5],[14.8,14.9]]],["wet",2495,1384,[[15.1,14.8],[14.8,14.9],[14.9,16.5],[15,14.9],[14.6,17.1],[14.7,14.5],[17,15],[18.3,14.4],[15,14.5],[15.3,14.9],[18.1,19.1],[16.2,19.8],[14.9,14.8],[14.7,14.5],[15.1,14.4],[14.7,14.3],[14.7,16.7],[15,15.6],[14.7,15.7],[15,14.7],[14.7,14.7],[17.6,14.7],[14.9,14.6],[15.8,14.8],[15.2,17.3],[14.8,15.2],[15.2,14.8],[14.9,14.8],[14.5,14.7],[14.8,15],[15.5,15.2],[15.5,14.8],[15.1,15.3],[17.7,15.2],[15.4,17.3],[15.6,15.1]]],["night",2495,1384,[[16.1,16.1],[16.4,18.9],[16,17.8],[16.3,16.4],[16.1,16.7],[16.6,16.3],[17.2,17.3],[23.1,17.2],[17,21.1],[15.9,16.2],[16.4,16.2],[15.8,16.5],[16.8,16.9],[16.5,16.3],[16.8,16.1],[16.1,16.7],[16.4,16.4],[16.2,18.4],[16.7,16.1],[16.4,16.1],[17,16.7],[16.1,16.3],[17.2,16.3],[15.9,16.3],[17.2,16.1],[16,16.5],[16.3,16],[16,16.9],[16.3,16.5],[16.2,16.3],[16.6,16.1],[16.3,20.3],[16.2,16],[15.8,17.6],[16.5,19.7],[16.5,22]]],["red",2495,1384,[[14.8,15.1],[15.4,14.9],[14.8,14.8],[14.9,14.4],[15.4,14.5],[15.2,14.7],[14.9,16.8],[15.3,15.2],[15.1,15.3],[14.8,14.9],[14.7,14.5],[15.6,14.2],[15.2,15.1],[15.3,14.7],[19.5,15],[18.8,14.5],[14.8,20.4],[15.3,14.7],[15,14.8],[14.8,14.7],[14.8,14.8],[14.7,14.7],[15.2,14.4],[15.2,14.8],[14.6,14.4],[14.5,16.8],[15.2,14.6],[15.2,14.6],[15,14.9],[15.3,14.8],[14.9,14.5],[15.2,14.8],[19.3,16.9],[22.3,16.2],[14.8,15.9],[15.6,20.2]]],["pond",2495,1384,[[12.8,13.7],[12.3,11.9],[12.7,13.8],[12.9,18.8],[12.6,12.6],[12.8,12.4],[12.9,12.4],[12.7,12.9],[12.7,14.6],[13,13.9],[13.7,14.4],[17.8,13.4],[16.4,12.5],[13.5,12.9],[12.4,12.3],[12.3,12.5],[12.5,12.2],[12.6,12.2],[13,12.4],[12.6,12.3],[12.9,12.1],[12.5,12.7],[12.9,12.3],[13.4,12.3],[12.5,12.6],[12.5,13],[12.7,12.3],[12.4,12.4],[12.5,12.5],[12.6,12.8],[13.2,12.7],[12.7,12.3],[13.4,12.8],[13.4,12.5],[13.3,12.3],[12.9,13]]],["zen",2495,1384,[[12.2,11.9],[12.3,12.2],[12.2,11.4],[12.5,11.8],[12.7,12],[12.5,11.8],[12.3,12.1],[12.6,11.8],[12.7,11.7],[12.3,12.1],[14.2,12.7],[12.6,18],[12.7,12.6],[14.3,17.3],[12.6,12],[12.2,11.8],[12.3,11.9],[12.7,11.4],[12.7,12],[12.3,11.8],[12.6,12.1],[12.8,11.9],[12.4,12.2],[12.4,12.3],[12.7,12.2],[13.2,12],[13.4,12.1],[14.9,12.7],[12.4,12.4],[12.9,12],[12.9,12.2],[12.7,12.9],[13.1,12.1],[14.3,11.9],[12.4,12.4],[12.3,12.4]]],["lab",2495,1384,[[14.3,13.2],[14.6,17.9],[13.9,14.2],[13.7,13.4],[13.7,13.3],[14,13.1],[13.9,13.5],[14,13.1],[14,14.7],[14.2,13.5],[14,13.3],[14,14.1],[14.5,13.6],[14.4,15.2],[15.4,13.4],[13.9,13.7],[14.2,13.3],[15.3,13.7],[15.8,13.7],[14.9,13.6],[14.1,14.7],[14.4,13.8],[14.7,13.6],[14.5,14.3],[14.9,14.2],[15.9,13.9],[15.2,14.2],[15.5,15.8],[15.7,15.2],[15.8,15],[17.3,14.9],[17.8,14.6],[14.6,17.7],[15.3,14.9],[14.1,13.7],[16.5,13.6]]],["deck",2495,1384,[[14.2,12.6],[18.5,12.7],[13.5,12.4],[13,13.4],[12.9,21.1],[13.5,19.2],[14.1,14.1],[13.1,12.4],[13.1,12.5],[12.6,12.4],[12.8,12.1],[15.2,16.6],[15.4,16.2],[16.2,15.4],[12.5,12.7],[12.4,11.9],[12.7,11.9],[12.8,12.7],[12.5,12.4],[12.5,12.2],[12.5,12],[12.4,11.9],[13,12.6],[12.8,12.3],[12.6,12],[12.1,12.1],[12.1,11.8],[12.1,12.3],[12.7,11.6],[12.1,11.7],[12.4,12],[12.1,12],[12.4,11.6],[12.5,11.6],[12.2,11.9],[12.4,12.4]]],["arts",2495,1384,[[13.1,12.4],[12.6,12.9],[12.9,12.4],[12.5,12.7],[12.8,12.6],[12.8,12.4],[12.7,12.4],[12.8,13.9],[14.7,15],[12.7,13.1],[12.5,12.9],[13.1,12.7],[12.7,13.2],[13.2,13.1],[13.2,12.8],[12.9,13],[12.9,13.3],[13.4,13],[13.8,13.2],[13.5,13.6],[13.3,13.3],[13.8,13.6],[13.3,14.5],[14.4,13.8],[14.7,14.6],[14.3,14.3],[16.6,14.6],[14.5,14.8],[14.3,14.3],[15,15],[17.5,15.4],[16.1,17],[16.1,16.2],[16.5,17.7],[16.7,16.7],[17,18.4]]],["union",2495,1384,[[14.6,13.4],[17.9,12.5],[12.5,19],[12.4,14.4],[16.7,13.6],[15.8,14.3],[12.8,12.2],[16.3,12.4],[12.6,11.9],[12.2,11.9],[11.7,12.1],[11.7,12.3],[12.3,12.2],[13.4,23.4],[12.8,17],[11.8,12.2],[11.9,11.8],[11.6,12.4],[11.9,12.2],[12.3,11.8],[13,12.4],[11.9,12.4],[12.2,12.4],[12.5,12],[12.5,12],[12,12.1],[12,12.1],[13.3,12.2],[12.7,12.2],[11.7,12.4],[11.6,12.6],[12.1,12],[12.3,12],[12.4,12],[12,12.4],[12.1,12]]]]]
+const byId=id=>document.getElementById(id)
+const photos=[
+ ['lab','Digital Lab','One bank of glass, viewed from Maths Pond. Follow the table across the mullion.'],
+ ['paving','Rain on the Parade','The Town Hall reaches almost to Jo’s shoes on the wet pavement.'],
+ ['red','The red Pixo','Compare the darkness beneath the rear bumper with the little contact patch below a tyre.'],
+ ['piazza','The Piazza','Look across the paving and into the shadow of the first building.']
+]
+const sceneNames={start:'Parade · first afternoon',wet:'Parade · rain',night:'Parade · wet night',red:'Pixo · kerbside',pond:'Maths Pond · looking along the bank',zen:'Digital Lab · daytime',lab:'Digital Lab · after dark',deck:'Digital Lab · oblique',arts:'Arts Centre · evening',union:'Students’ Union · indoors'}
+let detail=1,rows=[]
+const median=arr=>arr.slice().sort((a,b)=>a-b)[arr.length>>1]
+function signed(x){x=Math.round(x*10)/10;return (x<0?'−':x>0?'+':'')+Math.abs(x).toFixed(1)}
+function controls(id,names,select){
+ const group=byId(id)
+ names.forEach((name,i)=>{
+   const b=document.createElement('button')
+   b.textContent=name
+   b.onclick=()=>{Array.from(group.children).forEach(q=>q.setAttribute('aria-pressed',q===b));select(i)}
+   group.appendChild(b)
+ })
+}
+function cut(){
+ let v=byId('position').value/10
+ byId('split').style.setProperty('--cut',v+'%')
+ byId('position').setAttribute('aria-valuetext',v+' per cent earlier')
+}
+function show(i){
+ const [code,name,note]=photos[i]
+ for(const side of ['before','after']){
+  byId(side).src='akiv-'+code+'-'+side+'.jpg'
+  byId(side).alt=name+' '+side+' the lighting change'
+ }
+ byId('plateNo').textContent='0'+(i+1)+' / 04'
+ byId('caption').textContent=note
+ byId('split').dataset.plate=code
+ cut()
+}
+function inspect(){
+ const ix=Number(byId('pair').value)-1,[next,old]=rows[ix]
+ const selected=byId('bars').children[ix]
+ for(const tick of byId('bars').children)tick.toggleAttribute('data-current',tick===selected)
+ const t='Pair '+(ix+1)+' of 36 · '+old.toFixed(1)+' → '+next.toFixed(1)+' ms · '+signed(next-old)+' ms · '+(ix%2?'earlier':'later')+' drawn first'
+ byId('readout').textContent=t
+ byId('pair').setAttribute('aria-valuetext',t)
+}
+function timing(){
+ const [key,w,h,data]=readings[detail][Number(byId('scene').value)]
+ rows=data
+ const dif=data.map(([n,o])=>n-o)
+ const high=Math.max(1,Math.ceil(Math.max(...dif.map(Math.abs))-.00001))
+ byId('high').textContent='+'+high; byId('low').textContent='−'+high
+ byId('pixels').textContent=w.toLocaleString('en-GB')+' × '+h.toLocaleString('en-GB')+' pixels'
+ byId('old').textContent=median(data.map(r=>r[1])).toFixed(1)
+ byId('next').textContent=median(data.map(r=>r[0])).toFixed(1)
+ byId('delta').textContent=signed(median(dif))
+ const bars=byId('bars')
+ bars.replaceChildren()
+ dif.forEach((v,i)=>{
+   const tick=document.createElement('div'),line=document.createElement('i')
+   tick.className='tick'
+   line.className=v<0?'less':v>0?'more':'same'
+   line.style[v>0?'bottom':'top']='50%'
+   line.style.height=(50*Math.abs(v)/high)+'%'
+   tick.appendChild(line);bars.appendChild(tick)
+   tick.onclick=()=>{byId('pair').value=String(i+1);inspect()}
+ })
+ inspect()
+}
+readings[0].forEach(([key],i)=>byId('scene').add(new Option(sceneNames[key],String(i))))
+byId('scene').value=String(readings[0].findIndex(x=>x[0]==='lab'))
+controls('plates',photos.map(p=>p[1]),show)
+controls('quality',['Economy','Balanced','Fine'],i=>{detail=i;timing()})
+byId('plates').children[0].click()
+byId('quality').children[1].click()
+byId('scene').onchange=timing
+byId('pair').oninput=inspect
+byId('position').oninput=cut
+</script>
+</body></html>

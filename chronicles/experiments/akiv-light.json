@@ -1,0 +1,8922 @@
+{
+ "project": "Last Bus Home · Mill Weir Studio",
+ "date": "2026-12-31",
+ "director": "Kit",
+ "study": "Aki V · workroom lighting",
+ "setup": "Frozen gameplay copy with the pre-integration frame list. Two WebGL2 renderers replayed the same camera, static batches and dynamic batch on separate canvases. Draw order alternated for 12 warmup and 36 recorded pairs per view. A synchronous one-pixel read and timer wrap each render, with no HUD, observer scheduling or simulation in the timed section.",
+ "fields": "Each measurement t is [trial, control] in ms, rounded to 0.1. The study uses the upper middle observation. Camera rows give [name,x,z,yaw,pitch,hour,rain,firstPerson] or [name,room,hour]. All shots used the full sequence in scan order. Timed pairs used the shorter sequence in the timing records, so characters can differ between a capture and its timing.",
+ "scans": [
+  {
+   "variant": "bounded",
+   "ref": "original",
+   "trials": [
+    [
+     "start",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     15.35,
+     0.17,
+     0
+    ],
+    [
+     "spire",
+     -40,
+     -90,
+     3.215,
+     0.04,
+     15.5,
+     0.05,
+     0
+    ],
+    [
+     "canopy",
+     -37,
+     -78,
+     4.18,
+     0.085,
+     16.4,
+     0,
+     1
+    ],
+    [
+     "milk",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     8.15,
+     0.39,
+     0
+    ],
+    [
+     "tram",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     16.65,
+     0.59,
+     0
+    ],
+    [
+     "dawn",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     7.23,
+     0.69,
+     0
+    ],
+    [
+     "umbrella",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     20,
+     0.28,
+     0
+    ],
+    [
+     "wet",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     15,
+     0.99,
+     0
+    ],
+    [
+     "night",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     20,
+     0.87,
+     0
+    ],
+    [
+     "sunset",
+     -65.3,
+     -194,
+     4.47,
+     0.14,
+     16.45,
+     0.06,
+     1
+    ],
+    [
+     "red",
+     -64,
+     -188,
+     3.56,
+     -0.22,
+     15.35,
+     0.03,
+     1
+    ],
+    [
+     "brick",
+     -67,
+     -182,
+     1.961,
+     0.12,
+     13.55,
+     0.01,
+     1
+    ],
+    [
+     "piazza",
+     -1100,
+     -4131,
+     1.38,
+     -0.095,
+     12,
+     0.12,
+     0
+    ],
+    [
+     "pond",
+     -1001,
+     -4575,
+     0.69,
+     0.091,
+     10.55,
+     0.02,
+     1
+    ],
+    [
+     "zen",
+     -1001,
+     -4575,
+     2.264,
+     0.114,
+     13.3,
+     0,
+     1
+    ],
+    [
+     "lab",
+     -1001,
+     -4575,
+     2.264,
+     0.114,
+     20.6,
+     0.34,
+     1
+    ],
+    [
+     "side",
+     -997,
+     -4579,
+     1.94,
+     0.05,
+     13.3,
+     0,
+     1
+    ],
+    [
+     "hall",
+     -990,
+     -4587,
+     1.69,
+     0.016,
+     20.6,
+     0.34,
+     1
+    ],
+    [
+     "deck",
+     -990,
+     -4587,
+     1.69,
+     0.016,
+     13.6,
+     0.14,
+     1
+    ],
+    [
+     "deck2",
+     -1016,
+     -4591,
+     5.84,
+     0.095,
+     13.6,
+     0.05,
+     1
+    ],
+    [
+     "arts",
+     -1100,
+     -4181,
+     0,
+     0.115,
+     19,
+     0.24,
+     1
+    ],
+    [
+     "broadgate",
+     1400,
+     -5911,
+     0,
+     0.12,
+     19.2,
+     0.55,
+     1
+    ],
+    [
+     "daygate",
+     1400,
+     -5911,
+     0,
+     0.12,
+     12.4,
+     0.32,
+     1
+    ],
+    [
+     "club",
+     "Neon",
+     23.14
+    ],
+    [
+     "union",
+     "Students’ Union",
+     13
+    ],
+    [
+     "vialli",
+     "Vialli's",
+     21
+    ]
+   ],
+   "report": [
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "start",
+     "detail": 0,
+     "calls": 207,
+     "parts": 17504,
+     "bytes": 2368704,
+     "movingBytes": 144576,
+     "movingMeshes": 56,
+     "labels": 125,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 1,
+      "luma": 121.06
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "spire",
+     "detail": 0,
+     "calls": 189,
+     "parts": 12811,
+     "bytes": 2874752,
+     "movingBytes": 100224,
+     "movingMeshes": 57,
+     "labels": 142,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 12,
+      "luma": 125.85
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "canopy",
+     "detail": 0,
+     "calls": 162,
+     "parts": 13590,
+     "bytes": 3002688,
+     "movingBytes": 104704,
+     "movingMeshes": 58,
+     "labels": 142,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 2441,
+      "luma": 110.81
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "milk",
+     "detail": 0,
+     "calls": 216,
+     "parts": 17411,
+     "bytes": 3002688,
+     "movingBytes": 138816,
+     "movingMeshes": 67,
+     "labels": 144,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 101,
+      "luma": 110.75
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "tram",
+     "detail": 0,
+     "calls": 214,
+     "parts": 17326,
+     "bytes": 3002688,
+     "movingBytes": 133504,
+     "movingMeshes": 67,
+     "labels": 144,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 67,
+      "luma": 88.1
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "dawn",
+     "detail": 0,
+     "calls": 215,
+     "parts": 17278,
+     "bytes": 3002688,
+     "movingBytes": 130368,
+     "movingMeshes": 67,
+     "labels": 144,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 65,
+      "luma": 82.49
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "umbrella",
+     "detail": 0,
+     "calls": 214,
+     "parts": 16991,
+     "bytes": 3002688,
+     "movingBytes": 112128,
+     "movingMeshes": 67,
+     "labels": 144,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 39,
+      "luma": 44.48
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "wet",
+     "detail": 0,
+     "calls": 216,
+     "parts": 17367,
+     "bytes": 3002688,
+     "movingBytes": 136000,
+     "movingMeshes": 67,
+     "labels": 144,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 101.78
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "night",
+     "detail": 0,
+     "calls": 215,
+     "parts": 16917,
+     "bytes": 3002688,
+     "movingBytes": 107264,
+     "movingMeshes": 67,
+     "labels": 144,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 5,
+      "luma": 44.28
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "sunset",
+     "detail": 0,
+     "calls": 204,
+     "parts": 17359,
+     "bytes": 3066368,
+     "movingBytes": 133696,
+     "movingMeshes": 67,
+     "labels": 144,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 392,
+      "luma": 102.96
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "red",
+     "detail": 0,
+     "calls": 210,
+     "parts": 17062,
+     "bytes": 3077056,
+     "movingBytes": 136448,
+     "movingMeshes": 67,
+     "labels": 144,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 2,
+      "luma": 113.51
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "brick",
+     "detail": 0,
+     "calls": 212,
+     "parts": 18366,
+     "bytes": 3124928,
+     "movingBytes": 130752,
+     "movingMeshes": 67,
+     "labels": 144,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 120.35
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "piazza",
+     "detail": 0,
+     "calls": 165,
+     "parts": 15601,
+     "bytes": 3628672,
+     "movingBytes": 99968,
+     "movingMeshes": 67,
+     "labels": 180,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 3,
+      "luma": 145.3
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "pond",
+     "detail": 0,
+     "calls": 154,
+     "parts": 16867,
+     "bytes": 4225216,
+     "movingBytes": 73216,
+     "movingMeshes": 67,
+     "labels": 223,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 25,
+      "luma": 133.93
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "zen",
+     "detail": 0,
+     "calls": 160,
+     "parts": 18052,
+     "bytes": 4241024,
+     "movingBytes": 76864,
+     "movingMeshes": 67,
+     "labels": 223,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 81.25
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "lab",
+     "detail": 0,
+     "calls": 161,
+     "parts": 17809,
+     "bytes": 4241024,
+     "movingBytes": 60288,
+     "movingMeshes": 67,
+     "labels": 223,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 76.73
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "side",
+     "detail": 0,
+     "calls": 145,
+     "parts": 19346,
+     "bytes": 4441472,
+     "movingBytes": 86592,
+     "movingMeshes": 67,
+     "labels": 224,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 94.6
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "hall",
+     "detail": 0,
+     "calls": 146,
+     "parts": 18691,
+     "bytes": 4478592,
+     "movingBytes": 67136,
+     "movingMeshes": 67,
+     "labels": 229,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 73.69
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "deck",
+     "detail": 0,
+     "calls": 148,
+     "parts": 18863,
+     "bytes": 4478592,
+     "movingBytes": 77760,
+     "movingMeshes": 67,
+     "labels": 229,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 114.52
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "deck2",
+     "detail": 0,
+     "calls": 112,
+     "parts": 14660,
+     "bytes": 4506048,
+     "movingBytes": 72384,
+     "movingMeshes": 67,
+     "labels": 229,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 155,
+      "luma": 122.77
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "arts",
+     "detail": 0,
+     "calls": 150,
+     "parts": 12803,
+     "bytes": 4689792,
+     "movingBytes": 58944,
+     "movingMeshes": 67,
+     "labels": 242,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 419,
+      "luma": 46.46
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "broadgate",
+     "detail": 0,
+     "calls": 165,
+     "parts": 14561,
+     "bytes": 5294784,
+     "movingBytes": 75072,
+     "movingMeshes": 67,
+     "labels": 322,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 43,
+      "luma": 38.98
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "daygate",
+     "detail": 0,
+     "calls": 165,
+     "parts": 14719,
+     "bytes": 5294784,
+     "movingBytes": 85184,
+     "movingMeshes": 67,
+     "labels": 322,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 16,
+      "luma": 149.88
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "club",
+     "detail": 0,
+     "calls": 27,
+     "parts": 2102,
+     "bytes": 5356544,
+     "movingBytes": 90752,
+     "movingMeshes": 68,
+     "labels": 340,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 4138,
+      "luma": 38.13
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "union",
+     "detail": 0,
+     "calls": 45,
+     "parts": 16244,
+     "bytes": 6312000,
+     "movingBytes": 119680,
+     "movingMeshes": 68,
+     "labels": 451,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 392,
+      "luma": 73.46
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1024,
+     "height": 640,
+     "name": "vialli",
+     "detail": 0,
+     "calls": 140,
+     "parts": 7773,
+     "bytes": 6801920,
+     "movingBytes": 132416,
+     "movingMeshes": 76,
+     "labels": 533,
+     "samples": 0,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 1980,
+      "luma": 101.77
+     }
+    }
+   ]
+  },
+  {
+   "variant": "bounded",
+   "ref": "original",
+   "trials": [
+    [
+     "start",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     15.35,
+     0.17,
+     0
+    ],
+    [
+     "spire",
+     -40,
+     -90,
+     3.215,
+     0.04,
+     15.5,
+     0.05,
+     0
+    ],
+    [
+     "canopy",
+     -37,
+     -78,
+     4.18,
+     0.085,
+     16.4,
+     0,
+     1
+    ],
+    [
+     "milk",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     8.15,
+     0.39,
+     0
+    ],
+    [
+     "tram",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     16.65,
+     0.59,
+     0
+    ],
+    [
+     "dawn",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     7.23,
+     0.69,
+     0
+    ],
+    [
+     "umbrella",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     20,
+     0.28,
+     0
+    ],
+    [
+     "wet",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     15,
+     0.99,
+     0
+    ],
+    [
+     "night",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     20,
+     0.87,
+     0
+    ],
+    [
+     "sunset",
+     -65.3,
+     -194,
+     4.47,
+     0.14,
+     16.45,
+     0.06,
+     1
+    ],
+    [
+     "red",
+     -64,
+     -188,
+     3.56,
+     -0.22,
+     15.35,
+     0.03,
+     1
+    ],
+    [
+     "brick",
+     -67,
+     -182,
+     1.961,
+     0.12,
+     13.55,
+     0.01,
+     1
+    ],
+    [
+     "piazza",
+     -1100,
+     -4131,
+     1.38,
+     -0.095,
+     12,
+     0.12,
+     0
+    ],
+    [
+     "pond",
+     -1001,
+     -4575,
+     0.69,
+     0.091,
+     10.55,
+     0.02,
+     1
+    ],
+    [
+     "zen",
+     -1001,
+     -4575,
+     2.264,
+     0.114,
+     13.3,
+     0,
+     1
+    ],
+    [
+     "lab",
+     -1001,
+     -4575,
+     2.264,
+     0.114,
+     20.6,
+     0.34,
+     1
+    ],
+    [
+     "side",
+     -997,
+     -4579,
+     1.94,
+     0.05,
+     13.3,
+     0,
+     1
+    ],
+    [
+     "hall",
+     -990,
+     -4587,
+     1.69,
+     0.016,
+     20.6,
+     0.34,
+     1
+    ],
+    [
+     "deck",
+     -990,
+     -4587,
+     1.69,
+     0.016,
+     13.6,
+     0.14,
+     1
+    ],
+    [
+     "deck2",
+     -1016,
+     -4591,
+     5.84,
+     0.095,
+     13.6,
+     0.05,
+     1
+    ],
+    [
+     "arts",
+     -1100,
+     -4181,
+     0,
+     0.115,
+     19,
+     0.24,
+     1
+    ],
+    [
+     "broadgate",
+     1400,
+     -5911,
+     0,
+     0.12,
+     19.2,
+     0.55,
+     1
+    ],
+    [
+     "daygate",
+     1400,
+     -5911,
+     0,
+     0.12,
+     12.4,
+     0.32,
+     1
+    ],
+    [
+     "club",
+     "Neon",
+     23.14
+    ],
+    [
+     "union",
+     "Students’ Union",
+     13
+    ],
+    [
+     "vialli",
+     "Vialli's",
+     21
+    ]
+   ],
+   "report": [
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "start",
+     "detail": 1,
+     "calls": 593,
+     "parts": 56616,
+     "bytes": 2938432,
+     "movingBytes": 144576,
+     "movingMeshes": 56,
+     "labels": 236,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 97.01
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "spire",
+     "detail": 1,
+     "calls": 529,
+     "parts": 47231,
+     "bytes": 3702272,
+     "movingBytes": 100224,
+     "movingMeshes": 57,
+     "labels": 244,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 1,
+      "luma": 110.91
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "canopy",
+     "detail": 1,
+     "calls": 486,
+     "parts": 46734,
+     "bytes": 3855936,
+     "movingBytes": 104704,
+     "movingMeshes": 58,
+     "labels": 247,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 28222,
+      "luma": 106.28
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "milk",
+     "detail": 1,
+     "calls": 622,
+     "parts": 56116,
+     "bytes": 3855936,
+     "movingBytes": 138816,
+     "movingMeshes": 67,
+     "labels": 249,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 95.57
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "tram",
+     "detail": 1,
+     "calls": 615,
+     "parts": 55530,
+     "bytes": 3855936,
+     "movingBytes": 133504,
+     "movingMeshes": 67,
+     "labels": 249,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 53,
+      "luma": 78.79
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "dawn",
+     "detail": 1,
+     "calls": 618,
+     "parts": 55492,
+     "bytes": 3855936,
+     "movingBytes": 130368,
+     "movingMeshes": 67,
+     "labels": 249,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 22,
+      "luma": 75.59
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "umbrella",
+     "detail": 1,
+     "calls": 457,
+     "parts": 36740,
+     "bytes": 3855936,
+     "movingBytes": 112128,
+     "movingMeshes": 67,
+     "labels": 249,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 136,
+      "luma": 43.34
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "wet",
+     "detail": 1,
+     "calls": 621,
+     "parts": 56169,
+     "bytes": 3855936,
+     "movingBytes": 136000,
+     "movingMeshes": 67,
+     "labels": 249,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 11,
+      "luma": 91.19
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "night",
+     "detail": 1,
+     "calls": 459,
+     "parts": 36614,
+     "bytes": 3855936,
+     "movingBytes": 107264,
+     "movingMeshes": 67,
+     "labels": 249,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 115,
+      "luma": 44.64
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "sunset",
+     "detail": 1,
+     "calls": 565,
+     "parts": 64514,
+     "bytes": 3945280,
+     "movingBytes": 133696,
+     "movingMeshes": 67,
+     "labels": 249,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 2756,
+      "luma": 93.5
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "red",
+     "detail": 1,
+     "calls": 593,
+     "parts": 54885,
+     "bytes": 4009536,
+     "movingBytes": 136448,
+     "movingMeshes": 67,
+     "labels": 249,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 89.47
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "brick",
+     "detail": 1,
+     "calls": 595,
+     "parts": 52914,
+     "bytes": 4138560,
+     "movingBytes": 130752,
+     "movingMeshes": 67,
+     "labels": 249,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 99.63
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "piazza",
+     "detail": 1,
+     "calls": 452,
+     "parts": 40985,
+     "bytes": 4770688,
+     "movingBytes": 99968,
+     "movingMeshes": 67,
+     "labels": 285,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 114.03
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "pond",
+     "detail": 1,
+     "calls": 419,
+     "parts": 50791,
+     "bytes": 5638528,
+     "movingBytes": 73216,
+     "movingMeshes": 67,
+     "labels": 337,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 61,
+      "luma": 112.88
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "zen",
+     "detail": 1,
+     "calls": 445,
+     "parts": 55215,
+     "bytes": 5706944,
+     "movingBytes": 76864,
+     "movingMeshes": 67,
+     "labels": 338,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 76.08
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "lab",
+     "detail": 1,
+     "calls": 353,
+     "parts": 42025,
+     "bytes": 5706944,
+     "movingBytes": 60288,
+     "movingMeshes": 67,
+     "labels": 338,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 2802,
+      "luma": 81.63
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "side",
+     "detail": 1,
+     "calls": 401,
+     "parts": 53163,
+     "bytes": 5724416,
+     "movingBytes": 86592,
+     "movingMeshes": 67,
+     "labels": 352,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 71.51
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "hall",
+     "detail": 1,
+     "calls": 306,
+     "parts": 38481,
+     "bytes": 5731968,
+     "movingBytes": 67136,
+     "movingMeshes": 67,
+     "labels": 352,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 61.48
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "deck",
+     "detail": 1,
+     "calls": 406,
+     "parts": 50880,
+     "bytes": 5731968,
+     "movingBytes": 77760,
+     "movingMeshes": 67,
+     "labels": 352,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 87.62
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "deck2",
+     "detail": 1,
+     "calls": 357,
+     "parts": 46262,
+     "bytes": 5850816,
+     "movingBytes": 72384,
+     "movingMeshes": 67,
+     "labels": 355,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 27,
+      "luma": 94.85
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "arts",
+     "detail": 1,
+     "calls": 331,
+     "parts": 26605,
+     "bytes": 6105344,
+     "movingBytes": 58944,
+     "movingMeshes": 67,
+     "labels": 369,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 423,
+      "luma": 46.27
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "broadgate",
+     "detail": 1,
+     "calls": 342,
+     "parts": 30833,
+     "bytes": 6894080,
+     "movingBytes": 75072,
+     "movingMeshes": 67,
+     "labels": 450,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 1,
+      "luma": 39.65
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "daygate",
+     "detail": 1,
+     "calls": 440,
+     "parts": 39317,
+     "bytes": 6894080,
+     "movingBytes": 85184,
+     "movingMeshes": 67,
+     "labels": 450,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 2,
+      "luma": 138.94
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "club",
+     "detail": 1,
+     "calls": 27,
+     "parts": 2102,
+     "bytes": 6955840,
+     "movingBytes": 90752,
+     "movingMeshes": 68,
+     "labels": 468,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 9533,
+      "luma": 36.37
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "union",
+     "detail": 1,
+     "calls": 45,
+     "parts": 16244,
+     "bytes": 7911296,
+     "movingBytes": 119680,
+     "movingMeshes": 68,
+     "labels": 579,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 42,
+      "luma": 67.64
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1280,
+     "height": 800,
+     "name": "vialli",
+     "detail": 1,
+     "calls": 189,
+     "parts": 10643,
+     "bytes": 8729408,
+     "movingBytes": 132416,
+     "movingMeshes": 76,
+     "labels": 702,
+     "samples": 2,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 48234,
+      "luma": 99.29
+     }
+    }
+   ]
+  },
+  {
+   "variant": "bounded",
+   "ref": "original",
+   "trials": [
+    [
+     "start",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     15.35,
+     0.17,
+     0
+    ],
+    [
+     "spire",
+     -40,
+     -90,
+     3.215,
+     0.04,
+     15.5,
+     0.05,
+     0
+    ],
+    [
+     "canopy",
+     -37,
+     -78,
+     4.18,
+     0.085,
+     16.4,
+     0,
+     1
+    ],
+    [
+     "milk",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     8.15,
+     0.39,
+     0
+    ],
+    [
+     "tram",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     16.65,
+     0.59,
+     0
+    ],
+    [
+     "dawn",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     7.23,
+     0.69,
+     0
+    ],
+    [
+     "umbrella",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     20,
+     0.28,
+     0
+    ],
+    [
+     "wet",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     15,
+     0.99,
+     0
+    ],
+    [
+     "night",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     20,
+     0.87,
+     0
+    ],
+    [
+     "sunset",
+     -65.3,
+     -194,
+     4.47,
+     0.14,
+     16.45,
+     0.06,
+     1
+    ],
+    [
+     "red",
+     -64,
+     -188,
+     3.56,
+     -0.22,
+     15.35,
+     0.03,
+     1
+    ],
+    [
+     "brick",
+     -67,
+     -182,
+     1.961,
+     0.12,
+     13.55,
+     0.01,
+     1
+    ],
+    [
+     "piazza",
+     -1100,
+     -4131,
+     1.38,
+     -0.095,
+     12,
+     0.12,
+     0
+    ],
+    [
+     "pond",
+     -1001,
+     -4575,
+     0.69,
+     0.091,
+     10.55,
+     0.02,
+     1
+    ],
+    [
+     "zen",
+     -1001,
+     -4575,
+     2.264,
+     0.114,
+     13.3,
+     0,
+     1
+    ],
+    [
+     "lab",
+     -1001,
+     -4575,
+     2.264,
+     0.114,
+     20.6,
+     0.34,
+     1
+    ],
+    [
+     "side",
+     -997,
+     -4579,
+     1.94,
+     0.05,
+     13.3,
+     0,
+     1
+    ],
+    [
+     "hall",
+     -990,
+     -4587,
+     1.69,
+     0.016,
+     20.6,
+     0.34,
+     1
+    ],
+    [
+     "deck",
+     -990,
+     -4587,
+     1.69,
+     0.016,
+     13.6,
+     0.14,
+     1
+    ],
+    [
+     "deck2",
+     -1016,
+     -4591,
+     5.84,
+     0.095,
+     13.6,
+     0.05,
+     1
+    ],
+    [
+     "arts",
+     -1100,
+     -4181,
+     0,
+     0.115,
+     19,
+     0.24,
+     1
+    ],
+    [
+     "broadgate",
+     1400,
+     -5911,
+     0,
+     0.12,
+     19.2,
+     0.55,
+     1
+    ],
+    [
+     "daygate",
+     1400,
+     -5911,
+     0,
+     0.12,
+     12.4,
+     0.32,
+     1
+    ],
+    [
+     "club",
+     "Neon",
+     23.14
+    ],
+    [
+     "union",
+     "Students’ Union",
+     13
+    ],
+    [
+     "vialli",
+     "Vialli's",
+     21
+    ]
+   ],
+   "report": [
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "start",
+     "detail": 2,
+     "calls": 709,
+     "parts": 63540,
+     "bytes": 3202624,
+     "movingBytes": 144576,
+     "movingMeshes": 56,
+     "labels": 261,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 95.66
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "spire",
+     "detail": 2,
+     "calls": 615,
+     "parts": 59883,
+     "bytes": 4384640,
+     "movingBytes": 100224,
+     "movingMeshes": 57,
+     "labels": 290,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 109.07
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "canopy",
+     "detail": 2,
+     "calls": 523,
+     "parts": 56360,
+     "bytes": 4495168,
+     "movingBytes": 104704,
+     "movingMeshes": 58,
+     "labels": 290,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 55875,
+      "luma": 105.43
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "milk",
+     "detail": 2,
+     "calls": 735,
+     "parts": 63201,
+     "bytes": 4495168,
+     "movingBytes": 138816,
+     "movingMeshes": 67,
+     "labels": 292,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 94.03
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "tram",
+     "detail": 2,
+     "calls": 729,
+     "parts": 62364,
+     "bytes": 4495168,
+     "movingBytes": 133504,
+     "movingMeshes": 67,
+     "labels": 292,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 167,
+      "luma": 77.54
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "dawn",
+     "detail": 2,
+     "calls": 732,
+     "parts": 62582,
+     "bytes": 4495168,
+     "movingBytes": 130368,
+     "movingMeshes": 67,
+     "labels": 292,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 203,
+      "luma": 74.3
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "umbrella",
+     "detail": 2,
+     "calls": 571,
+     "parts": 42090,
+     "bytes": 4495168,
+     "movingBytes": 112128,
+     "movingMeshes": 67,
+     "labels": 292,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 520,
+      "luma": 43.55
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "wet",
+     "detail": 2,
+     "calls": 737,
+     "parts": 63096,
+     "bytes": 4495168,
+     "movingBytes": 136000,
+     "movingMeshes": 67,
+     "labels": 292,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 83,
+      "luma": 89.3
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "night",
+     "detail": 2,
+     "calls": 573,
+     "parts": 41964,
+     "bytes": 4495168,
+     "movingBytes": 107264,
+     "movingMeshes": 67,
+     "labels": 292,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 426,
+      "luma": 44.91
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "sunset",
+     "detail": 2,
+     "calls": 607,
+     "parts": 69111,
+     "bytes": 4702208,
+     "movingBytes": 133696,
+     "movingMeshes": 67,
+     "labels": 293,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 5805,
+      "luma": 92.44
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "red",
+     "detail": 2,
+     "calls": 700,
+     "parts": 61387,
+     "bytes": 4702208,
+     "movingBytes": 136448,
+     "movingMeshes": 67,
+     "labels": 293,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 88.73
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "brick",
+     "detail": 2,
+     "calls": 690,
+     "parts": 66532,
+     "bytes": 4881728,
+     "movingBytes": 130752,
+     "movingMeshes": 67,
+     "labels": 299,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 99.38
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "piazza",
+     "detail": 2,
+     "calls": 546,
+     "parts": 50924,
+     "bytes": 6021184,
+     "movingBytes": 99968,
+     "movingMeshes": 67,
+     "labels": 364,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 112.55
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "pond",
+     "detail": 2,
+     "calls": 541,
+     "parts": 57166,
+     "bytes": 7188416,
+     "movingBytes": 73216,
+     "movingMeshes": 67,
+     "labels": 452,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 326,
+      "luma": 111.87
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "zen",
+     "detail": 2,
+     "calls": 532,
+     "parts": 60929,
+     "bytes": 7378880,
+     "movingBytes": 76864,
+     "movingMeshes": 67,
+     "labels": 459,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 76.97
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "lab",
+     "detail": 2,
+     "calls": 430,
+     "parts": 45249,
+     "bytes": 7378880,
+     "movingBytes": 60288,
+     "movingMeshes": 67,
+     "labels": 459,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 5919,
+      "luma": 82.35
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "side",
+     "detail": 2,
+     "calls": 475,
+     "parts": 57891,
+     "bytes": 7467008,
+     "movingBytes": 86592,
+     "movingMeshes": 67,
+     "labels": 476,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 72.24
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "hall",
+     "detail": 2,
+     "calls": 371,
+     "parts": 42775,
+     "bytes": 7573312,
+     "movingBytes": 67136,
+     "movingMeshes": 67,
+     "labels": 478,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 14,
+      "luma": 62.04
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "deck",
+     "detail": 2,
+     "calls": 486,
+     "parts": 58928,
+     "bytes": 7573312,
+     "movingBytes": 77760,
+     "movingMeshes": 67,
+     "labels": 478,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 0,
+      "luma": 87.58
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "deck2",
+     "detail": 2,
+     "calls": 480,
+     "parts": 55119,
+     "bytes": 7761344,
+     "movingBytes": 72384,
+     "movingMeshes": 67,
+     "labels": 482,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 67,
+      "luma": 93.68
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "arts",
+     "detail": 2,
+     "calls": 444,
+     "parts": 32346,
+     "bytes": 8173696,
+     "movingBytes": 58944,
+     "movingMeshes": 67,
+     "labels": 512,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 7469,
+      "luma": 52.76
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "broadgate",
+     "detail": 2,
+     "calls": 423,
+     "parts": 40696,
+     "bytes": 9538624,
+     "movingBytes": 75072,
+     "movingMeshes": 67,
+     "labels": 651,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 31,
+      "luma": 39.8
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "daygate",
+     "detail": 2,
+     "calls": 533,
+     "parts": 55743,
+     "bytes": 9538624,
+     "movingBytes": 85184,
+     "movingMeshes": 67,
+     "labels": 651,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 16,
+      "luma": 136.53
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "club",
+     "detail": 2,
+     "calls": 27,
+     "parts": 2102,
+     "bytes": 9600384,
+     "movingBytes": 90752,
+     "movingMeshes": 68,
+     "labels": 669,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 28301,
+      "luma": 36.39
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "union",
+     "detail": 2,
+     "calls": 45,
+     "parts": 16244,
+     "bytes": 10555840,
+     "movingBytes": 119680,
+     "movingMeshes": 68,
+     "labels": 780,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 1,
+      "luma": 66.9
+     }
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1792,
+     "height": 1120,
+     "name": "vialli",
+     "detail": 2,
+     "calls": 226,
+     "parts": 12134,
+     "bytes": 11428288,
+     "movingBytes": 132416,
+     "movingMeshes": 76,
+     "labels": 888,
+     "samples": 4,
+     "t": [],
+     "scan": {
+      "black": 0,
+      "near": 0,
+      "tall": 0,
+      "longest": 0,
+      "peak": 111288,
+      "luma": 99.84
+     }
+    }
+   ]
+  }
+ ],
+ "snapshots": {
+  "launcher": "a4206be8626e134d8121820f4bd5357a70dd334dbc8ed39b3679d573be539f1a",
+  "oldShader": "04d526205af1626aad468d5fbd4d6c3d8fc9d44f03388c2d588fcc465828c714",
+  "newShader": "b2b87c28fda3baf9d8d2491e2d02b46c4e25978bf23fb1e66ed7aa6c8f3860fc",
+  "renderer": "16a37f989a02ad1992ce58e8ba5489df3764905e46ad6c11211dc4401c55dc01"
+ },
+ "times": [
+  {
+   "variant": "bounded",
+   "ref": "original",
+   "trials": [
+    [
+     "start",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     15.35,
+     0.17,
+     0
+    ],
+    [
+     "wet",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     15,
+     0.99,
+     0
+    ],
+    [
+     "night",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     20,
+     0.87,
+     0
+    ],
+    [
+     "red",
+     -64,
+     -188,
+     3.56,
+     -0.22,
+     15.35,
+     0.03,
+     1
+    ],
+    [
+     "pond",
+     -1001,
+     -4575,
+     0.69,
+     0.091,
+     10.55,
+     0.02,
+     1
+    ],
+    [
+     "zen",
+     -1001,
+     -4575,
+     2.264,
+     0.114,
+     13.3,
+     0,
+     1
+    ],
+    [
+     "lab",
+     -1001,
+     -4575,
+     2.264,
+     0.114,
+     20.6,
+     0.34,
+     1
+    ],
+    [
+     "deck",
+     -990,
+     -4587,
+     1.69,
+     0.016,
+     13.6,
+     0.14,
+     1
+    ],
+    [
+     "arts",
+     -1100,
+     -4181,
+     0,
+     0.115,
+     19,
+     0.24,
+     1
+    ],
+    [
+     "union",
+     "Students’ Union",
+     13
+    ]
+   ],
+   "report": [
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1210,
+     "height": 671,
+     "name": "start",
+     "detail": 0,
+     "calls": 210,
+     "parts": 17543,
+     "bytes": 2368704,
+     "movingBytes": 144576,
+     "movingMeshes": 56,
+     "labels": 125,
+     "samples": 0,
+     "t": [
+      [
+       6.4,
+       8.7
+      ],
+      [
+       8.8,
+       7.7
+      ],
+      [
+       8.3,
+       9.1
+      ],
+      [
+       9.1,
+       8.6
+      ],
+      [
+       9,
+       9
+      ],
+      [
+       9.2,
+       9.8
+      ],
+      [
+       9.1,
+       8.8
+      ],
+      [
+       9.6,
+       9
+      ],
+      [
+       4.8,
+       8.8
+      ],
+      [
+       4.5,
+       4.2
+      ],
+      [
+       4.7,
+       4.5
+      ],
+      [
+       4.7,
+       4.7
+      ],
+      [
+       4.7,
+       4.5
+      ],
+      [
+       4.1,
+       4.3
+      ],
+      [
+       4.6,
+       4.5
+      ],
+      [
+       4.3,
+       4.7
+      ],
+      [
+       4.4,
+       4.5
+      ],
+      [
+       3.9,
+       4.5
+      ],
+      [
+       4.5,
+       4.6
+      ],
+      [
+       4.5,
+       4.7
+      ],
+      [
+       4.4,
+       4.7
+      ],
+      [
+       4.9,
+       4.5
+      ],
+      [
+       4.3,
+       4.6
+      ],
+      [
+       4.6,
+       4.7
+      ],
+      [
+       5.1,
+       4.6
+      ],
+      [
+       4.6,
+       4.5
+      ],
+      [
+       4.6,
+       4.5
+      ],
+      [
+       4.7,
+       4.7
+      ],
+      [
+       4.6,
+       5.2
+      ],
+      [
+       4.6,
+       4.6
+      ],
+      [
+       4.5,
+       4.8
+      ],
+      [
+       4.4,
+       5.6
+      ],
+      [
+       4.5,
+       4.4
+      ],
+      [
+       4.5,
+       5.4
+      ],
+      [
+       4.2,
+       4.6
+      ],
+      [
+       5.5,
+       4.9
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1210,
+     "height": 671,
+     "name": "wet",
+     "detail": 0,
+     "calls": 212,
+     "parts": 17622,
+     "bytes": 2368704,
+     "movingBytes": 149632,
+     "movingMeshes": 58,
+     "labels": 125,
+     "samples": 0,
+     "t": [
+      [
+       5.7,
+       6.9
+      ],
+      [
+       6.9,
+       5.9
+      ],
+      [
+       7.8,
+       5.7
+      ],
+      [
+       6.8,
+       10.2
+      ],
+      [
+       5.4,
+       7
+      ],
+      [
+       5,
+       4.7
+      ],
+      [
+       9.3,
+       4.5
+      ],
+      [
+       4.4,
+       4.8
+      ],
+      [
+       4.5,
+       4.4
+      ],
+      [
+       4.1,
+       5.1
+      ],
+      [
+       4.3,
+       4
+      ],
+      [
+       4.1,
+       4.3
+      ],
+      [
+       4.1,
+       4.1
+      ],
+      [
+       4.2,
+       4.8
+      ],
+      [
+       4.4,
+       4
+      ],
+      [
+       4,
+       4.1
+      ],
+      [
+       4,
+       3.9
+      ],
+      [
+       4.4,
+       4.2
+      ],
+      [
+       4.2,
+       3.9
+      ],
+      [
+       3.8,
+       4.1
+      ],
+      [
+       4.1,
+       4
+      ],
+      [
+       3.8,
+       4.4
+      ],
+      [
+       4.4,
+       4.4
+      ],
+      [
+       3.6,
+       4.3
+      ],
+      [
+       4.3,
+       3.9
+      ],
+      [
+       4.1,
+       4.2
+      ],
+      [
+       4.4,
+       4.1
+      ],
+      [
+       3.5,
+       4.6
+      ],
+      [
+       4.4,
+       4
+      ],
+      [
+       3.7,
+       4.2
+      ],
+      [
+       4.1,
+       4.1
+      ],
+      [
+       3.7,
+       4.8
+      ],
+      [
+       4.4,
+       4.7
+      ],
+      [
+       5,
+       4.5
+      ],
+      [
+       4.2,
+       4.5
+      ],
+      [
+       4.8,
+       4.7
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1210,
+     "height": 671,
+     "name": "night",
+     "detail": 0,
+     "calls": 207,
+     "parts": 16775,
+     "bytes": 2368704,
+     "movingBytes": 101440,
+     "movingMeshes": 58,
+     "labels": 125,
+     "samples": 0,
+     "t": [
+      [
+       5.3,
+       5.2
+      ],
+      [
+       5.5,
+       4.9
+      ],
+      [
+       5.4,
+       5.2
+      ],
+      [
+       5.7,
+       5.3
+      ],
+      [
+       5.4,
+       5.4
+      ],
+      [
+       5.6,
+       5.4
+      ],
+      [
+       5.1,
+       6.1
+      ],
+      [
+       5.5,
+       5.6
+      ],
+      [
+       5.4,
+       5.4
+      ],
+      [
+       6.4,
+       5.4
+      ],
+      [
+       6.1,
+       5.4
+      ],
+      [
+       5.4,
+       5.3
+      ],
+      [
+       5.4,
+       6.2
+      ],
+      [
+       5.3,
+       6.7
+      ],
+      [
+       6,
+       5.8
+      ],
+      [
+       6.5,
+       5.4
+      ],
+      [
+       6.5,
+       5.6
+      ],
+      [
+       5.6,
+       6.9
+      ],
+      [
+       5.7,
+       6.1
+      ],
+      [
+       6.6,
+       6
+      ],
+      [
+       6.7,
+       6.5
+      ],
+      [
+       5.7,
+       6.2
+      ],
+      [
+       5.5,
+       6.5
+      ],
+      [
+       6.8,
+       6.4
+      ],
+      [
+       6.7,
+       5.7
+      ],
+      [
+       6.6,
+       6.7
+      ],
+      [
+       6.1,
+       6.6
+      ],
+      [
+       6.6,
+       7.6
+      ],
+      [
+       6.6,
+       6.7
+      ],
+      [
+       7.8,
+       6.6
+      ],
+      [
+       6.7,
+       8.2
+      ],
+      [
+       6.8,
+       7.8
+      ],
+      [
+       9,
+       6.9
+      ],
+      [
+       6.6,
+       8.4
+      ],
+      [
+       10,
+       6.8
+      ],
+      [
+       6.7,
+       8.8
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1210,
+     "height": 671,
+     "name": "red",
+     "detail": 0,
+     "calls": 209,
+     "parts": 17419,
+     "bytes": 2419328,
+     "movingBytes": 140416,
+     "movingMeshes": 58,
+     "labels": 125,
+     "samples": 0,
+     "t": [
+      [
+       8.5,
+       8.1
+      ],
+      [
+       9.7,
+       8.5
+      ],
+      [
+       8.6,
+       8.4
+      ],
+      [
+       9.7,
+       8.6
+      ],
+      [
+       8.7,
+       8.4
+      ],
+      [
+       10,
+       8.5
+      ],
+      [
+       8.7,
+       8.2
+      ],
+      [
+       8.9,
+       8.6
+      ],
+      [
+       4.1,
+       7.1
+      ],
+      [
+       5.5,
+       6.2
+      ],
+      [
+       6.8,
+       4.1
+      ],
+      [
+       6.2,
+       5.3
+      ],
+      [
+       4.3,
+       4.3
+      ],
+      [
+       3.9,
+       3.9
+      ],
+      [
+       5.3,
+       9.2
+      ],
+      [
+       4.5,
+       4.5
+      ],
+      [
+       3.7,
+       3.4
+      ],
+      [
+       3.6,
+       3.7
+      ],
+      [
+       3.8,
+       3.4
+      ],
+      [
+       3.5,
+       3.6
+      ],
+      [
+       3.5,
+       3.7
+      ],
+      [
+       3.4,
+       3.5
+      ],
+      [
+       3.6,
+       3.5
+      ],
+      [
+       3.5,
+       3.7
+      ],
+      [
+       3.9,
+       3.5
+      ],
+      [
+       3.5,
+       3.7
+      ],
+      [
+       3.6,
+       3.4
+      ],
+      [
+       3.5,
+       3.5
+      ],
+      [
+       3.6,
+       3.4
+      ],
+      [
+       3.8,
+       3.4
+      ],
+      [
+       3.6,
+       3.3
+      ],
+      [
+       3.5,
+       3.7
+      ],
+      [
+       3.9,
+       3.5
+      ],
+      [
+       3.5,
+       4.3
+      ],
+      [
+       3.8,
+       3.4
+      ],
+      [
+       3.5,
+       3.5
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1210,
+     "height": 671,
+     "name": "pond",
+     "detail": 0,
+     "calls": 153,
+     "parts": 16687,
+     "bytes": 3017664,
+     "movingBytes": 71680,
+     "movingMeshes": 59,
+     "labels": 168,
+     "samples": 0,
+     "t": [
+      [
+       2.9,
+       3.4
+      ],
+      [
+       3.6,
+       3.5
+      ],
+      [
+       3.4,
+       3.2
+      ],
+      [
+       3.2,
+       3.6
+      ],
+      [
+       3.7,
+       3.5
+      ],
+      [
+       3.6,
+       3
+      ],
+      [
+       3.7,
+       3.5
+      ],
+      [
+       3.8,
+       3.6
+      ],
+      [
+       3.7,
+       3.7
+      ],
+      [
+       3.7,
+       3.4
+      ],
+      [
+       4.1,
+       3.2
+      ],
+      [
+       3.3,
+       3.5
+      ],
+      [
+       3.3,
+       3.2
+      ],
+      [
+       4.3,
+       3.5
+      ],
+      [
+       3.8,
+       3.7
+      ],
+      [
+       4.3,
+       4
+      ],
+      [
+       3.4,
+       3.5
+      ],
+      [
+       3.8,
+       4.3
+      ],
+      [
+       3.6,
+       3.6
+      ],
+      [
+       3.7,
+       4.2
+      ],
+      [
+       3.6,
+       4.3
+      ],
+      [
+       3.6,
+       4.9
+      ],
+      [
+       3.9,
+       4.4
+      ],
+      [
+       4.2,
+       4.3
+      ],
+      [
+       4.2,
+       4.4
+      ],
+      [
+       3.9,
+       4
+      ],
+      [
+       4.4,
+       4.3
+      ],
+      [
+       4.6,
+       4.4
+      ],
+      [
+       4.5,
+       4.3
+      ],
+      [
+       4.8,
+       4.3
+      ],
+      [
+       4.4,
+       4.2
+      ],
+      [
+       4.8,
+       4.2
+      ],
+      [
+       5.4,
+       4.8
+      ],
+      [
+       4.5,
+       4.3
+      ],
+      [
+       6.1,
+       4.2
+      ],
+      [
+       4.5,
+       5
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1210,
+     "height": 671,
+     "name": "zen",
+     "detail": 0,
+     "calls": 165,
+     "parts": 18128,
+     "bytes": 3049024,
+     "movingBytes": 74816,
+     "movingMeshes": 59,
+     "labels": 168,
+     "samples": 0,
+     "t": [
+      [
+       6.6,
+       7.3
+      ],
+      [
+       6.7,
+       6.3
+      ],
+      [
+       7.5,
+       6.5
+      ],
+      [
+       6.7,
+       7.2
+      ],
+      [
+       6.6,
+       6.3
+      ],
+      [
+       7.3,
+       6.4
+      ],
+      [
+       7,
+       6.5
+      ],
+      [
+       6.7,
+       7.3
+      ],
+      [
+       6.6,
+       6.6
+      ],
+      [
+       6.7,
+       7.8
+      ],
+      [
+       6.6,
+       6.6
+      ],
+      [
+       6.8,
+       6.3
+      ],
+      [
+       3.7,
+       6.2
+      ],
+      [
+       3.6,
+       3.2
+      ],
+      [
+       3.6,
+       4
+      ],
+      [
+       3.7,
+       3.3
+      ],
+      [
+       3.3,
+       3.2
+      ],
+      [
+       3.4,
+       4
+      ],
+      [
+       3.3,
+       3.3
+      ],
+      [
+       3.4,
+       4.2
+      ],
+      [
+       3.3,
+       3.6
+      ],
+      [
+       3.5,
+       3.6
+      ],
+      [
+       3.6,
+       3.7
+      ],
+      [
+       3.4,
+       3.2
+      ],
+      [
+       3.7,
+       3.5
+      ],
+      [
+       3.7,
+       3.3
+      ],
+      [
+       3.6,
+       3.4
+      ],
+      [
+       3.7,
+       3.9
+      ],
+      [
+       3.6,
+       3.3
+      ],
+      [
+       3.5,
+       3.6
+      ],
+      [
+       4.2,
+       3.4
+      ],
+      [
+       3.6,
+       3.6
+      ],
+      [
+       3.9,
+       3.5
+      ],
+      [
+       3.6,
+       3.1
+      ],
+      [
+       3.6,
+       3.4
+      ],
+      [
+       4.7,
+       3.6
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1210,
+     "height": 671,
+     "name": "lab",
+     "detail": 0,
+     "calls": 166,
+     "parts": 17903,
+     "bytes": 2995776,
+     "movingBytes": 59392,
+     "movingMeshes": 59,
+     "labels": 168,
+     "samples": 0,
+     "t": [
+      [
+       5.4,
+       5.4
+      ],
+      [
+       6.5,
+       5.2
+      ],
+      [
+       6.9,
+       5
+      ],
+      [
+       5.2,
+       5.6
+      ],
+      [
+       5.2,
+       6.9
+      ],
+      [
+       5.1,
+       7.9
+      ],
+      [
+       5.2,
+       5
+      ],
+      [
+       7.4,
+       5.2
+      ],
+      [
+       6.3,
+       7.2
+      ],
+      [
+       5.3,
+       8
+      ],
+      [
+       6.3,
+       5.2
+      ],
+      [
+       8.2,
+       5.2
+      ],
+      [
+       6.6,
+       8.2
+      ],
+      [
+       8,
+       8
+      ],
+      [
+       8.2,
+       8
+      ],
+      [
+       6.7,
+       15.7
+      ],
+      [
+       11.3,
+       9
+      ],
+      [
+       5.8,
+       7.9
+      ],
+      [
+       5.4,
+       9.2
+      ],
+      [
+       5.7,
+       4
+      ],
+      [
+       5.3,
+       4.8
+      ],
+      [
+       4.1,
+       4.2
+      ],
+      [
+       4.6,
+       4.7
+      ],
+      [
+       4.4,
+       4.3
+      ],
+      [
+       4.5,
+       5.2
+      ],
+      [
+       4.5,
+       4.8
+      ],
+      [
+       4.5,
+       4.5
+      ],
+      [
+       4.3,
+       4.3
+      ],
+      [
+       4.3,
+       4.4
+      ],
+      [
+       4.2,
+       4.1
+      ],
+      [
+       4.4,
+       4.3
+      ],
+      [
+       4.1,
+       4.3
+      ],
+      [
+       4.3,
+       4.3
+      ],
+      [
+       4.2,
+       4
+      ],
+      [
+       3.7,
+       4.2
+      ],
+      [
+       3.7,
+       4.2
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1210,
+     "height": 671,
+     "name": "deck",
+     "detail": 0,
+     "calls": 142,
+     "parts": 19492,
+     "bytes": 2458176,
+     "movingBytes": 75456,
+     "movingMeshes": 59,
+     "labels": 174,
+     "samples": 0,
+     "t": [
+      [
+       3.4,
+       3.8
+      ],
+      [
+       3.5,
+       3.6
+      ],
+      [
+       3.5,
+       3.6
+      ],
+      [
+       3.6,
+       3.4
+      ],
+      [
+       3.5,
+       3.8
+      ],
+      [
+       3.5,
+       3.5
+      ],
+      [
+       3.6,
+       3.3
+      ],
+      [
+       3.5,
+       3.4
+      ],
+      [
+       3.6,
+       3.5
+      ],
+      [
+       3.7,
+       3.7
+      ],
+      [
+       3.3,
+       4.4
+      ],
+      [
+       3.6,
+       3.4
+      ],
+      [
+       3.4,
+       3.5
+      ],
+      [
+       3.7,
+       3.6
+      ],
+      [
+       3.5,
+       3.5
+      ],
+      [
+       3.5,
+       4.2
+      ],
+      [
+       3.5,
+       3.3
+      ],
+      [
+       3.6,
+       3.7
+      ],
+      [
+       3.6,
+       3.8
+      ],
+      [
+       3.4,
+       3.2
+      ],
+      [
+       3.6,
+       4.2
+      ],
+      [
+       3.6,
+       3.4
+      ],
+      [
+       4,
+       3.7
+      ],
+      [
+       3.3,
+       3.5
+      ],
+      [
+       4.4,
+       3.3
+      ],
+      [
+       3.5,
+       3.5
+      ],
+      [
+       3.8,
+       3.6
+      ],
+      [
+       4,
+       3.6
+      ],
+      [
+       4.3,
+       3.7
+      ],
+      [
+       4,
+       3.7
+      ],
+      [
+       3.6,
+       3.8
+      ],
+      [
+       4,
+       4.1
+      ],
+      [
+       3.6,
+       4.3
+      ],
+      [
+       4.1,
+       3.7
+      ],
+      [
+       3.4,
+       3.7
+      ],
+      [
+       3.6,
+       3.9
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1210,
+     "height": 671,
+     "name": "arts",
+     "detail": 0,
+     "calls": 154,
+     "parts": 13667,
+     "bytes": 2950656,
+     "movingBytes": 87808,
+     "movingMeshes": 59,
+     "labels": 220,
+     "samples": 0,
+     "t": [
+      [
+       5.2,
+       4.6
+      ],
+      [
+       5.1,
+       5.4
+      ],
+      [
+       4.9,
+       5
+      ],
+      [
+       4.8,
+       5.1
+      ],
+      [
+       5.1,
+       4.9
+      ],
+      [
+       6.3,
+       5
+      ],
+      [
+       6.9,
+       4.9
+      ],
+      [
+       4.9,
+       4.9
+      ],
+      [
+       5,
+       7.3
+      ],
+      [
+       5.1,
+       7.6
+      ],
+      [
+       6.8,
+       5
+      ],
+      [
+       6.9,
+       5.1
+      ],
+      [
+       5.5,
+       8.5
+      ],
+      [
+       6.9,
+       8.1
+      ],
+      [
+       7.9,
+       5.1
+      ],
+      [
+       6.7,
+       8.3
+      ],
+      [
+       7.2,
+       7.8
+      ],
+      [
+       7.6,
+       7.6
+      ],
+      [
+       8.7,
+       7.9
+      ],
+      [
+       8,
+       9.5
+      ],
+      [
+       7.7,
+       8
+      ],
+      [
+       7.8,
+       9
+      ],
+      [
+       8.6,
+       8.1
+      ],
+      [
+       8.1,
+       8.9
+      ],
+      [
+       7.9,
+       8
+      ],
+      [
+       7.8,
+       7.8
+      ],
+      [
+       8.9,
+       7.7
+      ],
+      [
+       8.7,
+       8.7
+      ],
+      [
+       7.1,
+       8
+      ],
+      [
+       7.8,
+       6.2
+      ],
+      [
+       2.9,
+       3.3
+      ],
+      [
+       3.1,
+       3
+      ],
+      [
+       3,
+       3.2
+      ],
+      [
+       3,
+       2.9
+      ],
+      [
+       3.4,
+       3.1
+      ],
+      [
+       2.8,
+       3.2
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1210,
+     "height": 671,
+     "name": "union",
+     "detail": 0,
+     "calls": 45,
+     "parts": 16204,
+     "bytes": 3906112,
+     "movingBytes": 113856,
+     "movingMeshes": 59,
+     "labels": 334,
+     "samples": 0,
+     "t": [
+      [
+       3.5,
+       3.5
+      ],
+      [
+       3.5,
+       3.9
+      ],
+      [
+       3.7,
+       4
+      ],
+      [
+       4,
+       3.7
+      ],
+      [
+       3.7,
+       3.5
+      ],
+      [
+       3.9,
+       4.2
+      ],
+      [
+       3.5,
+       3.6
+      ],
+      [
+       3.6,
+       3.5
+      ],
+      [
+       3.6,
+       3.7
+      ],
+      [
+       3.5,
+       3.4
+      ],
+      [
+       3.4,
+       3.8
+      ],
+      [
+       3.6,
+       3.4
+      ],
+      [
+       3.7,
+       3.5
+      ],
+      [
+       3.5,
+       3.8
+      ],
+      [
+       3.6,
+       3.7
+      ],
+      [
+       3.6,
+       4.2
+      ],
+      [
+       3.7,
+       3.7
+      ],
+      [
+       3.5,
+       3.7
+      ],
+      [
+       3.6,
+       3.7
+      ],
+      [
+       3.4,
+       3.4
+      ],
+      [
+       4.2,
+       3.9
+      ],
+      [
+       3.8,
+       3.7
+      ],
+      [
+       3.7,
+       4.3
+      ],
+      [
+       4.3,
+       3.8
+      ],
+      [
+       4.1,
+       4.1
+      ],
+      [
+       4.1,
+       3.7
+      ],
+      [
+       3.9,
+       3.6
+      ],
+      [
+       4.2,
+       4
+      ],
+      [
+       3.7,
+       4.3
+      ],
+      [
+       3.8,
+       3.8
+      ],
+      [
+       4,
+       3.9
+      ],
+      [
+       4.1,
+       4
+      ],
+      [
+       4.6,
+       4.2
+      ],
+      [
+       3.8,
+       3.7
+      ],
+      [
+       4.2,
+       3.7
+      ],
+      [
+       4,
+       3.7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "bounded",
+   "ref": "original",
+   "trials": [
+    [
+     "start",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     15.35,
+     0.17,
+     0
+    ],
+    [
+     "wet",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     15,
+     0.99,
+     0
+    ],
+    [
+     "night",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     20,
+     0.87,
+     0
+    ],
+    [
+     "red",
+     -64,
+     -188,
+     3.56,
+     -0.22,
+     15.35,
+     0.03,
+     1
+    ],
+    [
+     "pond",
+     -1001,
+     -4575,
+     0.69,
+     0.091,
+     10.55,
+     0.02,
+     1
+    ],
+    [
+     "zen",
+     -1001,
+     -4575,
+     2.264,
+     0.114,
+     13.3,
+     0,
+     1
+    ],
+    [
+     "lab",
+     -1001,
+     -4575,
+     2.264,
+     0.114,
+     20.6,
+     0.34,
+     1
+    ],
+    [
+     "deck",
+     -990,
+     -4587,
+     1.69,
+     0.016,
+     13.6,
+     0.14,
+     1
+    ],
+    [
+     "arts",
+     -1100,
+     -4181,
+     0,
+     0.115,
+     19,
+     0.24,
+     1
+    ],
+    [
+     "union",
+     "Students’ Union",
+     13
+    ]
+   ],
+   "report": [
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1693,
+     "height": 940,
+     "name": "start",
+     "detail": 1,
+     "calls": 600,
+     "parts": 56746,
+     "bytes": 2938432,
+     "movingBytes": 144576,
+     "movingMeshes": 56,
+     "labels": 236,
+     "samples": 2,
+     "t": [
+      [
+       10.4,
+       10.2
+      ],
+      [
+       10.6,
+       10.2
+      ],
+      [
+       10.2,
+       10.7
+      ],
+      [
+       10.5,
+       10.8
+      ],
+      [
+       12.1,
+       10.9
+      ],
+      [
+       11.5,
+       13.4
+      ],
+      [
+       9.5,
+       9.9
+      ],
+      [
+       9.7,
+       9.4
+      ],
+      [
+       9.3,
+       10.3
+      ],
+      [
+       9.2,
+       9.4
+      ],
+      [
+       9.1,
+       9.3
+      ],
+      [
+       9.5,
+       9.4
+      ],
+      [
+       9.5,
+       9.1
+      ],
+      [
+       8.7,
+       9.4
+      ],
+      [
+       9.3,
+       8.9
+      ],
+      [
+       9.7,
+       8.8
+      ],
+      [
+       8.9,
+       9.5
+      ],
+      [
+       9.2,
+       8.7
+      ],
+      [
+       9.4,
+       9.1
+      ],
+      [
+       9,
+       9.2
+      ],
+      [
+       9.8,
+       9.3
+      ],
+      [
+       8.9,
+       9.1
+      ],
+      [
+       9.1,
+       10.2
+      ],
+      [
+       9,
+       8.9
+      ],
+      [
+       8.9,
+       9.3
+      ],
+      [
+       9.2,
+       8.9
+      ],
+      [
+       9.3,
+       9.1
+      ],
+      [
+       9.3,
+       9.4
+      ],
+      [
+       9.4,
+       9.4
+      ],
+      [
+       11.1,
+       8.9
+      ],
+      [
+       11,
+       8.8
+      ],
+      [
+       10.1,
+       9
+      ],
+      [
+       9,
+       9.2
+      ],
+      [
+       9.3,
+       9.7
+      ],
+      [
+       9.6,
+       8.9
+      ],
+      [
+       9.3,
+       9.3
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1693,
+     "height": 940,
+     "name": "wet",
+     "detail": 1,
+     "calls": 607,
+     "parts": 56962,
+     "bytes": 2938432,
+     "movingBytes": 149632,
+     "movingMeshes": 58,
+     "labels": 236,
+     "samples": 2,
+     "t": [
+      [
+       11.4,
+       11.3
+      ],
+      [
+       10.4,
+       11.5
+      ],
+      [
+       11,
+       11.3
+      ],
+      [
+       11.7,
+       12.3
+      ],
+      [
+       13.4,
+       12.1
+      ],
+      [
+       14.6,
+       11
+      ],
+      [
+       10.6,
+       15.2
+      ],
+      [
+       10.6,
+       17.1
+      ],
+      [
+       11.3,
+       10.7
+      ],
+      [
+       10.1,
+       10.2
+      ],
+      [
+       14.9,
+       10.2
+      ],
+      [
+       11.2,
+       12
+      ],
+      [
+       12.4,
+       10.6
+      ],
+      [
+       10.6,
+       12.8
+      ],
+      [
+       10.1,
+       12.3
+      ],
+      [
+       12.9,
+       9.8
+      ],
+      [
+       10.1,
+       9.4
+      ],
+      [
+       11.2,
+       10.1
+      ],
+      [
+       9.8,
+       9.5
+      ],
+      [
+       13.4,
+       10.7
+      ],
+      [
+       9.6,
+       9.8
+      ],
+      [
+       10.4,
+       10
+      ],
+      [
+       10,
+       9.4
+      ],
+      [
+       9.1,
+       9.3
+      ],
+      [
+       9.4,
+       9.3
+      ],
+      [
+       9.5,
+       8.8
+      ],
+      [
+       8.7,
+       9.4
+      ],
+      [
+       9.4,
+       9.1
+      ],
+      [
+       9.5,
+       9.1
+      ],
+      [
+       9.1,
+       9.3
+      ],
+      [
+       9.2,
+       9.2
+      ],
+      [
+       9.2,
+       9.2
+      ],
+      [
+       9.3,
+       9.1
+      ],
+      [
+       9.7,
+       10
+      ],
+      [
+       9.8,
+       9.5
+      ],
+      [
+       9.5,
+       9.4
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1693,
+     "height": 940,
+     "name": "night",
+     "detail": 1,
+     "calls": 444,
+     "parts": 36389,
+     "bytes": 2938432,
+     "movingBytes": 101440,
+     "movingMeshes": 58,
+     "labels": 236,
+     "samples": 2,
+     "t": [
+      [
+       10.4,
+       10.6
+      ],
+      [
+       10.7,
+       14.1
+      ],
+      [
+       10.6,
+       10.8
+      ],
+      [
+       10.3,
+       11.9
+      ],
+      [
+       10.3,
+       10.8
+      ],
+      [
+       10.9,
+       10.4
+      ],
+      [
+       10.5,
+       10.4
+      ],
+      [
+       10.3,
+       10.5
+      ],
+      [
+       10.5,
+       10.3
+      ],
+      [
+       10.9,
+       10.3
+      ],
+      [
+       10.5,
+       10.9
+      ],
+      [
+       10.4,
+       11.3
+      ],
+      [
+       10.5,
+       10.4
+      ],
+      [
+       11.6,
+       10.4
+      ],
+      [
+       11.3,
+       10.6
+      ],
+      [
+       10.5,
+       11.1
+      ],
+      [
+       10.3,
+       11.3
+      ],
+      [
+       11.5,
+       11.7
+      ],
+      [
+       12.1,
+       10.7
+      ],
+      [
+       11.7,
+       10.5
+      ],
+      [
+       11.1,
+       11
+      ],
+      [
+       11.1,
+       11.5
+      ],
+      [
+       11.1,
+       11.6
+      ],
+      [
+       11.3,
+       11.1
+      ],
+      [
+       11.6,
+       11.2
+      ],
+      [
+       13.1,
+       11.2
+      ],
+      [
+       11.3,
+       12.3
+      ],
+      [
+       11.8,
+       12.5
+      ],
+      [
+       11.5,
+       11.4
+      ],
+      [
+       12.6,
+       12.3
+      ],
+      [
+       13.6,
+       12
+      ],
+      [
+       12.6,
+       11.9
+      ],
+      [
+       12.6,
+       12.9
+      ],
+      [
+       14.5,
+       12.5
+      ],
+      [
+       13.1,
+       13.1
+      ],
+      [
+       12.8,
+       13.4
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1693,
+     "height": 940,
+     "name": "red",
+     "detail": 1,
+     "calls": 590,
+     "parts": 55762,
+     "bytes": 3070528,
+     "movingBytes": 140416,
+     "movingMeshes": 58,
+     "labels": 236,
+     "samples": 2,
+     "t": [
+      [
+       15.9,
+       14.7
+      ],
+      [
+       10.7,
+       12.4
+      ],
+      [
+       10.2,
+       14.8
+      ],
+      [
+       12.3,
+       14.6
+      ],
+      [
+       10.4,
+       12.7
+      ],
+      [
+       11.6,
+       11.1
+      ],
+      [
+       10.4,
+       14.2
+      ],
+      [
+       10.7,
+       14.3
+      ],
+      [
+       10.3,
+       10.1
+      ],
+      [
+       14.3,
+       13.9
+      ],
+      [
+       10.3,
+       9.5
+      ],
+      [
+       9.6,
+       9.2
+      ],
+      [
+       9.1,
+       15
+      ],
+      [
+       8.9,
+       9.4
+      ],
+      [
+       11.1,
+       8.7
+      ],
+      [
+       9.5,
+       10
+      ],
+      [
+       9.6,
+       10.2
+      ],
+      [
+       9.2,
+       8.3
+      ],
+      [
+       8.4,
+       8.4
+      ],
+      [
+       8.1,
+       8
+      ],
+      [
+       7.8,
+       8.1
+      ],
+      [
+       7.9,
+       7.9
+      ],
+      [
+       8,
+       8.1
+      ],
+      [
+       8.4,
+       7.9
+      ],
+      [
+       8.6,
+       8
+      ],
+      [
+       8.3,
+       7.9
+      ],
+      [
+       7.8,
+       7.8
+      ],
+      [
+       8.2,
+       8.1
+      ],
+      [
+       8.1,
+       7.7
+      ],
+      [
+       8.3,
+       8
+      ],
+      [
+       8.3,
+       7.8
+      ],
+      [
+       8.3,
+       8
+      ],
+      [
+       8.6,
+       8.4
+      ],
+      [
+       8.4,
+       8.4
+      ],
+      [
+       12.7,
+       9.7
+      ],
+      [
+       10.5,
+       8.1
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1693,
+     "height": 940,
+     "name": "pond",
+     "detail": 1,
+     "calls": 412,
+     "parts": 50229,
+     "bytes": 3940160,
+     "movingBytes": 71680,
+     "movingMeshes": 59,
+     "labels": 288,
+     "samples": 2,
+     "t": [
+      [
+       6.7,
+       6.6
+      ],
+      [
+       7,
+       6.4
+      ],
+      [
+       6.5,
+       6.5
+      ],
+      [
+       6.6,
+       6.3
+      ],
+      [
+       6.4,
+       6.6
+      ],
+      [
+       6.9,
+       6.3
+      ],
+      [
+       6.6,
+       6.5
+      ],
+      [
+       6.5,
+       6.5
+      ],
+      [
+       6.6,
+       6.5
+      ],
+      [
+       7,
+       6.3
+      ],
+      [
+       6.8,
+       6.7
+      ],
+      [
+       6.6,
+       6.6
+      ],
+      [
+       8.3,
+       6.6
+      ],
+      [
+       7.5,
+       7
+      ],
+      [
+       7.2,
+       6.7
+      ],
+      [
+       6.8,
+       6.5
+      ],
+      [
+       7.1,
+       7
+      ],
+      [
+       7.5,
+       6.8
+      ],
+      [
+       7.3,
+       6.9
+      ],
+      [
+       7.2,
+       6.9
+      ],
+      [
+       6.9,
+       7.1
+      ],
+      [
+       7.2,
+       7.1
+      ],
+      [
+       7.3,
+       7
+      ],
+      [
+       8.1,
+       7
+      ],
+      [
+       7,
+       7.5
+      ],
+      [
+       7.5,
+       7.1
+      ],
+      [
+       7.5,
+       7.4
+      ],
+      [
+       7.4,
+       7.4
+      ],
+      [
+       7.9,
+       7.4
+      ],
+      [
+       7.6,
+       7.7
+      ],
+      [
+       8.2,
+       7.4
+      ],
+      [
+       7.5,
+       8.2
+      ],
+      [
+       8,
+       7.5
+      ],
+      [
+       8.7,
+       8.8
+      ],
+      [
+       9.1,
+       8.2
+      ],
+      [
+       8.4,
+       8.6
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1693,
+     "height": 940,
+     "name": "zen",
+     "detail": 1,
+     "calls": 452,
+     "parts": 56130,
+     "bytes": 4041280,
+     "movingBytes": 74816,
+     "movingMeshes": 59,
+     "labels": 289,
+     "samples": 2,
+     "t": [
+      [
+       11.5,
+       11.4
+      ],
+      [
+       15.6,
+       14.6
+      ],
+      [
+       13.8,
+       14.9
+      ],
+      [
+       15.3,
+       14.2
+      ],
+      [
+       18.3,
+       16.7
+      ],
+      [
+       18.8,
+       17.8
+      ],
+      [
+       17.6,
+       17.4
+      ],
+      [
+       18.8,
+       16.3
+      ],
+      [
+       9.2,
+       17.4
+      ],
+      [
+       8.1,
+       8.3
+      ],
+      [
+       9.3,
+       8.3
+      ],
+      [
+       8.4,
+       8.4
+      ],
+      [
+       9,
+       7.7
+      ],
+      [
+       8.7,
+       8.7
+      ],
+      [
+       9.2,
+       7.9
+      ],
+      [
+       9,
+       9.3
+      ],
+      [
+       9.3,
+       8.3
+      ],
+      [
+       12.4,
+       13.9
+      ],
+      [
+       10.6,
+       8.1
+      ],
+      [
+       8.6,
+       13.4
+      ],
+      [
+       8.5,
+       8.5
+      ],
+      [
+       13.9,
+       8.7
+      ],
+      [
+       9.9,
+       8
+      ],
+      [
+       8.3,
+       11
+      ],
+      [
+       11.9,
+       8.4
+      ],
+      [
+       10.3,
+       7.9
+      ],
+      [
+       9,
+       9.8
+      ],
+      [
+       8.4,
+       8.2
+      ],
+      [
+       15.6,
+       8.4
+      ],
+      [
+       8.8,
+       11.3
+      ],
+      [
+       7.8,
+       8.8
+      ],
+      [
+       8.6,
+       8.5
+      ],
+      [
+       7.9,
+       10.4
+      ],
+      [
+       9.7,
+       7.5
+      ],
+      [
+       14.2,
+       7.7
+      ],
+      [
+       8.1,
+       8.2
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1693,
+     "height": 940,
+     "name": "lab",
+     "detail": 1,
+     "calls": 361,
+     "parts": 43069,
+     "bytes": 3872768,
+     "movingBytes": 59392,
+     "movingMeshes": 59,
+     "labels": 289,
+     "samples": 2,
+     "t": [
+      [
+       8.5,
+       8.6
+      ],
+      [
+       8.4,
+       8.1
+      ],
+      [
+       8.4,
+       8.4
+      ],
+      [
+       8.4,
+       8.1
+      ],
+      [
+       8.5,
+       8.1
+      ],
+      [
+       8.4,
+       8.4
+      ],
+      [
+       8.6,
+       8.7
+      ],
+      [
+       11.9,
+       9.3
+      ],
+      [
+       8.3,
+       10.2
+      ],
+      [
+       8.7,
+       8.1
+      ],
+      [
+       8.2,
+       8.2
+      ],
+      [
+       8.7,
+       9.9
+      ],
+      [
+       8.7,
+       8.1
+      ],
+      [
+       8.6,
+       8.9
+      ],
+      [
+       8.3,
+       8.1
+      ],
+      [
+       8.8,
+       9
+      ],
+      [
+       8.3,
+       9.4
+      ],
+      [
+       8,
+       8
+      ],
+      [
+       8.4,
+       7.6
+      ],
+      [
+       8,
+       7.8
+      ],
+      [
+       8.3,
+       8.3
+      ],
+      [
+       7.9,
+       8
+      ],
+      [
+       8.3,
+       9.1
+      ],
+      [
+       7.8,
+       7.9
+      ],
+      [
+       8.5,
+       7.6
+      ],
+      [
+       8,
+       8.1
+      ],
+      [
+       8.4,
+       7.6
+      ],
+      [
+       8,
+       8.2
+      ],
+      [
+       8.1,
+       7.6
+      ],
+      [
+       8.1,
+       8.2
+      ],
+      [
+       9.8,
+       7.4
+      ],
+      [
+       7.9,
+       8.4
+      ],
+      [
+       9.7,
+       8.1
+      ],
+      [
+       7.9,
+       8.3
+      ],
+      [
+       8.4,
+       7.8
+      ],
+      [
+       8.1,
+       8.4
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1693,
+     "height": 940,
+     "name": "deck",
+     "detail": 1,
+     "calls": 387,
+     "parts": 52087,
+     "bytes": 2586688,
+     "movingBytes": 75456,
+     "movingMeshes": 59,
+     "labels": 303,
+     "samples": 2,
+     "t": [
+      [
+       8.7,
+       7.9
+      ],
+      [
+       10.4,
+       8.3
+      ],
+      [
+       8.5,
+       8.6
+      ],
+      [
+       9.4,
+       8.3
+      ],
+      [
+       8.6,
+       8.7
+      ],
+      [
+       9.1,
+       8.1
+      ],
+      [
+       8.8,
+       9
+      ],
+      [
+       9.3,
+       9.7
+      ],
+      [
+       10.1,
+       8.9
+      ],
+      [
+       9.5,
+       8.6
+      ],
+      [
+       9.2,
+       9.3
+      ],
+      [
+       10.6,
+       9.3
+      ],
+      [
+       10,
+       10.7
+      ],
+      [
+       10,
+       9.8
+      ],
+      [
+       11.1,
+       9.4
+      ],
+      [
+       10.6,
+       10.5
+      ],
+      [
+       11.7,
+       10.7
+      ],
+      [
+       11,
+       11.2
+      ],
+      [
+       11.5,
+       12.5
+      ],
+      [
+       11.4,
+       13.2
+      ],
+      [
+       14.7,
+       13.1
+      ],
+      [
+       11.7,
+       19.1
+      ],
+      [
+       12.3,
+       21
+      ],
+      [
+       11.1,
+       19
+      ],
+      [
+       10.8,
+       16.3
+      ],
+      [
+       10.5,
+       18
+      ],
+      [
+       8.9,
+       10.7
+      ],
+      [
+       8.3,
+       7.8
+      ],
+      [
+       9.4,
+       8
+      ],
+      [
+       8.2,
+       8
+      ],
+      [
+       8.1,
+       8.1
+      ],
+      [
+       7.9,
+       8
+      ],
+      [
+       7.9,
+       7.4
+      ],
+      [
+       7.8,
+       8.5
+      ],
+      [
+       7.7,
+       7.4
+      ],
+      [
+       7.7,
+       8.7
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1693,
+     "height": 940,
+     "name": "arts",
+     "detail": 1,
+     "calls": 340,
+     "parts": 27880,
+     "bytes": 3173760,
+     "movingBytes": 87808,
+     "movingMeshes": 59,
+     "labels": 350,
+     "samples": 2,
+     "t": [
+      [
+       7.8,
+       8.1
+      ],
+      [
+       7.8,
+       7.9
+      ],
+      [
+       8.3,
+       7.3
+      ],
+      [
+       7.4,
+       7.7
+      ],
+      [
+       7.9,
+       7.2
+      ],
+      [
+       7.2,
+       9.2
+      ],
+      [
+       7.8,
+       7.4
+      ],
+      [
+       7.5,
+       7.5
+      ],
+      [
+       7.4,
+       7.6
+      ],
+      [
+       7.4,
+       7.2
+      ],
+      [
+       7,
+       7.6
+      ],
+      [
+       7.9,
+       8.6
+      ],
+      [
+       7.5,
+       7.3
+      ],
+      [
+       7.8,
+       7.6
+      ],
+      [
+       7.9,
+       7.6
+      ],
+      [
+       7,
+       7.5
+      ],
+      [
+       7.9,
+       7.3
+      ],
+      [
+       7.7,
+       8.4
+      ],
+      [
+       7.5,
+       7.9
+      ],
+      [
+       7.6,
+       8
+      ],
+      [
+       7.8,
+       7.9
+      ],
+      [
+       7.9,
+       8.1
+      ],
+      [
+       9.6,
+       7.7
+      ],
+      [
+       7.9,
+       8.6
+      ],
+      [
+       9.5,
+       7.7
+      ],
+      [
+       8,
+       9
+      ],
+      [
+       8.1,
+       7.9
+      ],
+      [
+       8,
+       10.1
+      ],
+      [
+       8.5,
+       7.9
+      ],
+      [
+       8.6,
+       8.1
+      ],
+      [
+       8.1,
+       8.4
+      ],
+      [
+       8.3,
+       9.1
+      ],
+      [
+       8.5,
+       8.4
+      ],
+      [
+       8.9,
+       8.4
+      ],
+      [
+       8.8,
+       8.4
+      ],
+      [
+       9,
+       9
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 1693,
+     "height": 940,
+     "name": "union",
+     "detail": 1,
+     "calls": 45,
+     "parts": 16204,
+     "bytes": 4129216,
+     "movingBytes": 113856,
+     "movingMeshes": 59,
+     "labels": 464,
+     "samples": 2,
+     "t": [
+      [
+       7.5,
+       7.8
+      ],
+      [
+       8.2,
+       7.5
+      ],
+      [
+       10.8,
+       8.1
+      ],
+      [
+       7.4,
+       7.7
+      ],
+      [
+       7.1,
+       7.1
+      ],
+      [
+       7.5,
+       7.2
+      ],
+      [
+       7.2,
+       7.4
+      ],
+      [
+       7.4,
+       7.3
+      ],
+      [
+       7,
+       6.9
+      ],
+      [
+       6.9,
+       7.1
+      ],
+      [
+       7,
+       6.6
+      ],
+      [
+       6.8,
+       7
+      ],
+      [
+       6.6,
+       6.8
+      ],
+      [
+       7.4,
+       6.8
+      ],
+      [
+       6.6,
+       6.6
+      ],
+      [
+       6.6,
+       7.1
+      ],
+      [
+       6.6,
+       6.6
+      ],
+      [
+       6.7,
+       6.7
+      ],
+      [
+       6.9,
+       6.8
+      ],
+      [
+       6.4,
+       6.6
+      ],
+      [
+       6.7,
+       6.4
+      ],
+      [
+       6.6,
+       6.6
+      ],
+      [
+       6.8,
+       6.6
+      ],
+      [
+       6.5,
+       6.5
+      ],
+      [
+       6.4,
+       6.5
+      ],
+      [
+       6.7,
+       6.8
+      ],
+      [
+       6.6,
+       6.6
+      ],
+      [
+       6.9,
+       6.7
+      ],
+      [
+       6.5,
+       6.6
+      ],
+      [
+       6.8,
+       6.6
+      ],
+      [
+       6.4,
+       6.5
+      ],
+      [
+       6.5,
+       6.4
+      ],
+      [
+       6.9,
+       6.9
+      ],
+      [
+       6.9,
+       6.7
+      ],
+      [
+       7,
+       6.7
+      ],
+      [
+       6.8,
+       6.6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "variant": "bounded",
+   "ref": "original",
+   "trials": [
+    [
+     "start",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     15.35,
+     0.17,
+     0
+    ],
+    [
+     "wet",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     15,
+     0.99,
+     0
+    ],
+    [
+     "night",
+     -65.3,
+     -189,
+     3.141592653589793,
+     -0.12,
+     20,
+     0.87,
+     0
+    ],
+    [
+     "red",
+     -64,
+     -188,
+     3.56,
+     -0.22,
+     15.35,
+     0.03,
+     1
+    ],
+    [
+     "pond",
+     -1001,
+     -4575,
+     0.69,
+     0.091,
+     10.55,
+     0.02,
+     1
+    ],
+    [
+     "zen",
+     -1001,
+     -4575,
+     2.264,
+     0.114,
+     13.3,
+     0,
+     1
+    ],
+    [
+     "lab",
+     -1001,
+     -4575,
+     2.264,
+     0.114,
+     20.6,
+     0.34,
+     1
+    ],
+    [
+     "deck",
+     -990,
+     -4587,
+     1.69,
+     0.016,
+     13.6,
+     0.14,
+     1
+    ],
+    [
+     "arts",
+     -1100,
+     -4181,
+     0,
+     0.115,
+     19,
+     0.24,
+     1
+    ],
+    [
+     "union",
+     "Students’ Union",
+     13
+    ]
+   ],
+   "report": [
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 2495,
+     "height": 1384,
+     "name": "start",
+     "detail": 2,
+     "calls": 722,
+     "parts": 63695,
+     "bytes": 3202624,
+     "movingBytes": 144576,
+     "movingMeshes": 56,
+     "labels": 261,
+     "samples": 4,
+     "t": [
+      [
+       14.8,
+       14.6
+      ],
+      [
+       14.7,
+       15.3
+      ],
+      [
+       14.8,
+       14.8
+      ],
+      [
+       15.6,
+       16.9
+      ],
+      [
+       14.9,
+       15
+      ],
+      [
+       15.2,
+       14.7
+      ],
+      [
+       14.6,
+       14.4
+      ],
+      [
+       14.9,
+       15
+      ],
+      [
+       15,
+       14.6
+      ],
+      [
+       14.8,
+       14.9
+      ],
+      [
+       15.1,
+       14.5
+      ],
+      [
+       14.6,
+       14.8
+      ],
+      [
+       18.3,
+       15.1
+      ],
+      [
+       15.4,
+       17.7
+      ],
+      [
+       14.7,
+       15.1
+      ],
+      [
+       15,
+       15
+      ],
+      [
+       14.7,
+       15.1
+      ],
+      [
+       15.1,
+       14.5
+      ],
+      [
+       19.8,
+       15.6
+      ],
+      [
+       16.6,
+       18.8
+      ],
+      [
+       14.5,
+       15.4
+      ],
+      [
+       15,
+       14.4
+      ],
+      [
+       14.5,
+       14.8
+      ],
+      [
+       14.8,
+       14.5
+      ],
+      [
+       15,
+       14.6
+      ],
+      [
+       15.2,
+       14.6
+      ],
+      [
+       15.1,
+       14.5
+      ],
+      [
+       14.5,
+       14.5
+      ],
+      [
+       14.9,
+       14.5
+      ],
+      [
+       15.2,
+       14.3
+      ],
+      [
+       14.7,
+       14.9
+      ],
+      [
+       15,
+       14.4
+      ],
+      [
+       14.8,
+       14.7
+      ],
+      [
+       14.7,
+       15.6
+      ],
+      [
+       15,
+       14.5
+      ],
+      [
+       14.8,
+       14.9
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 2495,
+     "height": 1384,
+     "name": "wet",
+     "detail": 2,
+     "calls": 729,
+     "parts": 63914,
+     "bytes": 3202624,
+     "movingBytes": 149632,
+     "movingMeshes": 58,
+     "labels": 261,
+     "samples": 4,
+     "t": [
+      [
+       15.1,
+       14.8
+      ],
+      [
+       14.8,
+       14.9
+      ],
+      [
+       14.9,
+       16.5
+      ],
+      [
+       15,
+       14.9
+      ],
+      [
+       14.6,
+       17.1
+      ],
+      [
+       14.7,
+       14.5
+      ],
+      [
+       17,
+       15
+      ],
+      [
+       18.3,
+       14.4
+      ],
+      [
+       15,
+       14.5
+      ],
+      [
+       15.3,
+       14.9
+      ],
+      [
+       18.1,
+       19.1
+      ],
+      [
+       16.2,
+       19.8
+      ],
+      [
+       14.9,
+       14.8
+      ],
+      [
+       14.7,
+       14.5
+      ],
+      [
+       15.1,
+       14.4
+      ],
+      [
+       14.7,
+       14.3
+      ],
+      [
+       14.7,
+       16.7
+      ],
+      [
+       15,
+       15.6
+      ],
+      [
+       14.7,
+       15.7
+      ],
+      [
+       15,
+       14.7
+      ],
+      [
+       14.7,
+       14.7
+      ],
+      [
+       17.6,
+       14.7
+      ],
+      [
+       14.9,
+       14.6
+      ],
+      [
+       15.8,
+       14.8
+      ],
+      [
+       15.2,
+       17.3
+      ],
+      [
+       14.8,
+       15.2
+      ],
+      [
+       15.2,
+       14.8
+      ],
+      [
+       14.9,
+       14.8
+      ],
+      [
+       14.5,
+       14.7
+      ],
+      [
+       14.8,
+       15
+      ],
+      [
+       15.5,
+       15.2
+      ],
+      [
+       15.5,
+       14.8
+      ],
+      [
+       15.1,
+       15.3
+      ],
+      [
+       17.7,
+       15.2
+      ],
+      [
+       15.4,
+       17.3
+      ],
+      [
+       15.6,
+       15.1
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 2495,
+     "height": 1384,
+     "name": "night",
+     "detail": 2,
+     "calls": 564,
+     "parts": 41764,
+     "bytes": 3202624,
+     "movingBytes": 101440,
+     "movingMeshes": 58,
+     "labels": 261,
+     "samples": 4,
+     "t": [
+      [
+       16.1,
+       16.1
+      ],
+      [
+       16.4,
+       18.9
+      ],
+      [
+       16,
+       17.8
+      ],
+      [
+       16.3,
+       16.4
+      ],
+      [
+       16.1,
+       16.7
+      ],
+      [
+       16.6,
+       16.3
+      ],
+      [
+       17.2,
+       17.3
+      ],
+      [
+       23.1,
+       17.2
+      ],
+      [
+       17,
+       21.1
+      ],
+      [
+       15.9,
+       16.2
+      ],
+      [
+       16.4,
+       16.2
+      ],
+      [
+       15.8,
+       16.5
+      ],
+      [
+       16.8,
+       16.9
+      ],
+      [
+       16.5,
+       16.3
+      ],
+      [
+       16.8,
+       16.1
+      ],
+      [
+       16.1,
+       16.7
+      ],
+      [
+       16.4,
+       16.4
+      ],
+      [
+       16.2,
+       18.4
+      ],
+      [
+       16.7,
+       16.1
+      ],
+      [
+       16.4,
+       16.1
+      ],
+      [
+       17,
+       16.7
+      ],
+      [
+       16.1,
+       16.3
+      ],
+      [
+       17.2,
+       16.3
+      ],
+      [
+       15.9,
+       16.3
+      ],
+      [
+       17.2,
+       16.1
+      ],
+      [
+       16,
+       16.5
+      ],
+      [
+       16.3,
+       16
+      ],
+      [
+       16,
+       16.9
+      ],
+      [
+       16.3,
+       16.5
+      ],
+      [
+       16.2,
+       16.3
+      ],
+      [
+       16.6,
+       16.1
+      ],
+      [
+       16.3,
+       20.3
+      ],
+      [
+       16.2,
+       16
+      ],
+      [
+       15.8,
+       17.6
+      ],
+      [
+       16.5,
+       19.7
+      ],
+      [
+       16.5,
+       22
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 2495,
+     "height": 1384,
+     "name": "red",
+     "detail": 2,
+     "calls": 702,
+     "parts": 62394,
+     "bytes": 3262336,
+     "movingBytes": 140416,
+     "movingMeshes": 58,
+     "labels": 261,
+     "samples": 4,
+     "t": [
+      [
+       14.8,
+       15.1
+      ],
+      [
+       15.4,
+       14.9
+      ],
+      [
+       14.8,
+       14.8
+      ],
+      [
+       14.9,
+       14.4
+      ],
+      [
+       15.4,
+       14.5
+      ],
+      [
+       15.2,
+       14.7
+      ],
+      [
+       14.9,
+       16.8
+      ],
+      [
+       15.3,
+       15.2
+      ],
+      [
+       15.1,
+       15.3
+      ],
+      [
+       14.8,
+       14.9
+      ],
+      [
+       14.7,
+       14.5
+      ],
+      [
+       15.6,
+       14.2
+      ],
+      [
+       15.2,
+       15.1
+      ],
+      [
+       15.3,
+       14.7
+      ],
+      [
+       19.5,
+       15
+      ],
+      [
+       18.8,
+       14.5
+      ],
+      [
+       14.8,
+       20.4
+      ],
+      [
+       15.3,
+       14.7
+      ],
+      [
+       15,
+       14.8
+      ],
+      [
+       14.8,
+       14.7
+      ],
+      [
+       14.8,
+       14.8
+      ],
+      [
+       14.7,
+       14.7
+      ],
+      [
+       15.2,
+       14.4
+      ],
+      [
+       15.2,
+       14.8
+      ],
+      [
+       14.6,
+       14.4
+      ],
+      [
+       14.5,
+       16.8
+      ],
+      [
+       15.2,
+       14.6
+      ],
+      [
+       15.2,
+       14.6
+      ],
+      [
+       15,
+       14.9
+      ],
+      [
+       15.3,
+       14.8
+      ],
+      [
+       14.9,
+       14.5
+      ],
+      [
+       15.2,
+       14.8
+      ],
+      [
+       19.3,
+       16.9
+      ],
+      [
+       22.3,
+       16.2
+      ],
+      [
+       14.8,
+       15.9
+      ],
+      [
+       15.6,
+       20.2
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 2495,
+     "height": 1384,
+     "name": "pond",
+     "detail": 2,
+     "calls": 544,
+     "parts": 56719,
+     "bytes": 4441728,
+     "movingBytes": 71680,
+     "movingMeshes": 59,
+     "labels": 354,
+     "samples": 4,
+     "t": [
+      [
+       12.8,
+       13.7
+      ],
+      [
+       12.3,
+       11.9
+      ],
+      [
+       12.7,
+       13.8
+      ],
+      [
+       12.9,
+       18.8
+      ],
+      [
+       12.6,
+       12.6
+      ],
+      [
+       12.8,
+       12.4
+      ],
+      [
+       12.9,
+       12.4
+      ],
+      [
+       12.7,
+       12.9
+      ],
+      [
+       12.7,
+       14.6
+      ],
+      [
+       13,
+       13.9
+      ],
+      [
+       13.7,
+       14.4
+      ],
+      [
+       17.8,
+       13.4
+      ],
+      [
+       16.4,
+       12.5
+      ],
+      [
+       13.5,
+       12.9
+      ],
+      [
+       12.4,
+       12.3
+      ],
+      [
+       12.3,
+       12.5
+      ],
+      [
+       12.5,
+       12.2
+      ],
+      [
+       12.6,
+       12.2
+      ],
+      [
+       13,
+       12.4
+      ],
+      [
+       12.6,
+       12.3
+      ],
+      [
+       12.9,
+       12.1
+      ],
+      [
+       12.5,
+       12.7
+      ],
+      [
+       12.9,
+       12.3
+      ],
+      [
+       13.4,
+       12.3
+      ],
+      [
+       12.5,
+       12.6
+      ],
+      [
+       12.5,
+       13
+      ],
+      [
+       12.7,
+       12.3
+      ],
+      [
+       12.4,
+       12.4
+      ],
+      [
+       12.5,
+       12.5
+      ],
+      [
+       12.6,
+       12.8
+      ],
+      [
+       13.2,
+       12.7
+      ],
+      [
+       12.7,
+       12.3
+      ],
+      [
+       13.4,
+       12.8
+      ],
+      [
+       13.4,
+       12.5
+      ],
+      [
+       13.3,
+       12.3
+      ],
+      [
+       12.9,
+       13
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 2495,
+     "height": 1384,
+     "name": "zen",
+     "detail": 2,
+     "calls": 542,
+     "parts": 62049,
+     "bytes": 4704064,
+     "movingBytes": 74816,
+     "movingMeshes": 59,
+     "labels": 367,
+     "samples": 4,
+     "t": [
+      [
+       12.2,
+       11.9
+      ],
+      [
+       12.3,
+       12.2
+      ],
+      [
+       12.2,
+       11.4
+      ],
+      [
+       12.5,
+       11.8
+      ],
+      [
+       12.7,
+       12
+      ],
+      [
+       12.5,
+       11.8
+      ],
+      [
+       12.3,
+       12.1
+      ],
+      [
+       12.6,
+       11.8
+      ],
+      [
+       12.7,
+       11.7
+      ],
+      [
+       12.3,
+       12.1
+      ],
+      [
+       14.2,
+       12.7
+      ],
+      [
+       12.6,
+       18
+      ],
+      [
+       12.7,
+       12.6
+      ],
+      [
+       14.3,
+       17.3
+      ],
+      [
+       12.6,
+       12
+      ],
+      [
+       12.2,
+       11.8
+      ],
+      [
+       12.3,
+       11.9
+      ],
+      [
+       12.7,
+       11.4
+      ],
+      [
+       12.7,
+       12
+      ],
+      [
+       12.3,
+       11.8
+      ],
+      [
+       12.6,
+       12.1
+      ],
+      [
+       12.8,
+       11.9
+      ],
+      [
+       12.4,
+       12.2
+      ],
+      [
+       12.4,
+       12.3
+      ],
+      [
+       12.7,
+       12.2
+      ],
+      [
+       13.2,
+       12
+      ],
+      [
+       13.4,
+       12.1
+      ],
+      [
+       14.9,
+       12.7
+      ],
+      [
+       12.4,
+       12.4
+      ],
+      [
+       12.9,
+       12
+      ],
+      [
+       12.9,
+       12.2
+      ],
+      [
+       12.7,
+       12.9
+      ],
+      [
+       13.1,
+       12.1
+      ],
+      [
+       14.3,
+       11.9
+      ],
+      [
+       12.4,
+       12.4
+      ],
+      [
+       12.3,
+       12.4
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 2495,
+     "height": 1384,
+     "name": "lab",
+     "detail": 2,
+     "calls": 441,
+     "parts": 46498,
+     "bytes": 4657216,
+     "movingBytes": 59392,
+     "movingMeshes": 59,
+     "labels": 367,
+     "samples": 4,
+     "t": [
+      [
+       14.3,
+       13.2
+      ],
+      [
+       14.6,
+       17.9
+      ],
+      [
+       13.9,
+       14.2
+      ],
+      [
+       13.7,
+       13.4
+      ],
+      [
+       13.7,
+       13.3
+      ],
+      [
+       14,
+       13.1
+      ],
+      [
+       13.9,
+       13.5
+      ],
+      [
+       14,
+       13.1
+      ],
+      [
+       14,
+       14.7
+      ],
+      [
+       14.2,
+       13.5
+      ],
+      [
+       14,
+       13.3
+      ],
+      [
+       14,
+       14.1
+      ],
+      [
+       14.5,
+       13.6
+      ],
+      [
+       14.4,
+       15.2
+      ],
+      [
+       15.4,
+       13.4
+      ],
+      [
+       13.9,
+       13.7
+      ],
+      [
+       14.2,
+       13.3
+      ],
+      [
+       15.3,
+       13.7
+      ],
+      [
+       15.8,
+       13.7
+      ],
+      [
+       14.9,
+       13.6
+      ],
+      [
+       14.1,
+       14.7
+      ],
+      [
+       14.4,
+       13.8
+      ],
+      [
+       14.7,
+       13.6
+      ],
+      [
+       14.5,
+       14.3
+      ],
+      [
+       14.9,
+       14.2
+      ],
+      [
+       15.9,
+       13.9
+      ],
+      [
+       15.2,
+       14.2
+      ],
+      [
+       15.5,
+       15.8
+      ],
+      [
+       15.7,
+       15.2
+      ],
+      [
+       15.8,
+       15
+      ],
+      [
+       17.3,
+       14.9
+      ],
+      [
+       17.8,
+       14.6
+      ],
+      [
+       14.6,
+       17.7
+      ],
+      [
+       15.3,
+       14.9
+      ],
+      [
+       14.1,
+       13.7
+      ],
+      [
+       16.5,
+       13.6
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 2495,
+     "height": 1384,
+     "name": "deck",
+     "detail": 2,
+     "calls": 479,
+     "parts": 62063,
+     "bytes": 3230464,
+     "movingBytes": 75456,
+     "movingMeshes": 59,
+     "labels": 386,
+     "samples": 4,
+     "t": [
+      [
+       14.2,
+       12.6
+      ],
+      [
+       18.5,
+       12.7
+      ],
+      [
+       13.5,
+       12.4
+      ],
+      [
+       13,
+       13.4
+      ],
+      [
+       12.9,
+       21.1
+      ],
+      [
+       13.5,
+       19.2
+      ],
+      [
+       14.1,
+       14.1
+      ],
+      [
+       13.1,
+       12.4
+      ],
+      [
+       13.1,
+       12.5
+      ],
+      [
+       12.6,
+       12.4
+      ],
+      [
+       12.8,
+       12.1
+      ],
+      [
+       15.2,
+       16.6
+      ],
+      [
+       15.4,
+       16.2
+      ],
+      [
+       16.2,
+       15.4
+      ],
+      [
+       12.5,
+       12.7
+      ],
+      [
+       12.4,
+       11.9
+      ],
+      [
+       12.7,
+       11.9
+      ],
+      [
+       12.8,
+       12.7
+      ],
+      [
+       12.5,
+       12.4
+      ],
+      [
+       12.5,
+       12.2
+      ],
+      [
+       12.5,
+       12
+      ],
+      [
+       12.4,
+       11.9
+      ],
+      [
+       13,
+       12.6
+      ],
+      [
+       12.8,
+       12.3
+      ],
+      [
+       12.6,
+       12
+      ],
+      [
+       12.1,
+       12.1
+      ],
+      [
+       12.1,
+       11.8
+      ],
+      [
+       12.1,
+       12.3
+      ],
+      [
+       12.7,
+       11.6
+      ],
+      [
+       12.1,
+       11.7
+      ],
+      [
+       12.4,
+       12
+      ],
+      [
+       12.1,
+       12
+      ],
+      [
+       12.4,
+       11.6
+      ],
+      [
+       12.5,
+       11.6
+      ],
+      [
+       12.2,
+       11.9
+      ],
+      [
+       12.4,
+       12.4
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 2495,
+     "height": 1384,
+     "name": "arts",
+     "detail": 2,
+     "calls": 458,
+     "parts": 33662,
+     "bytes": 4168576,
+     "movingBytes": 87808,
+     "movingMeshes": 59,
+     "labels": 470,
+     "samples": 4,
+     "t": [
+      [
+       13.1,
+       12.4
+      ],
+      [
+       12.6,
+       12.9
+      ],
+      [
+       12.9,
+       12.4
+      ],
+      [
+       12.5,
+       12.7
+      ],
+      [
+       12.8,
+       12.6
+      ],
+      [
+       12.8,
+       12.4
+      ],
+      [
+       12.7,
+       12.4
+      ],
+      [
+       12.8,
+       13.9
+      ],
+      [
+       14.7,
+       15
+      ],
+      [
+       12.7,
+       13.1
+      ],
+      [
+       12.5,
+       12.9
+      ],
+      [
+       13.1,
+       12.7
+      ],
+      [
+       12.7,
+       13.2
+      ],
+      [
+       13.2,
+       13.1
+      ],
+      [
+       13.2,
+       12.8
+      ],
+      [
+       12.9,
+       13
+      ],
+      [
+       12.9,
+       13.3
+      ],
+      [
+       13.4,
+       13
+      ],
+      [
+       13.8,
+       13.2
+      ],
+      [
+       13.5,
+       13.6
+      ],
+      [
+       13.3,
+       13.3
+      ],
+      [
+       13.8,
+       13.6
+      ],
+      [
+       13.3,
+       14.5
+      ],
+      [
+       14.4,
+       13.8
+      ],
+      [
+       14.7,
+       14.6
+      ],
+      [
+       14.3,
+       14.3
+      ],
+      [
+       16.6,
+       14.6
+      ],
+      [
+       14.5,
+       14.8
+      ],
+      [
+       14.3,
+       14.3
+      ],
+      [
+       15,
+       15
+      ],
+      [
+       17.5,
+       15.4
+      ],
+      [
+       16.1,
+       17
+      ],
+      [
+       16.1,
+       16.2
+      ],
+      [
+       16.5,
+       17.7
+      ],
+      [
+       16.7,
+       16.7
+      ],
+      [
+       17,
+       18.4
+      ]
+     ]
+    },
+    {
+     "version": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+     "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+     "width": 2495,
+     "height": 1384,
+     "name": "union",
+     "detail": 2,
+     "calls": 45,
+     "parts": 16204,
+     "bytes": 5124032,
+     "movingBytes": 113856,
+     "movingMeshes": 59,
+     "labels": 581,
+     "samples": 4,
+     "t": [
+      [
+       14.6,
+       13.4
+      ],
+      [
+       17.9,
+       12.5
+      ],
+      [
+       12.5,
+       19
+      ],
+      [
+       12.4,
+       14.4
+      ],
+      [
+       16.7,
+       13.6
+      ],
+      [
+       15.8,
+       14.3
+      ],
+      [
+       12.8,
+       12.2
+      ],
+      [
+       16.3,
+       12.4
+      ],
+      [
+       12.6,
+       11.9
+      ],
+      [
+       12.2,
+       11.9
+      ],
+      [
+       11.7,
+       12.1
+      ],
+      [
+       11.7,
+       12.3
+      ],
+      [
+       12.3,
+       12.2
+      ],
+      [
+       13.4,
+       23.4
+      ],
+      [
+       12.8,
+       17
+      ],
+      [
+       11.8,
+       12.2
+      ],
+      [
+       11.9,
+       11.8
+      ],
+      [
+       11.6,
+       12.4
+      ],
+      [
+       11.9,
+       12.2
+      ],
+      [
+       12.3,
+       11.8
+      ],
+      [
+       13,
+       12.4
+      ],
+      [
+       11.9,
+       12.4
+      ],
+      [
+       12.2,
+       12.4
+      ],
+      [
+       12.5,
+       12
+      ],
+      [
+       12.5,
+       12
+      ],
+      [
+       12,
+       12.1
+      ],
+      [
+       12,
+       12.1
+      ],
+      [
+       13.3,
+       12.2
+      ],
+      [
+       12.7,
+       12.2
+      ],
+      [
+       11.7,
+       12.4
+      ],
+      [
+       11.6,
+       12.6
+      ],
+      [
+       12.1,
+       12
+      ],
+      [
+       12.3,
+       12
+      ],
+      [
+       12.4,
+       12
+      ],
+      [
+       12,
+       12.4
+      ],
+      [
+       12.1,
+       12
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "traces": {
+  "context": "Independent callback samples from a later integration with these shaders. See tools/benchmark.js. Each sample covers one 2.6-second walk. High contention is possible. No control run for this section.",
+  "parade": [
+   {
+    "level": 0,
+    "mode": "parade",
+    "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "screen": [
+     1512,
+     839,
+     2
+    ],
+    "pixels": [
+     1210,
+     671
+    ],
+    "heapBeforeMiB": 77.61,
+    "heapPeakMiB": 95.24,
+    "instanceBufferPeakMiB": 2.36,
+    "callsMax": 237,
+    "intervals": [
+     18.7,
+     15.7,
+     15.8,
+     16.9,
+     16.7,
+     16.5,
+     16.5,
+     16.9,
+     16.5,
+     16.6,
+     16.9,
+     16.5,
+     16.6,
+     17.5,
+     16.7,
+     16.1,
+     18,
+     15.2,
+     16.7,
+     16.9,
+     16.5,
+     16.5,
+     16.8,
+     16.5,
+     16.7,
+     16.8,
+     16.3,
+     16.8,
+     16.8,
+     16.6,
+     16.5,
+     16.7,
+     16.6,
+     16.6,
+     17.2,
+     16.5,
+     16.7,
+     16.9,
+     16.4,
+     16.5,
+     17.6,
+     15.8,
+     16.6,
+     17,
+     16.7,
+     16.8,
+     16.1,
+     17,
+     16.6,
+     16.6,
+     16.5,
+     16.6,
+     16.8,
+     16.5,
+     16.6,
+     16.8,
+     16.6,
+     16.9,
+     16.8,
+     16.3,
+     16.6,
+     16.9,
+     16.5,
+     16.6,
+     16.8,
+     16.5,
+     16.7,
+     16.8,
+     16.6,
+     20.8,
+     12.9,
+     16.3,
+     16.7,
+     17,
+     16.2,
+     17.2,
+     16.7,
+     16.3,
+     16.9,
+     16.9,
+     16.1,
+     16.8,
+     16.7,
+     16.5,
+     16.6,
+     16.8,
+     16.5,
+     16.7,
+     16.9,
+     16.5,
+     16.7,
+     16.8,
+     16.4,
+     16.8,
+     16.8,
+     16.5,
+     16.7,
+     16.8,
+     16.5,
+     16.7,
+     16.7,
+     16.7,
+     16.5,
+     16.8,
+     16.5,
+     16.8,
+     17,
+     16.3,
+     16.6,
+     16.9,
+     16.5,
+     16.8,
+     16.8,
+     16.5,
+     16.6,
+     16.8,
+     16.5,
+     16.7,
+     16.8,
+     16.5,
+     16.8,
+     16.8,
+     16.4,
+     16.6,
+     16.9,
+     16.6,
+     16.6,
+     16.8,
+     16.5,
+     16.7,
+     16.8,
+     17.1,
+     16,
+     17,
+     16.9,
+     16.6,
+     16.4,
+     16.9,
+     16.3,
+     17.1,
+     16.4,
+     16.6,
+     16.6,
+     16.9,
+     16.4,
+     17,
+     16.3,
+     16.9,
+     16.5,
+     16.8,
+     16.4,
+     17.3,
+     16.6,
+     16.1,
+     17.1,
+     16.5
+    ],
+    "distance": 16.42,
+    "count": 156,
+    "durationMs": 2600.2,
+    "fps": 60,
+    "medianMs": 16.7,
+    "p95Ms": 17.2,
+    "worstMs": 20.8,
+    "over25": 0,
+    "over40": 0,
+    "heapEndMiB": 79.78,
+    "instanceBufferEndMiB": 2.36
+   },
+   {
+    "level": 1,
+    "mode": "parade",
+    "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "screen": [
+     1512,
+     839,
+     2
+    ],
+    "pixels": [
+     1693,
+     940
+    ],
+    "heapBeforeMiB": 144.72,
+    "heapPeakMiB": 193.85,
+    "instanceBufferPeakMiB": 2.95,
+    "callsMax": 676,
+    "intervals": [
+     17.6,
+     15.8,
+     17.4,
+     15.5,
+     16.5,
+     16.5,
+     16.9,
+     16.4,
+     17.4,
+     16.2,
+     17.4,
+     16.2,
+     16.2,
+     16.4,
+     16.9,
+     17.3,
+     15.9,
+     17,
+     16.8,
+     16.3,
+     16.6,
+     18.1,
+     16.4,
+     15.9,
+     16.4,
+     16.6,
+     16.8,
+     16.7,
+     16.8,
+     17.1,
+     17,
+     15.3,
+     16.9,
+     17,
+     16.3,
+     16.9,
+     17,
+     16.3,
+     16.4,
+     17,
+     17.2,
+     16.1,
+     16.9,
+     16.1,
+     16.8,
+     16.8,
+     16.4,
+     16.7,
+     16.8,
+     16.5,
+     16.9,
+     17.3,
+     15.8,
+     16.8,
+     16.8,
+     16.6,
+     16.8,
+     16.6,
+     16.5,
+     16.5,
+     16.9,
+     16.5,
+     16.8,
+     16.8,
+     16.8,
+     16.5,
+     18.6,
+     14.7,
+     16.8,
+     17,
+     16.5,
+     17.8,
+     15.7,
+     15.9,
+     17,
+     16.7,
+     16.4,
+     16.9,
+     16.6,
+     16.5,
+     17,
+     16.6,
+     16.4,
+     16.6,
+     17,
+     16.4,
+     16.7,
+     16.7,
+     16.6,
+     16.6,
+     17.1,
+     16.3,
+     16.7,
+     17,
+     16.4,
+     16.5,
+     16.8,
+     16.5,
+     16.8,
+     17,
+     16.3,
+     16.6,
+     16.9,
+     16.8,
+     16.3,
+     16.9,
+     17.2,
+     16.1,
+     16.7,
+     16.4,
+     16.7,
+     17,
+     16.5,
+     16.5,
+     17,
+     16.4,
+     16.7,
+     16.9,
+     16.4,
+     16.5,
+     17,
+     16.6,
+     16.6,
+     16.7,
+     16.7,
+     17.2,
+     16.4,
+     18,
+     15.9,
+     16,
+     17.2,
+     16,
+     17.2,
+     16.6,
+     16.3,
+     17.9,
+     16,
+     16,
+     16.9,
+     16.5,
+     16.6,
+     17.3,
+     16.1,
+     16.4,
+     17.2,
+     16.6,
+     16.5,
+     16.8,
+     16.4,
+     16.8,
+     16.6,
+     16.5,
+     16.7,
+     17,
+     16.4,
+     16.6,
+     17
+    ],
+    "distance": 16.52,
+    "count": 157,
+    "durationMs": 2616.1,
+    "fps": 60.01,
+    "medianMs": 16.6,
+    "p95Ms": 17.4,
+    "worstMs": 18.6,
+    "over25": 0,
+    "over40": 0,
+    "heapEndMiB": 176.25,
+    "instanceBufferEndMiB": 2.83
+   },
+   {
+    "level": 2,
+    "mode": "parade",
+    "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "screen": [
+     1512,
+     839,
+     2
+    ],
+    "pixels": [
+     2495,
+     1384
+    ],
+    "heapBeforeMiB": 258.08,
+    "heapPeakMiB": 124.6,
+    "instanceBufferPeakMiB": 3.32,
+    "callsMax": 800,
+    "intervals": [
+     17.2,
+     15.8,
+     17,
+     16.6,
+     16.4,
+     16.7,
+     16.5,
+     16.5,
+     16.9,
+     16.4,
+     16.7,
+     17.2,
+     16.3,
+     17.2,
+     16.4,
+     16.4,
+     16.7,
+     17,
+     16.3,
+     16.7,
+     16.7,
+     17.6,
+     15.6,
+     17,
+     16.2,
+     17.1,
+     16.6,
+     17.6,
+     15.7,
+     16.6,
+     17.1,
+     16.5,
+     16.7,
+     16.3,
+     16.6,
+     18.1,
+     15.4,
+     16.5,
+     17.1,
+     17.8,
+     15.4,
+     16.4,
+     16.8,
+     16.3,
+     16.8,
+     16.7,
+     17.1,
+     16.3,
+     16.6,
+     16.6,
+     17.3,
+     16.1,
+     16.4,
+     16.9,
+     16.5,
+     16.7,
+     17,
+     16.3,
+     16.6,
+     16.9,
+     16.4,
+     16.7,
+     16.8,
+     16.6,
+     16.6,
+     16.8,
+     16.6,
+     16.5,
+     16.9,
+     16.7,
+     17.9,
+     15.6,
+     16.6,
+     16.5,
+     16.8,
+     16.7,
+     16.6,
+     17,
+     17.9,
+     15.9,
+     16,
+     16.5,
+     16.6,
+     16.7,
+     16.8,
+     16.8,
+     16.5,
+     16.7,
+     16.5,
+     16.8,
+     16.5,
+     16.7,
+     16.9,
+     16.4,
+     17,
+     16.5,
+     16.5,
+     17.1,
+     16.7,
+     16.6,
+     16.4,
+     17.3,
+     16,
+     16.5,
+     16.8,
+     16.5,
+     16.9,
+     16.7,
+     16.5,
+     16.6,
+     16.7,
+     16.6,
+     16.8,
+     16.7,
+     17.2,
+     16.5,
+     19.8,
+     18.3,
+     11.8,
+     17.3,
+     15.8,
+     17.3,
+     16.3,
+     16.6,
+     17.5,
+     16.3,
+     16.8,
+     16.1,
+     16.7,
+     16.4,
+     16.7,
+     16.7,
+     16.6,
+     17,
+     16.5,
+     16.5,
+     16.7,
+     17.1,
+     16.5,
+     16.4,
+     16.8,
+     16.5,
+     16.8,
+     16.6,
+     16.5,
+     16.7,
+     16.8,
+     16.4,
+     16.8,
+     16.8,
+     16.5,
+     16.6,
+     17.1,
+     16.4,
+     16.6,
+     17,
+     16.4
+    ],
+    "distance": 16.53,
+    "count": 157,
+    "durationMs": 2616,
+    "fps": 60.02,
+    "medianMs": 16.6,
+    "p95Ms": 17.6,
+    "worstMs": 19.8,
+    "over25": 0,
+    "over40": 0,
+    "heapEndMiB": 117.89,
+    "instanceBufferEndMiB": 3.32
+   }
+  ],
+  "wet": [
+   {
+    "level": 0,
+    "mode": "wet",
+    "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "screen": [
+     1512,
+     839,
+     2
+    ],
+    "pixels": [
+     1210,
+     671
+    ],
+    "heapBeforeMiB": 71.56,
+    "heapPeakMiB": 91.15,
+    "instanceBufferPeakMiB": 2.36,
+    "callsMax": 238,
+    "intervals": [
+     19.8,
+     15.5,
+     16.9,
+     17.2,
+     14.9,
+     16.1,
+     18.5,
+     16.4,
+     15.9,
+     17.7,
+     15.4,
+     17.1,
+     15.5,
+     18.3,
+     16,
+     18,
+     16.2,
+     17,
+     16.7,
+     15.3,
+     17.7,
+     16.7,
+     16.6,
+     15.4,
+     17.3,
+     16.2,
+     17,
+     17.7,
+     16.7,
+     16.1,
+     16.8,
+     15.7,
+     16.4,
+     18.2,
+     16.1,
+     16.9,
+     15.3,
+     18.6,
+     16.3,
+     18.3,
+     13.7,
+     18,
+     16.6,
+     16.6,
+     16.5,
+     16,
+     17.4,
+     16.7,
+     16.6,
+     16.7,
+     16.7,
+     15.5,
+     17.8,
+     16.8,
+     16.9,
+     15.6,
+     17.9,
+     14.9,
+     17.8,
+     16.4,
+     15.8,
+     17.2,
+     16.8,
+     17.3,
+     15.7,
+     17.2,
+     17.1,
+     17.8,
+     15.4,
+     23.2,
+     10.4,
+     16.5,
+     16.7,
+     15.2,
+     17.9,
+     17.4,
+     16.5,
+     15.4,
+     16.4,
+     18,
+     16.5,
+     16.8,
+     16,
+     15.8,
+     18.2,
+     16.5,
+     15.5,
+     18.8,
+     16.2,
+     16.2,
+     16.8,
+     16.3,
+     16.8,
+     17.1,
+     14.7,
+     18.4,
+     16,
+     17,
+     16.9,
+     16.7,
+     15.2,
+     18,
+     15.8,
+     17.4,
+     16.8,
+     17,
+     14.6,
+     17.4,
+     18.9,
+     15.4,
+     16.7,
+     15.7,
+     17.9,
+     16.9,
+     15.7,
+     17.3,
+     14.8,
+     18.6,
+     16.2,
+     17.1,
+     16.9,
+     16.3,
+     16.7,
+     16.9,
+     16.5,
+     16.8,
+     16.6,
+     16.8,
+     15.9,
+     16.5,
+     17.3,
+     16.7,
+     16.8,
+     16,
+     16.6,
+     17.4,
+     15.6,
+     17.3,
+     17.3,
+     15.9,
+     17.2,
+     16,
+     17.2,
+     17,
+     17,
+     16.1,
+     16.6,
+     16.8,
+     16,
+     16.8,
+     16.1,
+     17.5,
+     16.8,
+     15.1,
+     17.2,
+     17.7
+    ],
+    "distance": 16.42,
+    "count": 156,
+    "durationMs": 2601.9,
+    "fps": 59.96,
+    "medianMs": 16.7,
+    "p95Ms": 18.4,
+    "worstMs": 23.2,
+    "over25": 0,
+    "over40": 0,
+    "heapEndMiB": 90.38,
+    "instanceBufferEndMiB": 2.36
+   },
+   {
+    "level": 1,
+    "mode": "wet",
+    "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "screen": [
+     1512,
+     839,
+     2
+    ],
+    "pixels": [
+     1693,
+     940
+    ],
+    "heapBeforeMiB": 126.64,
+    "heapPeakMiB": 183.2,
+    "instanceBufferPeakMiB": 2.95,
+    "callsMax": 684,
+    "intervals": [
+     17.4,
+     15.7,
+     17.3,
+     16.5,
+     14.7,
+     17.3,
+     16.8,
+     15.5,
+     18.7,
+     14.5,
+     16.7,
+     19.7,
+     16,
+     14.7,
+     18.6,
+     16.2,
+     16.8,
+     15.3,
+     17.8,
+     15.7,
+     16,
+     17.8,
+     16.2,
+     16.9,
+     16.1,
+     18.3,
+     15.4,
+     15.7,
+     18.4,
+     17,
+     14.8,
+     18.4,
+     15.2,
+     16.6,
+     18.1,
+     16.2,
+     16.8,
+     18.4,
+     14.2,
+     16,
+     18.5,
+     16.5,
+     16.9,
+     16.1,
+     16.6,
+     16.1,
+     18,
+     15.7,
+     16.1,
+     18.2,
+     17,
+     16.5,
+     16.6,
+     16.4,
+     16.1,
+     16.2,
+     16.2,
+     18.2,
+     16.1,
+     17.2,
+     15.1,
+     19.4,
+     14.9,
+     17.5,
+     16.2,
+     17,
+     15.1,
+     18.1,
+     15.4,
+     17.1,
+     17,
+     16.7,
+     16.7,
+     16,
+     17.8,
+     16.6,
+     16.9,
+     16.7,
+     16.4,
+     16.7,
+     16,
+     16.2,
+     16.3,
+     18.3,
+     16.2,
+     16.2,
+     17.5,
+     16.4,
+     16.2,
+     16.1,
+     16.9,
+     17.8,
+     16.7,
+     16.5,
+     16.5,
+     16.9,
+     15.2,
+     16.6,
+     17.3,
+     16.4,
+     17.7,
+     16.9,
+     16.1,
+     17,
+     16.6,
+     16.2,
+     17.3,
+     16.5,
+     16.8,
+     15.2,
+     17.2,
+     17.7,
+     17.4,
+     15.4,
+     17.3,
+     15.8,
+     18.1,
+     15.6,
+     15.9,
+     18.2,
+     16.1,
+     16.7,
+     17,
+     16.6,
+     14.9,
+     18.5,
+     16.4,
+     17.6,
+     15.9,
+     16.5,
+     16.7,
+     16.8,
+     16.5,
+     16.7,
+     15.2,
+     16.9,
+     17.1,
+     17.7,
+     16.4,
+     16.7,
+     18.9,
+     15,
+     16.2,
+     16.9,
+     16,
+     17,
+     16.3,
+     16.7,
+     17.3,
+     16.4,
+     16.5,
+     16.4,
+     17.2,
+     16.5,
+     16.6,
+     16.9,
+     15.1
+    ],
+    "distance": 16.53,
+    "count": 157,
+    "durationMs": 2614.8,
+    "fps": 60.04,
+    "medianMs": 16.6,
+    "p95Ms": 18.4,
+    "worstMs": 19.7,
+    "over25": 0,
+    "over40": 0,
+    "heapEndMiB": 172.34,
+    "instanceBufferEndMiB": 2.83
+   },
+   {
+    "level": 2,
+    "mode": "wet",
+    "model": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "screen": [
+     1512,
+     839,
+     2
+    ],
+    "pixels": [
+     2495,
+     1384
+    ],
+    "heapBeforeMiB": 223.59,
+    "heapPeakMiB": 120.86,
+    "instanceBufferPeakMiB": 3.32,
+    "callsMax": 805,
+    "intervals": [
+     15.7,
+     15.5,
+     17.3,
+     16.7,
+     17,
+     16.6,
+     15.5,
+     17,
+     17.2,
+     15.9,
+     17.5,
+     16.4,
+     18.4,
+     16.9,
+     14.3,
+     17.5,
+     18.8,
+     15.9,
+     16.2,
+     17,
+     17.4,
+     20.7,
+     15.4,
+     23.2,
+     24.6,
+     14.8,
+     20.2,
+     17.2,
+     21.1,
+     22.1,
+     18.3,
+     17.1,
+     29.2,
+     14.4,
+     20,
+     15.9,
+     16.5,
+     18.5,
+     16.2,
+     14.4,
+     21.9,
+     15.9,
+     18.3,
+     14.1,
+     20.9,
+     16.6,
+     16.2,
+     18,
+     20,
+     17.2,
+     17.4,
+     18.4,
+     14.1,
+     22.7,
+     13.9,
+     17.7,
+     20.1,
+     17.3,
+     17.1,
+     19.6,
+     15.8,
+     20.2,
+     17.5,
+     16.4,
+     20.9,
+     15.6,
+     19.1,
+     16.6,
+     13.6,
+     16.2,
+     19,
+     18.9,
+     15.2,
+     18.8,
+     16,
+     14.2,
+     20.4,
+     18.1,
+     17.1,
+     16.2,
+     17.8,
+     15.1,
+     19.5,
+     14.9,
+     18.6,
+     19,
+     13.7,
+     17.6,
+     15.2,
+     17.3,
+     14.6,
+     18.5,
+     19.2,
+     15.8,
+     19,
+     14.1,
+     16.9,
+     14.3,
+     16.2,
+     18.2,
+     16.4,
+     16,
+     15.3,
+     18.8,
+     17.6,
+     15.3,
+     15.6,
+     18,
+     14.2,
+     20.3,
+     14,
+     18,
+     24.8,
+     7.7,
+     19.6,
+     20.2,
+     10.8,
+     18.8,
+     14.3,
+     15.2,
+     17.3,
+     17.1,
+     16.7,
+     17.1,
+     17.3,
+     16.4,
+     16.9,
+     17.5,
+     16.1,
+     15.1,
+     17.8,
+     17.1,
+     15.2,
+     16.5,
+     17.8,
+     16.8,
+     15.5,
+     17.5,
+     18.2,
+     16,
+     16.3,
+     14.4,
+     18.5,
+     16.5,
+     19,
+     16.5,
+     13.4,
+     16.9,
+     18,
+     15.8,
+     17,
+     15.4
+    ],
+    "distance": 16.53,
+    "count": 152,
+    "durationMs": 2613.7,
+    "fps": 58.16,
+    "medianMs": 17,
+    "p95Ms": 21.1,
+    "worstMs": 29.2,
+    "over25": 1,
+    "over40": 0,
+    "heapEndMiB": 120.88,
+    "instanceBufferEndMiB": 3.32
+   }
+  ]
+ }
+}

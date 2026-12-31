@@ -110,8 +110,13 @@ const frame=name=>plates.find(p=>path.parse(p.src).name.replace(/^\d+-/,'')===na
 // automatically align two studies merely because their filenames are similar.
 const series=[
  ['Door to door',[
+  ['Laboratory','akiv-lab-before','akiv-lab-after','Follow the line of desks from one window to the next.'],
+  ['Paving in rain','akiv-paving-before','akiv-paving-after','Look at the wet stone immediately beside the kerb.'],
+  ['Under the red car','akiv-red-before','akiv-red-after','At the wheels and along the shadow below the bumper.'],
+  ['Campus in evening light','akiv-piazza-before','akiv-piazza-after','Compare the light reaching the floor.'],
   ['The odometer','backwards','clockface','The counter has to be legible from the driver’s seat.'],
   ['The wipers','ellisv-before','ellisv-after','Watch the arcs in the windscreen.'],
+  ['At the start','approach','town-hall','Look beyond the portico to the windows across the green.'],
   ['Town Hall','tessd-oldentrance','tessd-aentrance','The full depth of the portico.'],
   ['Victoria','honorf-rough','honorf-crown','An exercise in stone drapery.'],
   ['Regent Court','clemr-acourt','clemr-fcourt','New balconies and the entrance arch.'],
@@ -303,11 +308,11 @@ const catalog=[...notes.map(n=>[n.key,n.num+' · '+n.title,n.author+' · '+n.sta
   ...studies.map(p=>[p.key,p.alt,'Study'+(p.note?' · '+p.note.author+' · '+p.note.num:''),plateText(p)])];
 // Reading routes are small selections, distinct from the full chronology.
 const routes=[
-  ['The red car',['kit6','pip5','rex1','rex2','kit11']],
-  ['The short route',['kit5','kit6','rowan1','rex2','simi3','kit17','kit19','kit20','retro-release','norap1','barlow2','joel1']],
+  ['The red car',['kit6','pip5','rex1','rex2','kit11','kit23','kit24','kit25']],
+  ['The short route',['kit5','kit6','rowan1','rex2','simi3','kit17','kit19','kit20','retro-release','norap1','barlow2','joel1','kit22','kit24','kit26','kit27']],
   ['Where the map went wrong',['rowanw1','kit17','rowanw3','giles2','mona3','kit19','kit20']],
   ['A night at the Union',['alip1','lenm1','bessr1','barlow1','lenm2','cyh2','ren1','bessr3','barlow2','barlow3','ren2','kit21','zeph2']],
-  ['The weekly shop',['noorc1','franc1','stephc1','noorc3','franc2','norap1','morgan11','norap2','norap3','halw3']],
+  ['The weekly shop',['noorc1','franc1','stephc1','noorc3','franc2','norap1','morgan11','norap2','norap3','halw3','giles7','ionam3','ewanc1','giles8']],
   ['Leamington on foot',['rowan1','nellie1','luc1','vera1','mae1','morgan2','joyce2','fran2','fran3','oriel2','raef1']],
   ['An hour in Kenilworth',['idris1','idris2','idris3','idris4']],
   ['Across Coventry',['cora2','noel1','fernley1','cy2','noel2','jem1','jem3','pipc3','joel1','willem1']],
@@ -316,9 +321,9 @@ const routes=[
   ['Behind the doors',['tess3','fen3','mona4','averyn1','finchl2','ren2','kit21','aster2']],
   ['A walk across campus',['mo1','mo2','tess2','tess3','tess4','kit12','kit13','fen2','mona4','vera4']],
   ['Inside the story',['kit6','ada1','retro-actors','cora3','wyn2','asa1']],
-  ['What went wrong',['kit2','moss1','kit8','iris2','ray2','rex2','kit14','simi3','morgan7','morgan10']],
+  ['What went wrong',['kit2','moss1','kit8','iris2','ray2','rex2','kit14','simi3','morgan7','morgan10','kit23','kit24','kit25','megi1']],
   ['Making the light',['iris1','luc1','luc3','luc4','luc5','sol1','sol2','sol3','ray4']],
-  ['From the pond to row four',['kit22','edie3','beck1','beck2','willb3','retro-bank']],
+  ['From the pond to row four',['kit22','edie3','beck1','beck2','willb3','retro-bank','willb4','kit26']],
   ['Most recent chapters',notes.slice(-10).map(n=>n.key)],
   ['Retrospectives',notes.filter(n=>n.retro).map(n=>n.key)],
   ['Illustrated chapters',notes.filter(n=>n.body.includes('![')).map(n=>n.key)]
@@ -341,7 +346,7 @@ const guides=[
 }).join('');
 const routeMenu=routes.map((r,i)=>`<option value="${i}">${esc(r.name)} · ${r.stops.length}</option>`).join('');
 const seats=[['Royal Leamington Spa','Leamington on foot'],['Kenilworth','An hour in Kenilworth'],['University of Warwick','A walk across campus'],['Coventry','Across Coventry']];
-const covers=['pavement-lit','iris-lake','ms02','bar','terrace-sunset','lakeside'].map(frame).filter(Boolean);
+const covers=['town-hall','immersion','terrace-sunset','ms02','three','pavement-lit'].map(frame).filter(Boolean);
 if(!covers.length&&pictures.length)covers.push(pictures[0]);
 function jacket(p,i){
   return `<figure class="cover"${i?' hidden':''}>${pic(p,'',false)}<span class="jacket">Frame ${pad(p.id+1)}</span>
@@ -1108,6 +1113,7 @@ Mill Weir Studio</a>
 <h1>Last Bus<br> <i>Home</i><em>.</em></h1>
 <p class="deck">How we turned a student commute through Leamington Spa, Warwick campus and Coventry into a game set in autumn 2018.</p>
 <div class="tickets">${short}
+${playLink.replace('<a ','<a class="late" ')}
 <a href="#${notes[0].key}" class="late" data-route="">All ${notes.length} entries ↓</a>
 <a href="#${notes.at(-1).key}" class="late">Latest entry ↘</a><a class="resume" hidden></a></div>
 </div>
