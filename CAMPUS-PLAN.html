@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A walk across Warwick · Comparative plans</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2e8;color:#183c3b;font:15px/1.48 -apple-system,BlinkMacSystemFont,sans-serif}
+main,header,footer{max-width:1460px;margin:auto;padding:0 4vw}
+header{display:flex;align-items:end;justify-content:space-between;gap:1em;margin:26px auto 18px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:normal 2rem/1.11 Georgia,serif;letter-spacing:-.03em}
+h1{font-size:clamp(30px,4.8vw,64px)}h3{font-size:1.45rem}small,.k{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(276px,25%);column-gap:24px}
+nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:2px solid;border-bottom:1px solid;margin-bottom:14px}
+label{display:flex;gap:8px;align-items:center;font-size:13px}
+button,input,select{color:inherit;background:transparent;border:1px solid #97a6a1;border-radius:3px;padding:7px;font:inherit}
+button,select{cursor:pointer}button:hover{background:#dbe3d6}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #dd7e4b}
+input{width:100%}
+figure{margin:0;position:relative;background:#e5e9dc;border:1px solid #a3b1a8;height:clamp(410px,58vh,780px)}
+#map{width:100%;height:100%;display:block;overflow:hidden}
+#map .spot{cursor:pointer}#map .spot:hover .dot{stroke-width:4}
+#compass{position:absolute;top:14px;right:16px;text-align:center;line-height:1.1;pointer-events:none}
+#tip{font-weight:600;max-width:88%;position:absolute;pointer-events:none;background:#113b39;color:#fff6e6;padding:5px 10px;font-size:13px;transform:translate(-50%,-120%);text-align:center;border-radius:4px}
+#legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px;padding:6px 0 14px}
+i{display:inline-block;width:10px;height:10px;margin-right:5px;background:#145d55;border-radius:50%}.ring{border:2px solid #af3c1b;background:#fff3db}.door{width:8px;height:8px;background:#fff;border:1px solid #274c4c;border-radius:1px}
+#rail{display:flex;flex-direction:column;gap:8px}
+#list{height:clamp(275px,50vh,714px);overflow:auto;border-block:1px solid #a3b1a8;padding-right:5px}
+#list button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:7px;width:100%;border:0;border-radius:0;font-size:14px;line-height:1.3;padding:8px;border-bottom:1px solid #dddcd0}
+#list button[aria-current=true]{background:#145d55;color:white}
+#list button span{font:12px ui-monospace,monospace;text-align:right;flex-shrink:0}
+#list button:focus-visible{outline-offset:-3px}
+#meta{display:flex;align-items:center;justify-content:space-between}
+#caption{padding:16px 20px;background:#123e3c;color:#faf4e7;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
+#caption h2{margin:4px 0 9px}#caption p{font-size:14px;max-width:60ch}
+#stats{border-left:1px solid #82a7a3;padding-left:20px;min-width:175px;font-size:13px}
+#stats b{display:block;font-size:17px;color:#ffcd96}
+footer{margin-top:22px;margin-bottom:28px}details{border-block:1px solid #9ead9c;padding:12px 0}
+summary{cursor:pointer}details p{margin:.8em 0;max-width:95ch}
+#byline{display:flex;justify-content:space-between;gap:1em;margin-top:16px;flex-wrap:wrap}
+@media(max-width:850px){.layout{display:block}figure{height:50vh;min-height:320px}header{align-items:start;flex-direction:column}nav{gap:6px}
+#rail{margin-top:15px}#list{height:245px}h2{font-size:1.5rem}#caption{grid-template-columns:1fr}#stats{padding:7px 0 0;border:0;border-top:1px solid #82a7a3}#stats b{display:inline;margin-left:.5em;font-size:14px}label{flex-wrap:wrap}select{max-width:88vw}}
+</style>
+<header><div><small>Mill Weir Studio / Field notes &nbsp; 01</small><h1>A walk across Warwick</h1></div><p>October 2018 in the game<br>June 2024 on paper</p></header>
+<main>
+<nav>
+<label>Show <select id="area" aria-label="Area"><option value="-1">All campus</option></select></label>
+<label>Set scale by <select id="scale"><option>Arts Centre to Zeeman</option><option>Computing to Zeeman</option><option>Arts Centre to Westwood</option><option>Arts Centre to Sherbourne</option></select></label>
+<label>Layers <select id="mode"><option>Compare</option><option>Game</option><option>Plan points</option></select></label>
+<button id="focus">Zoom to pair</button>
+</nav>
+<div class="layout">
+<section>
+<figure>
+<svg id="map" role="img" aria-label="North-up comparison of the campus in the game and estimated plan points"></svg>
+<small id="compass">N<br>↑</small><div id="tip" hidden></div>
+</figure>
+<div id="legend"><span><i class="ring"></i>Plan estimate</span><span><i></i>Game centre</span><span><i class="door"></i>Playable door</span><span>Dashed lines join estimates to game centres.</span></div>
+<div id="caption" aria-live="polite"><div><small id="kind"></small><h2 id="place"></h2><p id="desc"></p></div><div id="stats"></div></div>
+</section>
+<aside id="rail">
+<div id="meta"><h3>Gazetteer</h3><span id="count" class="k"></span></div>
+<input id="search" type="search" placeholder="Search the survey" aria-label="Search places in view">
+<label>Order <select id="sort"><option>By neighbourhood</option><option>Largest gap</option><option>Alphabetical</option></select></label>
+<div id="list" aria-label="Choose a place"></div>
+<p style="font-size:13px">Numbers give the gap between markers in game units, rounded to five. Select a place to check its direction from a neighbour.</p>
+</aside>
+</div>
+</main>
+<footer>
+<details><summary>How to read this sheet &nbsp;·&nbsp; evidence and limits</summary>
+<p>Giles, comparative cartography. I estimated individual points by eye on the University’s <a href="https://warwick.ac.uk/about/campus-journey/interactive-map/mastercampusmap_brandcolours_jun24_webv1.pdf#page=1">June 2024 campus plan</a>. I checked the purple residential groups against the labels in its <a href="https://warwick.ac.uk/services/accommodation/students/uow_accommodation_brochure_2023_digital.pdf#page=3">2023 accommodation guide</a>. Those two links are optional online references. The drawings here are generated locally. The sheet contains no source artwork.</p>
+<p>The game layer comes from the launcher. Outlines show rectangular lots, paths, roads, water and active entry points. Fine architecture and collisions are omitted. A group of lots shares one marker at its average centre. A water body uses the midpoint of its bounding box. Neither point necessarily lands on a usable surface. “Plan only” means this comparison did not find a matching named lot.</p>
+<p>North stays at the top. The first place in the scale menu pins both sheets together. The straight line to the second sets a uniform scale. I leave their angles alone. The second pair can therefore still miss. Switch baselines to see where local stretching or compression changes the comparison. The bearing readout is independent of that scale. A large gap may follow from distant districts being compressed for play.</p>
+<p>The dates differ. This sample excludes later construction such as the Faculty of Arts. The eyes of a person arriving by bus, the bearing to the next building and the side of a lake matter more than a numerical score. The plan marks are rough, especially for large groups, and unsuitable for navigation on the real campus.</p>
+<p>Regenerate with <code>node tools/campus-plan.js</code>. Check against the present world with <code>node tools/campus-plan.js --check</code>. For the local Chrome controls test on a Mac with Chrome already installed, run <code>node tools/campus-plan.js --browser</code> after regeneration.</p>
+</details>
+<div id="byline"><small id="totals"></small><small>Last Bus Home &nbsp; / &nbsp; Warwick field sheet</small></div>
+</footer>
+<script>
+'use strict'
+const {places,groups,lots,roads,gates,water}={"places":[{"name":"Zeeman Building","group":0,"plan":[665,241],"from":"Computer Science","note":"The big lecture theatres are in Zeeman. Mathematical Sciences is the separate Statistics block.","game":[-994.3,-4679.2],"kind":"block"},{"name":"Mathematical Sciences","group":0,"plan":[605,264],"from":"Computer Science","note":"Look for MSB across the narrow gap behind Computing.","game":[-1048.9,-4659.7],"kind":"block"},{"name":"Computer Science","group":0,"plan":[635,298],"from":"IMC","note":"Follow the front row from Manufacturing towards Zeeman.","game":[-1024.7,-4630.3],"kind":"block"},{"name":"Maths Pond","group":0,"plan":[686,322],"from":"Computer Science","note":"Water between the lawn and the long face of the Digital Laboratory.","game":[-976.8,-4608.5],"kind":"water"},{"name":"International Digital Laboratory","group":0,"plan":[699,335],"from":"Maths Pond","note":"Look along the narrow pool from the Digital Laboratory.","game":[-957.1,-4589.1],"kind":"block"},{"name":"IMC","group":0,"plan":[590,338],"from":"Library","note":"International Manufacturing Centre, on the approach from Library Road.","game":[-1066.2,-4594.3],"kind":"block"},{"name":"IIPSI","group":0,"plan":[734,261],"from":"Zeeman Building","note":"The compact partner building by the east end of Zeeman.","game":[-935,-4665.9],"kind":"block"},{"name":"MEC","group":0,"plan":[775,285],"from":"IIPSI","note":"Mechanical Engineering Centre by the curve of the perimeter road.","game":null,"kind":"block"},{"name":"Phytobiology","group":0,"plan":[763,336],"from":"International Digital Laboratory","note":"","game":null,"kind":"block"},{"name":"AMMC","group":0,"plan":[747,368],"from":"International Digital Laboratory","note":"Advanced Manufacturing and Materials Centre.","game":null,"kind":"block"},{"name":"Library","group":1,"plan":[546,505],"from":"Warwick Arts Centre","note":"Compare both sides of Library Road as it runs northeast.","game":[-1077,-4457],"kind":"block"},{"name":"Humanities","group":1,"plan":[616,477],"from":"Library","note":"","game":[-979,-4458],"kind":"block"},{"name":"Sciences","group":1,"plan":[476,460],"from":"Library","note":"One sample inside the combined science complex. The plan groups several departments here.","game":[-974,-4504],"kind":"block"},{"name":"Physics","group":1,"plan":[428,452],"from":"Sciences","note":"Approximate western part of the science complex.","game":[-1102,-4519],"kind":"area"},{"name":"Engineering","group":1,"plan":[531,423],"from":"Sciences","note":"","game":[-1047,-4518],"kind":"block"},{"name":"Ramphal","group":1,"plan":[421,516],"from":"Social Sciences","note":"","game":[-1177,-4531],"kind":"block"},{"name":"Social Sciences","group":1,"plan":[480,597],"from":"Library","note":"A single sample stands for the courts.","game":[-1173,-4456],"kind":"block"},{"name":"Library Road south","group":1,"plan":[413,575],"from":"Library Road north","note":"The plan reaches Gibbet Hill Road at the southwest end. The marks compare the main road axis and omit footpath spurs.","game":[-1135,-4435],"kind":"road end"},{"name":"Library Road north","group":1,"plan":[585,425],"from":"Library Road south","note":"The northern sample sits between Engineering and the Humanities approach.","game":[-1135,-4571],"kind":"road end"},{"name":"Warwick Business School","group":1,"plan":[345,495],"from":"Ramphal","note":"The plan puts WBS on the other side of Gibbet Hill Road.","game":[-1204,-4621],"kind":"block"},{"name":"Warwick Arts Centre","group":2,"plan":[568,687],"from":"University Interchange","note":"A useful fixed point for comparing walks around the Piazza.","game":[-1073,-4390],"kind":"block"},{"name":"Senate House","group":2,"plan":[610,621],"from":"Warwick Arts Centre","note":"","game":[-1027,-4391],"kind":"block"},{"name":"The Oculus","group":2,"plan":[740,660],"from":"Warwick Arts Centre","note":"Check how far east the roof appears from the main square.","game":[-967,-4383],"kind":"block"},{"name":"The Piazza","group":2,"plan":[580,751],"from":"Warwick Arts Centre","note":"Open space between the Arts Centre and Union. The game marker is a meeting point.","game":[-1050,-4350],"kind":"area"},{"name":"Students’ Union","group":2,"plan":[627,794],"from":"Warwick Arts Centre","note":"One footprint stands for several venues.","game":[-1054,-4313],"kind":"block"},{"name":"Rootes Building","group":2,"plan":[584,835],"from":"Students’ Union","note":"This is the building on the square. See Halls for the residences.","game":[-1103,-4311],"kind":"block"},{"name":"Health Centre","group":2,"plan":[805,786],"from":"Students’ Union","note":"","game":[-948,-4327],"kind":"block"},{"name":"Sports Centre","group":2,"plan":[755,522],"from":"Humanities","note":"Approximate site comparison with the Junction on the later plan. The 2018 game keeps the earlier use.","game":[-893,-4408],"kind":"area"},{"name":"Rootes","group":3,"plan":[615,900],"from":"Rootes Building","note":"The long runs south and east of Rootes Building.","game":[-1072.7,-4240],"kind":"hall"},{"name":"Whitefields","group":3,"plan":[705,750],"from":"Students’ Union","note":"","game":[-992.3,-4270.3],"kind":"hall"},{"name":"Bluebell","group":3,"plan":[720,940],"from":"Rootes","note":"","game":[-934.3,-4262.7],"kind":"hall"},{"name":"Jack Martin","group":3,"plan":[850,730],"from":"Whitefields","note":"","game":[-856.3,-4344],"kind":"hall"},{"name":"Arthur Vick","group":3,"plan":[915,615],"from":"Jack Martin","note":"","game":[-788,-4414.3],"kind":"hall"},{"name":"Tocil","group":3,"plan":[845,525],"from":"Arthur Vick","note":"","game":[-846.7,-4484.7],"kind":"hall"},{"name":"Claycroft","group":3,"plan":[910,335],"from":"Tocil","note":"","game":[-793.3,-4612.7],"kind":"hall"},{"name":"Cryfield","group":3,"plan":[365,950],"from":"Rootes","note":"Broad area only. Both reference guides postdate the setting.","game":[-1217.7,-4194.7],"kind":"hall"},{"name":"Sherbourne","group":3,"plan":[-130,510],"from":"Lakeside","note":"Northwest of the other two groups.","game":[-1592,-4539.3],"kind":"hall"},{"name":"Lakeside","group":3,"plan":[5,605],"from":"Western lake","note":"The residences on the west side of the long lake.","game":[-1476.5,-4437],"kind":"hall"},{"name":"Heronbank","group":3,"plan":[85,760],"from":"Lakeside","note":"The long arm of residences running up the southeast shore.","game":[-1426.5,-4327.5],"kind":"hall"},{"name":"Westwood","group":3,"plan":[485,-240],"from":"University House","note":"Several distinct courts on the full plan.","game":[-1151.4,-4895.3],"kind":"hall"},{"name":"Scarman","group":4,"plan":[202,415],"from":"Warwick Business School","note":"","game":[-1445,-4606],"kind":"block"},{"name":"The Slate","group":4,"plan":[247,535],"from":"Scarman","note":"","game":[-1366,-4411.6],"kind":"block"},{"name":"Radcliffe","group":4,"plan":[333,615],"from":"The Slate","note":"","game":[-1276.5,-4426],"kind":"block"},{"name":"Western lake","group":4,"plan":[115,655],"from":"The Slate","note":"A single point stands for a long lake with a pronounced bend.","game":[-1436.5,-4380],"kind":"water"},{"name":"University House","group":4,"plan":[370,111],"from":"Zeeman Building","note":"","game":[-1241,-4677],"kind":"block"},{"name":"Millburn House","group":4,"plan":[540,-20],"from":"University House","note":"","game":[-1165,-4754],"kind":"block"},{"name":"Riley Court","group":4,"plan":[670,158],"from":"Zeeman Building","note":"","game":null,"kind":"block"},{"name":"DAC","group":4,"plan":[762,175],"from":"Riley Court","note":"Design Analysis Centre on the outside of the loop.","game":null,"kind":"block"},{"name":"University Interchange","group":5,"plan":[476,733],"from":"Warwick Arts Centre","note":"One playable bus stop stands for the interchange.","game":[-1135,-4350],"kind":"stop"},{"name":"Westwood Heath Road","group":5,"plan":[164,184],"from":"University House","note":"Roundabout at the northwest approach.","game":[-1302,-4715],"kind":"junction"},{"name":"Scarman Road","group":5,"plan":[321,384],"from":"Westwood Heath Road","note":"Gibbet Hill Road junction near WBS.","game":[-1281,-4571],"kind":"junction"},{"name":"Kirby Corner Road","group":5,"plan":[868,72],"from":"Zeeman Building","note":"Roundabout by the Science Park.","game":[-843,-4715],"kind":"junction"},{"name":"Gibbet Hill","group":5,"plan":[1190,1180],"from":"University Interchange","note":"One game building represents the whole medical and life sciences campus.","game":[-778,-3925],"kind":"area"},{"name":"Kenilworth Road","group":5,"plan":[1290,1605],"from":"Gibbet Hill","note":"A429 roundabout beyond the medical campus.","game":[-567,-3916],"kind":"junction"}],"groups":["Academic Square","Library Road","The Piazza","Halls","West & north","Approaches"],"lots":[[-778,-3925,48,21,154.2,"Gibbet Hill"],[-846.5,-3934,27.9,19,90,""],[-846.5,-3906,27.9,19,90,""],[-829.2,-3851.5,39.6,19,0,""],[-789.5,-3851.5,39.6,19,0,""],[-749.8,-3851.5,39.6,19,0,""],[-641.5,-4999.5,30.6,11,180,""],[-539.5,-4968.5,28.6,11,0,""],[-510.5,-4968.5,28.6,11,0,""],[-539.5,-4999.5,28.6,11,180,""],[-510.5,-4999.5,28.6,11,180,""],[-481.4,-4822,31,11,136.2,""],[-1073,-4390,69,43,180,"Warwick Arts Centre"],[-1054,-4313,65,35,0,"Students’ Union"],[-1077,-4457,82,38,180,"Library"],[-967,-4383,48,37,180,"The Oculus"],[-994.3,-4679.2,56,56,139,"Zeeman Building"],[-1024.7,-4630.3,38,28,139,"Computer Science"],[-1048.9,-4659.7,36,46,-131,"Mathematical Sciences"],[-1097,-4252,42,17,0,"Rootes"],[-865,-4371,47,20,180,"Jack Martin"],[-776,-4388,30,17,-90,"Arthur Vick"],[-948,-4234,37,17,0,"Bluebell"],[-1393,-4465,48,17,0,"Lakeside"],[-1056,-4838,51,20,180,"Westwood"],[-1241,-4677,67,36,0,"University House"],[-688,-4797,123,68,180,"Cannon Park"],[-1103,-4311,25,39,0,"Rootes Building"],[-1027,-4391,33,14,90,"Senate House"],[-979,-4458,48,33,-90,"Humanities"],[-1173,-4456,52,37,90,"Social Sciences"],[-1177,-4531,56,41,90,"Ramphal"],[-1238,-4626,55,39,90,"Warwick Business School"],[-1170,-4616,54,26,-90,"Warwick Business School"],[-1102,-4519,35,39,90,"Physics"],[-1047,-4518,42,44,-90,"Engineering"],[-974,-4504,38,17,180,"Sciences"],[-1066.2,-4594.3,52,80,139,"IMC"],[-957.1,-4589.1,90,31,-41,"International Digital Laboratory"],[-935,-4665.9,40,20,-131,"IIPSI"],[-893,-4408,51,30,180,"Sports Centre"],[-948,-4327,26,16,180,"Health Centre"],[-1165,-4754,52,28,0,"Millburn House"],[-1366,-4411.6,40,21,0,"The Slate"],[-1419,-4617,63,29,164.5,"Scarman"],[-1272,-4413,52,21,169.1,"Radcliffe"],[-1094,-4229,29,13,0,"Rootes"],[-1048,-4257,34,18,0,"Rootes"],[-1052,-4222,32,16,0,"Rootes"],[-990,-4311,21,26,90,"Whitefields"],[-993,-4263,21,15,90,"Whitefields"],[-994,-4237,18,15,90,"Whitefields"],[-870,-4332,22,16,0,"Jack Martin"],[-834,-4329,29,15,0,"Jack Martin"],[-766,-4426,31,18,-90,"Arthur Vick"],[-822,-4429,30,16,90,"Arthur Vick"],[-854,-4439,43,17,0,"Tocil"],[-865,-4488,41,19,180,"Tocil"],[-827,-4484,18,17,180,"Tocil"],[-841,-4528,35,19,180,"Tocil"],[-786,-4562,37,16,0,"Claycroft"],[-820,-4613,46,18,180,"Claycroft"],[-774,-4663,43,17,180,"Claycroft"],[-1408,-4346,41,17,-45,"Heronbank"],[-1445,-4309,44,17,-45,"Heronbank"],[-1191,-4204,40,19,0,"Cryfield"],[-1223,-4171,49,17,0,"Cryfield"],[-1239,-4209,32,17,0,"Cryfield"],[-1257,-4866,41,23,180,"Westwood"],[-1205,-4866,41,23,180,"Westwood"],[-1153,-4866,41,23,180,"Westwood"],[-1224,-4938,30,19,180,"Westwood"],[-1186,-4938,30,19,180,"Westwood"],[-1148,-4938,30,19,180,"Westwood"],[-1067,-4928,39,18,-90,"Westwood"],[-1067,-4880,39,18,-90,"Westwood"],[-943,-4268,29,17,180,"Bluebell"],[-912,-4286,29,17,180,"Bluebell"],[-1546,-4487,38,16,0,"Sherbourne"],[-1592,-4487,38,16,0,"Sherbourne"],[-1638,-4487,38,16,0,"Sherbourne"],[-1546,-4537,38,16,180,"Sherbourne"],[-1592,-4537,38,16,180,"Sherbourne"],[-1638,-4537,38,16,180,"Sherbourne"],[-1546,-4594,38,16,180,"Sherbourne"],[-1592,-4594,38,16,180,"Sherbourne"],[-1638,-4594,38,16,180,"Sherbourne"],[-1471,-4595,33,18,138.7,"Scarman"],[-1281,-4439,23,12,169.1,"Radcliffe"],[-1459,-4469,43,17,-15.5,"Lakeside"],[-1510,-4426,44,17,45,"Lakeside"],[-1544,-4388,42,17,45,"Lakeside"]],"roads":[["Gibbet Hill roundabout",false,7,[[-551,-3916],[-552.2,-3909.9],[-555.7,-3904.7],[-560.9,-3901.2],[-567,-3900],[-573.1,-3901.2],[-578.3,-3904.7],[-581.8,-3909.9],[-583,-3916],[-581.8,-3922.1],[-578.3,-3927.3],[-573.1,-3930.8],[-567,-3932],[-560.9,-3930.8],[-555.7,-3927.3],[-552.2,-3922.1],[-551,-3916]]],["Kirby Corner roundabout",false,7,[[-826,-4715],[-827.3,-4708.5],[-831,-4703],[-836.5,-4699.3],[-843,-4698],[-849.5,-4699.3],[-855,-4703],[-858.7,-4708.5],[-860,-4715],[-858.7,-4721.5],[-855,-4727],[-849.5,-4730.7],[-843,-4732],[-836.5,-4730.7],[-831,-4727],[-827.3,-4721.5],[-826,-4715]]],["Kenilworth Road",false,9,[[-706,-3240],[-652,-3366],[-605,-3544],[-594,-3765],[-567,-3900]]],["Westwood Heath Road",false,7,[[-1396,-4715],[-1529,-4698],[-1680,-4610],[-1821,-4503]]],["Medical School Road",false,7,[[-687,-3962],[-733,-3919],[-815,-3878],[-881,-3894]]],["A429 • Kenilworth Road",false,10,[[-567,-3932],[-512,-4052],[-423,-4160],[-346,-4272],[-274,-4415],[-137,-4614],[-39,-4750],[62,-4810],[168,-4894]]],["Cannon Hill Road",false,8,[[-541,-4575],[-431,-4590],[-360,-4670],[-282,-4716],[-140,-4740],[-39,-4750]]],["Sir Henry Parkes Road",false,8,[[-541,-4663],[-508,-4775],[-388,-4890],[-324,-4984],[-212,-5118],[-115,-5235],[12,-5353]]],["Charter Avenue",false,8,[[-843,-4732],[-808,-4871],[-725,-4984],[-534,-5098],[-421,-5140],[-310,-5154],[-212,-5118]]],["Gibbet Hill Road",false,7,[[-1007,-4971],[-917,-4905],[-808,-4871]]],["Canley Road",false,7,[[-725,-4984],[-590,-4984],[-460,-4984],[-324,-4984]]],["Prior Deram Walk",false,7,[[-590,-4984],[-542,-4890],[-388,-4890]]],["Arts Centre roundabout",false,7,[[-1122,-4422],[-1123,-4417],[-1125.8,-4412.8],[-1130,-4410],[-1135,-4409],[-1140,-4410],[-1144.2,-4412.8],[-1147,-4417],[-1148,-4422],[-1147,-4427],[-1144.2,-4431.2],[-1140,-4434],[-1135,-4435],[-1130,-4434],[-1125.8,-4431.2],[-1123,-4427],[-1122,-4422]]],["Scarman roundabout",false,7,[[-1264,-4571],[-1265.3,-4564.5],[-1269,-4559],[-1274.5,-4555.3],[-1281,-4554],[-1287.5,-4555.3],[-1293,-4559],[-1296.7,-4564.5],[-1298,-4571],[-1296.7,-4577.5],[-1293,-4583],[-1287.5,-4586.7],[-1281,-4588],[-1274.5,-4586.7],[-1269,-4583],[-1265.3,-4577.5],[-1264,-4571]]],["Westwood Heath roundabout",false,7,[[-1286,-4715],[-1287.2,-4708.9],[-1290.7,-4703.7],[-1295.9,-4700.2],[-1302,-4699],[-1308.1,-4700.2],[-1313.3,-4703.7],[-1316.8,-4708.9],[-1318,-4715],[-1316.8,-4721.1],[-1313.3,-4726.3],[-1308.1,-4729.8],[-1302,-4731],[-1295.9,-4729.8],[-1290.7,-4726.3],[-1287.2,-4721.1],[-1286,-4715]]],["Cryfield roundabout",false,7,[[-1104,-4201],[-1105.1,-4195.3],[-1108.4,-4190.4],[-1113.3,-4187.1],[-1119,-4186],[-1124.7,-4187.1],[-1129.6,-4190.4],[-1132.9,-4195.3],[-1134,-4201],[-1132.9,-4206.7],[-1129.6,-4211.6],[-1124.7,-4214.9],[-1119,-4216],[-1113.3,-4214.9],[-1108.4,-4211.6],[-1105.1,-4206.7],[-1104,-4201]]],["Gibbet Hill Road",false,9,[[-583,-3916],[-687,-3962],[-772,-4011],[-848,-4067],[-931,-4110],[-1007,-4158],[-1104,-4201]]],["Gibbet Hill Road",false,9,[[-1134,-4201],[-1182,-4253],[-1210,-4313],[-1230,-4383],[-1255,-4475],[-1281,-4554]]],["Gibbet Hill Road",false,9,[[-1281,-4588],[-1295,-4637],[-1302,-4699]]],["University Road",false,10,[[-1119,-4216],[-1135,-4278],[-1135,-4317],[-1135,-4350],[-1135,-4385],[-1135,-4409]]],["Bus Interchange",false,8,[[-1210,-4313],[-1135,-4317]]],["Arts Centre approach",false,8,[[-1230,-4383],[-1135,-4385]]],["Library Road",false,7,[[-1135,-4435],[-1135,-4487],[-1135,-4550],[-1135,-4571]]],["University Road",false,8,[[-1122,-4422],[-1077,-4422],[-1014,-4422],[-958,-4422],[-918,-4462],[-898,-4529],[-898,-4571],[-860,-4623.8]]],["Scarman Road",false,7,[[-1501,-4571],[-1415,-4571],[-1334,-4571],[-1298,-4571]]],["University Road",false,8,[[-1264,-4571],[-1196,-4571],[-1135,-4571],[-1129.4,-4613.6]]],["Academic Loop Road",false,6,[[-1129.4,-4613.6],[-1103,-4645.7],[-1091.7,-4655.6],[-1080.4,-4665.4],[-1047.8,-4695],[-1004.8,-4721.8],[-972.5,-4728.7],[-948.4,-4728.5],[-914.9,-4720.5],[-882.4,-4698.4],[-863.1,-4670.1],[-860,-4623.8]]],["University Road",false,7,[[-1004.8,-4721.8],[-1007,-4753]]],["Kirby Corner Road",false,8,[[-1286,-4715],[-1241,-4715],[-1196,-4715],[-1113,-4713],[-1007,-4753],[-929,-4753],[-860,-4715]]],["Westwood Heath Road",false,8,[[-1318,-4715],[-1396,-4715]]],["Westwood Way",false,8,[[-1302,-4731],[-1294,-4780],[-1282,-4906],[-1241,-4971]]],["Millburn Hill Road",false,7,[[-1113,-4713],[-1113,-4814],[-1113,-4889],[-1113,-4971]]],["Avon Road",false,7,[[-1430,-4814],[-1294,-4780],[-1196,-4814],[-1113,-4814]]],["University Science Park",false,7,[[-1241,-4971],[-1113,-4971],[-1007,-4971]]],["Lynchgate Road",false,8,[[-826,-4715],[-751,-4715],[-657,-4715],[-541,-4663],[-541,-4575]]],["Lynchgate Road",false,8,[[-918,-4462],[-890,-4463],[-723,-4468],[-708,-4590],[-657,-4715]]],["Scarman approach",false,7,[[-1230,-4383],[-1310,-4383],[-1340,-4479],[-1334,-4571]]],["Lakeside",false,7,[[-1340,-4479],[-1414,-4497],[-1478,-4513],[-1501,-4571]]],["Cryfield Road",false,7,[[-1119,-4186],[-1121,-4124],[-1193,-4101],[-1299,-4123],[-1360,-4194],[-1353,-4272]]],["Rootes",false,6,[[-1135,-4278],[-1072,-4278],[-1021,-4278]]],["Health Centre Road",false,6,[[-1021,-4278],[-972,-4278],[-928,-4302],[-889,-4311],[-822,-4305],[-757,-4355]]],["Arthur Vick path",true,3.5,[[-757,-4355],[-723,-4468]]],["The Piazza",true,12,[[-1135,-4350],[-1104,-4350],[-1084,-4350],[-1050,-4350],[-1011,-4350]]],["Arts Centre steps",true,7,[[-1084,-4350],[-1084,-4364]]],["Union steps",true,4,[[-1050,-4350],[-1050,-4334]]],["University Walk",true,5,[[-1011,-4350],[-975,-4350],[-937,-4350],[-898,-4350],[-849,-4350],[-810,-4378],[-757,-4355]]],["Senate House Walk",true,5,[[-1011,-4350],[-1014,-4392],[-1014,-4422],[-1014,-4457],[-1014,-4487],[-1014,-4522]]],["Library Walk",true,5,[[-1077,-4422],[-1077,-4432],[-1027,-4432],[-1027,-4487],[-1077,-4487],[-1077,-4522],[-1077,-4542]]],["Library bridge",true,4,[[-1135,-4487],[-1077,-4487],[-1027,-4487],[-1014,-4487],[-962,-4487],[-918,-4462]]],["Academic Walk",true,4,[[-1014,-4522],[-962,-4522],[-898,-4529]]],["Library Walk",true,4.5,[[-1135,-4550],[-1098,-4546],[-1077,-4542],[-1065.5,-4543.2],[-1053.4,-4544.4],[-1032.8,-4555.8],[-1010.9,-4574.8],[-1003.2,-4573.5]]],["The Spine",true,4,[[-1113,-4713],[-1103,-4645.7],[-1091.7,-4655.6]]],["Manufacturing",true,4,[[-1135,-4571],[-1127.2,-4603.5],[-1096.4,-4568],[-1077,-4542]]],["Academic Square",true,6,[[-1027.4,-4601.5],[-1011.6,-4615.2],[-993.5,-4631],[-970.1,-4651.3],[-960.3,-4659.8]]],["Statistics Walk",true,4,[[-1010.9,-4574.8],[-1030.8,-4598.5],[-1046.6,-4616.6],[-1055.1,-4626.4],[-1068.9,-4642.3],[-1091.7,-4655.6]]],["Statistics Walk",true,4.5,[[-1030.8,-4598.5],[-1027.4,-4601.5]]],["Zeeman Walk",true,3.6,[[-1055.1,-4626.4],[-1017.7,-4658.9],[-993.5,-4631]]],["Academic Square",true,4.2,[[-1027.4,-4601.5],[-1016.9,-4589.4],[-1003.2,-4573.5],[-979,-4594.5],[-969.2,-4603.1],[-936,-4631.9],[-952.4,-4650.8],[-960.3,-4659.8]]],["Library Road approach",true,5,[[-1014,-4522],[-1014,-4542],[-1032.8,-4555.8]]],["Digital Laboratory",true,4.2,[[-962,-4522],[-985.6,-4541.1],[-1004.6,-4563],[-1003.2,-4573.5]]],["Academic Loop",true,3.8,[[-936,-4631.9],[-925.3,-4633.3],[-912.6,-4621.8],[-860,-4623.8]]],["Social Sciences",true,3.5,[[-1255,-4475],[-1194,-4487],[-1135,-4487]]],["Rootes Walk",true,3.5,[[-1135,-4278],[-1166,-4278],[-1210,-4313]]],["Westwood Path",true,3.5,[[-1113,-4814],[-1064,-4814],[-1008,-4814],[-1011,-4860],[-1007,-4971]]],["Bluebell Way",true,3.5,[[-972,-4278],[-972,-4259],[-972,-4221],[-1007,-4158]]],["Bluebell Walk",true,4,[[-1021,-4278],[-1024,-4241],[-1026,-4221],[-972,-4221],[-923,-4218],[-888,-4263],[-889,-4311]]],["Rootes Square",true,3.5,[[-1072,-4278],[-1072,-4241],[-1024,-4241]]],["University Avenue",true,3.5,[[-975,-4350],[-972,-4278]]],["Jack Martin Walk",true,3.5,[[-898,-4350],[-889,-4311]]],["Arthur Vick Walk",true,3.5,[[-810,-4378],[-804,-4405],[-796,-4458]]],["Claycroft Walk",true,3.1,[[-708,-4590],[-755,-4578],[-786,-4575],[-867,-4575],[-890,-4506]]],["Tocil Flats",true,3.5,[[-796,-4458],[-857,-4459],[-890,-4463],[-890,-4506],[-898,-4529]]],["Tocil Walk",true,4,[[-937,-4350],[-937,-4386],[-937,-4422],[-958,-4422]]],["Tocil Wood",true,3.4,[[-889,-4311],[-843,-4224],[-848,-4166],[-862,-4120],[-848,-4067],[-883,-3932],[-881,-3894]]],["Lakeside Walk",true,3.5,[[-1230,-4383],[-1310,-4383],[-1331,-4391],[-1366,-4397],[-1394,-4391],[-1423.5,-4361.5],[-1442,-4343],[-1460.5,-4324.5],[-1480,-4305],[-1501,-4296],[-1530,-4298],[-1541,-4314],[-1536,-4333],[-1495,-4372],[-1459,-4420],[-1435,-4450],[-1490,-4447],[-1478,-4513]]],["Heron Walk",true,3.5,[[-1353,-4272],[-1390,-4291],[-1442,-4343]]],["Lakeside Court",true,3.5,[[-1340,-4479],[-1394,-4479],[-1414,-4497]]],["Cannon Park Walk",true,3.5,[[-751,-4715],[-751,-4750],[-687,-4750],[-657,-4715]]],["The Meadows",true,3.5,[[-1121,-4124],[-1144,-4071],[-1202,-4033],[-1299,-4123]]],["Health Centre Walk",true,3.5,[[-1021,-4278],[-1005,-4328],[-1011,-4350]]],["Warwick Business School",true,3.5,[[-1196,-4571],[-1196,-4637],[-1196,-4715]]],["Sherbourne Walk",true,3.5,[[-1478,-4513],[-1517,-4509],[-1546,-4509],[-1592,-4509],[-1638,-4509],[-1678,-4509]]],["Sherbourne Green",true,3.5,[[-1517,-4509],[-1517,-4571],[-1501,-4571]]],["Sherbourne Court",true,3.5,[[-1678,-4509],[-1678,-4571],[-1638,-4571],[-1592,-4571],[-1546,-4571],[-1517,-4571]]],["Heronbank",true,2.4,[[-1423.5,-4361.5],[-1416,-4354]]],["Heronbank",true,2.4,[[-1460.5,-4324.5],[-1453,-4317]]],["Lakeside terrace",true,3,[[-1435,-4450],[-1394,-4452],[-1365,-4453],[-1353,-4457],[-1332,-4451],[-1331,-4391]]],["Lakeside reception",true,3,[[-1435,-4450],[-1422,-4453],[-1422,-4479],[-1414,-4497]]]],"gates":[[-1074,-4331.8,"Students’ Union"],[-1030,-4332,"The Copper Rooms"],[-1065.4,-4332,"The Dirty Duck"],[-1077,-4436.2,"The Library"],[-1068,-4367.1,"Warwick Arts Centre"],[-1097,-4261.8,"Rootes"],[-865,-4359.7,"Jack Martin"],[-785.8,-4388,"Arthur Vick"],[-948,-4243.8,"Bluebell"],[-1393,-4474.8,"Lakeside"],[-1056,-4826.7,"Westwood"],[-854,-4448.8,"Tocil"],[-975.7,-4311,"Whitefields"],[-786,-4571.3,"Claycroft"],[-1415,-4353,"Heronbank"],[-1191,-4214.8,"Cryfield"],[-1546,-4496.3,"Sherbourne"],[-974.5,-4656.4,"Mathematics"],[-1067.1,-4643.8,"Mathematical Sciences Building"],[-1014.7,-4618.9,"Computer Science"],[-1039.2,-4563.1,"WMG · International Manufacturing Centre"],[-968,-4601.7,"International Digital Laboratory"],[-943.5,-4658.5,"IIPSI"],[-1081.3,-4519,"Physics"],[-1070.2,-4518,"Engineering"],[-974,-4494.3,"Sciences"],[-967,-4363.3,"The Oculus"],[-996.7,-4458,"Humanities"],[-1155.3,-4531,"Ramphal"],[-1217.3,-4626,"Warwick Business School"],[-1153.3,-4456,"Social Sciences"],[-772.9,-3914.5,"Gibbet Hill"],[-1241,-4697.3,"University House"],[-1018.8,-4391,"Senate House"],[-1103,-4331.7,"Rootes Grocery Store"],[-688,-4761.8,"Cannon Park Shopping Centre"]],"water":[[[-1346,-4444],[-1350,-4449],[-1361,-4451],[-1375,-4450],[-1385,-4449],[-1399,-4445],[-1410,-4437],[-1426,-4429],[-1439,-4417],[-1455,-4401],[-1467,-4388],[-1486,-4363],[-1500,-4350],[-1516,-4334],[-1525,-4322],[-1527,-4314],[-1523,-4309],[-1516,-4309],[-1502,-4316],[-1489,-4327],[-1471,-4345],[-1450,-4364],[-1440,-4370],[-1428,-4384],[-1416,-4401],[-1400,-4416],[-1386,-4423],[-1371,-4424],[-1355,-4424],[-1349,-4427],[-1346,-4433]],[[-874.4,-4188],[-877.1,-4180.8],[-883.3,-4174.7],[-891.1,-4170.2],[-898.9,-4166.8],[-906.3,-4163.6],[-913.7,-4160.1],[-922.2,-4156.8],[-932.2,-4154.4],[-943.1,-4154.3],[-953.3,-4157],[-961.1,-4162.2],[-965.7,-4168.8],[-967.6,-4175.7],[-968,-4182.1],[-968.4,-4188],[-969.1,-4194.1],[-969.1,-4200.8],[-967.1,-4207.8],[-961.8,-4214.3],[-953.3,-4219],[-942.7,-4221],[-932,-4220.4],[-922.4,-4218.1],[-914,-4215.2],[-906.3,-4212.4],[-898.2,-4209.8],[-889.7,-4206.5],[-881.7,-4201.7],[-876.1,-4195.4]],[[-782.2,-4258],[-784,-4253.3],[-788.2,-4249.3],[-793.5,-4246.3],[-798.9,-4244.1],[-803.9,-4242],[-808.9,-4239.7],[-814.7,-4237.5],[-821.5,-4236],[-828.9,-4235.9],[-835.9,-4237.7],[-841.2,-4241.1],[-844.4,-4245.4],[-845.6,-4249.9],[-845.9,-4254.1],[-846.2,-4258],[-846.6,-4262],[-846.7,-4266.4],[-845.3,-4271],[-841.7,-4275.3],[-835.9,-4278.3],[-828.7,-4279.7],[-821.4,-4279.3],[-814.8,-4277.7],[-809.2,-4275.8],[-803.9,-4274],[-798.4,-4272.3],[-792.6,-4270.1],[-787.2,-4267],[-783.3,-4262.8]],[[-1009.3,-4586.3],[-999.7,-4591],[-985.3,-4601.7],[-971.7,-4614],[-960,-4628.3],[-953.3,-4638.3],[-944.3,-4631],[-1001.7,-4578.7]]]}
+const $=id=>document.getElementById(id),svg=$('map'),lookup=n=>places.find(p=>p.name===n)
+const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+const escape=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+const degree=(a,b)=>(Math.atan2(b[0]-a[0],a[1]-b[1])*180/Math.PI+360)%360
+const bearing=(a,b)=>{if(!a||!b)return '—'
+  const d=degree(a,b),words='N NE E SE S SW W NW'.split(' ')
+  return words[Math.round(d/45)%8]+' · '+Math.round(d/5)*5%360+'°'
+}
+groups.forEach((g,i)=>$('area').add(new Option(g,i)))
+places.forEach((p,i)=>{p.id=i})
+let chosen=places[0],scale,ref,closeUp=false
+const subset=()=>places.filter(p=>+$('area').value<0||p.group===+$('area').value)
+const gapLabel=p=>!p.game?'Plan only':p===ref?'Anchor':p.gap<2.5?'< 5':String(Math.round(p.gap/5)*5)
+$('totals').textContent=places.length+' places sampled · '+places.filter(p=>p.game).length+' paired · '+gates.length+' doors shown'
+function project(){
+  const mode=$('scale').selectedIndex
+  ref=lookup(mode===1?'Computer Science':'Warwick Arts Centre')
+  const second=lookup(['Zeeman Building','Zeeman Building','Westwood','Sherbourne'][mode])
+  scale=distance(ref.game,second.game)/distance(ref.plan,second.plan)
+  for(const p of places){
+    p.at=p.plan.map((v,j)=>ref.game[j]+(v-ref.plan[j])*scale)
+    p.gap=p.game?distance(p.at,p.game):Infinity
+  }
+}
+function fillList(){
+  const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
+  const alias={'Zeeman Building':'maths mathematics ms01 ms02','Computer Science':'DCS CS','Mathematical Sciences':'MSB stats statistics','Warwick Business School':'WBS','International Digital Laboratory':'IDL','IMC':'WMG manufacturing','Students’ Union':'SU','University Interchange':'bus'}
+  const query=norm($('search').value)
+  const entries=subset().filter(p=>norm(p.name+' '+(alias[p.name]||'')).includes(query))
+  if($('sort').selectedIndex===1)entries.sort((a,b)=>b.gap-a.gap)
+  if($('sort').selectedIndex===2)entries.sort((a,b)=>a.name.localeCompare(b.name))
+  $('count').textContent=entries.length+' places'
+  $('list').replaceChildren()
+  if(!entries.length)$('list').textContent='No matches. Try All campus or a shorter name.'
+  for(const p of entries){
+    const b=document.createElement('button'),gap=document.createElement('span')
+    b.textContent=p.name;gap.textContent=gapLabel(p);b.append(gap)
+    b.dataset.id=p.id;b.setAttribute('aria-current',p===chosen)
+    b.onclick=()=>choose(p)
+    $('list').append(b)
+  }
+}
+function choose(p){
+  if(!subset().includes(p)){$('area').value=-1;$('search').value='';fillList()}
+  chosen=p
+  for(const b of $('list').children)b.setAttribute('aria-current',+b.dataset.id===p.id)
+  const b=$('list').querySelector('[aria-current=true]')
+  if(b&&(b.offsetTop-$('list').offsetTop<$('list').scrollTop||b.offsetTop-$('list').offsetTop+b.offsetHeight>$('list').scrollTop+$('list').clientHeight))$('list').scrollTop=b.offsetTop-$('list').offsetTop-100
+  draw()
+}
+function draw(){
+  $('tip').hidden=true
+  const p=chosen,q=lookup(p.from),layer=$('mode').selectedIndex,showPlan=layer!==1,showGame=layer!==2
+  const visible=closeUp?[p,q]:subset(),focus=visible.flatMap(d=>[d.at,d.game].filter(Boolean))
+  const width=svg.clientWidth,height=svg.clientHeight
+  if(!width||!height)return
+  const extent=j=>{const v=focus.map(c=>c[j]);return [Math.min(...v),Math.max(...v)]}
+  const [[l,r],[t,b]]=[extent(0),extent(1)],margin=closeUp?36:38
+  const k=Math.min(width/(r-l+margin*2),height/(b-t+margin*2),5.5)
+  const pos=([x,z])=>[(x-(l+r)/2)*k+width/2,(z-(t+b)/2)*k+height/2]
+  const poly=(type,coords,attrs)=>'<'+type+' points="'+coords.map(pos).join(' ')+'" '+attrs+'/>'
+  let html='<defs><pattern id="grid" width="'+50*k+'" height="'+50*k+'" patternUnits="userSpaceOnUse" x="'+pos([0,0])[0]+'" y="'+pos([0,0])[1]+'"><path d="M0 '+50*k+' V0 H'+50*k+'" stroke="#c7d3c9" stroke-width="1" fill="none"/></pattern></defs><rect width="100%" height="100%" fill="url(#grid)"/>'
+  if(showGame){
+    for(const w of water)html+=poly('polygon',w,'fill="#acd5dc" stroke="#6ca7ac"')
+    html+='<g fill="none" stroke-linejoin="round" stroke-linecap="round">'
+    for(const [name,foot,w,points] of roads){
+      const color=name==='Library Road'&&p.kind==='road end'?'#a7c3b1':foot?'#fcfaec':'#fff'
+      html+='<g><title>'+escape(name)+'</title>'+poly('polyline',points,'stroke="'+color+'" stroke-width="'+Math.max(1,w*k)+'"')+'</g>'
+    }
+    html+='</g>'
+    for(const [x,z,w,d,yaw,n] of lots){
+      const [a,b]=pos([x,z])
+      html+='<rect x="'+(-w*k/2)+'" y="'+(-d*k/2)+'" width="'+w*k+'" height="'+d*k+'" transform="translate('+a+' '+b+') rotate('+yaw+')" fill="'+(n===p.name?'#84bbae':'#c0ccc3')+'" stroke="#839d94" stroke-width=".7"><title>'+escape(n)+'</title></rect>'
+    }
+    for(const [x,z,n] of gates){
+      const [a,b]=pos([x,z]),size=Math.min(8,Math.max(3,k*2.8))
+      html+='<rect x="'+(a-size/2)+'" y="'+(b-size/2)+'" width="'+size+'" height="'+size+'" stroke="#365b53" fill="white"><title>Door · '+escape(n)+'</title></rect>'
+    }
+  }
+  const line=(a,b,c,dash,w)=>poly('polyline',[a,b],'stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"')
+  if(closeUp){
+    if(showGame&&p.game&&q.game)html+=line(p.game,q.game,'#145d55','2 3',2)
+    if(showPlan)html+=line(p.at,q.at,'#a73b21','2 3',2)
+  }
+  const markers=visible.filter(v=>v!==p).concat(p)
+  if(showGame&&showPlan)for(const v of markers)if(v.game)html+=line(v.at,v.game,v===p?'#aa3b1a':'#7c7c6b','4 3',v===p?2.5:1)
+  const circle=(point,plan,active)=>{
+    const [a,b]=pos(point),size=active?7:4.5
+    return '<circle cx="'+a+'" cy="'+b+'" r="10" fill="transparent"/><circle class="dot" cx="'+a+'" cy="'+b+'" r="'+(size+(plan?1:0))+'" fill="'+(plan?'#fff4db':'#145d55')+'" stroke="'+(plan?'#af3c1b':'#eff9ee')+'" stroke-width="'+(plan?2:1.2)+'"/>'
+  }
+  for(const v of markers){
+    html+='<g class="spot" data-id="'+v.id+'">'
+    if(showPlan)html+=circle(v.at,true,v===p)
+    if(showGame&&v.game)html+=circle(v.game,false,v===p)
+    html+='</g>'
+  }
+  const label=v=>{
+    if(!showPlan&&!v.game)return ''
+    const [x,y]=pos(showGame&&v.game?v.game:v.at),m=Math.min(width/2,6+v.name.length*3.5)
+    return '<text fill="'+(v===p?'#133b39':'#715648')+'" stroke="#f5f2e8" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-size="13" font-weight="bold" x="'+Math.max(m,Math.min(width-m,x))+'" y="'+(y<26?y+24:y-14)+'" text-anchor="middle" pointer-events="none">'+escape(v.name)+'</text>'
+  }
+  if(closeUp)html+=label(q)
+  html+=label(p)
+  const span=k*50>width*.22?10:k*50<32?100:50
+  html+='<g transform="translate(14 '+(height-14)+')"><rect x="-6" y="-23" width="'+Math.max(84,span*k+12)+'" height="30" fill="#f5f2e8"/><path d="M0 -4V0H'+(span*k)+'V-4" stroke="#174844" stroke-width="1.5" fill="none"/><text fill="#173e3b" y="-9" font-size="10">'+span+' game units</text></g>'
+  svg.innerHTML=html
+  $('focus').textContent=closeUp?'Back to area':'Zoom to pair'
+  $('kind').textContent=groups[p.group]+' · '+(p.game?(p.kind==='hall'?'Residence group':p.kind):'Plan only')
+  $('place').textContent=p.name
+  $('desc').textContent=p.note||'See the bearing from '+p.from+' and compare the spacing on both sheets.'
+  $('stats').innerHTML='From '+escape(q.name)+'<b>Plan '+bearing(q.plan,p.plan)+'</b><b>Game '+bearing(q.game,p.game)+'</b>'+(p.game?'Centre at '+p.game.map(Math.round).join(', '):'No matching lot')
+}
+svg.addEventListener('pointermove',e=>{
+  const marker=e.target.closest('.spot')
+  if(!marker){$('tip').hidden=true;return}
+  const p=places[+marker.dataset.id],box=svg.getBoundingClientRect()
+  const tip=$('tip')
+  tip.textContent=p.name+' · '+gapLabel(p);tip.hidden=false
+  tip.style.left=Math.max(tip.offsetWidth/2,Math.min(box.width-tip.offsetWidth/2,e.clientX-box.left))+'px'
+  tip.style.top=Math.max(tip.offsetHeight*1.2,e.clientY-box.top-4)+'px'
+})
+svg.onpointerleave=()=>{$('tip').hidden=true}
+svg.onclick=e=>{const marker=e.target.closest('.spot');if(marker)choose(places[+marker.dataset.id])}
+$('scale').onchange=()=>{project();fillList();choose(chosen)}
+$('mode').onchange=draw
+$('area').onchange=()=>{closeUp=false;$('search').value='';fillList();choose(subset()[0])}
+$('focus').onclick=()=>{closeUp=!closeUp;draw()}
+$('search').oninput=fillList
+$('search').onkeydown=e=>{if(e.key==='Enter')$('list').firstElementChild?.click()}
+$('sort').onchange=fillList
+if(location.hash==='#maths'){
+  $('area').value=0;$('scale').selectedIndex=1;chosen=lookup('Computer Science')
+}
+project();fillList();draw()
+new ResizeObserver(draw).observe(svg)
+</script>
+</html>

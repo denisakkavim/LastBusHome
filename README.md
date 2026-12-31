@@ -39,7 +39,7 @@ Browser and Mac saves are separate. Moving the app or page, private browsing or 
 
 ## About this reconstruction
 
-This is a compressed interpretation, with original procedural artwork and invented characters. Districts and walking routes use published evidence where available. Street lengths, individual buildings, furnishings, services and sightlines have been adapted. The story, letting satire and all conversations are fictional. [Geography and evidence](GEOGRAPHY.md) · [Access and interiors](ROOMS.md) · [Sound](SOUND.md) · [Critic’s notebook](BAR.md)
+This is a compressed interpretation, with original procedural artwork and invented characters. Districts and walking routes use published evidence where available. Street lengths, individual buildings, furnishings, services and sightlines have been adapted. The story, letting satire and all conversations are fictional. [Geography and evidence](GEOGRAPHY.md) · [Compare campus with the plan](CAMPUS-PLAN.html#maths) · [Access and interiors](ROOMS.md) · [Sound](SOUND.md) · [Critic’s notebook](BAR.md)
 
 ## Continue development
 
