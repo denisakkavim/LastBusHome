@@ -1,4 +1,4 @@
-// node tools/check-hire.js [--commute]
+// node tools/check-hire.js [--commute] [--traffic]
 // Actual booking, controls, dispatch, taxi and traffic simulation. Only local
 // storage and browser event registration are replaced. No rendered FPS here.
 'use strict';
@@ -9,7 +9,8 @@ global.localStorage={getItem:k=>slots.get(k)??null,setItem:(k,v)=>slots.set(k,v)
 global.location={search:'?test=hire&save'};
 global.addEventListener=()=>{};
 for(const name of ['core','ui','story','atlas-ui','save','hire'])require('../game/'+name);
-const S=game,H=S.hire,commute=process.argv.includes('--commute');
+const traffic=process.argv.includes('--traffic');
+const S=game,H=S.hire,commute=traffic||process.argv.includes('--commute');
 const poi=name=>{const p=atlas.pois.find(q=>q.name===name);assert(p,name);return p};
 const pump=poi('Royal Pump Rooms'),piazza=poi('The Piazza'),station=poi('Coventry railway station');
 const pond=poi('Maths Pond'),start={...S.p};
@@ -88,6 +89,23 @@ function board(goal,walk=false){
   }
   return t;
 }
+// Independent footprint check. A yield may turn into a slow pass only
+// while the cab and each neighbouring vehicle still have a separating axis.
+function separated(a,b){
+  function corners(o){
+    const [w,l]=cast.size(o.type),u=Math.cos(o.yaw),v=Math.sin(o.yaw);
+    return [[1,1],[1,-1],[-1,-1],[-1,1]].map(([h,k])=>[
+      o.x+(h*u*w+k*v*l)/2,o.z+(h*v*w-k*u*l)/2]);
+  }
+  const A=corners(a),B=corners(b);
+  for(const P of [A,B])for(let i=0;i<2;i++){
+    const x=P[i][0]-P[i+1][0],z=P[i][1]-P[i+1][1];
+    const project=([u,v])=>x*u+z*v;
+    if(Math.max(...A.map(project))<Math.min(...B.map(project))||
+       Math.max(...B.map(project))<Math.min(...A.map(project)))return true;
+  }
+  return false;
+}
 function ride(goal,walk){
   const t=board(goal,walk);
   let elapsed=0,maxHalt=0;
@@ -101,6 +119,11 @@ function ride(goal,walk){
     if(goal===pump&&Math.abs(t.car.z-pixo.z)<2.5){
       const half=(w*Math.abs(Math.cos(t.car.yaw))+l*Math.abs(Math.sin(t.car.yaw)))/2;
       mirror=Math.min(mirror,Math.abs(t.car.x-pixo.x)-half-cast.size('pixo')[0]/2);
+    }
+    if(t.easeEnd>t.s){
+      assert(t.car.speed<=1.66,'Too fast in a negotiated gap');
+      for(const o of [...cast.traffic,...bus.cars])if(world.dist(o,t.car)<10)
+        assert(separated(o,t.car),'Contact with '+o.type+' at '+t.car.x+', '+t.car.z);
     }
     maxHalt=Math.max(maxHalt,t.stuck);
     assert(maxHalt<45,'Stopped at '+t.car.x+', '+t.car.z);
@@ -120,4 +143,40 @@ if(commute){
   S.warp(start);S.hour=15.35;tick();ride(piazza,true);
   S.warp(piazza);tick();ride(station,true);
 }
+// Repeatable sensor fixtures supplement the unmodified full-world drives.
+// Keep the rest of the simulation frozen and vary one opposing vehicle.
+function giveWay(){
+  S.warp(start);tick();const t=board(piazza,true);
+  const g=t.path.gates.find(g=>g.entering);assert(g);
+  const ctx={hour:15,rain:0},c=t.car;
+  const step=n=>{for(let i=0;i<n;i++)H.update(.05,ctx)};
+  t.s=g.s-2;c.speed=2;step(1);
+  const o={type:'bus',x:g.node.x+9*Math.cos(g.yaw),z:g.node.z+9*Math.sin(g.yaw),
+    yaw:g.yaw-Math.PI/2,speed:5};
+  bus.cars.push(o);step(80);bus.cars.pop();
+  assert(Math.abs(t.s-g.s)<.02,'Failed to yield to the bus');
+  Object.assign(o,{type:'estate',e:{ring:true},x:g.node.x,z:g.node.z,speed:4});
+  cast.traffic.push(o);step(80);
+  assert(Math.abs(t.s-g.s)<.02,'Failed to yield to a circulating car');
+  const u=Math.cos(c.yaw),v=Math.sin(c.yaw);
+  Object.assign(o,{speed:0,x:c.x+6*v,z:c.z-6*u});
+  step(120);
+  assert(Math.abs(t.s-g.s)<.02,'Timeout overrode an obstructed turn');
+  // The car finishes its right of way and now faces the cab, stationary
+  // in the exit lane. The two can pass without making contact.
+  Object.assign(o,{yaw:c.yaw+Math.PI,x:c.x+6*v+3.6*u,z:c.z-6*u+3.6*v});
+  for(let i=0;i<65;i++){
+    step(1);assert(separated(o,c),'Clipped the opposing estate');
+    if(t.easeEnd>t.s)assert(c.speed<=1.66);
+  }
+  assert(t.s>g.s+4,'Two stopped drivers are waiting for each other');
+  cast.traffic.pop();H.reset();
+  console.log('Give way · timed bus, circulating car, blocked turn and clear exit passed.');
+}
+if(traffic){
+  S.warp(station);tick();ride(poi('The Parade'),true);
+  // A fresh morning shift uses a different traffic population and signals.
+  S.warp(start);S.hour=8.45;tick(100);ride(piazza,true);
+}
+giveWay();
 console.log('Meter & Meteor · dispatch, fare, cancellation, timeout, first person, skip and mid-ride Continue passed.');

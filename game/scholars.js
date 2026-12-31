@@ -30,22 +30,26 @@ function door(a,caption,accent=plum,projection=.05,width=6){
   B(0,1.6,-.33,width-.18,2.99,.068,0x39515b,'darkglass')
   metal(0,3.16,-1.02,width+.35,.21,2.15)
   B(0,3.46,-2.024,width+.312,.638,.202,accent)
+  const sw=Math.min(width-.22,Math.max(caption.length*.274,3.9))
+  L(0,3.485,-2.143,sw,.478,caption,accent,ivory)
   if(!lod){
-    const sw=Math.min(width-.22,Math.max(caption.length*.274,3.9))
-    L(0,3.485,-2.143,sw,.478,caption,accent,ivory)
     B(0,.024,-1.37,width+.81,.18,2.88,stone,'paving')
     B(0,.128,-.851,3.05,.026,.967,ink)
     B(0,2.696,-.395,width-.15,.103,.125,ink)
-    for(const s of side){
-      metal(s*.769,1.43,-.39,1.47,2.492,.11,ink)
-      B(s*.769,1.43,-.463,1.31,2.302,.051,0x557381,'darkglass')
+  }
+  for(const s of side){
+    metal(s*.769,1.43,-.39,1.47,2.492,.11,ink)
+    B(s*.769,1.43,-.463,1.31,2.302,.051,0x557381,'darkglass')
+    if(a.allowed('canopy',s*(r-.23)))C(s*(r-.23),1.559,-1.831,.102,3.05,.102,silver,'metal')
+    B(s*1.15,3.03,-1.14,1.482,.046,.107,light,'lamp')
+    if(!lod){
       metal(s*.117,1.373,-.513,.049,.693,.054,silver)
       B(s*1.16,1.4,-.512,.119,.119,.023,ivory)
       metal(s*1.56,1.44,-.449,.108,2.54,.124)
-      if(a.allowed('canopy',s*(r-.23)))C(s*(r-.23),1.559,-1.831,.102,3.05,.102,silver,'metal')
-      B(s*1.15,3.03,-1.14,1.482,.046,.107,light,'lamp')
       for(let i=0;i<4;i++)B(s*(1.918+i*.188),1.35,-.39,.09,.032,.021,ivory)
     }
+  }
+  if(!lod){
     B(1.673,1.28,-.552,.141,.22,.066,ink,'metal')
     B(1.673,1.305,-.59,.08,.027,.013,0x5be8a1,'lit')
   }
@@ -67,24 +71,30 @@ function screen(a,x,y,z,w,h,n,k,bar=steel,glass=sky){
   B(x,y,z,w,h,.176,glass,'darkglass')
   if(a.lod===2)return
   for(let j=0;j<=k;j++)metal(x,y+h*(j/k-.5),z-.119,w,.112,.155,bar)
+  // Preserve the spacing of the uprights at the middle distance. A
+  // long low run can lose every second bar, a tall screen needs them all.
+  const step=a.lod===1&&h<4&&n>12?2:1
+  for(let i=0;i<=n;i+=step)metal(x+w*(i/n-.5),y,z-.18,.084,h+.086,.142,bar)
   if(a.lod===1)return
-  for(let i=0;i<=n;i++)metal(x+w*(i/n-.5),y,z-.18,.084,h+.086,.142,bar)
   for(let j=0;j<k;j++)metal(x,y+h*((j+.776)/k-.5),z-.11,w,.047,.085,bar)
 }
 // Give narrow bays an opening light, a restrained variation of glass,
 // projecting sill and a reveal deep enough to cast a shadow.
 function band(a,x,y,z,w,h,n,frame,casework=0){
-  if(a.lod)return B(x,y,z,w,h+.108,.216,slate,'darkglass')
+  if(a.lod===2)return B(x,y,z,w,h+.108,.216,slate,'darkglass')
   B(x,y,z,w,h+.166,.146,ink,'metal')
   const sw=w/n
   for(let i=0;i<n;i++){
     const px=x+mid(i,n,w),c=panes[(a.rand()*6)|0]
     B(px,y,z-.114,sw-.071,h,.069,c,'glass')
     if(casework&&i%casework===0){
-      metal(px-sw*.239,y,z-.167,.064,h,.085,frame)
-      if(a.rand()>.65)B(px+sw*.141,y+h*.224,z-.169,sw*.696,h*.522,.017,0x938979,'cloth')
+      if(!a.lod)metal(px-sw*.239,y,z-.167,.064,h,.085,frame)
+      // Keep the same pane centres (and the same draws from the seeded
+      // stream) at both distances. Occupied offices then stay lit.
+      if(a.rand()>.65&&!a.lod)B(px+sw*.141,y+h*.224,z-.169,sw*.696,h*.522,.017,0x938979,'cloth')
     }
   }
+  if(a.lod===1)return
   metal(x,y+.243*h,z-.172,w,.057,.08,frame)
   metal(x,y-h*.5-.076,z-.157,w+.06,.086,.304,frame)
 }
@@ -268,17 +278,10 @@ function zeeman(a){
   function strip(x,z,l,n,shade=false,H=h){
     for(let j=0;j<4;j++){
       const y=j*floor+floor*.489,gl=j===0?2.78:2.334
-      if(close)band(a,x,y,z-.053,l,gl,n,frame,3)
-      else {
-        // The opposite bank is just outside the close-detail cell.
-        // Keep the window rhythm on the side facing the pond.
-        B(x,y,z-.063,l,gl,.184,low,'darkglass')
-        if(!far&&(shade||z===.884)){
-          for(let i=1;i<n;i++)lip(x+l*(i/n-.5),y,z-.164,.092,gl+.01,.096,frame)
-          lip(x,y+gl*.274,z-.178,l,.077,.085,frame)
-          if(j>0&&j!==2)lip(x-l*.29,y+gl*.372,z-.216,l*.152,gl*.201,.056,0x958e86)
-        }
-      }
+      band(a,x,y,z-.053,l,gl,n,frame,3)
+      // Keep thin transoms on the side facing the pond.
+      if(lod===1&&(shade||z===.884))
+        lip(x,y+gl*.243,z-.225,l,.077,.085,frame)
       if(j>0&&!far)lip(x,j*floor-.027,z-.125,l+.312,.083,.312,grey)
     }
     if(!far)B(x,.178,z-.12,l+.443,.358,.266,base,'stone')
@@ -366,13 +369,6 @@ function zeeman(a){
     }
   }
   if(!far){
-    if(!close){
-      L(0,3.485,-3.778,4.11,.478,'ZEEMAN BUILDING',blue,ivory)
-      for(const s of side){
-        B(s*.766,1.43,-2.104,1.447,2.491,.091,0x52737f,'darkglass')
-        lip(s*1.536,1.443,-2.141,.094,2.48,.108,silver)
-      }
-    }
     // Low winter sun across the tall, shaded lobby.
     for(let j=0;j<=18;j++){
       const x=as+.428+(span-.856)*j/18
@@ -423,7 +419,7 @@ function statistics(a){
     metal(0,h+.083,0,chord+.196,.19,.472,seal)
     for(let j=0;j<6;j++){
       const y=j?4.032+(j-.5)*row:2.062
-      if(!near)B(0,y,-.17,chord-1.375,j?1.95:3.61,.161,slate,'darkglass')
+      if(far)B(0,y,-.17,chord-1.375,j?1.95:3.61,.161,slate,'darkglass')
       else{
         B(0,y,-.175,chord-1.31,j?2.085:3.663,.15,ink,'metal')
         for(let i=0;i<5;i++)B(mid(i,5,chord-1.425),y,-.263,(chord-1.425)/5-.059,j?1.944:3.545,.051,panes[(i+j)%panes.length],'glass')
@@ -457,8 +453,8 @@ function statistics(a){
     T(k*r,0,d/2+k*cut/2,k*Q)
     const stair=6.28,axis=-1.935
     B(axis,h*.5+.226,-.198,stair,h+.452,.517,bronze,'metal')
-    if(near){
-      for(let i=0;i<=12;i++)metal(axis+mid(i,13,stair),h*.5+.21,-.516,.057,h+.4,.157,0x784426)
+    if(!far){
+      if(near)for(let i=0;i<=12;i++)metal(axis+mid(i,13,stair),h*.5+.21,-.516,.057,h+.4,.157,0x784426)
       for(let j=0;j<5;j++){
         const y=4.19+j*row
         B(axis,y,-.586,1.24,1.875,.086,ink)
@@ -564,17 +560,17 @@ function computing(a){
   // Front and side openings are comparatively deep, with a recessed
   // dark lining and slim metal sections. The rear serves the MSB alley.
   function ribbon(x,y,z,span,n,reveal,tint){
-    B(x,y,z,span,1.994,.206,near?graphite:slate,near?'metal':'darkglass')
-    if(!near)return
+    B(x,y,z,span,1.994,.206,graphite,'metal')
     const step=span/n
     for(let i=0;i<n;i++){
       const u=x+mid(i,n,span)
       B(u,y,z-.112,step-.082,1.854,.067,panes[(a.rand()*6)|0],'glass')
       if(reveal&&a.rand()>.72){
         const h=.31+a.rand()*.862
-        B(u,y+.93-h*.5,z-.152,step-.112,h,.019,tint,'cloth')
+        if(near)B(u,y+.93-h*.5,z-.152,step-.112,h,.019,tint,'cloth')
       }
     }
+    if(!near)return
     metal(x,y+.419,z-.166,span,.052,.073,tint)
     metal(x,y-.981,z-.127,span+.152,.096,reveal?.446:.18,zinc)
   }
@@ -693,14 +689,21 @@ function modernist(a){
       screen(a,0,1.775,-.125,len-.326,3.516,round(len/1.911),1,ink,0x39525b)
       metal(0,3.664,-.351,len+.994,.502,1.011,stone)
       const n=2*round(len/11.316)+1
-      if(!lod)for(let i=0;i<=n;i++){
+      for(let i=0;i<=n;i++){
         const x=mid(i,n+1,len+3.56)
         if(front&&Math.abs(x)<3.7)continue
         B(x,1.75,-.541,.529,3.586,.857,0xb6b1a4,'stone')
-        B(x,.325,-.55,.576,.661,.901,0x827f77,'stone')
+        if(!lod)B(x,.325,-.55,.576,.661,.901,0x827f77,'stone')
       }
     }
     const span=end?len-(arts?11.37:7.19):len-.881
+    if(lod===2){
+      // The distant grade keeps the ground band and the bay divisions.
+      // One upright spans all the storeys, just as the stair core does.
+      B(0,1.775,-.125,len-.326,3.516,.176,0x39525b,'darkglass')
+      const count=Math.max(2,round(span/5.74))
+      for(let i=1;i<count;i++)metal(span*(i/count-.5),h/2,-.22,.142,h,.106,stone)
+    }
     for(let j=0;j<levels;j++){
       const level=j*dy+3.76
       band(a,0,level+dy*.447,-.104,span,dy*.562,round(span/(arts?1.816:2.049)),ink,front||end?2:3)
@@ -829,7 +832,7 @@ function manufacturing(a){
         if(lod<2)metal(x,y+1.49,-.25,wing-1.309,.291,.735,silver)
       }
       B(t*hall*.5,roof*.5,-.418,.542,roof,1.024,tan,'brick')
-      if(!lod){
+      if(lod<2){
         metal(t*hall*.417,roof*.5,-.579,.155,roof,.352,ivory)
         for(let j=0;j<4;j++)B(t*hall*.348,(j+.5)*roof/4,-.599,.103,hypot(roof/4,hall*.138),.16,
           silver,'metal',0,0,t*(j%2?1:-1)*atan2(hall*.138,roof/4))
@@ -839,7 +842,11 @@ function manufacturing(a){
     P()
   }
   metal(0,roof+.106,d/2,hall+1.081,.264,d+2.173,ink)
-  if(lod<2){
+  if(lod===2){
+    metal(0,roof+.858,d/2,hall,1.364,d)
+    B(0,10.581,-.706,6.99,2.251,.285,ivory)
+    L(0,10.581,-.871,5.98,1.869,'WMG',ivory,blue)
+  }else{
     metal(0,roof+.297,d*.5,hall+1.091,.173,d+2.148,ivory)
     B(0,10.581,-.706,6.99,2.251,.285,ivory)
     L(0,10.581,-.871,5.98,1.869,'WMG',ivory,blue)
@@ -849,7 +856,7 @@ function manufacturing(a){
         B(hall*.25*s,roof+1.062,d*k/(2*bays),hall*.512,.142,.218,silver,'metal',0,0,-s*.135)
     }
     metal(0,roof+1.526,d/2,.438,.437,d+.482)
-    if(!lod)L(0,9.122,-.448,9.542,.522,'INTERNATIONAL MANUFACTURING CENTRE',blue,ivory)
+    L(0,9.122,-.448,9.542,.522,'INTERNATIONAL MANUFACTURING CENTRE',blue,ivory)
   }
 }
 
@@ -1515,11 +1522,11 @@ const models=new Map([
     sign:'DCS',tint:teal,paving:2.644,planters:side.map(s=>[s*10.49,-.896,3.818,0x995ba3])}],
   ['Mathematical Sciences',{draw:statistics,reach:3.5,projection:.29,opening:5.24,accent:0x38444c,
     title:'MATHEMATICAL SCIENCES',sign:'MSB',tint:teal,paving:4.672}],
-  ['Physics',{draw:modernist,reach:5.52,projection:.755,opening:6.927,accent:blue}],
+  ['Physics',{draw:modernist,reach:atlas.fit?8.88:5.52,projection:.755,opening:6.927,accent:blue}],
   ['Engineering',{draw:modernist,reach:7.978,projection:.755,opening:6.927,accent:copper}],
-  ['Humanities',{draw:modernist,reach:18.54,projection:.755,opening:6.927,accent:wine,
+  ['Humanities',{draw:modernist,reach:atlas.fit?7.47:18.54,projection:.755,opening:6.927,accent:wine,
     sign:'Arts',height:19.45,planters:side.map(s=>[s*7.072,-2.558,5.153,0x8b4f5a])}],
-  ['Sciences',{draw:modernist,reach:8.51,projection:.755,opening:6.927,accent:teal}],
+  ['Sciences',{draw:modernist,reach:atlas.fit?5.99:8.51,projection:.755,opening:6.927,accent:teal}],
   ['IIPSI',{draw:iipsi,reach:13,projection:.676,opening:6.34,accent:blue,
     title:'IIPSI',tint:blue}],
   ['IMC',{draw:manufacturing,reach:11,projection:.676,opening:7.855,accent:blue,

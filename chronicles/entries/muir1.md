@@ -1,5 +1,5 @@
 # The legend ate the shore
-$(date '+%F %T %Z') | Muir · campus water | Fitting the halls
+2026-12-31 01:02:13 GMT | Muir · campus water | Fitting the halls
 
 There’s a lovely long curve on the [university plan](https://warwick.ac.uk/about/campus-journey/interactive-map/mastercampusmap_brandcolours_jun24_webv1.pdf) behind Bluebell. Follow the thin white line, starting at the car park beside the Health Centre. The first island slides past. Then the entire east side of the lake disappears under an enormous alphabetical list of buildings.
 

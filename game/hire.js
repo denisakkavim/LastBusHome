@@ -52,12 +52,12 @@ function kerbs(q,limit=4){
     if(distance>260)continue;
     for(const dir of [1,-1]){
       const offset=-dir*(s.w/2+1.1);
-      possible.push({s,dir,edge,v,offset,d:hypot(along-v,side-offset)});
+      possible.push({s,dir,edge,v,offset,side,d:hypot(along-v,side-offset)});
     }
   }
   possible.sort((a,b)=>a.d-b.d);
   const out=[];
-  for(const {s,dir,edge,v,offset,d} of possible){
+  for(const {s,dir,edge,v,offset,side,d} of possible){
     if(out.length>=limit&&d>out[limit-1].score)break;
     const yaw=s.yaw+(dir<0?PI:0);
     let best;
@@ -78,7 +78,8 @@ function kerbs(q,limit=4){
       if(!direct&&!clearWalk(p,world.nearest(p,false)))continue;
       const score=walk+(direct?0:36);
       if(best&&best.score<=score)continue;
-      best={walk,score,s,centre,body,a:dir>0?s.a:s.b,b:dir>0?s.b:s.a,
+      const crossing=offset*side<0&&abs(side)>s.w*.5&&s.w>=8.5;
+      best={walk,score,s,centre,body,crossing,a:dir>0?s.a:s.b,b:dir>0?s.b:s.a,
         kerb:{...p,yaw:yaw+PI/2,name:s.road.name,street:s.road.name}};
       if(!shift&&score===walk)break;
     }
@@ -212,7 +213,9 @@ function quote(goal){
   if(!starts.length||!ends.length)return fail('No clear kerb within 260 m');
   let best;
   for(const p of starts)for(const d of ends){
-    const penalty=9*p.score+7*d.score;
+    // A short drive round the block beats sending someone across two
+    // lanes on foot to board, especially in the Gibbet Hill Road queue.
+    const penalty=9*p.score+7*d.score+(p.crossing?230:0);
     if(best&&penalty+dist(p.centre,d.centre)>best.cost)continue;
     const edges=join(p,d);
     if(!edges)continue;
@@ -297,7 +300,7 @@ function use(){
   if(trip?.phase==='riding'){arrive(true);return true}
   if(!boardable())return false;
   const t=trip;
-  Object.assign(t,{phase:'riding',path:t.route,s:0,stuck:0,age:0});
+  Object.assign(t,{phase:'riding',path:t.route,s:0,stuck:0,easeEnd:0,age:0});
   pose(t);S.nearCar=S.nearDoor=S.nearStop=null;S.first=false;
   S.yaw=t.car.yaw;S.pitch=-.16;S.look=0;S.navigate(t.goal);
   notice('riding',t,'Meter & Meteor · '+(t.goal.name||'your Pixo'));return true;
@@ -306,6 +309,26 @@ function prompt(){
   if(trip?.phase==='riding')return '<b>E</b> Skip to '+(trip.goal.name||'your Pixo');
   if(boardable())return '<b>E</b> Get in · '+trip.plate;
   return '';
+}
+// Waiting for an oncoming car can become mutual on a tight bend. After
+// both drivers have stopped, test the two oriented bodies along the actual
+// lane curve. The straight-ahead sensor alone cannot see a turn away.
+function clearBend(t,o){
+  if((t.stuck<2.5&&!(t.easeEnd>t.s))||o.speed>.1)return false;
+  const [w,l]=cast.size(t.car.type),[W,L]=cast.size(o.type);
+  const u=cos(o.yaw),v=sin(o.yaw);
+  for(let ds=0;ds<=4;ds+=.25){
+    const s=min(t.path.length,t.s+ds);
+    const p=sample(t.path,s),a=sample(t.path,s-1.25),b=sample(t.path,s+1.25);
+    const yaw=atan2(b.x-a.x,a.z-b.z),x=o.x-p.x,z=o.z-p.z;
+    const co=abs(cos(yaw-o.yaw)),si=abs(sin(yaw-o.yaw));
+    // On either car, separation along just one axis means a clear gap.
+    if(abs(x*u+z*v)<(W+co*w+si*l)/2+.2&&abs(x*v-z*u)<(L+si*w+co*l)/2+.2&&
+       abs(x*cos(yaw)+z*sin(yaw))<(w+co*W+si*L)/2+.2&&
+       abs(x*sin(yaw)-z*cos(yaw))<(l+si*W+co*L)/2+.2)return false;
+  }
+  t.easeEnd=t.s+4;
+  return true;
 }
 function advance(t,dt,ctx){
   const c=t.car,old=c.speed,heading=c.yaw,dx=sin(heading),dz=-cos(heading);
@@ -316,16 +339,24 @@ function advance(t,dt,ctx){
     if(ahead< -1||ahead>58)continue;
     if(ahead<13&&g.turn&&S.time%.74<.38)c.blink=g.turn;
     if(ahead<-.02)continue;
+    // A timed service cannot claim a junction. Match the cross-traffic
+    // window used by ambient motorists while the cab can still yield.
+    if(ahead<32&&g.node.junction&&bus.cars.some(o=>{
+      if(abs(cos(g.yaw-o.yaw))>.86)return false;
+      const x=g.node.x-o.x,z=g.node.z-o.z,u=cos(o.yaw),v=sin(o.yaw);
+      const along=x*v-z*u;
+      return along>=-6.4&&along<=6.4+3.25*o.speed&&abs(x*u+z*v)<5.5&&!clearBend(t,o);
+    }))room=min(room,max(0,ahead));
     // Circulating traffic never bids for a junction. Give way at the
     // entry line, with the same clear radius as the ambient drivers.
     if(g.entering&&ahead<32&&cast.traffic.some(o=>o.e?.ring&&
-       (o.x-g.node.x)**2+(o.z-g.node.z)**2<132))room=min(room,max(0,ahead));
+       (o.x-g.node.x)**2+(o.z-g.node.z)**2<132&&!clearBend(t,o)))room=min(room,max(0,ahead));
     if(!g.signal){
       // Yield at the line to a car which has already claimed the junction.
       // Waiting until both bumpers reach the bend can lock the two lanes.
-      if(ahead<32&&g.node.junction&&t.stuck<10&&cast.traffic.some(o=>{
+      if(ahead<32&&g.node.junction&&cast.traffic.some(o=>{
         const v=o.e?.b;
-        return v?.n===g.node&&v.owner===o&&o.e.len-o.s<16&&cos(g.yaw-o.e.yaw)<.9;
+        return v?.n===g.node&&v.owner===o&&o.e.len-o.s<16&&cos(g.yaw-o.e.yaw)<.9&&!clearBend(t,o);
       }))room=min(room,max(0,ahead));
       continue;
     }
@@ -339,6 +370,7 @@ function advance(t,dt,ctx){
     const side=abs(x*dz-z*dx),parallel=human?0:cos(o.yaw-heading);
     const [w,l]=human?[.6,.65]:cast.size(o.type);
     if(side>.98+w/2||!human&&parallel<-.55&&side>.7)return;
+    if(!human&&ahead<9&&clearBend(t,o))return;
     const gap=max(0,ahead-2.65-l/2),follow=max(0,(o.speed||0)*parallel);
     goal=min(goal,sqrt(follow*follow+6.8*max(0,gap-.45*old)));
     room=min(room,gap);
@@ -347,7 +379,7 @@ function advance(t,dt,ctx){
   for(const o of bus.cars)avoid(o);
   for(const p of cast.people)if(p.crossing&&!p.wait)avoid(p,true);
   if(ctx.player&&t.phase!=='riding')avoid(ctx.player,true);
-  goal=min(goal,sqrt(5.8*room));
+  goal=min(goal,sqrt(5.8*room),t.easeEnd>t.s?1.65:Infinity);
   const speed=clamp(goal,max(0,old-dt*4),old+dt*2.84);
   const ds=min(room,speed*dt);c.speed=ds/dt;c.spin-=ds/.324;
   t.s+=ds;pose(t);

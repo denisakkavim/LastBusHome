@@ -245,7 +245,8 @@ function update(dt){
 // down, and move over Jo's shoulder where a wall cuts the arm short.
 function roomCamera(room,yaw,pitch){
   const C=cos(yaw),D=sin(yaw),slope=Math.tan(pitch);
-  let back=min(2.72*cos(pitch),slope<0?-.53/slope:1.17/max(.01,slope));
+  const reach=room.openAir?3.88:2.72,rise=room.openAir?2.4:.53;
+  let back=min(reach*cos(pitch),slope<0?-rise/slope:1.17/max(.01,slope));
   function hit(d,u){
     const x=p.x-D*d+C*u,z=p.z+C*d+D*u,q=rooms.local(room,{x,z});
     // Recessed doors and their lintels project beyond the collision wall.
@@ -264,7 +265,10 @@ function roomCamera(room,yaw,pitch){
     back=lo;break
   }
   const tight=max(0,min(1,(1.75-back)*.85));
-  let side=.39*tight;
+  // The ruined cathedral and the castle are open to the rain. Ease to
+  // one side before the umbrella opens, without snapping back on a sprint.
+  const canopy=room.openAir?min(1,max(0,(S.rain-.32)/.3)):0;
+  let side=max(.39*tight,.82*canopy);
   if(side){
     // Keep both the endpoint and the short diagonal within the room.
     for(let i=1;i<=6&&side;i++){
@@ -274,7 +278,7 @@ function roomCamera(room,yaw,pitch){
   }
   const x=p.x-D*back+C*side,z=p.z+C*back+D*side;
   const q=rooms.local(room,{x,z});
-  const y=max(room.floor(q.x,q.z)+.53,p.y+min(2.24,1.71+(p.air||0)-back*slope));
+  const y=max(room.floor(q.x,q.z)+.53,p.y+1.71+min(rise,(p.air||0)-back*slope));
   return {x,y,z,widen:.15*tight}
 }
 function camera(){

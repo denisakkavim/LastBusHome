@@ -43,3 +43,12 @@ Run `node tools/check-buildings.js`, `node tools/check-atlas-world.js` and `node
 | Computer Science from IDL | `-983.53,-4590.60,-.824,.12,15.5,.14,1,2` |
 | Mathematical Sciences and IMC | `-1082.77,-4651.408,1.962398,.37,15,0,1,2` |
 | IIPSI | `-959.348,-4622.216,.4471,.112,13.5,.12,1,2` |
+| International Manufacturing Centre, economy | `-1027.80,-4545.49,-.58,.235,14.65,.175,1,0` |
+| Humanities at dusk, economy | `-1030.39,-4386.89,-.626,.225,17.2,.185,1,0` |
+| Zeeman from across the water, economy | `-979.006,-4594.53,-.303,.17,17.5,.03,1,0` |
+
+## Keeping the lights on across a change of detail
+
+The academic lots are large enough that medium detail can start very near a front door. Keep the centre and tint of each pane fixed between the first two levels. A position hash in `game/shaders.js` decides which offices are lit. Drawing the blinds only at close range is fine if the generator consumes the same random values at both levels. The far level still simplifies a whole ribbon of windows to one reflective strip.
+
+`node tools/check-central.js` compares the actual glass instances in nine buildings across both grades. The test also checks IMC diagonal steelwork, decreasing geometry counts and a stable number of collision objects on a redraw. The three economy cameras above reproduce [Cass’s paired views](chronicles/entries/cass5.md).

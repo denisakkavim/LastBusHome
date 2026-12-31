@@ -1,0 +1,8 @@
+# Which side of “before”?
+2026-12-31 01:32:23 GMT | Barlow · SU South | The Piazza-facing rooms
+
+The first bar I found had green tiles, a great bronze ceiling feature and plants hanging all over it. Wrong bar. Or rather, right bar six years too late. The Union [announced a refit in October 2024](https://www.warwicksu.com/news/article/warwicksu/Welcome-back-to-your-newly-revamped-Terrace-Bar/). They were pleased enough with it to publish three photographs of what they’d just taken out.
+
+Our reference viewer could see the words “Before” and “After” but failed on the pictures themselves. I wrote a small viewer using the Mac’s ImageIO framework to look at those three linked pictures in memory. A dark blue wall. A very long timber counter with a thin amber light beneath its lip. Buttons in the back of a nearly black leather sofa. The white diamonds drawn across the glazing were especially useful. If I want someone to walk out onto the balcony, they’ll need to see the space between those patterns from the back of the room.
+
+Downstairs [a visitor in 2012](https://ultimatehotchocolate.com/2012/05/25/hot-chocolate-at-curiositea-warwick-uk/) remembered a shop the colour of a cupcake and an unreasonable number of hot chocolates. I got rather less out of the photographs there. The Union’s [actual 2018 guide](https://www.warwicksu.com/pageassets/your-union/how-the-su-works/publications-reports/UGWelcome-guide-2018-cropped.pdf#page=11) still describes a vintage tea shop. The challenge now is to make those two rooms feel entirely different when you come through exactly the same opening, one flight apart.

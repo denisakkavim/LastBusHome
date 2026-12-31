@@ -117,3 +117,32 @@ for(const s of [-1,1]){
   else check(B,'column',rooms.worldPoint(library,s*10.512,-library.d/2-2.86),1.728,.214,.195,library.yaw)
 }
 console.log({walks,samples,bridgeAndEntranceChecks:tests})
+
+// Comparing full box transforms includes the centres that select lit
+// offices after dark. A whole unlit strip has been substituted before.
+G.begin()
+G.box(0,0,0,1,1,1,0,'glass')
+const glazing=G.end().box[15]
+const details=(b,lod)=>{
+  G.begin()
+  building(b,lod)
+  const boxes=G.end().box,glass=[],braces=[]
+  for(let i=0;i<boxes.length;i+=16){
+    if(boxes[i+15]===glazing)glass.push(...boxes.slice(i,i+16))
+    if(Math.abs(boxes[i+1])>.02&&Math.abs(boxes[i+4])>.02&&Math.abs(boxes[i+5])>2)braces.push(...boxes.slice(i,i+16))
+  }
+  return {glass,braces,total:boxes.length/16}
+}
+let panes=0
+const fittings=world.fittings.length
+for(const name of ['IMC','Humanities','Physics','Engineering','Sciences','International Digital Laboratory','Computer Science','Mathematical Sciences','Zeeman Building']){
+  const b=plot(name),near=details(b,0),mid=details(b,1),far=details(b,2)
+  assert(near.glass.length>16*200,name+' lost the window bands')
+  if(name==='IMC')assert.equal(near.braces.length,16*16,'Missing the IMC steelwork')
+  assert.deepEqual(mid.glass,near.glass,name+' loses windows when stepping back')
+  assert.deepEqual(mid.braces,near.braces,name+' loses steelwork when stepping back')
+  assert(far.total<mid.total&&mid.total<near.total,name+' needs distinct detail levels')
+  panes+=near.glass.length/16
+}
+assert.equal(world.fittings.length,fittings,'Drawing a building must not add further collisions')
+console.log({matchingPanes:panes})
