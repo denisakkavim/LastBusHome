@@ -681,9 +681,9 @@ function officeSet(){
   B(0,.128,.963,1.75,.016,1.185,ink,'cloth');
   // Backlit reception wall and return desk.
   B(0,1.691,6.941,4.973,3.419,.184,blue);
-  L(0,2.494,6.801,2.816,.427,'Keyhole & Kettle',blue,paper);
-  L(0,2.048,6.801,2.512,.312,'Six Weeks Up Front',blue,0xffd569);
-  B(0,1.828,6.807,2.865,.018,.02,gold,'lamp');
+  L(0,2.804,6.801,2.816,.427,'Keyhole & Kettle',blue,paper);
+  L(0,2.358,6.801,2.512,.312,'Six Weeks Up Front',blue,0xffd569);
+  B(0,2.138,6.807,2.865,.018,.02,gold,'lamp');
   for(const s of [-1,1])for(let i=0;i<7;i++)B(s*(1.642+.118*i),1.707,6.805,.065,3.296,.099,oak,'wood');
   A(0,.125,4.641,5.002,1.583);
   B(0,.571,4.641,4.244,.946,.846,blue);

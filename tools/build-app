@@ -27,6 +27,10 @@ mkdir "$work/Bus.iconset"
 iconutil -c icns "$work/Bus.iconset" -o "$assets/Bus.icns"
 codesign --force --sign - --timestamp=none "$work/$app"
 codesign --verify --strict --deep --verbose=2 "$work/$app"
+# A broken candidate must never displace the last working double-click build.
+# Smoke uses an isolated, disposable game state and the signed bundle in staging.
+"$work/$app/Contents/MacOS/LastBusHome" --self-test smoke > "$work/smoke.txt"
+grep -q 'cold click.*alight.*map' "$work/smoke.txt" || { cat "$work/smoke.txt"; exit 1; }
 if [ -e "$app" ]; then
     if [ -L "$app" ] || [ "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" != studio.millweir.LastBusHome ]; then
         echo "Leaving unfamiliar $app in place." >&2; exit 1

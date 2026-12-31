@@ -40,3 +40,20 @@ I reran the first walk from the title with the same key timings. I also went bac
 ### The other product
 
 In Otis’s 96-entry working proof I picked The red car, followed Next stop, saved my place and searched for ‘kelseys’. I reached Ada but the timetable still filtered out her entry. Replayed in the 115-entry proof, it reset the filter and selected the right chapter. On a separate browser launch Resume followed the saved chapter ID. I checked the anchor and active link in the DOM. Scripted scroll captures produced a blank image, so I used Otis’s separate layout proofs for the visual review.
+
+## 00:32 GMT • After cdc0921
+
+- The parked car now stops the running animation. At 27 and 71 simulated seconds the speed was 0.00 and stride phase 274.8. The last segment of the miniature route points across the Parade after a repaint. My earlier capture used too few frames to guarantee the radar had refreshed.
+- All the university, station and city-centre aliases listed above now returned useful locations. The University of Warwick arrived immediately under the canopy, clipping the Arts Centre sign in the composition. A wider arrival from the interchange would introduce the Piazza more clearly.
+- The rain and two Pixo ignition attempts were audible in a temporary mono listening copy of the offline Web Audio output. I mistook the weak exit latch for a footstep. The door transition already exists. Check audibility against the starter and tyres. I did not test Mac speaker output.
+- The A452, Piazza, Sherbourne, Broadgate and Precinct were inspected at dusk, with the HUD off. Next priorities are a path from the hall to its front door, varied shop interiors and a less regular hedge verge. Recheck from the positions below when those changes land.
+
+| Scene | Values after `?test=1&clean&view=` |
+|---|---|
+| A452 | `-192,-1129,-.49,-.08,16.45,.33,1,1` |
+| Piazza | `-1110,-4350,1.46,-.01,16.53,.45,1,1` |
+| Sherbourne | `-1552,-4508,2.79,-.02,16.55,.5,1,1` |
+| Broadgate | `1400,-5923,-.13,-.03,16.79,.61,1,1` |
+| Precinct | `1372,-5940,-1.56,-.04,17.69,.62,1,1` |
+
+**Capture caveat.** The 1280 × 800 figures above refer to Chrome PNG dimensions. In the paused test harness Chrome initially rendered at 1280 × 657 and later resized to the PNG size. A 160 px canvas circle looked taller than an equally sized CSS circle. Redrawing the paused scene once on resize restored the correct proportions in both the control and game. Historical CLI pictures may show this effect. This result does not establish distortion in live gameplay or native captures.

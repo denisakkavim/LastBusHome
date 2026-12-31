@@ -3,9 +3,9 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p .work/qa
-for check in atlas atlas-world rooms buildings cast bus tour; do
+for check in atlas atlas-world rooms buildings figures nameplates pond piazza south leam cast driving bus tour; do
   echo "Testing $check"
-  if ! node "tools/check-$check.js" --commute >".work/qa/$check.txt" 2>&1; then
+  if ! node "tools/check-$check.js" --commute --bays >".work/qa/$check.txt" 2>&1; then
     tail -50 ".work/qa/$check.txt"; exit 1
   fi
   tail -2 ".work/qa/$check.txt"
@@ -18,13 +18,20 @@ mac)
   for file in 'Last Bus Home.html' game/*.js game/*.css tools/lens.js; do
     cmp "$file" "Last Bus Home.app/Contents/Resources/$file" || { echo 'App differs from source. Build it again.'; exit 1; }
   done
-  for test in live title seedJourney resumeJourney look pool journey interiors smoke story save audio; do
+  for test in live title seedJourney resumeJourney look pool journey interiors smoke story save audio after houseCheck rail orders photo; do
     "$app" --self-test "$test" >".work/qa/mac-$test.json"
     cat ".work/qa/mac-$test.json"
   done ;;
 browser)
-  for test in pool journey interiors smoke story save; do
+  for test in pool journey interiors smoke story save after houseCheck rail orders photo; do
     tools/shoot "qa-$test" "$test"
+  done
+  for check in civic supper jet kenilworth experience; do
+    echo "Testing $check"
+    if ! node "tools/check-$check.js" --all --south --story >".work/qa/browser-$check.txt" 2>&1; then
+      tail -25 ".work/qa/browser-$check.txt"; exit 1
+    fi
+    tail -2 ".work/qa/browser-$check.txt"
   done ;;
 *) echo 'Usage: tools/verify [mac|browser|data]' >&2; exit 2;;
 esac

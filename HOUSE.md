@@ -28,3 +28,20 @@ The room, props, interactions and radio game live in `game/house.js`. The map pi
 - Run `node tools/check-rooms.js` for an interior collision flood and approach checks, then `node tools/check-atlas-world.js` for world checks.
 - Open `Last Bus Home.html?test=1&houseCheck` as a local file or run `sh tools/shoot house houseCheck`. The isolated browser regression in `tools/lens.js` uses movement and interaction controls across the rooms, fast travel between places, and a test save. It covers the delivery guard, recipe cycle, incorrect dish, tea, alarm, save and restore mid-meal and mid-hunt, all four selected endings, a simulated deadline and exit. Inspect the body’s **data-result** and **data-check**. The script invokes audio without certifying what is audible on a particular system.
 - Reproduce the kitchen with `?test=1&room=Jo&at=-.19,5.968,-3.10,-.14&clean`, the desk with `?test=1&room=Jo&at=1.16,4.696,-.52,-.184&clean`, the shopfront with `?test=1&view=5.375,304,1.57,.184,15,.27,1,2&clean` and the set with `?test=1&room=Tara&at=.0,.766,3.14,-.151&clean`.
+
+### Measured prop signal
+
+A private headless Chrome check used an isolated 48 kHz mono OfflineAudioContext for the three-cue sequence at the default volume. RMS over 0–0.91 seconds for the bell was 0.006506, over 1.18–2.31 for the copier 0.004039, and over 2.36–3.41 for the keys 0.003363. The final 3.51–4.00 second interval measured zero. This checks the generated signal. Playback still depends on the game volume and the output device.
+
+To reproduce in the console, open the local launcher with `?test=1` and run this before touching the controls. This is a test-only page. Close it after measuring, since its audio graph will point to the offline buffer.
+
+```js
+const ac = new OfflineAudioContext(1, 48000 * 4, 48000)
+game.audio.unlock(ac)
+game.jobs.foley = [0, 1, 2]
+const bell = rooms.all.find(a => a.name === 'Tara & Co StudentHomes').spots[0]
+bell.actions.find(a => a[0] === 'Play the three cues')[1]()
+const data = (await ac.startRendering()).getChannelData(0)
+const rms = (a, b) => Math.sqrt(data.slice(a*48000, b*48000).reduce((s, x) => s+x*x, 0) / (48000*(b-a)))
+console.log(rms(0,.91), rms(1.18,2.31), rms(2.36,3.41), rms(3.51,4))
+```
