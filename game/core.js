@@ -395,6 +395,7 @@ function camera(){
   let v={x,y,z,yaw:Y,interior:F&&a!==p,pitch,hour:S.hour,rain:S.rain,time:S.time,detail:S.detail,
     w:Math.round(innerWidth*scale),h:Math.round(innerHeight*scale),far:[238,332,465][S.detail],
     fov:F?1.18:1.015+widen+min(.14,abs(a.speed||0)*.005)};
+  if(F&&(c||S.passenger))v.pane=cast.pane(c||a,v);
   if(c?.lights)v.headlights=[c.x,c.z,c.yaw,cast.size(c.type)[1]/2];
   if(S.hour>15.9||S.hour<8){
     let d=o=>(o[0]-x)**2+(o[2]-z)**2;

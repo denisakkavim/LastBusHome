@@ -31,6 +31,7 @@ browser)
   node tools/check-guidance.js --browser
   node tools/check-chase.js --browser
   node tools/check-cartography.js
+  node tools/check-windscreen.js --wide
   node tools/check-turf.js
   node tools/check-westwood.js --browser --ride
   node tools/campus-plan.js --check

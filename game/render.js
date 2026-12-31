@@ -24,7 +24,7 @@ window.createRenderer=canvas=>{
     }
     g.useProgram(p);
     ['ink','depthMap','grain','scene','distanceMap','reflection','middleInk','effects','palette','floorMap','moreInk','spill','turf'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
-    const uniforms=['eye','rt','up','fw','sun','sx','sy','env','weather','screen','beam','bulbs[0]','room','tileInfo','spillOrigin'];
+    const uniforms=['eye','rt','up','fw','sun','sx','sy','env','weather','screen','beam','bulbs[0]','room','tileInfo','spillOrigin','pane[0]'];
     programs[name]={p,loc:uniforms.map(n=>g.getUniformLocation(p,n))}
   }
   function texture(unit,w,h,depth=false,data=null,repeat=false){
@@ -352,6 +352,7 @@ window.createRenderer=canvas=>{
   function release(record){
     for(let e of record.list){g.deleteVertexArray(e.vao);g.deleteBuffer(e.b);bytes-=e.n*64}
   }
+  const dryPane=new Float32Array(24);
   function frame(view,groups,dynamic){
     const {x,y,z,yaw,pitch,hour,rain,time,far,detail,w,h,lights=[],headlights}=view;
     serial++;calls=parts=0;
@@ -430,7 +431,7 @@ window.createRenderer=canvas=>{
       [sz*r,sy,-cx*r,snap(cx*x+sz*z)],[cx,0,sz,span],[-sz*sy,r,cx*sy,snap(-sz*sy*x+r*y+cx*sy*z)],
       [day,clamp(1.21-Math.abs(day-.52)*2.12)*clamp(1-rain*.46)*clamp(day*5.),rain,time],
       [(2.05+rain*.98)/far,cloud,enable?1:0,detail],[w,h,S,view.interior?1:0],
-      headlights||[0,0,0,0],bulbs,room,patch,window.evening?.origin(view)||[0,0,0,0]
+      headlights||[0,0,0,0],bulbs,room,patch,window.evening?.origin(view)||[0,0,0,0],view.pane||dryPane
     ];
     function use(name){
       let {p,loc}=programs[name];g.useProgram(p);loc.forEach((l,i)=>{if(l)g.uniform4fv(l,uni[i])})

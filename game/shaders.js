@@ -952,6 +952,76 @@ const post=common+`
 uniform highp sampler2D distanceMap,reflection,effects;
 in vec2 uv;
 float zAt(vec2 p){return depthMetres(texture(distanceMap,p).r);}
+uniform vec4 pane[6];
+// Invert the cosine stroke for the last time a blade touched a point.
+// Sweep fractions run from left-parked to vertical and back. Unswept
+// corners retain their older drops even at the tip of the return pass.
+float sinceBlade(vec2 p,float phase,vec4 blade){
+ p.x=blade.x-p.x;
+ float radius=length(p);
+ if(radius<.171||radius>blade.y||p.y<=0.)return 1.;
+ float progress=(atan(p.y,p.x)-blade.z)/blade.w;
+ if(progress<0.||progress>1.)return 1.;
+ float crossed=acos(clamp(1.-2.*progress,-1.,1.))*.15915494;
+ return min(fract(phase+crossed),fract(phase-crossed));
+}
+vec3 bead(vec3 c,vec2 point,float scale,float age,float footprint){
+ // Each candidate occupies a different spot within a physical patch.
+ // Offset centres, aspect ratios and lifetimes are independent.
+ vec2 cell=point*scale;
+ vec2 id=floor(cell);
+ float life=env.w*(.268+.257*hash(id-35.))+hash(id+118.);
+ float clock=fract(life);
+ id+=floor(life)*vec2(.718,-.316);
+ float seed=hash(id+41.);
+ float amount=smoothstep(.07,.91,env.z);
+ if(seed>.145+.56*amount)return c;
+ float wait=hash(id+12.21)*.415;
+ float wet=smoothstep(wait+.018,wait+.098,age);
+ if(wet<.001)return c;
+ vec2 centre=.226+.548*vec2(hash(id),hash(id+7.));
+ float size=hash(id+51.62);
+ float glide=smoothstep(.35,.99,clock);
+ vec2 d=fract(cell)-centre;
+ d.y+=(glide-.5)*.117;
+ d.x+=d.y*(centre.x-.5)*.43;
+ d.y*=.655+.43*centre.y;
+ float radius=(.055+.111*size*size)*(.684+.316*wet);
+ float aa=clamp(footprint*scale*.52,.01,.14);
+ float r=length(d);
+ if(r>radius+aa)return c;
+ float alpha=(1.-smoothstep(radius-aa,radius+aa,r))*wet;
+ alpha*=smoothstep(.015,.09,env.z)*smoothstep(.0,.19,min(clock,1.-clock));
+ vec2 lens=d/radius;
+ float rim=smoothstep(.43,1.,r/radius);
+ float gleam=max(.0,1.-length(lens-vec2(-.215,.511))*1.46);
+ vec2 shift=lens*vec2(.007,.011);
+ vec3 behind=textureLod(scene,uv-shift,0.).rgb;
+ float dark=1.-smoothstep(.03,.6,length(lens));
+ float shine=mix(.525,.857,env.x)*gleam*gleam+.136*max(.0,-lens.y);
+ vec3 col=behind*(.917-.404*rim-.315*dark)+vec3(.72,.83,.94)*shine;
+ return mix(c,col,.79*alpha);
+}
+vec3 onGlass(vec3 c,float z){
+ vec3 ray=fw.xyz+rt.xyz*((uv.x*2.-1.)/rt.w)+up.xyz*((uv.y*2.-1.)/up.w);
+ float facing=-dot(pane[2].xyz,ray);
+ if(facing<.044||pane[2].w<.02)return c;
+ float t=pane[2].w/facing;
+ if(t>=z-.004)return c;
+ vec2 p=vec2(pane[0].w,pane[1].w)+t*vec2(dot(ray,pane[0].xyz),dot(ray,pane[1].xyz));
+ vec4 shape=pane[3];
+ float width=mix(shape.x,shape.y,p.y/shape.z);
+ if(p.y<0.||p.y>shape.z||abs(p.x)>width)return c;
+ float age=1.;
+ if(shape.w>=0.){
+   vec2 w=(p-vec2(0.,.014))/shape.x;
+   age=min(sinceBlade(w,shape.w,pane[4]),sinceBlade(w,shape.w,pane[5]));
+ }
+ float foot=2.*t/(screen.y*up.w*sqrt(facing));
+ c=bead(c,p,27.,age,foot);
+ if(weather.w>.5)c=bead(c,p+vec2(.812,-1.1),69.,age,foot);
+ return c;
+}
 float beamLine(vec2 p,float layer,float z){
  p*=vec2(103.,6.8)*layer;
  p.x+=p.y*1.1;
@@ -1043,14 +1113,8 @@ void main(){
  if(env.z>.05){
    vec2 rainUV=vec2(uv.x*screen.x/screen.y,uv.y);
    float rain=(beamLine(rainUV,1.,z)+.58*beamLine(rainUV,1.89,z))*smoothstep(.08,.48,env.z);
-   c+=vec3(.71,.82,.94)*rain*.19*(1.-screen.w*.63);
-   if(screen.w>.5){
-     vec2 a=rainUV*vec2(33.,24.);
-     float q=hash(floor(a));
-     float radial=length(fract(a)-.5);
-     float wet=step(q,.33*env.z)*smoothstep(.075,.123,radial)*(1.-smoothstep(.11,.17,radial));
-     c+=wet*vec3(.11,.14,.17)*fract(q*133.+env.w*.31);
-   }
+   c+=vec3(.71,.82,.94)*rain*(screen.w>.5?.09*smoothstep(1.7,3.4,z):.19);
+   if(screen.w>.5)c=onGlass(c,z);
  }
  vec2 off=uv-.5;
  c=(c-.365)*1.095+.396;

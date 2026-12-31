@@ -1323,6 +1323,37 @@ function car(car,lod=0) {
   }
   pop(); pop();
 }
+// Intersect the glass plane rather than the screen. U and V are measured
+// on the windscreen. The plane passes between the two A-pillars, with
+// the opaque body and moving blades in front of it in the depth buffer.
+// Horizontal datum, tip reach (fractions of lower half-width), park
+// angle and stroke, in radians. The driver's blade parks above the other.
+const blades=[[-.115,.798,.029,1.23],[.685,.978,.087,1.48]];
+let sweep=0;
+function windscreen(c){
+  const [w,l,h]=size(c.type);
+  if(c.type==='bus')return {lo:1.063,hi:1.063,y:2.99,z:-5.31,dy:.944,dz:0};
+  if(c.type==='van')return {lo:w/2-.09,hi:w/2-.09,y:1.092,z:-l/2+.47,dy:h-1.17,dz:.53};
+  const style=c.type==='hatch'&&((c.seed||0)>>>8)%2?'mini':c.type;
+  const {belt,start,F,roofY}=shells[style]||shells.hatch;
+  const y=belt(start)+.02;
+  return {lo:w/2-.08,hi:w/2-(c.type==='estate'?.2:.24),y,z:start,dy:roofY(F)+.032-y,dz:F-start}
+}
+function pane(c,v){
+  const {lo,hi,y,z,dy,dz}=windscreen(c),length=Math.hypot(dy,dz);
+  // Rotate the local basis with the sprung body, in the same order as G.
+  const Y=c.yaw+(c.swerve||0),P=c.pitch||0,R=c.roll||0;
+  const a=cos(Y),b=sin(Y),d=cos(P),e=sin(P),f=cos(R),g=sin(R);
+  const x=[a*f-b*e*g,d*g,b*f+a*e*g];
+  const up=[-a*g-b*e*f,d*f,-b*g+a*e*f],back=[-b*d,-e,a*d];
+  const rise=up.map((t,i)=>(dy*t+dz*back[i])/length);
+  const normal=up.map((t,i)=>(dy*back[i]-dz*t)/length);
+  const eye=[v.x-c.x,v.y-(c.y||0)-(c.bounce||0),v.z-c.z]
+    .map((t,i)=>t-y*up[i]-z*back[i]);
+  const dot=u=>u[0]*eye[0]+u[1]*eye[1]+u[2]*eye[2];
+  return [...x,dot(x),...rise,dot(rise),...normal,dot(normal),
+    lo,hi,length,c.type==='bus'||(!sweep&&v.rain<=.17)?-1:sweep,...blades[0],...blades[1]]
+}
 // Right-hand drive. The speed needle is geared to road speed in mph.
 // One dial and two shades of graphite, as in the UK launch car.
 function cockpit(w,h,start,van,car) {
@@ -1394,19 +1425,19 @@ function cockpit(w,h,start,van,car) {
   E(0,0,.044,.047,.047,.005,tyre,chrome);
   B(0,0,.05,.073,.017,.006,hub,chrome);
   pop();
-  // Rain sets the arms sweeping across the screen. Shade a narrow band
-  // along the base of the windscreen so their pivots stay under the cowl.
-  if(!van){
-    const wet=car.wet>.17, cycle=(clock||0)*(.72+(car.wet||0)*.56)%1;
-    const lift=wet?(1-cos(tau*cycle))*.5:0;
-    for(let k of side){
-      push(.205+k*.287,dash-.033,start+.043,0,.867);
-      const ang=-.055-lift*(k<0?1.2:1.58);
-      B(-.184*cos(ang),-.184*sin(ang),.014,.382,.015,.025,tyre,'plain',0,0,ang);
-      B(-.312*cos(ang),-.312*sin(ang),.012,.397,.026,.023,0x262a2e,'plain',0,0,ang-.048);
-      pop()
-    }
+  // Arms lie just inside the sloping plane, so the depth test masks them.
+  const {lo,y,z,dy,dz}=windscreen(car),lift=(1-cos(tau*sweep))*.5;
+  push(0,y,z,0,Math.atan2(dz,dy));
+  for(let [pivot,tip,park,arc] of blades){
+    const mid=.5*(tip+.171)*lo;
+    push(lo*pivot,.014,0,0,0,-park-lift*arc);
+    B(-mid*.5,0,.019,mid,.014,.017,tyre,'plain');
+    B(-mid,0,.012,(tip-.171)*lo,.021,.019,0x262a2e,'plain');
+    B(-mid,.006,.022,mid*.98,.004,.006,0x48515a,'plain');
+    B(-mid,0,.024,.067,.029,.016,tyre,'plain');
+    pop()
   }
+  pop();
 }
 function doubleDecker(car,lod,w,l,h,paint) {
   const {box:B,sign:S}=G;
@@ -1578,7 +1609,7 @@ function init(atlas,graph) {
   traffic.length=people.length=0;
   // A rain shower sends walkers indoors. It shouldn't change a driver's
   // random choice of exit at the next roundabout.
-  rng=G.rand(20181018);footRand=G.rand(20181019);clock=spawnAt=0;last=null;
+  rng=G.rand(20181018);footRand=G.rand(20181019);sweep=clock=spawnAt=0;last=null;
   nodes=new Map();links=[];goals=[];plazas=[];
   const gates=new Map();
   const signals=new Set(atlas.signals.map(p=>p.join(',')));
@@ -2132,6 +2163,12 @@ function prune(list,ctx,radius){
 }
 function update(dt,ctx) {
   if(!links)return;
+  // Integrate blade phase continuously through changing weather. Scaling
+  // elapsed game time by the current rain rate made the arms go backwards.
+  if(ctx.rain>.17||sweep){
+    sweep=(sweep+dt*(.52+.63*(ctx.rain||0)))%1;
+    if(!(ctx.rain>.17)&&sweep<dt*.7)sweep=0
+  }
   const reset=!last||sqDist(ctx,last)>184*184;
   // T and story waits can skip several hours between two frames. A normal
   // midnight rollover is a continuous walk and must keep the cast in shot.
@@ -2163,5 +2200,5 @@ function draw(ctx) {
     if(d<180**2)car(c,d<33**2?0:d<83**2?1:2);
   }
 }
-window.cast={person,size,car,drive,traffic,people,init,draw,update,roundabout};
+window.cast={person,size,car,pane,drive,traffic,people,init,draw,update,roundabout};
 })();
