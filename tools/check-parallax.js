@@ -1,4 +1,4 @@
-// node tools/check-parallax.js --browser
+// node tools/check-parallax.js --browser [--mirror]
 // Treat the new virtual room as a physical target. Track four vertical
 // edges without asking the shader where the two monitor edges should be.
 'use strict'
@@ -33,7 +33,7 @@ function locate(){
   assert(p&&Math.abs(p.dist-2.282)<.02,'Surveyed bank has moved')
   return p
 }
-function track(panel){
+function track(panel,reflection){
   const S=game
   S.save=()=>false
   S.load=()=>{}
@@ -70,6 +70,46 @@ function track(panel){
       }
       throw Error('Expected a display between the two uprights. Check the pose and the glazing.')
     }
+    function reflectedMonitor(detail){
+      // Look at the mirrored lab before the ripple and paving passes.
+      // From further back the ray sees the monitor above the sill.
+      const distance=10.2,y=panel.y,fov=.43,reach=distance+1.34
+      S.portrait={x:panel.x+distance*panel.nx,z:panel.z+distance*panel.nz,y,yaw,
+        pitch:-Math.atan2(y+1.218,reach),fov}
+      S.rain=S.rainTarget=1
+      S.render()
+      const old=gl.getParameter(gl.ACTIVE_TEXTURE)
+      gl.activeTexture(gl.TEXTURE5)
+      const map=gl.getParameter(gl.TEXTURE_BINDING_2D)
+      gl.activeTexture(old)
+      const fb=gl.createFramebuffer()
+      gl.bindFramebuffer(gl.FRAMEBUFFER,fb)
+      try{
+        gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,map,0)
+        if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)
+          throw Error('Missing reflection texture on unit 5')
+        // Match the mirror ratio in render.js, with a camera aimed at the monitor.
+        const ratio=detail===1?3:2
+        const w=Math.ceil(gl.drawingBufferWidth/ratio),h=Math.ceil(gl.drawingBufferHeight/ratio)
+        const scale=h*.5/Math.tan(.5*fov)/Math.hypot(y+1.218,reach)
+        function colour(u){
+          const sample=new Uint8Array(36)
+          gl.readPixels(Math.round(w*.5-u*scale)-1,Math.floor(h*.5)-1,3,3,gl.RGBA,gl.UNSIGNED_BYTE,sample)
+          if(gl.getError())throw Error('Reflection readback failed')
+          return [0,1,2].map(k=>{
+            let sum=0
+            for(let j=k;j<36;j+=4)sum+=sample[j]
+            return Math.round(sum/9)
+          })
+        }
+        return [colour(.723),colour(.283)]
+      }finally{
+        gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+        gl.deleteFramebuffer(fb)
+        S.rain=S.rainTarget=0
+      }
+    }
+    const wet=[]
     for(const detail of [1,2]){
       S.detail=detail
       const samples=[]
@@ -82,17 +122,18 @@ function track(panel){
         samples.push([offset,...scan(gl.drawingBufferWidth,gl.drawingBufferHeight)])
       }
       out.push(samples)
+      if(reflection)wet.push(reflectedMonitor(detail))
     }
-    document.body.dataset.sweep=JSON.stringify(out)
+    document.body.dataset.sweep=JSON.stringify([out,wet])
   }
   S.start()
 }
-function test(panel){
+function test(panel,reflection){
   fs.mkdirSync(home,{recursive:true})
   const casefile=path.join(home,'motion.html')
   const page=fs.readFileSync(path.join(root,'Last Bus Home.html'),'utf8')
     .replace('<head>','<head><base href="../../">')
-    .replace('try{game.start()}','try{('+track.toString()+')('+JSON.stringify(panel)+')}')
+    .replace('try{game.start()}','try{('+track.toString()+')('+JSON.stringify(panel)+','+reflection+')}')
   assert(page.includes('dataset.sweep'),'Launcher changed')
   fs.writeFileSync(casefile,page)
   const cmd=spawnSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',[
@@ -106,7 +147,7 @@ function test(panel){
   if(cmd.error)throw cmd.error
   const json=cmd.stdout.match(/data-sweep="([^"]+)"/)?.[1]
   if(cmd.status||!json)throw Error(cmd.stdout.match(/id="fault"[^>]*>([^<]+)/)?.[1]||cmd.stderr.slice(-180))
-  const data=JSON.parse(json)
+  const [data,wet]=JSON.parse(json)
   assert.equal(data.length,2)
   for(const [index,samples] of data.entries()){
     assert.equal(samples.length,33)
@@ -123,9 +164,16 @@ function test(panel){
     }
     const depth=panel.dist*((fit(1)+fit(3))*.5/fit(2)-1)
     assert(Math.abs(depth-1.34)<.02,'Apparent workroom depth '+depth+' m')
+    if(reflection){
+      const [monitor,wall]=wet[index]
+      assert(monitor[2]-monitor[0]>12&&wall[1]-monitor[1]>28,
+        'Expected a blue display beside a lighter wall in the wet reflection. Got '+JSON.stringify(wet[index]))
+      console.log('Reflected monitor and wall',monitor,wall)
+    }
     console.log(['Balanced','Fine'][index],samples.length,'frames, apparent depth',depth.toFixed(3),'m')
   }
 }
 const panel=locate()
-if(process.argv.includes('--browser'))test(panel)
+const mirror=process.argv.includes('--mirror')
+if(process.argv.includes('--browser')||mirror)test(panel,mirror)
 else console.log('Digital Lab · glass at '+panel.dist.toFixed(3)+' m · use --browser for the 66-frame sweep')

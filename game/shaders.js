@@ -31,6 +31,18 @@ vec3 world(){
   if(D.w!=13.||dot(C.xyz,C.xyz)<1000000.)p.y+=level(p.z)-level(eye.z);
   return p;
 }
+// Each leaf spray moves as a whole, sampled at the centre of its triangle.
+// Two travelling waves, a slow gust and a quicker flutter higher up.
+vec3 leafSway(){
+  if(D.w!=11.||dot(C.xyz,C.xyz)!=0.||room.x>.5)return vec3(0.);
+  vec3 centre=D.xyz+(A.xyz+B.xyz)/3.;
+  vec2 gap=centre.xz-eye.xz;
+  float tip=smoothstep(1.9,8.3,centre.y)*(1.-smoothstep(576.,7056.,dot(gap,gap)));
+  if(tip<=0.)return vec3(0.);
+  vec2 phase=env.w*vec2(.237,.621)-mat2(.036,.182,.015,.072)*centre.xz+vec2(0.,.146*centre.y);
+  vec2 gust=2.*smoothstep(vec2(0.),vec2(1.),abs(fract(phase)*2.-1.))-1.;
+  return tip*(.65+.46*env.z)*(gust.x*vec3(.058,.003,.021)+gust.y*vec3(.015,.012,-.017));
+}
 vec3 shadowSpace(vec3 p){
  vec3 d=p-eye.xyz;
  return vec3(dot(d,sx.xyz)+sun.w,dot(d,sy.xyz)+sy.w,-dot(d,sun.xyz)*.42)/sx.w;
@@ -53,7 +65,7 @@ flat out float label,seed;
 `;
 const geom=inst+v+`
 void main(){
- pos=world(); vec3 d=pos-eye.xyz;
+ vec3 rest=world(); pos=rest+leafSway(); vec3 d=pos-eye.xyz;
  elevation=dot(vec3(A.y,B.y,C.y),pt)+D.y;
  if(room.z>.5)d.y=-pos.y-eye.y;
  float z=dot(d,fw.xyz);
@@ -70,7 +82,9 @@ void main(){
  if(mat==11&&dot(C.xyz,C.xyz)==0.)label=1.;
  if(mat==19)local=pt.xz;
  unitRay=vec3(0.);
- if(mat==13)unitRay.xy=pos.xz-16.*floor(eye.xz*.0625);
+ // The same stationary texture coordinates feed the shadow and colour masks.
+ if(mat==11)unitRay=rest;
+ else if(mat==13)unitRay.xy=pos.xz-16.*floor(eye.xz*.0625);
  else if(mat==23){
    // Project the view ray into the coachbuilder's metre coordinates.
    span=vec2(pt.z,abs(norm.x));
@@ -647,7 +661,7 @@ void main(){
     if(dist<5.&&pos.y>1.6&&
       (dist<2.8||hash(floor(gl_FragCoord.xy))>smoothstep(2.8,5.,dist)))discard;
     if(label>.5){
-      vec3 leaf=foliage(local,span,pos);
+      vec3 leaf=foliage(local,span,unitRay);
       c*=.49+.38*leaf.x+.55*leaf.y+.22*leaf.z;
       c+=vec3(.08,.038,.01)*leaf.y;
       n=normalize(.39*n+vec3(leaf.y-.5,.67+leaf.z*.35,leaf.x-.5));
@@ -1490,7 +1504,7 @@ window.shaders={
    out vec4 patchUV;
    out vec3 location3;
    void main(){
-     location3=world();gl_Position=vec4(shadowSpace(location3),1.);
+     location3=world();gl_Position=vec4(shadowSpace(location3+leafSway()),1.);
      patchUV=(D.w==11.&&dot(C.xyz,C.xyz)==0.)?vec4(pt.xy,length(A.xyz),length(B.xyz)):vec4(0.);
    }`,head+'uniform highp sampler2D grain;'+sprig+`
    in vec4 patchUV;

@@ -1,0 +1,453 @@
+// The drive north. Survey notes and intentional compression in CHESFORD.md.
+// Keep registrations after the seeded world build, so the garages and trees
+// already on players' saved journeys keep their positions.
+;(()=>{
+'use strict'
+const {box:B,roof:R,cyl:C,ball:E,push:T,pop:P,panel:A,sign:S,shadow:shade}=G
+const {cos,sin,PI,hypot,atan2}=Math,H=PI/2,sides=[-1,1]
+const oak=0x372824,cream=0xffedce,white=0xf6f2dc,brick=0x974936,
+  slate=0x63423b,iron=0x343d3d,glass=0x53717a,red=0x94202c,brass=0xd4ad60
+const models=[],solids=[],plots=new Map(),standard=window.building
+window.building=(b,lod)=>plots.has(b)?plots.get(b)(lod):standard(b,lod)
+
+function local(o,u,v,yaw=0){
+  return {x:o.x+u*cos(o.yaw)-v*sin(o.yaw),z:o.z+u*sin(o.yaw)+v*cos(o.yaw),yaw:o.yaw+yaw}
+}
+function solid(o,w,d){
+  world.addBlock(o.x,o.z,w,d,o.yaw)
+  solids.push({...o,w,d})
+}
+function feature(o,r,draw,lot,alreadyPlaced=false){
+  const model=lod=>{T(o.x,0,o.z,o.yaw);draw(lod);P()}
+  models.push(model)
+  if(lot){
+    plots.set(lot,model)
+    if(alreadyPlaced)return // the original inn has its own world cell
+    model.plot=lot
+  }
+  world.feature(o.x,o.z,r,model)
+}
+function wing(name,x,z,w,d,h,yaw,draw){
+  const lot={name,x,z,w,d,h,yaw,seed:20181027+plots.size,type:'avon'}
+  atlas.buildings.push(lot)
+  solid(lot,w,d)
+  feature(lot,hypot(w,d)/2+1,draw,lot)
+  return lot
+}
+function marker(o,w,d,r,draw,kind='waymark'){
+  if(!world.furniture(kind,o.x,o.z,w,d,o.yaw))return false
+  feature(o,r,draw)
+  return true
+}
+function lamp(o){
+  if(marker(o,.21,.21,4,lod=>{
+    B(0,.18,0,.24,.45,.24,iron,'metal')
+    C(0,1.58,0,.1,2.93,.1,iron,'metal')
+    C(0,3,0,.39,.38,.39,0xffe2ae,'lamp')
+    C(0,3.25,0,.51,.125,.51,iron)
+    if(!lod)G.cone(0,3.42,0,.52,.3,.52,iron,'metal')
+  },'lamp'))world.lights.push([o.x,3,o.z,1.5])
+}
+function plant(x,z,h,seed){
+  if(world.furniture('riverside',x,z,.45,.45))
+    world.feature(x,z,h,lod=>worldArt.tree(x,z,h,seed,lod))
+}
+
+// The Avon crossing has a solid sandstone parapet. The pedestrian walk,
+// kerbs, gullies and the road deck still come from streets.js.
+const bridge=world.segments.find(s=>s.road.name==='Chesford Bridge')
+bridge.road.ashlar=true
+const lo=-bridge.l/2+bridge.b.trim,hi=bridge.l/2-bridge.a.trim,mid=(hi+lo)/2,span=hi-lo
+for(const k of sides){
+  const o=local(bridge,k*(bridge.w/2+2.22),mid)
+  solid(o,.54,span)
+  for(const e of sides)solid(local(o,0,e*(span/2-.44)),.86,.88)
+  feature(o,span/2+1,lod=>{
+    B(0,.52,0,.47,1.27,span,0x96755d,'stone')
+    B(0,1.16,0,.555,.155,span,0xc4a687,'stone')
+    B(0,.129,0,.548,.137,span,0x8a6754,'stone')
+    if(lod<2){
+      B(0,1.059,0,.51,.071,span,0x77523f,'stone')
+      for(const e of sides){
+        B(0,.78,e*(span/2-.44),.77,1.81,.83,0x96755d,'stone')
+        B(0,1.665,e*(span/2-.44),.88,.18,.91,0xccb293,'stone')
+      }
+      if(lod===0){
+        const pitch=(span-1.7)/33
+        for(let j=1;j<33;j++)B(0,1.169,-span/2+.85+pitch*j,.558,.154,.024,0x77604f)
+      }
+    }
+  })
+}
+for(const k of sides){
+  const o=local(bridge,k*5.87,(k<0?hi-2:lo+2),k<0?PI:0)
+  marker(o,.095,.095,3,lod=>{
+    C(0,1.34,0,.095,2.53,.095,iron,'metal')
+    B(0,2.48,-.06,1.42,.53,.06,white)
+    if(lod<2){
+      S(0,2.542,-.1,1.32,.325,'River Avon',0x205782,white)
+      B(0,2.33,-.099,1.32,.1,.016,0x205782)
+      for(let i=0;i<12;i++)B((i-5.5)*.09,2.33,-.114,.102,.023,.014,white,'plain',0,0,i%2?.31:-.31)
+    }
+  })
+}
+
+// A half-timbered hotel on the north bank. Cross gables sit in front of
+// the ridge. Side rooms carry the silhouette from a diagonal approach.
+function windowBay(x,y,w,h,colour,lod,warm=false){
+  A(x,y,-.025,w+.14,h+.15,colour,'wood')
+  A(x,y,-.038,w,h,warm?0xffcf83:glass,warm?'lit':'glass')
+  if(!lod){
+    B(x,y-h/2-.068,-.076,w+.23,.104,.21,0xc5b89e,'stone')
+    for(const k of sides)A(x+k*w/6,y,-.052,.048,h,colour)
+    A(x,y+h*.24,-.052,w,.049,colour)
+  }
+}
+function ridge(x,y,z,w,d,rise,lod){
+  R(x,y+rise/2,z,w,rise,d,slate,'slate')
+  if(lod<2)B(x,y+rise,z,w,.17,.17,0x9a5c43,'stone')
+}
+function gable(x,y,z,w,d,rise,lod){
+  T(x,y,z)
+  R(0,rise/2,d/2,d,rise,w,cream,'stone',H)
+  const length=hypot(w/2,rise),angle=atan2(rise,w/2)
+  for(const k of sides){
+    const roll=-k*angle
+    B(k*w/4,rise/2+.04,d/2-.19,length+.32,.18,d+.3,slate,'slate',0,0,roll)
+    B(k*w/4,rise/2,-.38,length+.38,.23,.145,oak,'wood',0,0,roll)
+    if(lod<2){
+      B(k*w/4,rise/2-.1,-.06,length-.12,.136,.12,oak,'wood',0,0,roll)
+      B(k*w*.224,rise*.25,-.068,.13,rise*.51,.12,oak,'wood')
+      B(k*w*.221,rise*.245,-.057,hypot(.40*rise,w*.39),.105,.096,oak,'wood',0,0,k*atan2(.4*rise,w*.39))
+    }
+  }
+  B(0,rise*.48,-.075,.2,rise,.13,oak,'wood')
+  B(0,0,-.102,w,.21,.22,oak,'wood')
+  if(lod<2){
+    B(0,rise*.38,-.079,w*.59,.136,.115,oak,'wood')
+    A(0,rise*.52,-.15,.47,.49,iron,'rail')
+  }
+  P()
+}
+function stack(x,z,y,lod){
+  B(x,y/2,z,1.05,y,1.51,brick,'brick')
+  B(x,y,z,1.27,.24,1.76,0xa85d42,'brick')
+  if(lod<2)for(const k of sides)C(x,y+.43,z+k*.36,.36,.67,.36,0xb67048,'stone')
+}
+function lodge(width,depth,height,bays,lod){
+  B(0,height*.5-.16,0,width,height+.31,depth,cream,'stone')
+  B(0,1.61,0,width+.055,3.51,depth+.055,brick,'brick')
+  B(0,3.38,0,width+.26,.19,depth+.26,oak,'wood')
+  ridge(0,height,0,width+.45,depth+.66,3.82,lod)
+  const step=width/bays
+  for(let i=0;i<bays;i++){
+    const x=(i+.5)*step-width/2
+    gable(x,height,-depth/2-.115,step-.22,depth*.46,3.21+(i%2)*.37,lod)
+  }
+  stack(width*.34,1,height+4.76,lod)
+  if(lod>1)return
+  for(let j=0;j<4;j++){
+    const len=j%2?depth:width,n=j%2?3:bays
+    T(0,0,0,j*H);T(0,0,-(j%2?width:depth)/2-.042)
+    for(let i=0;i<n;i++){
+      const x=(i+.5-n/2)*len/n
+      B(x+len/n/2-.09,4.94,-.025,.18,3.21,.15,oak,'wood')
+      if(j||i!==1||width!==17)windowBay(x,1.82,2.45,1.79,cream,lod,i===j%3)
+      windowBay(x,5,2.11,1.62,oak,lod,(i+j)%4===2)
+      if(!lod){
+        for(const k of sides)B(x+k*1.28,4.87,-.036,.116,3.03,.103,oak,'wood')
+        B(x,4,-.023,len/n,.15,.124,oak,'wood')
+        B(x,5.98,-.026,len/n,.113,.128,oak,'wood')
+      }
+    }
+    P();P()
+  }
+}
+function portico(lod){
+  T(0,0,-7.12)
+  B(0,1.45,0,4.11,3.01,.25,oak,'wood')
+  for(const k of sides){
+    B(k*.92,1.44,-.157,1.71,2.76,.08,glass,'glass')
+    B(k*4.2,1.55,-1.97,.43,3.21,.44,oak,'wood')
+    B(k*4.2,.38,-1.97,.62,.88,.59,brick,'brick')
+    if(!lod){
+      C(k*2.42,2.29,-.19,.28,.51,.28,0xffcb76,'lamp')
+      B(k*.13,1.24,-.246,.047,.69,.059,brass,'metal')
+      B(k*3.74,2.7,-1.97,1.47,.19,.17,oak,'wood',0,0,k*.82)
+    }
+  }
+  B(0,3.23,-1.1,9.6,.49,2.8,oak,'wood')
+  B(0,3.69,-1.1,9.71,.62,2.94,0x624137,'slate',0,-.157)
+  if(lod<2){
+    S(0,3.257,-2.52,5.36,.407,'CHESFORD GRANGE',oak,cream)
+    for(const k of sides)C(k*3,3.2,-2.541,.244,.085,.244,brass,'metal',0,H)
+  }
+  P()
+}
+const inn=atlas.buildings.find(b=>b.name==='The Waterline')
+Object.assign(inn,{type:'avon',name:'Chesford Grange'})
+feature(inn,13,lod=>{lodge(17,14,6.54,3,lod);portico(lod)},inn,true)
+for(const k of sides)solid(local(inn,k*4.2,-9.09),.62,.59)
+wing('Chesford Grange',-421,-1601,24,15,7.13,0,lod=>lodge(24,15,7.13,4,lod))
+wing('Chesford Grange',-412,-1587,21,12,6.61,PI,lod=>lodge(21,12,6.61,3,lod))
+
+// Two rows of two-storey bedrooms behind a contrasting reception.
+function roomsBlock(lod){
+  B(0,3.05,0,56,6.55,15,0x9b5741,'brick')
+  B(0,.34,0,56.21,.75,15.19,0x774134,'brick')
+  B(0,6.25,0,56.51,.26,15.37,cream,'stone')
+  ridge(0,6.33,0,56.78,15.85,3.05,lod)
+  for(const k of sides){
+    stack(k*23,.31,10.32,lod)
+    T(0,0,0,k===1?0:PI)
+    for(let i=1;i<=13;i+=2){
+      const x=(i-7)*4
+      B(x,7.55,-5.5,2.38,1.67,2.51,cream,'stone')
+      R(x,8.79,-5.35,3.11,.89,2.66,slate,'slate',H)
+      A(x,7.63,-6.77,1.77,1.07,glass,'glass')
+      if(!lod)A(x,7.63,-6.79,.08,1.07,cream)
+    }
+    if(lod<2){
+      T(0,0,-7.51)
+      B(0,3.31,0,56,.162,.22,0xca936f,'stone')
+      for(let i=0;i<14;i++){
+        const x=(i-6.5)*4
+        for(let j=0;j<2;j++){
+          if(k>0&&!j&&Math.abs(x)<4)continue
+          windowBay(x,1.72+j*3,1.87,1.66,white,lod,(i*3+j*5)%8===1)
+        }
+      }
+      P()
+      T(28.005,0,0,H)
+      for(let i=-1;i<=1;i++)for(let j=0;j<2;j++)
+        windowBay(i*4.3,1.72+j*3,1.88,1.66,white,lod,i+j===1)
+      B(0,7.22,-.021,6.43,.98,.09,red)
+      S(0,7.22,-.086,5.26,.86,'RAMADA',red,white)
+      P()
+    }
+    P()
+  }
+  T(0,0,-7.6)
+  B(0,1.63,.005,6.81,3.31,.19,iron)
+  for(const k of [-2,-1,1,2])A(Math.sign(k)*(Math.abs(k)-.5)*1.63,1.48,-.113,1.57,2.86,glass,'glass')
+  B(0,3.31,-2,9.79,.63,4.65,cream,'stone')
+  B(0,3.68,-2,10.03,.19,4.82,red)
+  for(const k of sides){
+    B(k*4.32,1.46,-3.65,.51,3.11,.57,brick,'brick')
+    if(lod<2)B(k*2.66,2.96,-1.95,2.26,.07,.31,0xffdda6,'lamp')
+  }
+  if(lod<2)S(0,3.336,-4.344,4.55,.53,'RAMADA',cream,red)
+  P()
+}
+const ramada=wing('Ramada Warwick',-402,-1476,56,15,6.33,H,roomsBlock)
+for(const k of sides)solid(local(ramada,k*4.32,-11.25),.51,.57)
+function drive(o,w,d){
+  B(o.x,-.052,o.z,w,.085,d,0x706c63,'road',o.yaw)
+}
+feature(ramada,42,lod=>{
+  drive({x:0,z:-14.2,yaw:0},55,13.42)
+  if(lod<2){
+    for(const k of sides)for(let i=0;i<=7;i++){
+      B(k*(7.55+i*2.58),-.005,-10.1,.091,.021,4.95,white)
+    }
+    for(let i=-6;i<=6;i++)B(i*3.69,-.001,-18,1.67,.019,.084,white)
+  }
+})
+feature({x:-379,z:-1511,yaw:0},24,lod=>{
+  drive({x:0,z:0,yaw:0},19,5.7)
+  drive({x:-6,z:7,yaw:0},6.48,19)
+})
+function logo(o,name,line,col,w=3.25){
+  if(!marker(o,w,.39,4,lod=>{
+    B(0,1.38,0,w,1.94,.362,col)
+    B(0,.39,0,w,.99,.344,0x3d4140,'metal')
+    if(lod<2){
+      for(let i=0;i<2;i++){
+        T(0,0,0,i*PI)
+        S(0,1.73,-.19,w*.94,.5,name,col,white)
+        S(0,1.05,-.19,w*.74,.336,line,col,white)
+        B(0,1.38,-.194,w*.81,.023,.021,white)
+        B(0,2.385,-.18,w,.094,.19,iron,'metal')
+        B(0,2.327,-.226,w*.88,.038,.045,0xffe0af,'lamp')
+        P()
+      }
+    }
+    shade(0,0,0,w+1.2,1.5)
+  },'forecourt sign'))return
+  lamp(local(o,w*.5+.68,0))
+}
+logo({x:-373.1,z:-1507.23,yaw:PI-.58},'RAMADA','WARWICK',red)
+logo({x:-380,z:-1582.6,yaw:PI-.64},'CHESFORD','GRANGE',0x293532)
+for(const k of sides){
+  lamp(local(ramada,k*7.38,-16.31))
+  lamp(local(inn,k*6,-10.7))
+}
+for(const [x,z,h] of [[-431,-1625,17],[-437,-1618,15],[-438,-1602,19],
+  [-428,-1594,13],[-416,-1578,10],[-400,-1580,11],[-389,-1571,12],[-351,-1567,15],
+  [-347,-1569,11],[-326,-1541,15],[-354,-1532,14],[-378,-1524,12],[-411,-1509,18],
+  [-386,-1440,12],[-398,-1441,9],[-402,-1441,16],[-378,-1462,15]])plant(x,z,h,-x*z)
+
+// Brick hospital at Blackdown on the south side of Old Milverton Lane.
+// The garden frontage looks north with a projecting glazed entrance.
+const health=0x00864f,clay=0x863f30,zinc=0x716f6e
+function hospital(lod){
+  B(0,4.64,0,56,9.62,17,clay,'brick')
+  B(0,9.4,0,56.47,.38,17.42,zinc,'metal')
+  R(0,10.68,0,56.59,2.43,17.64,zinc,'metal')
+  B(-9,11.2,0,8,1.83,5,0x90928d,'metal')
+  B(-9,12.18,0,8.19,.19,5.21,zinc,'metal')
+  for(const k of sides){
+    B(k*21.5,5.12,-9,9.6,10.65,4.62,0xa1543b,'brick')
+    B(k*21.5,10.47,-9,9.8,.33,4.94,zinc,'metal')
+    R(k*21.5,11.45,-6,11.6,1.71,10.16,zinc,'metal',H)
+  }
+  T(0,0,-11.88)
+  B(0,1.55,1.67,32.7,3.57,3.5,glass,'glass')
+  B(0,3.4,1.63,33.11,.31,3.97,white,'metal')
+  B(0,3.81,1.92,32.74,.147,3.86,0x73918e,'glass',0,-.207)
+  B(0,.36,1.67,32.79,.77,3.59,clay,'brick')
+  if(lod<2){
+    for(let i=-10;i<=10;i++)B(i*1.61,1.92,-.143,.086,2.86,.108,white,'metal')
+    B(0,2.46,-.168,32.76,.083,.092,white,'metal')
+    B(0,1.51,-.14,4.32,3.13,.18,iron,'metal')
+    for(const k of sides)A(k*.99,1.4,-.25,1.89,2.84,0x8eafb9,'glass')
+  }
+  B(0,3.47,-1.22,8.67,.86,2.74,health,'metal')
+  if(lod<2){
+    S(0,3.5,-2.62,6.91,.702,'Nuffield Health',health,white)
+    for(const k of sides)B(k*2.21,3,-1.26,2.03,.08,.47,0xffdda2,'lamp')
+  }
+  P()
+  if(lod>1)return
+  for(let j=0;j<4;j++){
+    T(0,0,0,j*H)
+    if(j===0){
+      for(const k of sides){
+        T(k*21.5,0,-11.34)
+        for(let f=0;f<3;f++)for(let i=-1;i<=1;i++)
+          windowBay(i*2.89,1.92+f*3.21,1.79,1.64,white,lod,i+f===0)
+        P()
+      }
+    }
+    const n=j%2?5:j===0?10:16
+    T(0,0,j%2?-28.03:-8.54)
+    for(let f=j===0?1:0;f<3;f++)for(let i=0;i<n;i++){
+      const x=(i+.5-n/2)*3.12
+      A(x,1.83+f*3.02,-.015,1.98,1.77,white)
+      const warm=(2*i+f*5+j*3)%7===1
+      A(x,1.83+f*3.02,-.034,1.82,1.61,warm?0xffd289:glass,warm?'lit':'glass')
+      if(!lod)A(x,1.83+f*3.02,-.053,.048,1.61,white)
+    }
+    P()
+    if(j%2){
+      B(0,7.68,-.04-28,12.9,2.39,.16,health)
+      S(0,8.08,-28.15,11.1,1.17,'Nuffield Health',health,white)
+      S(0,7,-28.15,10.17,.652,'WARWICKSHIRE HOSPITAL',health,white)
+    }
+    P()
+  }
+}
+const clinic=wing('Warwickshire Hospital',-115,-773,56,17,9.61,0,hospital)
+for(const k of sides)solid(local(clinic,k*21.5,-9.905),9.6,2.81)
+solid(local(clinic,0,-10.23),32.82,3.46)
+feature(clinic,51,lod=>{
+  drive({x:0,z:-19.31,yaw:0},53,14.62)
+  drive({x:11,z:-33.6,yaw:0},6.2,15)
+  if(lod<2)for(let i=0;i<8;i++)for(let k of sides)
+    B(k*(5.2+2.53*i),.001,-14.75,.094,.015,4.77,white)
+})
+logo({x:-90,z:-811.87,yaw:1.02},'Nuffield Health','WARWICKSHIRE',health,3.51)
+for(let i=-2;i<=2;i++)lamp(local(clinic,i*12,-25.5))
+for(const [x,z,h] of [[-80,-788,11],[-79,-770,13],[-87,-754,15],[-116,-755,13],
+  [-126,-749,15],[-144,-755,11],[-152,-772,13],[-77,-797,7],[-143,-801,12],
+  [-82,-751,11],[-158,-772,17],[-155,-759,15]])plant(x,z,h,-z*x)
+
+// The verge entering Kenilworth and the town's twin towns.
+const edge=world.segments.find(s=>s.road.name==='A452 • Leamington Road'&&s.a.z===-1844)
+const welcome=local(edge,-7.51,12,PI-.22)
+marker(welcome,3.74,1.42,4,lod=>{
+  const ink=0x242626,green=0x173b2d
+  B(0,.28,0,3.65,.71,1.42,0xa4593e,'brick')
+  B(0,.652,0,3.76,.16,1.49,0x473e3c,'brick')
+  B(0,.72,0,3.47,.083,1.16,0x44341e)
+  for(const k of sides)C(k*1.32,2,.41,.106,2.8,.106,green,'metal')
+  B(0,2.435,.29,3.34,1.918,.124,ink,'metal')
+  B(0,2.435,.212,3.22,1.803,.04,white)
+  if(lod<2){
+    S(0,2.86,.178,3.069,.47,'KENILWORTH',white,ink)
+    S(0,2.45,.178,2.12,.275,'TWINNED WITH',white,ink)
+    S(0,2.113,.178,2.51,.328,'BOURG-LA-REINE',white,ink)
+    S(0,1.791,.178,1.65,.281,'EPPSTEIN',white,ink)
+    B(0,3.248,.174,.27,.236,.085,red)
+    B(0,3.248,.12,.22,.036,.05,brass,'metal',0,0,.59)
+    for(let i=-6;i<=6;i++){
+      const x=i*.255,z=.09*sin(i*5),h=.818+.037*cos(1.4*i)
+      E(x,h,z,.59,.369,.833,0x4a6629,'leaf')
+      if(!lod)for(let k of sides)
+        E(x+k*.073,h+.117,z+k*.25,.162,.17,.192,(i+k)%3===0?0xdfbf54:0xa3381f,'leaf')
+    }
+  }
+  shade(0,.01,0,4.4,2.2)
+},'town sign')
+for(const [x,z,h] of [[-631,-1893,16],[-634,-1915,15],[-621,-1903,14],
+  [-618,-1897,11],[-642,-1899,9],[-637,-1877,15],[-646,-1865,13],
+  [-569,-1893,13],[-573,-1871,18],[-561,-1869,10]])plant(x,z,h,x*z)
+
+// Exits in clockwise order from north. Name each destination once, then
+// rotate the three exit panels for the actual arm the player is driving on.
+const exits={
+  'Blackdown':['Kenilworth','Cubbington','Leamington','Old Milverton'],
+  'Thickthorn':['Kenilworth','Coventry','Leamington','Warwick'],
+  'Stoneleigh':['Coventry','Stoneleigh','Warwick','University'],
+  'Gibbet Hill':['Coventry','Stoneleigh','Kenilworth','University']
+}
+const routes={
+  'Blackdown':['A452','','A452',''],
+  'Thickthorn':['A452','A46','A452','A46'],
+  'Stoneleigh':['A46','','A46',''],
+  'Gibbet Hill':['A429','','A429','']
+}
+function board(s,forward,round){
+  const name=round.name.replace(' roundabout','')
+  if(!exits[name])return
+  // Junctions are turned at Gibbet Hill. A429 and its local continuation
+  // are north/south even where individual lane vectors suggest otherwise.
+  const arm=s.road.name==='Stoneleigh Road'? (forward?3:1):
+    s.road.name==='Gibbet Hill Road'?3:s.road.name==='Old Milverton Lane'?3:
+    s.road.name==='Bericote Road'?1:
+    name==='Thickthorn'&&s.road.kind==='motorway'?(forward?3:1):forward?2:0
+  return [1,2,3].map(turn=>{
+    const i=(arm+turn)%4
+    return {place:exits[name][i],number:routes[name][i]}
+  })
+}
+function directions(s,forward,round,lod){
+  const labels=board(s,forward,round)
+  if(!labels)return false
+  const green=0x086046,amber=0xffd050
+  T(.454,2.725,0)
+  B(0,0,0,4.01,2.29,.114,0x555d61,'metal')
+  B(0,0,-.065,3.95,2.234,.025,white)
+  B(0,0,-.086,3.84,2.125,.021,green)
+  if(lod<2){
+    const y=-.362
+    C(0,y,-.126,.666,.04,.666,white,'plain',0,H)
+    C(0,y,-.151,.46,.036,.46,green,'plain',0,H)
+    for(let i=0;i<4;i++){
+      const a=i*H,d=i===2?.518:.446,c=cos(a),s=sin(a)
+      A(d*s,y+d*c,-.143,.097,i===2?.487:.391,white,'plain',0,0,-a)
+      if(i!==2)for(const k of sides)
+        A(.563*s+k*.055*c,y+.563*c-k*.055*s,-.148,.068,.208,white,'plain',0,0,-a+k*.68)
+    }
+    for(let i=0;i<3;i++){
+      const x=(1-i)*1.254,w=i===1?2.39:1.187,h=i===1?.347:.277,z=i===1?.774:.019
+      const {place,number}=labels[i]
+      S(x,z,-.118,w,h,place,green,white)
+      if(number)S(x,z-h*.916,-.118,i===1?1.12:.77,h*.88,number,green,amber)
+    }
+  }
+  P()
+  return true
+}
+window.avon={plots,models,solids,directions,board}
+})()

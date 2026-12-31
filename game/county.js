@@ -25,6 +25,7 @@ function signs(s,forward,round){
   world.feature(p.x,p.z,5,lod=>{
     T(p.x,0,p.z,yaw+PI);
     for(let k of [-1,1])C(k*.799,1.53,.05,.089,3.23,.089,stone,'metal');
+    if(window.avon?.directions(s,forward,round,lod)){P();return}
     B(0,2.63,0,2.85,1.53,.11,grey,'metal');
     B(0,2.63,-.061,2.8,1.49,.04,text);
     B(0,2.63,-.088,2.7,1.39,.025,plate);

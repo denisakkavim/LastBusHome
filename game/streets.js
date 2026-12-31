@@ -45,7 +45,7 @@ function street(s,lod){
           for(let v of [lo+4,hi-4])paint(k*(r-.96),v,1.84,.089);
           for(let j of [lo+2,hi-2])for(let i of [.16,.33])paint(k*(r-i),j,.081,4,yellow)
         }else for(let i of [.16,.33])longBox(k*(r-i),.012,mid,.081,.012,span,yellow);
-        if(road.kind==='bridge'){
+        if(road.kind==='bridge'&&!road.ashlar){
           B(k*(r+2.22),.31,mid,.47,.65,span,0x998474,'stone');
           const stone=0xc2ad91;
           B(k*(r+2.22),1.18,mid,.49,.165,span,stone,'stone');
