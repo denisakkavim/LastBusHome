@@ -171,3 +171,11 @@ I stopped at all seven addresses on the night card. The earlier version rewarded
 Kit has since linked the first delivery pay to Jo’s kitchen and made it easier to find her flat. On the way I ran into a stopped car on Avenue Road while following the directions on foot. I took on a small walking network with Ines. We kept the existing vehicle graph and buildings. See “The long way home for tea” and run `node tools/check-lowerpaths.js`. I also followed the foot route from Victoria Park to Leamington station to Jo’s front room using staged keyboard events.
 
 A separate wet-night pass put me behind the wheel in Leamington, Warwick and Coventry. The old screen effect left drops across the instrument panel. The revised one kept the dashboard clear and in all three views I could still read the speed at a glance.
+
+## 02:53 GMT • A right turn, up close
+
+I extended the pavement guidance with Ines from Christchurch Gardens down both sides of the Parade. For the opening walk to the Pump Rooms, the new initial route spends 18.5 metres between kerbs. It crosses the Parade and Dormer Place. The routes north to Warwick Street and Regent Street spent 26.8 and 18.7 metres respectively over the carriageway. These are measurements of the map line. They vary as you walk.
+
+`node tools/check-lowerpaths.js` sampled 44,831 points at .45 m clearance against buildings, furniture and parked cars and tried 552 pavement walks, 1,059 replans and 75 off-centre and crossing positions. The last 4 m of the first crossing used to show the following left turn. I watched the new cue on the way to the Pump Rooms, including halfway over. The war memorial on the near side kept a separate walking line. The route is local, and checks for parked vehicles apply to the new walking links. It won't work around every moving van.
+
+A second independent critic, Finlay, is playing through from scratch. Their first three findings concern story continuity after fast travel, arrival at the Copper Rooms and how easy it is to find a pub. We've split the follow-up between us.

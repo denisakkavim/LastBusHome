@@ -209,6 +209,11 @@ function directions(){
     const arrow='↑↗→↘↓↙←↖'[round(angle*4/PI)&7];
     return '<span>'+(d<1?'You’re here':arrow+'  '+U.fmt(d)+' on foot')+'</span><br><b>'+key(q)+'</b>'
   }
+  if(S.path.crossing){
+    const {end,underway}=S.path.crossing,angle=bearing(a,end)-S.yaw;
+    const arrow='↑↗→↘↓↙←↖'[round(angle*4/PI)&7];
+    return '<span>'+arrow+'  '+(underway?'Continue across the Parade':'Cross the Parade here')+'</span><br><b>'+key(q)+'</b>'
+  }
   const path=[a,...S.path,q];
   let turn='',d=0;
   for(let i=1;i<path.length-1;i++){
