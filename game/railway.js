@@ -422,14 +422,17 @@ function shuttle(t,stop){
   lastTrain=q;
   T(dx,stop?-.736:2.624,stop?15.99:25.99);
   const green=0x76ad3d,black=0x1b2127,pearl=0xd5d6cf;
-  B(0,1.049,0,22.848,1.155,2.742,pearl,'lacquer');
-  B(0,2.213,0,22.789,1.195,2.844,black,'metal');
+  if(stop===2)coventryRail.diesel();
+  else {
+    B(0,1.049,0,22.848,1.155,2.742,pearl,'lacquer');
+    B(0,2.213,0,22.789,1.195,2.844,black,'metal');
+    B(0,.937,-1.396,22.806,.229,.074,green,'lacquer');
+    B(0,1.142,-1.399,22.813,.137,.073,0x2b6645,'lacquer');
+  }
   B(0,3.09,0,22.702,.582,2.782,pearl,'lacquer');
   B(0,3.411,0,22.727,.081,2.751,0xe27b34);
   B(0,3.612,0,22.728,.36,2.479,0x62686a,'metal');
   B(0,.427,0,12.213,.507,2.011,iron,'metal');
-  B(0,.937,-1.396,22.806,.229,.074,green,'lacquer');
-  B(0,1.142,-1.399,22.813,.137,.073,0x2b6645,'lacquer');
   for(let j=-4;j<=4;j++){
     const x=j*1.803;
     B(x,2.217,-1.449,1.657,.994,.064,0x74868d,'glass');
@@ -452,8 +455,10 @@ function shuttle(t,stop){
       C(k*8.201+j,.367,-1.128,.34,.243,.34,0x605952,'metal',0,H)
     }
     B(k*10.609,2.227,-1.455,.872,1.02,.057,glass,'darkglass');
-    B(k*9.415,1.898,-1.447,1.412,2.241,.097,ink,'metal');
-    B(k*9.415,1.841,-1.504,1.255,2.059,.036,0xad986a,'lamp');
+    if(stop!==2){
+      B(k*9.415,1.898,-1.447,1.412,2.241,.097,ink,'metal');
+      B(k*9.415,1.841,-1.504,1.255,2.059,.036,0xad986a,'lamp');
+    }
     for(let j of both){
       const u=k*9.415+j*(.328+open*.679);
       B(u,1.892,-1.548,.633,2.128,.064,green,'lacquer');
@@ -523,8 +528,9 @@ function answerClive(){
     '<p>“Do I look daft?” Clive has taken out the return half of his ticket. “It’s the first time I’ve been up here since we lost my wife. We always met under the clock.”</p><p>The watch is still running.</p>',
     [['There’s time for tea',()=>reply(4)],['Race you back on the bus',()=>reply(5)],['Give him a minute']])
 }
-function clive(x,y,z,yaw){
-  traveller(x,y,z,yaw,61);
+function clive(x,y,z,yaw,close=false){
+  if(close)cast.person({x,y,z,yaw,seed:61,role:'Clive',rest:1,social:true},0)
+  else traveller(x,y,z,yaw,61);
   T(x,y,z,yaw);
   E(0,1.736,.007,.289,.115,.29,granite,'cloth');
   B(0,1.704,-.143,.228,.028,.119,granite,'cloth');
@@ -569,7 +575,7 @@ rooms.add({name:names[1],...origin(ken),w:17,d:14,door:2.5,sound:'hall',aliases:
     salvage,
     landing(0,11.313,'Platform 1','One platform. Check the front of the train. Or ask the bloke with the lanyard. He’s answered this one before.',1)]});
 const cov=rooms.all.find(a=>a.name===names[2]);
-for(const spot of cov.spots)if(['Ticket collection','On the bridge'].includes(spot.title)){
+for(const spot of cov.spots)if(['Ticket collection','On the bridge','Platform 4'].includes(spot.title)){
   spot.text+=' The local to Leamington Spa now stops at Kenilworth.';
   spot.actions=tickets(2);
   if(spot.title==='On the bridge'){
@@ -584,7 +590,9 @@ for(const spot of cov.spots)if(['Ticket collection','On the bridge'].includes(sp
 const animateCov=cov.animate;
 cov.animate=t=>{
   animateCov(t);
-  if(jobStage()===3)clive(1.993,3.998,17.347,-H)
+  if(jobStage()===3)clive(1.993,cov.floor(1.993,17.347),17.347,-H,true)
+  // Coventry's end of the same single-car service.
+  T(0,0,65.59,PI);shuttle(t,2);P()
 };
 
 // Use the same three rail polylines as the landscape. Trim to the

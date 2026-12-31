@@ -24,9 +24,23 @@ function sprig(x,y,z,w,h,yaw,lean,col){
   const ax=-sin(yaw)*sin(lean)*h, ay=cos(lean)*h, az=cos(yaw)*sin(lean)*h
   tri([x-u-ax,y-ay,z-v-az],[x+u-ax,y-ay,z+v-az],[x+ax*2,y+ay*2,z+az*2],col,'leaf')
 }
+// A single tapered open socket. Its rings are shared by the leader, roots,
+// arms and twigs. There is no flat cap where one socket meets the next.
+{
+  const v=[],n=7
+  const rim=(i,top)=>{
+    const a=2*PI*i/n+(top?.086:0),r=(top?.374:.526)*(1+.061*cos(a*3))
+    return [r*cos(a),top?.5:-.5,r*sin(a),cos(a),.045,sin(a)]
+  }
+  for(let i=0;i<n;i++){
+    const a=rim(i),b=rim(i+1),c=rim(i,true),d=rim(i+1,true)
+    v.push(...a,...c,...b,...b,...c,...d)
+  }
+  G.define('knuckle',v)
+}
 function limb(x,y,z,u,v,w,width,col){
   const dx=u-x,dy=v-y,dz=w-z
-  C((x+u)/2,(y+v)/2,(z+w)/2,width,hypot(dx,dy,dz)+width*.18,width,col,'bark',
+  G.knuckle((x+u)/2,(y+v)/2,(z+w)/2,width,hypot(dx,dy,dz)+width*.27,width,col,'bark',
     atan2(dz,dx),0,-atan2(hypot(dx,dz),dy))
 }
 function grassTuft(x,y,z,r,width,height){
@@ -148,63 +162,140 @@ function verges(){
   }
 }
 
+// Specimens are interpretations at existing trunk positions. The council’s
+// tree notes locate species by places in the park, not survey coordinates.
+const cedar=[0x223626,0x405631,0x778444], oak=[0x2d3519,0x515d28,0x7b8134]
+const lime=[0x534c1f,0x9c8929,0xd7b43d], willow=[0x494b23,0x86852e,0xb1a843]
+const beech=[0x4a261e,0x853f28,0xb75d38], gum=[0x78291e,0xb33e22,0xf3782a]
+const maple=[0x622623,0x923125,0xc0472c], birch=[0x786428,0xb48c2d,0xe1ad42]
+function specimen(x,z,h,seed,form){
+  // Deliberately local colour. No changes to the master tree or road seed.
+  if(x>32&&x<227&&z>18-.253*x&&z<31&&form>.24)return willow
+  if(x> -46&&x<333&&z< -17&&z> -194&&z<-.27*x-5){
+    if(x>211&&x<255&&z< -104)return gum
+    if((x>95&&x<103&&z> -72&&z< -65)||(x>166&&x<183&&z< -81&&z> -95))return lime
+    if(x>145&&x<191&&z> -81)return beech
+    if(h>11.3&&form<.29)return cedar
+    if(h>10&&form>.78)return oak
+    if(form<.16)return maple
+    if(form>.66&&form<.74)return birch
+    if(h>9&&form>.48&&form<.6)return beech
+  }
+  if(x> -287&&x< -84&&z> -144&&z< -51){
+    if(h>7&&form<.47)return lime
+    if(h>9&&form>.82)return beech
+  }
+  if(x> -1050&&x< -931&&z> -4680&&z< -4540)return null
+  if(seed>1000000&&form<.081&&h>8)return oak
+  if(seed>1000000&&form>.91)return birch
+}
 function tree(x,z,h,seed,lod){
   const r=G.rand(seed),detail=G.rand(seed^0x74efc5f)
   const road=world.nearestRoad(x,z),street=road.road?.paved&&road.gap<3.3
   const ground=world.surface(x,z),base=ground-.07
   const row=street&&road.road.road.name==='The Parade'
-  const colors=palette[row?floor(r()*3):floor(r()*palette.length)]
-  const bark=[0x574338,0x43372e,0x58463c,0x453b32][floor(r()*4)]
-  const form=r(),spread=(row?.28:form<.28?.205:form<.7?.34:.42)*h
-  const fork=street?max(2.26,h*.28):h*(.17+.105*r())
-  const trunk=h*(row?.036:.024+.017*r()),turn=r()*6.28
-  const lean=(r()-.5)*trunk*1.2,top=h*.94
-  const from=(v)=>lean*(v-base)/(fork-base)
+  const original=palette[row?floor(r()*3):floor(r()*palette.length)]
+  const wood=[0x574338,0x43372e,0x58463c,0x453b32][floor(r()*4)]
+  const form=r(),colors=(!street&&specimen(x,z,h,seed,form))||original
+  const dark=colors===cedar||colors===oak,drape=colors===willow||colors===lime
+  const pale=colors===birch,spire=colors===cedar
+  const spread=h*(row?.267:spire?.38:pale?.245:dark||drape||colors===beech?.47:.237+form*.17)
+  const fork=street?max(2.44,h*.31):max(1.87,h*(.155+.102*r()))
+  const trunk=min(.39,h*(pale?.023:row?.036:.027+.014*r())),turn=r()*6.28
+  const bark=pale?0xbeb49c:wood
+  const lean=(r()-.5)*trunk*(street?.45:.86),top=h*(spire?.99:.935)
+  const depth=.94+r()*.12,sway=(r()-.5)*spread*.38
+  const kx=lean*.68,kz=trunk*(r()-.5)*.41,ky=base+(fork-base)*.53
+  const x1=lean+cos(turn)*trunk*.69,y1=fork+.24*(top-fork),z1=sin(turn)*trunk*.86
+  const x2=lean+cos(turn+2.3)*trunk,y2=fork+.63*(top-fork),z2=sin(turn-.7)*trunk*.68
+  const x3=x2+sway*.68,z3=z2+cos(turn*3)*trunk
   push(x,0,z,turn)
-  limb(0,base,0,lean,fork,0,trunk,bark)
   if(lod===2){
-    for(let j=0;j<3;j++)sprig(lean,.64*h,0,spread,h*.41,j*PI/3,.19*j,colors[1])
+    // At distance the rest of the canopy is already in the triangle
+    // batch. Cross two tapering strips, with the tips buried in foliage.
+    const r=trunk*.55,tip=[lean,h*.73,0]
+    tri([-r,base,0],[r,base,0],tip,bark,'bark')
+    tri([0,base,-r],[0,base,r],tip,bark,'bark')
+    for(let j=0;j<4;j++){
+      const q=j<2,sz=spread*(q?1.02:spire?.38:.66),a=j*2.39996
+      sprig(lean+cos(a)*sz*.16,h*(q?.546:.79),sin(a)*sz*.17,sz,h*(q?.34:.232),a,.19*j-.26,colors[q?1:2])
+    }
     pop();return
   }
-  limb(lean,fork,0,from(top),top,0,trunk*.52,bark)
-  const count=lod===0?11:7
+  if(lod){
+    limb(0,base,0,lean,fork,0,trunk,bark)
+    limb(lean,fork,0,x3,top,z3,trunk*.53,bark)
+  }
+  else{
+    limb(0,base,0,kx,ky,kz,trunk*1.18,bark)
+    limb(kx,ky,kz,lean,fork,0,trunk*.87,bark)
+    limb(lean,fork,0,x1,y1,z1,trunk*.72,bark)
+    limb(x1,y1,z1,x2,y2,z2,trunk*.51,bark)
+    limb(x2,y2,z2,x3,top,z3,trunk*.26,wood)
+  }
+  const count=9
   for(let i=0;i<count;i++){
-    const angle=i*2.39996+.42*r(),q=(i+.45)/count
-    const d=spread*(.68+.23*r())*(1-.68*q*q)
-    const height=max(street?3.5+.14*h:0,fork+(top-fork)*(.28+.68*q+.074*r()))
-    const xo=cos(angle)*d+from(height),zo=sin(angle)*d
-    const radius=spread*(.42+r()*.19)*(1-.19*q)
-    const sizeY=h*(.13+r()*.076),tone=colour(colors,.53*q+.47*r())
+    const angle=i*2.39996+.72*r(),q=(i+.45)/count
+    const d=spread*(.66+.279*r())*(spire?1-.86*q:1-.67*q*q)*(1-.16*cos(angle+turn))
+    const height=max(street?3.57+.14*h:2.68,fork+(top-fork)*((drape?.18:.261)+.654*q+.108*r()))
+    const x0=i<3?lean:i<7?x1:x2, y0=i<3?fork:i<7?y1:y2,z0=i<3?0:i<7?z1:z2
+    const xo=cos(angle)*d+x0,zo=sin(angle)*d*depth+z0
+    const radius=spread*(.43+r()*.19)*(spire?1-.73*q:1-.22*q)
+    const sizeY=h*(spire?.085+.044*r():.139+r()*.066)
+    const tone=colour(colors,.56*q+.44*r()),a1=angle+.5*(r()-.5)
     if(!lod){
-      const y0=fork+.57*q*(top-fork),xm=from(y0)+cos(angle+.15)*d*.59
-      const ym=y0+(height-y0)*.46,zm=sin(angle+.15)*d*.59
-      const crease=.61*cos(angle*2.6),mx=xm+sin(angle)*crease,mz=zm+cos(angle)*crease
-      limb(from(y0),y0,0,mx,ym,mz,trunk*(.42-q*.18),bark)
-      limb(mx,ym,mz,xo,height,zo,trunk*.167,bark)
-      const xt=xm+cos(angle-.56)*d*.68,zt=zm+sin(angle-.56)*d*.68
-      const yt=height+(detail()-.5)*sizeY*.84
-      limb(mx,ym,mz,xt,yt,zt,trunk*.087,bark)
+      // Each fork rises to a high elbow, separates, and turns into the
+      // plume. The lime and willow keep their longest shoots below it.
+      const yr=height-y0,joint=trunk*(.434-.224*q)
+      const mx=x0+cos(a1)*d*.53,mz=z0+sin(a1)*d*.53
+      const my=y0+yr*(drape?.77:.38+.22*detail())
+      const nx=xo-.21*d*cos(angle-.76),nz=zo-.21*d*sin(angle-.76),ny=my+(height-my)*.52
+      limb(x0,y0,z0,mx,my,mz,joint,bark)
+      limb(mx,my,mz,nx,ny,nz,.636*joint,wood)
+      limb(nx,ny,nz,xo,height,zo,.331*joint,wood)
+      const tx=mx+cos(angle-.89)*d*.548,tz=mz+sin(angle-.89)*d*.548,ty=height+(detail()-.54)*sizeY
+      limb(mx,my,mz,tx,ty,tz,.398*joint,wood)
+      const fray=angle+.91,fx=nx+cos(fray)*radius*.68,fz=nz+sin(fray)*radius*.68
+      const fy=ny+sizeY*(detail()-.38)
+      limb(nx,ny,nz,fx,fy,fz,.212*joint,wood)
       for(let j=0;j<4;j++){
-        const a=angle+j*2.37,ax=xt+.43*radius*cos(a),az=zt+.43*radius*sin(a)
-        sprig(ax,yt+(detail()-.5)*sizeY,az,radius*(.32+detail()*.36),sizeY*.45,a,detail()-.6,
-          colour(colors,.72*detail()+q*.28))
+        const a=angle+j*2.37,p=j<2?0:1,ax=(p?tx:fx)+.19*radius*cos(a),az=(p?tz:fz)+.19*radius*sin(a)
+        const w=radius*(.36+detail()*.275)
+        sprig(ax,(p?ty:fy)+(detail()-.42)*sizeY,az,w,sizeY*.51,a,detail()-.52,
+          colour(colors,.73*detail()+q*.27))
       }
-    }
-    for(let j=0;j<(lod?2:3);j++){
-      const a=angle+j*(lod?1.57:PI/3),dx=cos(a)*radius*.24,dz=sin(a)*radius*.24
-      sprig(xo+dx,height,zo+dz,radius*(lod?1.28:1),sizeY,a,j*.55-.31,tone)
+      if(spire&&i<8){
+        sprig(mx,my,mz,spread*(.43-.27*q),sizeY*.81,a1+1.57,-.15,colors[i%2])
+        sprig(xo,height-.14*sizeY,zo,radius*1.14,sizeY*.68,a1+1.57,.2,colors[1])
+      }
+      if(drape&&i<7)for(let j=0;j<3;j++){
+        const a=angle+j*.66,dx=radius*.49*cos(a),dz=radius*.49*sin(a)
+        const drop=(colors===lime?.71:1.35)*sizeY*(.54+.86*detail())
+        sprig(xo+dx,height-.72*drop,zo+dz,radius*.277,drop,a+1.57,.17*(j-1),j?colors[1]:colors[0])
+      }
+    }else if(i<3)limb(lean,fork,0,xo,height,zo,trunk*.31,bark)
+    const scale=lod?1.32:1
+    for(let j=0;j<(lod?(i%2?1:2):3);j++){
+      const a=angle+j*PI/3,dx=cos(a)*radius*.29,dz=sin(a)*radius*.29
+      sprig(xo+dx,height,zo+dz,radius*scale,sizeY*scale,lod?angle+j*1.57:a,j*.55-.31,j===2&&i<4?colors[0]:tone)
     }
   }
-  for(let j=0;j<3;j++)sprig(from(top),h*.88,0,spread*.55,h*.18,j*PI/3,.27,colors[2])
+  for(let j=0;j<3;j++)sprig(x3,h*.89,z3,spread*(spire?.216:.52),h*.169,j*PI/3,.27,colors[j===1?1:2])
   pop()
   if(lod)return
   shadow(x,ground+.017,z,trunk*6,trunk*6,turn)
-  if(street&&ground>.09){
-    // A perforated cast-iron grille seats the trunk into the pavement.
+  if(street&&(row||ground>.09)){
+    // On the Parade the tree pits straddle the outer paving join, just
+    // beyond the edge of the player's footstep material test.
     const yaw=road.road.yaw
-    push(x,.125,z,yaw)
-    B(0,0,0,.97,.035,1.08,0x3b3730,'metal')
-    for(let k=-4;k<=4;k++)B(k*.099,.022,0,.039,.012,.93,0x23221c)
+    push(x,.117,z,yaw)
+    B(0,-.077,0,.998,.167,1.021,0x393832,'metal')
+    B(0,.008,0,.902,.011,.922,0x221f1e)
+    for(let k=-5;k<=5;k++)B(k*.081,.022,0,.04,.017,.912,0x484641,'metal')
+    C(0,.025,0,.477,.023,.477,0x514d45,'metal')
+    C(0,.034,0,.392,.01,.392,0x302823,'stone')
+    for(const s of [-1,1])for(const k of [-1,1])
+      B(s*.473,.018,k*.474,.029,.014,.029,0x807c6c,'metal',PI/4)
     pop()
   }else if(ground<0){
     for(let j=0;j<3;j++){
@@ -214,15 +305,16 @@ function tree(x,z,h,seed,lod){
   }
   // Leaf litter is placed in world space so pavement height is queried
   // under the actual leaf, independent of the trunk's local rotation.
-  if(ground<0)scatter(x,z,h,trunk,spread,detail,colors,street)
-  const countLeaves=street?60:8
-  for(let i=0;i<countLeaves;i++){
-    const a=6.28*detail(),d=(.12+detail())*spread*1.45
-    const u=x+d*cos(a),v=z+d*sin(a),y=world.surface(u,v)+.013
-    const l=.042+detail()*.047,t=detail()*6.28,dx=cos(t)*l,dz=sin(t)*l
-    tri([u-dx,y,v-dz],[u+dx-dz*.74,y+.008,v+dz+dx*.74],[u+dx+dz*.74,y,v+dz-dx*.74],
-      colour(colors,detail()),'cloth')
+  if(ground<0&&!row)scatter(x,z,h,trunk,spread,detail,colors,street)
+  // The shader already scatters leaves on paving. Keep actual folded
+  // leaves just on the ironwork, clear of the grating’s central collar.
+  if(row){
+    for(let j=0;j<7;j++){
+      const a=turn+j*2.4,w=.112+.049*detail(),d=.286+.142*detail()
+      G.sycamore(x+cos(a)*d,.154+j*.0007,z+sin(a)*d,w,w,w,pick(detail,shed),'cloth',a*2.5,.086)
+    }
   }
+
 }
 
 const roadBase=worldArt.street
@@ -244,27 +336,57 @@ function street(s,lod){
 // Intervals, colours and the positions of individual props are our own.
 const flowers=[0xe6962d,0xffdea1,0xbd4441,0xc75893,0x883064]
 const benchWood=0x8e562e,iron=0x23322c
-function bed(x,z,yaw,lod,seed){
+// Two different plantings on the approach from the Parade. Low outer
+// bands leave the path and the sightline to the Obelisk open.
+function bed(x,z,yaw,lod,seed,herb=false){
   if(lod===2)return
   const r=G.rand(seed)
+  const scheme=herb?[0xc39357,0xe2cda6,0x966b39,0x7a632c]:
+    z< -51?[0xe59a2d,0xf8d487,0xb62939,0x802141]:[0xe59a3d,0xf4e5c8,0xbb455a,0x87395f]
   push(x,0,z,yaw)
-  C(0,-.038,0,3.24,.13,9.63,0x51351e,'stone')
-  C(0,.032,0,2.93,.15,9.22,0x414720,'leaf')
+  C(0,-.048,0,3.28,.093,9.57,0x51351e,'stone')
+  C(0,.038,0,2.97,.117,9.12,0x424720,'leaf')
   if(!lod){
-    for(let i=0;i<92;i++){
-      let a=i*2.39996,rad=.96*Math.sqrt(i/92)
-      let u=1.48*cos(a)*rad,v=4.58*sin(a)*rad
-      let h=.34-.13*rad+r()*.11
-      sprig(u,h*.64,v,.42,h*.89,a,.36,green[i%green.length])
-      const col=flowers[rad>.79?1:rad>.55?2:rad>.31?0:4]
-      for(let j=0;j<2;j++){
-        const t=a+j*1.36,b=u+.11*sin(t),c=v+.11*cos(t)
-        flower(b,h+.126,c,a,col,r)
+    for(let i=0;i<87;i++){
+      const a=i*2.39996,rad=.974*Math.sqrt(i/87)
+      const u=1.48*cos(a)*rad,v=4.58*sin(a)*rad
+      const space=1-rad*rad,crest=.028*cos(v*2)
+      const h=.176+.19*space+.09*r()+crest
+      const col=scheme[rad>.82?1:rad>.591?2:rad>.31?0:3]
+      sprig(u,h*.61,v,.36,.27,a,.29,green[i%4])
+      if(herb){
+        const ht=1.18*h+.23*space+r()*.146
+        G.sward(u,.024,v,.71,ht,.59,pick(r,tuft),'grass',a)
+        if(i%4!==0){
+          const p=[u,.093,v],t=[u+.141,ht+.15,v+.048]
+          tri(p,[u+.018,.121,v-.018],t,0x67612d,'cloth')
+          sprig(t[0],t[1],t[2],.086,.169,a+1.57,.39,col)
+        }
+      }else{
+        const greenTip=i%4===0
+        if(greenTip)G.sward(u,.022,v,.66,h+.115,.46,pick(r,tuft),'grass',a)
+        const y=h+.137,scale=1.08+r()*.567
+        for(let j=0;j<2;j++){
+          const t=a+j*1.36,b=u+.143*sin(t),c=v+.143*cos(t)
+          const head=y+(r()-.5)*.089
+          G.michaelmas(b,head,c,.132*scale,.142*scale,.125*scale,col,'cloth',t,.26+r()*.618,r()-.5)
+          if(!j&&greenTip)G.purl(b-.013*sin(t),head+.018,c+.013*cos(t),.052,.033,.052,0xf8b641,'cloth')
+        }
       }
     }
+    for(let i=0;i<49;i++){
+      const a=i*2*PI/49
+      const u=cos(a)*1.453,v=sin(a)*4.56
+      const scale=(.14+.07*r())*(herb?1.27:1)
+      sprig(u,.119,v,.279,scale,a+.65,r()-.48,i%3?0x657331:0x86864b)
+    }
   }else{
-    C(0,.147,0,2.78,.1,8.97,0xab4938,'cloth')
-    C(0,.218,0,1.62,.086,5.14,0xd78a44,'cloth')
+    C(0,.129,0,2.72,.107,8.87,herb?0x868544:scheme[2],'cloth')
+    C(0,.203,0,1.64,.097,5.12,scheme[0],'cloth')
+    for(let j=0;j<12;j++){
+      const a=j*2.39996
+      sprig(.85*cos(a),.274,3.34*sin(a),.78,herb?.39:.21,a,.33,scheme[j%4])
+    }
   }
   pop()
 }
@@ -392,6 +514,10 @@ function decorate(){
     if(!jephson&&!['Pump Room Walk','Pump Room Gardens','The Promenade','Lakeside Walk','Abbey Fields'].includes(name))continue
     const r=G.rand((s.x*83+s.z*53)|0)
     for(let k of [-1,1]){
+      if(name==='Jephson Walk'&&s.a.x===-45&&s.b.x===-12){
+        const p=world.point(s,k*(s.w*.5+2.68),9)
+        world.feature(p.x,p.z,5,lod=>bed(p.x,p.z,s.yaw,lod,k+5531,true))
+      }
       if(jephson&&s.x>-14&&s.x<230&&s.l>26){
         const p=world.point(s,k*(s.w*.5+2.66),.136*s.l)
         const seed=r()*1e8|0
@@ -426,5 +552,76 @@ function lamp(x,z,yaw,lod){
   }
   pop()
 }
-Object.assign(worldArt,{tree,street,decorate,lamp})
+// A folded palmate leaf with a narrow stalk. The underside is visible
+// during a tumble, so avoid a transparent billboard or facing correction.
+{
+  const v=[],mid=[0,.067,0,0,1,0]
+  for(const side of [-1,1]){
+    let p=[-.351,.019,0,0,1,0]
+    for(const [x,z] of [[-.24,.23],[-.268,.364],[-.084,.267],[.034,.457],[.14,.219],[.28,.259],[.217,.13],[.5,0]]){
+      const q=[x,.015-.142*z,side*z,0,.91,side*.44]
+      v.push(...mid,...p,...q);p=q
+    }
+    v.push(-.653,-.079,0,-.34,.94,0,-.32,.019,.016*side,-.34,.94,0,-.26,.019,0,-.34,.94,0)
+  }
+  G.define('sycamore',v)
+}
+// Index only existing *world* trunks. Railway views reuse the same tree
+// model in their own coordinate system, so recording draw calls would
+// start a ghost wood near the origin whenever Jo boarded a train.
+let groves
+function indexGroves(){
+  groves=new Map()
+  const add=p=>{
+    const cell=floor(p.x/28)*1000+floor(p.z/28)
+    let trees=groves.get(cell)
+    if(!trees)groves.set(cell,trees=[])
+    trees.push(p)
+  }
+  for(const p of world.trees)add(p)
+  for(const p of world.fittings)if(p.kind==='sweetgum'||p.kind==='sapling'||p.kind==='tree')add(p)
+}
+function autumn(S){
+  if(!S.view||S.menu||S.room||S.episode)return
+  if(!groves)indexGroves()
+  const {x,y,z}=S.view,t=S.time
+  const X=floor(x/28),Z=floor(z/28)
+  const radius=S.detail===0?14:25
+  for(let i=X-1;i<=X+1;i++)for(let j=Z-1;j<=Z+1;j++){
+    const trees=groves.get(i*1000+j)
+    if(!trees)continue
+    for(const p of trees){
+      const dx=x-p.x,dz=z-p.z,d2=dx*dx+dz*dz
+      if(d2>radius*radius)continue
+      const h=p.h||7.8,key=p.x*138.8+p.z*53.43,phase=abs(key%9)
+      const cycle=8.58+phase*.72,clock=t+phase*9.29
+      // Each shed leaf has its own wobble and falls in the same broad
+      // breeze. The event clock is independent of the rate of rendering.
+      const age=clock%cycle,drop=min(7.2,2.7+h*.27)
+      if(age>drop+1.8)continue
+      const turn=key+floor(clock/cycle)*2.39996
+      const f=min(1,age/drop),fall=min(age,drop)
+      const reach=.168*h*(.84+.21*sin(turn*3))
+      const x0=p.x+cos(turn)*reach,z0=p.z+sin(turn)*reach
+      const slide=1.36+.67*sin(turn),eddy=.67-.47*cos(turn)
+      const u=x0+f*slide+.283*sin(2.76*fall+turn)
+      const v=z0+f*eddy+.226*sin(3.24*fall-turn)
+      // Use the eventual landing height throughout the descent. Following
+      // each patch beneath a leaf would kick it upwards over a kerb.
+      const ground=world.surface(x0+slide+.283*sin(2.76*drop+turn),z0+eddy+.226*sin(3.24*drop-turn))
+      const altitude=(1-f)*min(6.2,h*.68)+.065*sin(fall*4.8+turn)*sin(f*PI)
+      const b=altitude+ground+.019
+      const d=(x-u)**2+(z-v)**2+(y-b)**2
+      if(d<1.44)continue
+      const k=min(1,(radius*radius-d2)/(radius*6),age*3.5,(drop+1.8-age)*2.25,(d-1.44)*.81)
+      if(k<.012)continue
+      const speed=1.45+.37*sin(turn),pitch=.71*cos(fall*5.8+turn)
+      const scale=(.126+.039*cos(turn*3.9))*k
+      const roll=sin(fall*3.56+turn)*1.05
+      const air=min(1,altitude*6)
+      G.sycamore(u,b,v,scale,scale,scale,shed[floor(phase*8/9)],'cloth',turn+fall*speed,air*pitch,air*roll)
+    }
+  }
+}
+Object.assign(worldArt,{tree,street,decorate,lamp,autumn})
 })();

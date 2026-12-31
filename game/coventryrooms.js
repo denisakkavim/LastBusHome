@@ -312,23 +312,13 @@ function seats(x,z,n,col,yaw=0){
   P()
 }
 function bookingHall(){
-  shell(26,20,8.46,0xc6c5b7,0x9ca19d,0x735039)
-  floorGrid(26,20,1,grey)
-  for(let k=-80;k<=80;k++)B(k*.161,8.433,10,.143,.04,20,k%4?0x946548:0xa4744c,'wood')
+  coventryRail.hall()
+  floorGrid(26,20,.86,0x6d6a62)
+  for(let k=-80;k<=80;k++)B(k*.161,8.433,10,.143,.04,20,k%4?0xc4915e:0xcca976,'wood')
   for(let x of [-10,-3,3,10])for(let j=0;j<4;j++){
     B(x,8.36,2.7+j*4.72,.31,.132,3.43,steel)
     B(x,8.279,2.7+j*4.72,.21,.057,3.06,pale,'lit')
   }
-  // Glazed head, slender aluminium frames and dark engineering brick at the base.
-  for(let j=-7;j<=7;j++){
-    B(j*1.73,5.48,.051,1.687,5.72,.078,0x95b2c0,'lit')
-    if(abs(j)>0)B(j*1.73,6.26,19.938,1.68,4.11,.072,0x8ba9b4,'lit')
-    B(j*1.73+.849,4.26,.114,.062,8.43,.141,steel,'metal')
-    if(abs(j)<2)continue
-    B(j*1.73,.41,.071,1.73,.782,.16,0x38475b,'brick')
-    B(j*1.73,1.709,.053,1.698,1.83,.077,0x597987,'darkglass')
-  }
-  B(0,3.207,.132,26,.12,.141,steel)
   for(let s of both){
     B(s*12.91,.719,10,.17,1.457,20,0x364860,'brick')
     for(let i=0;i<8;i++){
@@ -342,15 +332,6 @@ function bookingHall(){
       B(x,.232,z,.661,.464,.661,iron)
       D(x,.131,z,2.43,2.44)
     }
-    // A glazed bridge at the top of a straight stair.
-    B(0,3.831,17.66,5.69,.336,4.72,grey)
-    B(s*2.694,4.46,17.66,.113,.931,4.72,mist,'darkglass')
-    B(s*2.694,4.99,17.66,.129,.082,4.72,steel)
-    line(s*2.46,1.19,8.1,s*2.46,4.97,15.42,.117,iron)
-    for(let k=0;k<20;k++){
-      const x=s*2.46,y=.12+.1939*k,z=8.23+.358*k
-      B(x,y+.574,z,.043,1.064,.047,iron)
-    }
     // Ticket barriers enclosing the flat approach at either side.
     for(let j=0;j<4;j++){
       let x=s*(3.12+j*.989)
@@ -361,28 +342,14 @@ function bookingHall(){
       B(x,.879,12.051,.166,.148,.038,j%2?0x52cd78:red,'lit')
       if(j<3)B(x+s*.494,.787,13,.703,.496,.078,0x99504d)
     }
-    for(let j=0;j<4;j++){
-      const x=s*(8.244+j*1.32)
-      B(x,1.93,19.553,1.284,3.86,.084,0x304550,'darkglass')
-      B(x,1.447,19.414,1.291,.123,.17,steel)
-    }
     seats(s*9.79,10.56,6,0x4a668a)
-    plaque(s*9.831,3.277,19.416,5.428,.666,s>0?'Platform 1':'Waiting room',0x304063,pale)
+    T(0,6.43,8.95,s>0?0:PI);clock(0,0,-.082);P()
   }
-  for(let i=0;i<20;i++){
-    let y=.19391*(i+1),z=8.227+.359*i
-    B(0,.12+y*.5,z,4.94,y,.36,0xc6c9c4,'stone')
-    B(0,.124+y,z-.151,4.98,.018,.048,0x343435)
-  }
-  B(0,5.158,19.89,5.19,2.42,.19,iron)
-  for(let i=-3;i<=3;i++)B(i*.714,5.13,19.72,.677,2.13,.06,mist,'lit')
-  plaque(0,6.64,19.72,4.83,.47,'Platforms 2, 3 & 4  ↑',0x274470)
-  clock(0,6.38,9.53)
-  B(0,7.62,9.57,.071,1.79,.072,coal)
-  for(let s of both)C(s*1.9,6.22,7.172,.04,4.57,.04,iron)
-  departures(0,3.491,7.172,'COVENTRY   /   DEPARTURES',[
-    ['15:24','London Euston','1'],['15:26','Birmingham New St','3'],
-    ['15:37','Leamington Spa','2'],['15:45','Manchester P.','3']])
+  B(0,7.82,8.95,.071,1.299,.072,coal)
+  // Sight line to the clock and the platforms between the boards.
+  departures(4.47,3.947,7.172,'COVENTRY   /   DEPARTURES',[])
+  // Rows change hourly during the visit.
+  for(let j=0;j<4;j++)B(4.47,4.165-j*.364,7.04,4.94,.014,.01,iron)
   // Ticket office with the white tiling carried over the window heads.
   T(10.47,0,3.58,-H)
   B(0,2.039,0,6.88,4.041,1.41,pale)
@@ -407,21 +374,24 @@ function bookingHall(){
     B(x,.677,3.85,.64,.151,.08,black)
     plaque(x,1.956,3.878,1.087,.255,'Tickets',0x2c4577)
   }
-  // The parcel is a real object in the scene.
-  B(2.88,.141,6.944,.275,.031,.155,orange,'cloth',-.41)
   person(8.871,5.58,539,H);person(-8.28,2.77,726,PI)
 }
 const ticketBlocks=[[10.47,3.58,1.51,6.88],[-9.81,4.23,4.11,.78]]
 for(let s of both)ticketBlocks.push([s*4.7,13,3.69,2.26],[s*9.79,10.56,4,.699],[s*2.618,14,.422,12],
   ...[3.1,9.39,15.68].map(z=>[s*7.133,z,.668,.668]))
 rooms.add({name:'Coventry railway station',aliases:['Coventry station','rail','trains'],x:1367.375,z:-5466.5,yaw:0,
-  w:26,d:20,door:2.71,sound:'hall',blocks:ticketBlocks,draw:bookingHall,
-  floor:(x,z)=>abs(x)<2.65?.12+min(3.878,max(0,.541*(z-8.02))):.12,
-  animate(t){hands(0,6.38,9.53);walk(0,5.03,H,t,305,11.21);walk(9.21,15.14,0,t*.68,233,6.88)},
+  w:31.2,d:60,door:2.71,sound:'hall',blocks:ticketBlocks,draw:bookingHall,
+  animate(t){
+    for(let s of both){T(0,6.43,8.95,s>0?0:PI);hands(0,0,-.082);P()}
+    if(!window.game?.jobs?.coventryPhoto)B(2.88,.141,6.944,.275,.031,.155,orange,'cloth',-.41)
+    walk(0,5.03,H,t,305,11.21);walk(9.21,15.14,0,t*.68,233,6.88)
+    coventryRail.people(t)
+  },
   lights:[[-4,4,4,2.42],[4,4,4,2.43],[0,5,11,1.93],[0,7,16,1.58],[9,4,10,1.61],[-10,4,13,1.91]],
   spots:[picture(2.88,6.94,0),
     spot(-8.42,3.495,'Ticket collection','An eight-character code. Your phone is on one per cent and the brightness is all the way down. There are six people waiting behind you.'),
-    spot(0,17.38,'On the bridge','A strip of daylight. One side of this bridge leads home. The other leads to all the other places you could make home.')]})
+    spot(9.415,52.263,'Platform 4','The little train has a door at each end. Half the people waiting have set off towards the wrong one.'),
+    spot(1.11,17.38,'On the bridge','A strip of daylight. One side of this bridge leads home. The other leads to all the other places you could make home.')]})
 function board11(){
   const stop=bus.platforms.find(s=>s.name==='Pool Meadow')
   if(!stop)return

@@ -437,7 +437,7 @@ function scene(v,exposure=false){
     if(d<167){c.interior=c===S.car&&S.first;cast.car(c,d<30?0:d<73?1:2)}
   }
   for(let c of bus.cars)c.interior=S.passenger===c&&S.first;
-  bus.draw(S.ctx);cast.draw(S.ctx);S.hire?.draw(S.ctx);life.draw(S);window.leam?.draw(S);window.pond?.draw(S);window.primrose?.draw(S);atlas.cannon?.draw?.(S);window.piazza?.draw(S);S.after?.draw();
+  bus.draw(S.ctx);cast.draw(S.ctx);S.hire?.draw(S.ctx);life.draw(S);window.leam?.draw(S);worldArt.autumn(S);window.pond?.draw(S);window.primrose?.draw(S);atlas.cannon?.draw?.(S);window.piazza?.draw(S);S.after?.draw();
   if(!exposure)S.contact?.actor();
   S.story?.draw();county.trains(S);window.details?.tick(S.hour)
   }

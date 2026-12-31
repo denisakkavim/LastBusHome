@@ -154,7 +154,7 @@ function station(b){
     }
   }
   for(let k of sides){
-    const pos=at(k*5,3.3);
+    const pos=at(k*(b.type==='covstation'?8.236:5),3.3);
     actor(pos,b.yaw,5,23.4,{staff:true,shift:true,y:-.013});
     chat(pos.x+2.35,pos.z,2,6.87,21.21,{y:-.013})
   }
@@ -569,6 +569,7 @@ function draw(S,balcony=false){
     cast.person(p,lod);attire(p,lod)
   }
   if(balcony)return;
+  coventryRail.streetClock(S);
   for(const [x,z,y,yaw,from,to,id] of benches){
     if(h<from||h>to||S.rain>.51)continue;
     const d=hypot(focus.x-x,focus.z-z);

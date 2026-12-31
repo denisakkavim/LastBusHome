@@ -822,23 +822,6 @@ window.building = function (b,lod) {
     }
     P()
   }
-  function glasshouse() {
-    const c=0x46747b
-    wall(5.17,c,'darkglass')
-    R(0,7.34,D,w,4.44,d,c,'darkglass')
-    bar(5.12,.26,D,d+.24,lead,w+.19)
-    bar(9.58,.16,D,.33,lead)
-    if(far)return
-    for (const s of sides) {
-      bar(2.37,.14,D+s*D,.23,lead)
-      for(let i=0;i<=19;i++) {
-        const x=(i/19-.5)*w
-        B(x,2.59,D+s*D,.115,5.19,.24,lead,'metal')
-        B(x,7.39,D+s*D*.5,.116,.23,Math.hypot(D,4.4),lead,'metal',0,s*Math.atan2(4.4,D))
-      }
-    }
-    bar(2,.32,-.53,1.51,lead,5.21)
-  }
   function leamStation() {
     const buff=0xc8a578
     wall(5.42,buff,'brick',1.49)
@@ -1228,8 +1211,8 @@ window.building = function (b,lod) {
     // Overlap the street footway from underneath. Keeping the slab below
     // road level avoids clipping the carriageway on unusual angled lots.
     const pad=type==='su'||type==='arts'?11:type==='godiva'?1:
-      ['station','covstation','library','pump','townhall','precinct','oculus','cannon'].includes(type)?6.9:
-      type==='pool'?18.66:
+      ['station','library','pump','townhall','precinct','oculus','cannon'].includes(type)?6.9:
+      type==='pool'?18.66:type==='covstation'?14.6:
       type==='terrace'||type==='farm'||type==='cottage'?2.33:4.17
     bar(-.134,.241,D-pad*.5,d+pad+.28,0xa59e91,w+.14,0,'paving')
     if(!near)return
@@ -1241,7 +1224,7 @@ window.building = function (b,lod) {
       cycleStand(-W+4,-4.7,pi*.5)
       cycleStand(W-4,-4.7,pi*.5)
     }
-    if(type==='station'||type==='covstation') {
+    if(type==='station') {
       cycleStand(-W+7,-3.77,pi*.5)
       for(const s of sides) {
         const x=(W-1.13)*s
@@ -2252,23 +2235,6 @@ window.building = function (b,lod) {
     }
     P()
   }
-  function railStation(){
-    wall(h-.42,0x955542,'brick',5.01)
-    bar(h,.71,D+1,d+.63,cream,w+.45)
-    bar(h-.63,1.18,1,1.17,black,w-1.71)
-    for(const s of sides)B(s*(W-6.3),5,D+1,12.6,10,d-2,0x905640,'brick')
-    curtain(0,4.91,.15,9.74,w-24,23,3,black)
-    bar(3.51,.42,.92,8.04,cream)
-    bar(3.41,.36,-3.21,.34,0xb72c30)
-    for(let i=0;i<8;i++){
-      const x=X(i,8,w)
-      C(x,1.82,-2.29,.18,3.54,.18,iron,'metal')
-      B(x,6.38,1.42,.21,6.36,.22,cream,'metal',0,-.18)
-      if(!far&&i%3===1)campusDoor(x,4.63,'ENTRANCE',black,6)
-    }
-    label(0,9.36,.39,16,.99,'C O V E N T R Y',black,pale)
-    clock(W-6.3,6.18,.79,1.93)
-  }
   function precinct() {
     wall(h,0xae6b4d,'brick',3)
     for(const y of [3.95,7.27,10.46,13.24])bar(y,.27,D,d+.37,cream)
@@ -2325,13 +2291,13 @@ window.building = function (b,lod) {
     case 'pump': paradeCivic.pumpRooms(b,lod);break
     case 'townhall': paradeCivic.townHall(b,lod);break
     case 'saints': saints();break
-    case 'pavilion': glasshouse();break
+    case 'pavilion': window.jephsonGlasshouse(lod);break
     case 'station': leamStation();break
     case 'ruins': ruins();break
     case 'cathedral': cathedral();break
     case 'godiva': godiva();break
     case 'pool': poolMeadow();break
-    case 'covstation': railStation();break
+    case 'covstation': coventryRail.front(b,lod);break
     case 'precinct': precinct();break
     case 'fargo': fargo();break
     case 'arts': arts();break
