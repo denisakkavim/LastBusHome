@@ -1,0 +1,8 @@
+Testing tape
+Navigation allowed
+WebKit loaded local game
+{"query":"?test=1&tape","frames":2,"stats":{"calls":715,"parts":58461,"bytes":3023904,"movingBytes":136320,"movingMeshes":86,"labels":261,"samples":2},"result":"tape 6 cancellation, 59 incorrect payload refusals","gl":"WebGL 2.0","focus":false}
+Saved .work/mac/frame.png, 1280 x 800
+
+Independent test of the same decoder, using the archived Objective-C probe
+65 tests passed. Six exact round trips, 59 refusals.

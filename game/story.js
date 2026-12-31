@@ -159,17 +159,30 @@ function interaction(){
   S.ui.card('place',p.area+'   /   '+p.kind,p.name,body(p.entryNote?.()||notes[p.name]||'You mark the spot in your notebook. '+S.discovered.length+' places found so far.'),actions)
 }
 let nextCue
+// The desk can copy only material already in Jo’s field book. Finished
+// stories take the same route as the station broadcast, including its tail.
+function programme(){
+  const title=S.choices.title?'Bills Extra':'Last Bus Home'
+  const final=S.stage>=story.length
+  if(!final){
+    const collected=story.slice(0,S.stage).filter(s=>s.clip)
+    const marked=(S.mix||[]).map(i=>story[i]).filter(s=>collected.includes(s))
+    return {list:marked.length?marked:collected.slice(-3),title:'Field notes',final}
+  }
+  const list=runningOrder()
+  list.push(S.choices.ending?{clip:'car',air:'the Pixo'}:alt()?{clip:'bell',air:'the pause after the bell'}:{clip:'mug',air:'Dev’s mug'})
+  return {list,title,final}
+}
+const gap=clip=>({water:2100,bell:1970,room:2200,bus:1990}[clip]||1450)
 function play(){
   clearTimeout(nextCue)
-  const list=runningOrder(),title=S.choices.title?'Bills Extra':'Last Bus Home'
-  list.push(S.choices.ending?{clip:'car',air:'the Pixo'}:alt()?{clip:'bell',air:'the pause after the bell'}:{clip:'mug',air:'Dev’s mug'})
-  const gap={water:2100,bell:1970,room:2200,bus:1990}
+  const {list,title}=programme()
   function playNext(){
     if(S.panel||S.menu||S.episode||document.hidden)return
     const take=list.shift()
     S.audio?.snippet(take.clip)
     S.say('On air   /   '+title+'<br>'+take.air,list.length?2.35:3)
-    if(list.length)nextCue=setTimeout(playNext,gap[take.clip]||1450)
+    if(list.length)nextCue=setTimeout(playNext,gap(take.clip))
   }
   playNext()
 }
@@ -178,6 +191,7 @@ function journal(){
   const scene=current(),loc=dest();
   let head=scene?body('<strong>'+scene.task+'</strong> '+(loc?.name||''),'On foot, hold Space near the gold marker to record. F opens the scene.'):S.stage>=story.length?body('The broadcast is complete.'):body('You’re off the clock.');
   if(S.journal.length)head+=body('Open a recording and mark up to three favourites to put in the final edit.');
+  if(S.stage&&S.tape)head+='<button class="radioCopy" data-shortcut="K">'+(S.stage>=story.length?'Keep the broadcast':'Copy field recordings')+'<span>WAV &nbsp; ↗</span></button>'
   let content=head+'<div class="journalRows"></div><p>'+S.discovered.length+' of '+atlas.pois.length+' places &nbsp; · &nbsp; '+(S.jobs.stamps?.length||0)+' of '+afterDark.length+' night stamps &nbsp; · &nbsp; £'+(S.jobs.pay||0)+' earned &nbsp; · &nbsp; '+(S.miles||0).toFixed(1)+' mi driven</p>'+
     '<p>Take deliveries from Vialli’s, the Dirty Duck or Gourmet Food Kitchen. Collect stamps after 7 pm outside '+afterDark.join(', ')+'. Use F at a place.</p>';
   const actions=[['Close'],['Map',S.ui.map],['Find the Pixo',()=>S.navigate(world.parked[0])]];
@@ -186,6 +200,9 @@ function journal(){
   else actions.push(['Play the edit',play],...(S.postscript?.entry()||[]));
   if(window.homeTable)actions.push(['Home  ·  Lower Avenue',homeTable.findHome]);
   S.ui.card('journal','JO’S FIELD BOOK   /   OCTOBER 2018',scene?.title||'Tape library',content,actions);
+  if(S.stage&&S.tape)document.querySelector('#sheet .radioCopy').onclick=()=>{
+    S.ui.close();S.tape.open(programme(),gap)
+  }
   if(ownTape()||S.stage>=8){
     const row=document.createElement('button');
     row.textContent='Play   /   '+(ownTape()?'Your Pixo tape':'Immy’s Pixo tape')+'    ·    Second try';
@@ -295,7 +312,10 @@ function portrait(){
       if(S.blocked(x,z,.14,true))continue
     }
     const floor=q.y??world.surface(q.x,q.z);
-    const camera={x,z,y:floor+height,facing:a+glance,yaw:a+PI+Math.atan(.414*innerWidth/innerHeight*Math.tan(fov*.5)),
+    // Give Immy a little more space on the microphone side.
+    const boom=target.name==='Royal Pump Rooms'||target.name==='The Piazza'
+    const pan=boom?.346:.414
+    const camera={x,z,y:floor+height,facing:a+glance,yaw:a+PI+Math.atan(pan*innerWidth/innerHeight*Math.tan(fov*.5)),
       pitch:atan2(look-height,r),fov,subject:q};
     if(S.hour>15.75||S.hour<8.25){
       // Preserve background lights but avoid doubling the key with a

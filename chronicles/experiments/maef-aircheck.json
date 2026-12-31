@@ -1,0 +1,157 @@
+{
+  "host": "WKWebView / Mac",
+  "unit": "signed 16-bit sample units",
+  "sampleRate": 24000,
+  "pilot": [
+    {
+      "test": 1,
+      "clips": "water",
+      "bytes": 114764,
+      "exact": true,
+      "samples": 57360,
+      "seconds": 2.39,
+      "peak": 26500,
+      "rms": 3903.9680692229736,
+      "clipped": 0
+    },
+    {
+      "test": 2,
+      "clips": "bus,shutter,bell",
+      "bytes": 273644,
+      "exact": true,
+      "samples": 136800,
+      "seconds": 5.7,
+      "peak": 26500,
+      "rms": 2689.666373944667,
+      "clipped": 0
+    },
+    {
+      "test": 3,
+      "clips": "room,shutter,room,bus,mug",
+      "bytes": 459884,
+      "exact": true,
+      "samples": 229920,
+      "seconds": 9.58,
+      "peak": 26500,
+      "rms": 1869.6450729226383,
+      "clipped": 0
+    },
+    {
+      "test": 4,
+      "clips": "water,bell,queue,bus,car",
+      "bytes": 493964,
+      "exact": true,
+      "samples": 246960,
+      "seconds": 10.29,
+      "peak": 26500,
+      "rms": 2610.4277283640986,
+      "clipped": 0
+    },
+    {
+      "test": 5,
+      "clips": "room,room",
+      "bytes": 225164,
+      "exact": true,
+      "samples": 112560,
+      "seconds": 4.69,
+      "peak": 26500,
+      "rms": 2108.1630200992863,
+      "clipped": 0
+    },
+    {
+      "test": 6,
+      "clips": "water,bell,queue,bus,car",
+      "bytes": 493964,
+      "exact": true,
+      "samples": 246960,
+      "seconds": 10.29,
+      "peak": 26500,
+      "rms": 2610.42772005909,
+      "clipped": 0
+    }
+  ],
+  "repeat": {
+    "first": 4,
+    "second": 6,
+    "samples": 246960,
+    "max": 1,
+    "changed": [
+      {
+        "sample": 18491,
+        "first": 2242,
+        "second": 2241
+      },
+      {
+        "sample": 53142,
+        "first": -7026,
+        "second": -7025
+      },
+      {
+        "sample": 53318,
+        "first": -3280,
+        "second": -3279
+      },
+      {
+        "sample": 63415,
+        "first": -1513,
+        "second": -1512
+      },
+      {
+        "sample": 185193,
+        "first": -3639,
+        "second": -3640
+      },
+      {
+        "sample": 211415,
+        "first": 5065,
+        "second": 5066
+      }
+    ]
+  },
+  "stories": [
+    {
+      "mode": "tape",
+      "result": "tape empty desk / first recording only / cancel while copying / all nine / open desk / cue order car / 24k mono PCM / headroom 0.809 / signal water / signal shutter / signal queue / signal bus / signal car / shutter audition / paused / resumed / native validated / idle",
+      "bytes": 469004,
+      "exact": true,
+      "samples": 234480,
+      "seconds": 9.77,
+      "peak": 26500,
+      "rms": 2206.1992738090808,
+      "clipped": 0
+    },
+    {
+      "mode": "tape=mug",
+      "result": "tape empty desk / first recording only / cancel while copying / all nine / open desk / cue order mug / 24k mono PCM / headroom 0.809 / signal water / signal shutter / signal queue / signal bus / signal mug / shutter audition / paused / resumed / native validated / idle",
+      "bytes": 419084,
+      "exact": true,
+      "samples": 209520,
+      "seconds": 8.73,
+      "peak": 26500,
+      "rms": 1924.014039111852,
+      "clipped": 0
+    },
+    {
+      "mode": "tape=bell",
+      "result": "tape empty desk / first recording only / cancel while copying / all nine / open desk / cue order bell / 24k mono PCM / headroom 0.809 / signal water / signal shutter / signal queue / signal bus / signal bell / shutter audition / paused / resumed / native validated / idle",
+      "bytes": 444044,
+      "exact": true,
+      "samples": 222000,
+      "seconds": 9.25,
+      "peak": 26500,
+      "rms": 2151.7215342782106,
+      "clipped": 0
+    },
+    {
+      "mode": "tape=bills",
+      "result": "tape empty desk / first recording only / cancel while copying / all nine / open desk / cue order car / 24k mono PCM / headroom 0.809 / signal water / signal shutter / signal queue / signal bus / signal car / shutter audition / paused / resumed / native validated / idle",
+      "bytes": 469004,
+      "exact": true,
+      "samples": 234480,
+      "seconds": 9.77,
+      "peak": 26500,
+      "rms": 2206.1992650889642,
+      "clipped": 0
+    }
+  ]
+}

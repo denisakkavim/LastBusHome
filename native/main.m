@@ -5,6 +5,39 @@
 
 static NSString *const title = @"Last Bus Home";
 
+// The desk emits one precise WAV layout, with no metadata or extra chunks.
+// Read the little-endian words by value so the payload need not be aligned.
+static uint16_t tape16(const uint8_t *p) {
+    uint16_t word;
+    memcpy(&word, p, sizeof(word));
+    return CFSwapInt16LittleToHost(word);
+}
+static uint32_t tape32(const uint8_t *p) {
+    uint32_t word;
+    memcpy(&word, p, sizeof(word));
+    return CFSwapInt32LittleToHost(word);
+}
+static NSData *tapeData(id encoded) {
+    NSString *prefix = @"data:audio/wav;base64,";
+    const NSUInteger bytesPerSecond = 24000 * 2;
+    const NSUInteger maximum = 44 + 30 * bytesPerSecond;
+    if (![encoded isKindOfClass:NSString.class] ||
+        [encoded length] > prefix.length + 4 * ((maximum + 2) / 3) ||
+        ![encoded hasPrefix:prefix]) return nil;
+    NSString *body = [encoded substringFromIndex:prefix.length];
+    NSData *data = [[NSData alloc] initWithBase64EncodedString:body options:0];
+    if (data.length < 44 + bytesPerSecond || data.length > maximum || data.length % 2 ||
+        ![body isEqualToString:[data base64EncodedStringWithOptions:0]]) return nil;
+    const uint8_t *p = data.bytes;
+    if (memcmp(p, "RIFF", 4) || tape32(p+4) != data.length - 8 ||
+        memcmp(p+8, "WAVEfmt ", 8) || tape32(p+16) != 16 ||
+        tape16(p+20) != 1 || tape16(p+22) != 1 || // PCM, mono
+        tape32(p+24) != 24000 || tape32(p+28) != bytesPerSecond ||
+        tape16(p+32) != 2 || tape16(p+34) != 16 ||
+        memcmp(p+36, "data", 4) || tape32(p+40) != data.length - 44) return nil;
+    return data;
+}
+
 // JPEGs come from the local canvas or its stored contact prints. Keep the
 // cap, content type, suggested names and selected destination in the host.
 static NSData *printData(id encoded) {
@@ -169,12 +202,16 @@ static NSMenu *submenu(NSMenu *bar, NSString *name) {
     NSDictionary *request = message.body;
     BOOL postcard = [request[@"operation"] isEqual:@"postcard"];
     BOOL photo = postcard || [request[@"operation"] isEqual:@"print"];
-    BOOL exporting = photo || [request[@"operation"] isEqual:@"export"];
+    BOOL tape = [request[@"operation"] isEqual:@"tape"];
+    BOOL exporting = tape || photo || [request[@"operation"] isEqual:@"export"];
     if (!exporting && ![request[@"operation"] isEqual:@"import"]) {
         reply(nil, @"Invalid operation"); return;
     }
     NSData *data = nil;
-    if (photo) {
+    if (tape) {
+        data = tapeData(request[@"data"]);
+        if (!data) { reply(nil, @"Invalid WAV"); return; }
+    } else if (photo) {
         data = printData(request[@"data"]);
         if (!data) { reply(nil, @"Invalid JPEG"); return; }
     } else if (exporting) {
@@ -196,6 +233,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *name) {
         panel = NSSavePanel.savePanel;
         BOOL night = [request[@"night"] isEqual:@YES];
         panel.nameFieldStringValue = postcard ? (night ? @"Last Bus Home - Last bus.jpg" : @"Last Bus Home - Day return.jpg") :
+            tape ? @"Last Bus Home - On air.wav" :
             photo ? @"Last Bus Home - Print.jpg" : @"Last Bus Home - Journey.json";
         panel.prompt = @"Export";
     } else {
@@ -205,7 +243,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *name) {
         picker.prompt = @"Review";
         panel = picker;
     }
-    panel.allowedContentTypes = photo ? @[UTTypeJPEG] : @[UTTypeJSON];
+    panel.allowedContentTypes = tape ? @[UTTypeWAV] : photo ? @[UTTypeJPEG] : @[UTTypeJSON];
     panel.allowsOtherFileTypes = NO;
     panel.title = @"Last Bus Home";
     [panel beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse response) {
@@ -367,6 +405,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *name) {
         @"if(!window.game?.frames)throw Error('No rendered frames');"
         @"const gl=game.renderer.gl,check=JSON.parse(document.body.dataset.check||'{}'),result=document.body.dataset.result||'';"
         @"if(game.query.has('postcard')&&!result.startsWith('postcard '))return 'wait';"
+        @"if(game.query.has('tape')&&!result.startsWith('tape '))return 'wait';"
         @"if(game.query.has('audio')&&!result.startsWith('audio '))return 'wait';"
         @"if(['vault','pool','seedJourney','resumeJourney','smoke','story','save','bench','interiors','journey','dip','strip','bell','priors','aisle','theatres','concourse','unionWalk','northWalk','northShops','rootesWalk','unionSteps','grocerWalk','lakewalk','cabDesk','rail','houseCheck','orders','photo','after'].some(k=>game.query.has(k))&&!result&&!['view','lake'].includes(game.query.get('after')))throw Error('No test result');"
         @"if(game.test&&!check.frame)throw Error('No test frame');"

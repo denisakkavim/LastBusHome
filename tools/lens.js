@@ -1802,3 +1802,81 @@ if(game.query.has('bell')){
   shot('tickets')
  }
 }
+// Choose an edit, capture its samples without saving a download on this Mac.
+// Native self-test validates the actual message before cancelling the picker.
+if(game.test&&game.query.has('tape')){
+ const capture=runTests
+ window.runTests=()=>{
+  const S=game,mode=S.query.get('tape'),checklist=[]
+  const native=window.webkit?.messageHandlers?.journeyFile
+  const click=HTMLAnchorElement.prototype.click,maker=URL.createObjectURL
+  const check=(ok,what)=>{if(!ok)throw Error('Tape · '+what);checklist.push(what)}
+  const tap=code=>{for(const type of ['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(type,{code,cancelable:true,bubbles:true}))}
+  const current=()=>S.tape.test()
+  const action=words=>[...document.querySelectorAll('#sheet button')].find(b=>b.textContent.includes(words))
+  let blob,name
+  async function test(){
+    if(!native){
+      HTMLAnchorElement.prototype.click=function(){name=this.download}
+      URL.createObjectURL=function(b){blob=b;return maker.call(URL,b)}
+    }
+    S.stage=0;S.choices={};S.journal=[];S.story.resume()
+    tap('KeyJ');check(!action('WAV'),'empty desk');tap('Escape')
+    for(let i=0;i<9;i++){
+      S.warp(S.story.dest());S.update(.02)
+      if(i===8)S.story.interact()
+      else{
+        S.keys.add('Space')
+        for(let j=0;j<119&&!S.panel;j++)S.update(1/60)
+        S.keys.clear()
+      }
+      const choices=document.querySelectorAll('#sheet button')
+      if(S.panel!=='chapter')throw Error('Recording '+i)
+      const option=i===7&&mode!=='mug'&&mode!=='bell'||i===1&&mode==='bell'||i===4&&mode==='bills'
+      choices[option&&choices.length>1?1:0].click()
+      if(!i){
+        tap('KeyJ');action('Copy field').click()
+        check(current().list.length===1,'first recording only')
+        tap('Escape');check(S.panel==='journal','cancel while copying');tap('Escape')
+      }
+    }
+    check(S.stage===9&&S.panel==='final','all nine');S.ui.close()
+    S.mix=[0,2,5];tap('KeyJ');tap('KeyK')
+    const d=current()
+    check(S.panel==='aircheck','open desk')
+    check(d.root.querySelector('h1').textContent===(mode==='bills'?'Bills Extra':'Last Bus Home'),'chosen title')
+    await d.ready
+    const m=d.mix
+    if(!m)throw Error('No bounce')
+    const expected=mode==='mug'?'mug':mode==='bell'?'bell':'car'
+    check(m.order.map(q=>q.clip).join(',')==='water,shutter,queue,bus,'+expected,'cue order '+expected)
+    const w=new DataView(m.pcm.buffer)
+    check(w.getUint32(4,true)===m.pcm.length-8&&w.getUint32(40,true)===m.pcm.length-44&&
+      w.getUint32(24,true)===24000&&w.getUint16(22,true)===1&&w.getUint16(34,true)===16,'24k mono PCM')
+    let peak=0
+    for(let i=0;i<m.samples.length;i++){
+      if(w.getInt16(44+i*2,true)!==32768*m.samples[i])throw Error('PCM discrepancy at '+i)
+      peak=Math.max(peak,Math.abs(m.samples[i]))
+    }
+    check(peak>.8&&peak<.82,'headroom '+peak.toFixed(3))
+    for(const take of m.order){
+      let power=0
+      for(let i=Math.floor(take.at*24000);i<(take.at+take.duration)*24000;i++)power+=m.samples[i]**2
+      check(power>1,'signal '+take.clip)
+    }
+    tap('Digit2');check(d.source&&d.offset===m.order[1].at,'shutter audition')
+    tap('Space');check(!d.source,'paused')
+    tap('Space');check(d.source,'resumed')
+    tap('KeyS');await d.saving
+    if(!native){
+      check(blob?.type==='audio/wav'&&name?.endsWith('.wav'),'local WAV request')
+      check(blob.size===m.pcm.length,'size')
+    }else check(d.note.textContent==='Save cancelled','native validated')
+    check(!d.source&&!d.busy,'idle')
+    capture();document.body.dataset.result='tape '+checklist.join(' / ')
+    if(S.query.has('clockTest'))console.info('TAPE_RESULT '+JSON.stringify({mode,count:checklist.length,seconds:m.length,expected})+' TAPE_END')
+  }
+  test().catch(e=>{if(S.query.has('clockTest'))console.info('TAPE_RESULT '+JSON.stringify({error:e.message||String(e)})+' TAPE_END');S.$('fault').hidden=false;S.$('fault').textContent=String(e.stack||e)})
+    .finally(()=>{HTMLAnchorElement.prototype.click=click;URL.createObjectURL=maker})
+ }
+}

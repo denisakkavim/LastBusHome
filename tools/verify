@@ -19,7 +19,7 @@ mac)
     case "$file" in game/*) grep -Fq "\"$file\"" 'Last Bus Home.html' || continue;; esac
     cmp "$file" "Last Bus Home.app/Contents/Resources/$file" || { echo 'App differs from source. Build it again.'; exit 1; }
   done
-  for test in live title seedJourney resumeJourney look pool vault journey interiors smoke story save audio cabDesk dip strip bell postcard aisle theatres concourse unionWalk northWalk northShops rootesWalk unionSteps grocerWalk lakewalk after houseCheck 'houseCheck&payday' 'priors=ride&save' rail orders photo 'seedJourney&seven&path=mug' 'seedJourney&seven&path=pixo' 'seedJourney&seven&path=pause'; do
+  for test in live title seedJourney resumeJourney look pool vault journey interiors smoke story save audio tape 'tape=bell' 'tape=mug' cabDesk dip strip bell postcard aisle theatres concourse unionWalk northWalk northShops rootesWalk unionSteps grocerWalk lakewalk after houseCheck 'houseCheck&payday' 'priors=ride&save' rail orders photo 'seedJourney&seven&path=mug' 'seedJourney&seven&path=pixo' 'seedJourney&seven&path=pause'; do
     "$app" --self-test "$test" >".work/qa/mac-$test.json"
     cat ".work/qa/mac-$test.json"
   done ;;
@@ -36,6 +36,7 @@ browser)
   node tools/check-foyers.js --browser
   node tools/check-contact.js
   node tools/check-pond-mix.js
+  node tools/check-tape.js
   node tools/check-croft.js --browser
   node tools/check-butts.js --browser
   node tools/check-aardvark.js --browser

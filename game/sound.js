@@ -147,6 +147,9 @@ function start(fail,offset=0){
     }
     offset+=.409
   }
+  keyTurn(fail,offset,pulse)
+}
+function keyTurn(fail,offset,pulse){
   pulse(1830,1,.076,.29,'noise',offset,-.15);
   pulse(392,119,.081,.124,'triangle',offset);
   for(let i=0;i<(fail?3:6);i++){
@@ -157,10 +160,13 @@ function start(fail,offset=0){
   if(!fail)pulse(48,103,.63,.118,'sawtooth',offset+.54);
   else{pulse(846,1,.08,.15,'noise',offset+.41);pulse(130,51,.12,.083,'sine',offset+.42)}
 }
-function snippet(kind){
-  if(kind==='car'){start(true);start(false,1.01)}
+// Use the same cue description to make the field book and the mono
+// aircheck. The latter never draws random numbers from the live world.
+function snippet(kind){cue(kind,pulse,rng,true)}
+function cue(kind,pulse,rng,live=false){
+  if(kind==='car'){keyTurn(true,0,pulse);keyTurn(false,1.01,pulse)}
   if(kind==='mug'){
-    if(S.room?.spots?.some(o=>o.title==='The kettle')){
+    if(live&&S.room?.spots?.some(o=>o.title==='The kettle')){
       // A switch trips, the stream hits the cup and air leaves the spout.
       pulse(1696,1,.062,.161,'noise',0,.41,.002);
       pulse(743,1,.957,.182,'noise',.067,.37,.095,.586);
@@ -608,7 +614,7 @@ function update(dt){
   propulsion(ride,v,t,r);
   if(!ride)steps(a,inside,zone,r)
 }
-S.audio={unlock,update,start,snippet,pulse,wetHeel,
+S.audio={unlock,update,start,snippet,pulse,cue,wetHeel,
   // Student radio desk. A generated mono take uses the same master level,
   // mute, limiter and audio clock as the street. The desk owns transport.
   listen(samples,rate){
