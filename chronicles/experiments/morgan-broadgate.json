@@ -1,0 +1,1315 @@
+{
+  "result": {
+    "ticks": 38518,
+    "seconds": 1283.9,
+    "miles": 6.09,
+    "walk": 257.9,
+    "gap": 2.136,
+    "indoors": false,
+    "bumps": 0,
+    "offroad": 0,
+    "nonGreenSignals": 5,
+    "reversals": 3
+  },
+  "frames": [
+    {
+      "name": "finish",
+      "hour": 16.966764814828448,
+      "x": -1101.6508234410073,
+      "z": -4127.759941949215,
+      "yaw": 0.9236143546156148,
+      "rain": 0.36910748476226873,
+      "directions": ""
+    },
+    {
+      "name": "return",
+      "hour": 17.039264814829618,
+      "x": -1173.0459099689822,
+      "z": -4115.949301091657,
+      "yaw": 4.571614354615618,
+      "rain": 0.6030939652033984,
+      "directions": ""
+    },
+    {
+      "name": "leaving",
+      "hour": 17.044912962977858,
+      "x": -1175.2273903040416,
+      "z": -4115.716376400404,
+      "yaw": 5.851612053092964,
+      "rain": 0.620180169536861,
+      "directions": " ↻  40 m · 1st exit · Gibbet Hill Road   Broadgate · 4.7 km "
+    },
+    {
+      "name": "University roundabout",
+      "hour": 17.064727777792992,
+      "x": -1180.1409066396848,
+      "z": -4154.4391322812435,
+      "yaw": 5.690255976319864,
+      "rain": 0.6781944272444627,
+      "directions": " ↻  now · 1st exit · Gibbet Hill Road   Broadgate · 4.6 km "
+    },
+    {
+      "name": "Academic Loop Road",
+      "hour": 17.308801851871007,
+      "x": -1130.3664692899133,
+      "z": -4616.204485407633,
+      "yaw": 7.5498175689865,
+      "rain": 0.9872407152657721,
+      "directions": " ↰  169 m · University Road   Broadgate · 3.9 km "
+    },
+    {
+      "name": "Millburn Hill Road",
+      "hour": 17.46269074076238,
+      "x": -1150.4279062370167,
+      "z": -4818.45797142423,
+      "yaw": 6.049306573194092,
+      "rain": 0.71663965477944,
+      "directions": " ↱  now · Millburn Hill Road   Broadgate · 3.6 km "
+    },
+    {
+      "name": "Lynchgate Road",
+      "hour": 17.665375925950837,
+      "x": -777.7071845414309,
+      "z": -4841.503402964446,
+      "yaw": 8.539751400312875,
+      "rain": 0.07059486400320505,
+      "directions": " Exit now · Lynchgate Road   Broadgate · 3.1 km "
+    },
+    {
+      "name": "De Montfort Way roundabout",
+      "hour": 17.71982037039616,
+      "x": -650.2490248429557,
+      "z": -4878.099353656603,
+      "yaw": 7.322532618743954,
+      "rain": 0.00039689861842102795,
+      "directions": " ↻  now · 2nd exit · Sir Henry Parkes Road   Broadgate · 3.0 km "
+    },
+    {
+      "name": "Sir Henry Parkes Road",
+      "hour": 17.741672222248365,
+      "x": -619.7103682984466,
+      "z": -4877.391119642919,
+      "yaw": 8.74432020409458,
+      "rain": 0.000040094915171761635,
+      "directions": " Exit now · Sir Henry Parkes Road   Broadgate · 3.0 km "
+    },
+    {
+      "name": "Fletchamstead roundabout",
+      "hour": 18.07074629632775,
+      "x": 10.965804467410827,
+      "z": -5354.493751673401,
+      "yaw": 6.978252350192607,
+      "rain": 4.0754402987248464e-20,
+      "directions": " ↻  now · 2nd exit · Fletchamstead Road   Broadgate · 2.0 km "
+    },
+    {
+      "name": "Earlsdon Avenue North",
+      "hour": 18.298524074109206,
+      "x": 641.4666865766302,
+      "z": -5477.81960384662,
+      "yaw": 7.027841962251691,
+      "rain": 0.5572176571822157,
+      "directions": " Exit now · Earlsdon Avenue North   Broadgate · 1.3 km "
+    },
+    {
+      "name": "Albany Road",
+      "hour": 18.366487037073266,
+      "x": 703.747147659983,
+      "z": -5668.123587534683,
+      "yaw": 7.065992330506759,
+      "rain": 0.7533697770903608,
+      "directions": " ↰  315 m · A4053 • Ring Road   Broadgate · 1.1 km "
+    },
+    {
+      "name": "A4053 • Ring Road",
+      "hour": 18.535653703742664,
+      "x": 982.5187857056574,
+      "z": -5801.675359462329,
+      "yaw": 6.484773993164408,
+      "rain": 0.9985733969430948,
+      "directions": " ↰  now · A4053 • Ring Road   Broadgate · 826 m "
+    },
+    {
+      "name": "park",
+      "hour": 18.84250555559947,
+      "x": 1403.104262852742,
+      "z": -6013.605699726101,
+      "yaw": 9.193292975796085,
+      "rain": 0.38929179108189893,
+      "directions": " Find parking · 79 m on foot   Broadgate "
+    },
+    {
+      "name": "exit",
+      "hour": 18.842783333377252,
+      "x": 1404.7199841905676,
+      "z": -6013.986546885071,
+      "yaw": 9.193292975796085,
+      "rain": 0.38836610117096837,
+      "directions": " ↰  9 m · Broadgate   Broadgate · 87 m "
+    },
+    {
+      "name": "Broadgate",
+      "hour": 18.91657962967474,
+      "x": 1399.5980734559334,
+      "z": -5942.098148221845,
+      "yaw": 9.193292975796085,
+      "rain": 0.14333951691262142,
+      "directions": ""
+    }
+  ],
+  "log": [
+    [
+      "7.5",
+      "15.37",
+      "-67.6,-171",
+      "↷  21 m · Slow to 10 mph"
+    ],
+    [
+      "10.7",
+      "15.38",
+      "-67.6,-156",
+      "↷  Turn when clear"
+    ],
+    [
+      "13.3",
+      "15.39",
+      "-74.3,-155.5",
+      "turned",
+      "↻  702 m · 2nd exit · A452 • Kenilworth Road"
+    ],
+    [
+      "13.3",
+      "15.39",
+      "-74.3,-155.5",
+      "distance",
+      "5228",
+      "-1172.1,-4117.9"
+    ],
+    [
+      "13.3",
+      "15.39",
+      "-74.3,-155.5",
+      5228,
+      "The Parade",
+      "↻  702 m · 2nd exit · A452 • Kenilworth Road"
+    ],
+    [
+      "36.2",
+      "15.45",
+      "-73.9,-352.2",
+      "red",
+      "-72,-399"
+    ],
+    [
+      "67.0",
+      "15.54",
+      "-73.9,-438.4",
+      "amber",
+      "-72,-486"
+    ],
+    [
+      "81.7",
+      "15.58",
+      "-73.9,-463.9",
+      "reverse",
+      "van/-74,-457.6/0.0/0 bus/-74.2,-472.6/0.0/0"
+    ],
+    [
+      "89.7",
+      "15.60",
+      "-73.7,-486.1",
+      4896,
+      "Kenilworth Road",
+      "↻  373 m · 2nd exit · A452 • Kenilworth Road"
+    ],
+    [
+      "134.3",
+      "15.72",
+      "-60.2,-796",
+      4534,
+      "Kenilworth Road",
+      "↻  now · 2nd exit · A452 • Kenilworth Road"
+    ],
+    [
+      "137.0",
+      "15.73",
+      "-62.5,-803.2",
+      4524,
+      "Blackdown roundabout",
+      "↻  now · 2nd exit · A452 • Kenilworth Road"
+    ],
+    [
+      "137.4",
+      "15.73",
+      "-63.5,-804",
+      4523,
+      "Blackdown roundabout",
+      "Exit 56 m · A452 • Kenilworth Road"
+    ],
+    [
+      "146.7",
+      "15.76",
+      "-67.2,-840",
+      4473,
+      "Blackdown roundabout",
+      "Exit now · A452 • Kenilworth Road"
+    ],
+    [
+      "146.9",
+      "15.76",
+      "-66.7,-840.2",
+      4473,
+      "Blackdown roundabout",
+      "Exit 8 m · A452 • Kenilworth Road"
+    ],
+    [
+      "146.9",
+      "15.76",
+      "-66.6,-840.3",
+      4473,
+      "Blackdown roundabout",
+      "Exit now · A452 • Kenilworth Road"
+    ],
+    [
+      "147.9",
+      "15.76",
+      "-63,-842.6",
+      4466,
+      "A452 • Kenilworth Road",
+      "Exit now · A452 • Kenilworth Road"
+    ],
+    [
+      "148.8",
+      "15.76",
+      "-61.9,-846.1",
+      4463,
+      "A452 • Kenilworth Road",
+      "↻  1.1 km · 3rd exit · A46 • Kenilworth Bypass"
+    ],
+    [
+      "207.0",
+      "15.93",
+      "-366.7,-1517.9",
+      3706,
+      "Chesford Bridge",
+      "↻  385 m · 3rd exit · A46 • Kenilworth Bypass"
+    ],
+    [
+      "214.7",
+      "15.95",
+      "-373.2,-1580.2",
+      3643,
+      "A452 • Chesford",
+      "↻  322 m · 3rd exit · A46 • Kenilworth Bypass"
+    ],
+    [
+      "254.2",
+      "16.06",
+      "-594.4,-1790.3",
+      3332,
+      "A452 • Chesford",
+      "↻  now · 3rd exit · A46 • Kenilworth Bypass"
+    ],
+    [
+      "255.7",
+      "16.06",
+      "-600.8,-1794.7",
+      3323,
+      "Thickthorn roundabout",
+      "↻  now · 3rd exit · A46 • Kenilworth Bypass"
+    ],
+    [
+      "256.4",
+      "16.06",
+      "-604.5,-1796.5",
+      3320,
+      "Thickthorn roundabout",
+      "Exit 108 m · A46 • Kenilworth Bypass"
+    ],
+    [
+      "275.6",
+      "16.12",
+      "-577.8,-1827.7",
+      3220,
+      "Thickthorn roundabout",
+      "Exit now · A46 • Kenilworth Bypass"
+    ],
+    [
+      "277.4",
+      "16.12",
+      "-573.9,-1822.3",
+      3214,
+      "Thickthorn roundabout",
+      "↻  1.6 km · 1st exit · Stoneleigh Road"
+    ],
+    [
+      "277.6",
+      "16.12",
+      "-573.3,-1822.3",
+      3209,
+      "A46 • Kenilworth Bypass",
+      "↻  1.6 km · 1st exit · Stoneleigh Road"
+    ],
+    [
+      "371.9",
+      "16.38",
+      "-78.4,-3214.2",
+      1633,
+      "A46 • Kenilworth Bypass",
+      "↻  now · 1st exit · Stoneleigh Road"
+    ],
+    [
+      "372.8",
+      "16.39",
+      "-76.6,-3217.5",
+      1629,
+      "A46 • Kenilworth Bypass",
+      "Exit 29 m · Stoneleigh Road"
+    ],
+    [
+      "373.3",
+      "16.39",
+      "-75.8,-3218.6",
+      1623,
+      "Stoneleigh roundabout",
+      "Exit 29 m · Stoneleigh Road"
+    ],
+    [
+      "378.2",
+      "16.40",
+      "-91.9,-3234.9",
+      1600,
+      "Stoneleigh roundabout",
+      "Exit now · Stoneleigh Road"
+    ],
+    [
+      "379.0",
+      "16.40",
+      "-93.6,-3237",
+      1593,
+      "Stoneleigh Road",
+      "Exit now · Stoneleigh Road"
+    ],
+    [
+      "379.4",
+      "16.40",
+      "-94.5,-3237.6",
+      1592,
+      "Stoneleigh Road",
+      "↱  193 m · Stoneleigh Road"
+    ],
+    [
+      "400.2",
+      "16.46",
+      "-279.2,-3231.3",
+      1408,
+      "Stoneleigh Road",
+      "↱  now · Stoneleigh Road"
+    ],
+    [
+      "402.8",
+      "16.47",
+      "-288.4,-3233.6",
+      1399,
+      "Stoneleigh Road",
+      "↻  139 m · 2nd exit · Gibbet Hill Road"
+    ],
+    [
+      "415.1",
+      "16.50",
+      "-368.5,-3334.4",
+      1267,
+      "Stoneleigh Road",
+      "↻  now · 2nd exit · Gibbet Hill Road"
+    ],
+    [
+      "417.0",
+      "16.51",
+      "-374.7,-3338.2",
+      1257,
+      "Gibbet Hill roundabout",
+      "↻  now · 2nd exit · Gibbet Hill Road"
+    ],
+    [
+      "417.2",
+      "16.51",
+      "-375.6,-3338.2",
+      1256,
+      "Gibbet Hill roundabout",
+      "Exit 46 m · Gibbet Hill Road"
+    ],
+    [
+      "425.3",
+      "16.53",
+      "-398.9,-3355.9",
+      1219,
+      "Gibbet Hill roundabout",
+      "Exit now · Gibbet Hill Road"
+    ],
+    [
+      "426.1",
+      "16.53",
+      "-397.8,-3359.5",
+      1215,
+      "Gibbet Hill roundabout",
+      "Exit 8 m · Gibbet Hill Road"
+    ],
+    [
+      "426.2",
+      "16.53",
+      "-397.8,-3360",
+      1214,
+      "Gibbet Hill roundabout",
+      "Exit now · Gibbet Hill Road"
+    ],
+    [
+      "426.6",
+      "16.54",
+      "-398,-3361.2",
+      1210,
+      "Gibbet Hill Road",
+      "Exit now · Gibbet Hill Road"
+    ],
+    [
+      "426.8",
+      "16.54",
+      "-398.2,-3362",
+      1210,
+      "Gibbet Hill Road",
+      "↻  934 m · 2nd exit · Gibbet Hill Road"
+    ],
+    [
+      "499.7",
+      "16.74",
+      "-1094.5,-3899.4",
+      284,
+      "Gibbet Hill Road",
+      "↻  now · 2nd exit · Gibbet Hill Road"
+    ],
+    [
+      "501.8",
+      "16.74",
+      "-1100.9,-3901.6",
+      277,
+      "Gibbet Hill Road",
+      "Exit 65 m · Gibbet Hill Road"
+    ],
+    [
+      "501.9",
+      "16.74",
+      "-1101,-3901.5",
+      273,
+      "Cryfield roundabout",
+      "Exit 65 m · Gibbet Hill Road"
+    ],
+    [
+      "512.6",
+      "16.77",
+      "-1122.3,-3923.7",
+      216,
+      "Cryfield roundabout",
+      "Exit now · Gibbet Hill Road"
+    ],
+    [
+      "513.8",
+      "16.78",
+      "-1117.5,-3925.9",
+      206,
+      "Gibbet Hill Road",
+      "Exit now · Gibbet Hill Road"
+    ],
+    [
+      "514.6",
+      "16.78",
+      "-1116.5,-3928.8",
+      205,
+      "Gibbet Hill Road",
+      "Find parking in 206 m · 112 m on foot"
+    ],
+    [
+      "544.2",
+      "16.86",
+      "-1175.2,-4115.7",
+      "park",
+      "Find parking · 112 m on foot",
+      {
+        "bumps": 0,
+        "stops": 2,
+        "off": 0
+      }
+    ],
+    [
+      "544.3",
+      "16.86",
+      "-1176.7,-4115",
+      "exit",
+      "↰  27 m · Rootes Walk",
+      ""
+    ],
+    [
+      "544.3",
+      "16.86",
+      "-1176.7,-4115",
+      "walk",
+      "↰  27 m · Rootes Walk",
+      "-1175.1,-4101.6"
+    ],
+    [
+      "550.3",
+      "16.88",
+      "-1174.6,-4101.6",
+      "walk",
+      "↰  13 m · Rootes Walk",
+      "-1167.9,-4090.8"
+    ],
+    [
+      "556.3",
+      "16.90",
+      "-1162.9,-4089.6",
+      "walk",
+      "↰  12 m · Rootes Walk",
+      "-1151.7,-4085.7"
+    ],
+    [
+      "562.3",
+      "16.91",
+      "-1147.9,-4089.7",
+      "walk",
+      "↑  62 m on foot",
+      "-1100,-4129.1"
+    ],
+    [
+      "568.3",
+      "16.93",
+      "-1133.8,-4101.4",
+      "walk",
+      "↑  44 m on foot",
+      "-1100,-4129.1"
+    ],
+    [
+      "574.3",
+      "16.95",
+      "-1120,-4113.3",
+      "walk",
+      "↑  25 m on foot",
+      "-1100,-4129.1"
+    ],
+    [
+      "580.3",
+      "16.96",
+      "-1105.6,-4124.5",
+      "walk",
+      "↑  7 m on foot",
+      "-1100,-4129.1"
+    ],
+    [
+      "582.0",
+      "16.97",
+      "-1101.7,-4127.8",
+      "ARRIVED",
+      "2.1",
+      null,
+      "3.25",
+      "0.37"
+    ],
+    [
+      "582.1",
+      "16.97",
+      "-1101.7,-4127.8",
+      "next",
+      "Pixo",
+      "↱  65 m · Rootes Walk"
+    ],
+    [
+      "582.1",
+      "16.97",
+      "-1101.7,-4127.8",
+      "walk",
+      "↱  65 m · Rootes Walk",
+      "-1123,-4108.6"
+    ],
+    [
+      "588.1",
+      "16.98",
+      "-1112.5,-4121.6",
+      "walk",
+      "↑  63 m on foot",
+      "-1175.2,-4115.7"
+    ],
+    [
+      "594.1",
+      "17.00",
+      "-1130.7,-4120.2",
+      "walk",
+      "↑  45 m on foot",
+      "-1175.2,-4115.7"
+    ],
+    [
+      "600.1",
+      "17.02",
+      "-1148.9,-4118.8",
+      "walk",
+      "↑  27 m on foot",
+      "-1175.2,-4115.7"
+    ],
+    [
+      "606.1",
+      "17.03",
+      "-1167,-4116.5",
+      "walk",
+      "↑  8 m on foot",
+      "-1175.2,-4115.7"
+    ],
+    [
+      "608.1",
+      "17.04",
+      "-1173,-4115.9",
+      "ARRIVED",
+      "2.2",
+      null,
+      "3.25",
+      "0.60"
+    ],
+    [
+      "610.1",
+      "17.04",
+      "-1175.2,-4115.7",
+      "next",
+      "Coventry",
+      "↻  40 m · 1st exit · Gibbet Hill Road"
+    ],
+    [
+      "610.1",
+      "17.04",
+      "-1175.2,-4115.7",
+      "distance",
+      "4606",
+      "1400,-6012"
+    ],
+    [
+      "610.1",
+      "17.04",
+      "-1175.2,-4115.7",
+      4605,
+      "Gibbet Hill Road",
+      "↻  40 m · 1st exit · Gibbet Hill Road"
+    ],
+    [
+      "615.3",
+      "17.06",
+      "-1177.9,-4147.3",
+      4574,
+      "Gibbet Hill Road",
+      "↻  now · 1st exit · Gibbet Hill Road"
+    ],
+    [
+      "617.3",
+      "17.06",
+      "-1180.1,-4154.4",
+      4564,
+      "University roundabout",
+      "↻  now · 1st exit · Gibbet Hill Road"
+    ],
+    [
+      "617.7",
+      "17.07",
+      "-1181.2,-4155.4",
+      4563,
+      "University roundabout",
+      "Exit 42 m · Gibbet Hill Road"
+    ],
+    [
+      "623.9",
+      "17.08",
+      "-1185.2,-4181.3",
+      4529,
+      "University roundabout",
+      "Exit now · Gibbet Hill Road"
+    ],
+    [
+      "625.1",
+      "17.09",
+      "-1180.9,-4184.5",
+      4519,
+      "Gibbet Hill Road",
+      "Exit now · Gibbet Hill Road"
+    ],
+    [
+      "625.9",
+      "17.09",
+      "-1180.5,-4187.7",
+      4517,
+      "Gibbet Hill Road",
+      "↻  371 m · 3rd exit · University Road"
+    ],
+    [
+      "664.9",
+      "17.20",
+      "-1319.8,-4521.6",
+      4153,
+      "Gibbet Hill Road",
+      "↻  now · 3rd exit · University Road"
+    ],
+    [
+      "666.7",
+      "17.20",
+      "-1324.4,-4527.2",
+      4143,
+      "Scarman roundabout",
+      "↻  now · 3rd exit · University Road"
+    ],
+    [
+      "667.1",
+      "17.20",
+      "-1325.5,-4527.7",
+      4142,
+      "Scarman roundabout",
+      "Exit 76 m · University Road"
+    ],
+    [
+      "679.8",
+      "17.24",
+      "-1314.9,-4550.7",
+      4074,
+      "Scarman roundabout",
+      "Exit now · University Road"
+    ],
+    [
+      "681.0",
+      "17.24",
+      "-1312.4,-4546.1",
+      4064,
+      "University Road",
+      "Exit now · University Road"
+    ],
+    [
+      "681.6",
+      "17.24",
+      "-1309.8,-4545.4",
+      4063,
+      "University Road",
+      "↰  202 m · Academic Loop Road"
+    ],
+    [
+      "703.5",
+      "17.30",
+      "-1136.9,-4615.8",
+      3868,
+      "University Road",
+      "↰  now · Academic Loop Road"
+    ],
+    [
+      "705.1",
+      "17.31",
+      "-1130.5,-4616.1",
+      3862,
+      "University Road",
+      "↰  169 m · University Road"
+    ],
+    [
+      "705.1",
+      "17.31",
+      "-1130.4,-4616.2",
+      3860,
+      "Academic Loop Road",
+      "↰  169 m · University Road"
+    ],
+    [
+      "730.7",
+      "17.38",
+      "-1012.3,-4718.9",
+      3702,
+      "Academic Loop Road",
+      "↰  now · University Road"
+    ],
+    [
+      "732.9",
+      "17.39",
+      "-1006.9,-4723.8",
+      3696,
+      "Academic Loop Road",
+      "↱  174 m · Millburn Hill Road"
+    ],
+    [
+      "733.4",
+      "17.39",
+      "-1007.2,-4725.2",
+      3691,
+      "University Road",
+      "↱  173 m · Millburn Hill Road"
+    ],
+    [
+      "758.4",
+      "17.46",
+      "-1146,-4813.4",
+      3526,
+      "University Road",
+      "↱  now · Millburn Hill Road"
+    ],
+    [
+      "760.5",
+      "17.46",
+      "-1150.4,-4818.5",
+      3517,
+      "Millburn Hill Road",
+      "↱  now · Millburn Hill Road"
+    ],
+    [
+      "760.8",
+      "17.46",
+      "-1150.4,-4819.3",
+      3516,
+      "Millburn Hill Road",
+      "↱  239 m · Sir William Lyons Road"
+    ],
+    [
+      "796.3",
+      "17.56",
+      "-948.1,-4928.2",
+      3285,
+      "Millburn Hill Road",
+      "↱  now · Sir William Lyons Road"
+    ],
+    [
+      "798.6",
+      "17.57",
+      "-940.5,-4928.1",
+      3276,
+      "Sir William Lyons Road",
+      "↱  now · Sir William Lyons Road"
+    ],
+    [
+      "798.8",
+      "17.57",
+      "-940,-4927.8",
+      3276,
+      "Sir William Lyons Road",
+      "↻  178 m · 2nd exit · Lynchgate Road"
+    ],
+    [
+      "823.5",
+      "17.64",
+      "-814.7,-4840.4",
+      3106,
+      "Sir William Lyons Road",
+      "↻  now · 2nd exit · Lynchgate Road"
+    ],
+    [
+      "825.7",
+      "17.64",
+      "-807.7,-4841.1",
+      3096,
+      "Lynchgate roundabout",
+      "↻  now · 2nd exit · Lynchgate Road"
+    ],
+    [
+      "826.0",
+      "17.64",
+      "-806.7,-4841.9",
+      3095,
+      "Lynchgate roundabout",
+      "Exit 41 m · Lynchgate Road"
+    ],
+    [
+      "832.3",
+      "17.66",
+      "-780.8,-4845.7",
+      3062,
+      "Lynchgate roundabout",
+      "Exit now · Lynchgate Road"
+    ],
+    [
+      "833.5",
+      "17.67",
+      "-777.7,-4841.5",
+      3052,
+      "Lynchgate Road",
+      "Exit now · Lynchgate Road"
+    ],
+    [
+      "834.3",
+      "17.67",
+      "-774.5,-4841.2",
+      3049,
+      "Lynchgate Road",
+      "↻  132 m · 2nd exit · Sir Henry Parkes Road"
+    ],
+    [
+      "848.9",
+      "17.71",
+      "-657.3,-4876.3",
+      2925,
+      "Lynchgate Road",
+      "↻  now · 2nd exit · Sir Henry Parkes Road"
+    ],
+    [
+      "853.1",
+      "17.72",
+      "-650.2,-4878.1",
+      2915,
+      "De Montfort Way roundabout",
+      "↻  now · 2nd exit · Sir Henry Parkes Road"
+    ],
+    [
+      "853.3",
+      "17.72",
+      "-649.8,-4878.4",
+      2915,
+      "De Montfort Way roundabout",
+      "Exit 42 m · Sir Henry Parkes Road"
+    ],
+    [
+      "859.7",
+      "17.74",
+      "-623.3,-4883",
+      2881,
+      "De Montfort Way roundabout",
+      "Exit now · Sir Henry Parkes Road"
+    ],
+    [
+      "861.0",
+      "17.74",
+      "-619.7,-4877.4",
+      2872,
+      "Sir Henry Parkes Road",
+      "Exit now · Sir Henry Parkes Road"
+    ],
+    [
+      "861.5",
+      "17.74",
+      "-617.3,-4875.2",
+      2869,
+      "Sir Henry Parkes Road",
+      "↰  149 m · Sir Henry Parkes Road"
+    ],
+    [
+      "878.7",
+      "17.79",
+      "-512.6,-4781.4",
+      2729,
+      "Sir Henry Parkes Road",
+      "↰  now · Sir Henry Parkes Road"
+    ],
+    [
+      "880.5",
+      "17.80",
+      "-506.7,-4778.1",
+      2718,
+      "Sir Henry Parkes Road",
+      "↻  777 m · 2nd exit · Fletchamstead Road"
+    ],
+    [
+      "905.2",
+      "17.86",
+      "-352,-4945.5",
+      "red",
+      "-324,-4984"
+    ],
+    [
+      "973.9",
+      "18.06",
+      "5.2,-5348.8",
+      1949,
+      "Sir Henry Parkes Road",
+      "↻  now · 2nd exit · Fletchamstead Road"
+    ],
+    [
+      "979.4",
+      "18.07",
+      "11,-5354.5",
+      1940,
+      "Fletchamstead roundabout",
+      "↻  now · 2nd exit · Fletchamstead Road"
+    ],
+    [
+      "979.9",
+      "18.07",
+      "12.3,-5356.8",
+      1937,
+      "Fletchamstead roundabout",
+      "Exit 59 m · Fletchamstead Road"
+    ],
+    [
+      "991.3",
+      "18.10",
+      "50.3,-5359.7",
+      1885,
+      "Fletchamstead roundabout",
+      "Exit now · Fletchamstead Road"
+    ],
+    [
+      "992.5",
+      "18.11",
+      "52.6,-5355.7",
+      1877,
+      "Fletchamstead Road",
+      "Exit now · Fletchamstead Road"
+    ],
+    [
+      "993.2",
+      "18.11",
+      "55.6,-5354.8",
+      1874,
+      "Fletchamstead Road",
+      "↻  592 m · 1st exit · Earlsdon Avenue North"
+    ],
+    [
+      "1055.6",
+      "18.28",
+      "621.3,-5463.5",
+      1291,
+      "Fletchamstead Road",
+      "↻  now · 1st exit · Earlsdon Avenue North"
+    ],
+    [
+      "1057.4",
+      "18.29",
+      "628.2,-5464.6",
+      1281,
+      "Earlsdon roundabout",
+      "↻  now · 1st exit · Earlsdon Avenue North"
+    ],
+    [
+      "1057.8",
+      "18.29",
+      "629.4,-5465.7",
+      1280,
+      "Earlsdon roundabout",
+      "Exit 20 m · Earlsdon Avenue North"
+    ],
+    [
+      "1060.1",
+      "18.29",
+      "636.9,-5474.4",
+      1267,
+      "Earlsdon roundabout",
+      "Exit now · Earlsdon Avenue North"
+    ],
+    [
+      "1060.9",
+      "18.30",
+      "640.4,-5476.6",
+      1263,
+      "Earlsdon roundabout",
+      "Exit 8 m · Earlsdon Avenue North"
+    ],
+    [
+      "1061.0",
+      "18.30",
+      "640.6,-5476.7",
+      1263,
+      "Earlsdon roundabout",
+      "Exit now · Earlsdon Avenue North"
+    ],
+    [
+      "1061.4",
+      "18.30",
+      "641.5,-5477.8",
+      1259,
+      "Earlsdon Avenue North",
+      "Exit now · Earlsdon Avenue North"
+    ],
+    [
+      "1061.6",
+      "18.30",
+      "641.8,-5478.4",
+      1259,
+      "Earlsdon Avenue North",
+      "↱  201 m · Albany Road"
+    ],
+    [
+      "1083.8",
+      "18.36",
+      "699.4,-5661.5",
+      1065,
+      "Earlsdon Avenue North",
+      "↱  now · Albany Road"
+    ],
+    [
+      "1085.7",
+      "18.37",
+      "703.3,-5667.7",
+      1059,
+      "Earlsdon Avenue North",
+      "↰  315 m · A4053 • Ring Road"
+    ],
+    [
+      "1085.9",
+      "18.37",
+      "703.7,-5668.1",
+      1056,
+      "Albany Road",
+      "↰  315 m · A4053 • Ring Road"
+    ],
+    [
+      "1128.8",
+      "18.49",
+      "965.2,-5788.5",
+      "reverse",
+      "estate/969.9,-5791.7/0.0/57 van/957.1,-5796.8/0.0/270 taxi/975.1,-5789.2/0.0/237 van/958.7,-5778.7/0.0/237"
+    ],
+    [
+      "1144.9",
+      "18.53",
+      "978.6,-5797.1",
+      751,
+      "Albany Road",
+      "↰  now · A4053 • Ring Road"
+    ],
+    [
+      "1146.8",
+      "18.54",
+      "982.5,-5801.7",
+      740,
+      "A4053 • Ring Road",
+      "↰  now · A4053 • Ring Road"
+    ],
+    [
+      "1147.1",
+      "18.54",
+      "982.4,-5802.8",
+      740,
+      "A4053 • Ring Road",
+      "↱  275 m · Corporation Street"
+    ],
+    [
+      "1169.5",
+      "18.60",
+      "974.1,-6059.6",
+      479,
+      "A4053 • Ring Road",
+      "↱  now · Corporation Street"
+    ],
+    [
+      "1171.6",
+      "18.60",
+      "978.2,-6065.3",
+      471,
+      "Corporation Street",
+      "↱  now · Corporation Street"
+    ],
+    [
+      "1171.8",
+      "18.61",
+      "978.9,-6065.7",
+      471,
+      "Corporation Street",
+      "↱  421 m · Bishop Street"
+    ],
+    [
+      "1181.2",
+      "18.63",
+      "982.6,-6066.7",
+      "reverse",
+      "estate/987.5,-6067.4/0.0/-119"
+    ],
+    [
+      "1212.0",
+      "18.72",
+      "1175.7,-6066.5",
+      "amber",
+      "1205,-6065"
+    ],
+    [
+      "1233.5",
+      "18.78",
+      "1352.2,-6066.6",
+      "amber",
+      "1400,-6065"
+    ],
+    [
+      "1239.6",
+      "18.79",
+      "1392.2,-6066.5",
+      60,
+      "Corporation Street",
+      "↱  now · Bishop Street"
+    ],
+    [
+      "1241.6",
+      "18.80",
+      "1399.2,-6064.4",
+      51,
+      "Bishop Street",
+      "↱  now · Bishop Street"
+    ],
+    [
+      "1242.1",
+      "18.80",
+      "1400.3,-6062.8",
+      50,
+      "Bishop Street",
+      "Find parking in 51 m · 79 m on foot"
+    ],
+    [
+      "1257.3",
+      "18.84",
+      "1403.1,-6013.6",
+      "park",
+      "Find parking · 79 m on foot",
+      {
+        "bumps": 0,
+        "stops": 5,
+        "off": 0
+      }
+    ],
+    [
+      "1257.4",
+      "18.84",
+      "1404.7,-6014",
+      "exit",
+      "↰  9 m · Broadgate",
+      ""
+    ],
+    [
+      "1257.4",
+      "18.84",
+      "1404.7,-6014",
+      "walk",
+      "↰  9 m · Broadgate",
+      "1405.4,-6011.4"
+    ],
+    [
+      "1263.4",
+      "18.86",
+      "1401.6,-6001.5",
+      "walk",
+      "↰  49 m · Broadgate",
+      "1400,-5980"
+    ],
+    [
+      "1269.4",
+      "18.88",
+      "1400.2,-5983.3",
+      "walk",
+      "↰  31 m · Broadgate",
+      "1400,-5980"
+    ],
+    [
+      "1275.4",
+      "18.89",
+      "1394.1,-5967.5",
+      "walk",
+      "↑  28 m on foot",
+      "1400,-5940"
+    ],
+    [
+      "1281.4",
+      "18.91",
+      "1398.1,-5949.8",
+      "walk",
+      "↑  10 m on foot",
+      "1400,-5940"
+    ],
+    [
+      "1283.9",
+      "18.92",
+      "1399.6,-5942.1",
+      "ARRIVED",
+      "2.1",
+      null,
+      "6.09",
+      "0.14"
+    ]
+  ]
+}

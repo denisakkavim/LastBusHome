@@ -109,6 +109,35 @@ const frame=name=>plates.find(p=>path.parse(p.src).name.replace(/^\d+-/,'')===na
 // The editors choose pairs by reading the authors’ descriptions. Do not
 // automatically align two studies merely because their filenames are similar.
 const series=[
+ ['A day return',[
+  ['The student paper','ballpoint','single','Both sides of the same four tickets. Read the destinations on the fronts.'],
+  ['Front row','nellyp-before-deck','nellyp-tidy-deck','Sit by the bell. Which stop is next?'],
+  ['On the window side','nellyp-before-window','nellyp-tidy-window','The joint between the seat and the rail.'],
+  ['At the armrest','elisb-ask-before','elisb-ask-after','Compare the folds at the wrist.'],
+  ['An order at Vialli’s','elisb-chips-then','elisb-chips-now','The print, the gusset and the grip.'],
+  ['Travel mug','elisb-mug-then','elisb-mug-now','Look at the label on the flask.'],
+  ['New neighbours','clemr-afhigh','clemr-efhigh','One nail salon gives up its franchise.'],
+  ['Bath Street','clemr-afbath','clemr-servicedstop','Look up beyond the shops at the row of windows.'],
+  ['At the traffic island','denby-islandbefore','denby-islandafter','A metal beam used to cross the lane.'],
+  ['The west side','denby-beitbefore','denby-beitafter','Look ahead along the traffic lanes.'],
+  ['A furniture run','loue-croft-before','loue-croft-after','This was a useful building to a student, once.'],
+  ['Over the Avon','jane-before-bridge','jane-pilot-bridge','Look at the stonework and the hotel behind it.'],
+  ['Glasshouse Wood','jane-woodlandBefore-wood','jane-release-wood','Watch what happens above the red hatchback.'],
+  ['Thickthorn','jane-sleeve-median1','jane-caps-median1','Follow the painted arrow at the end of the barrier.'],
+  ['Dipped beam','morgan-dip-before','morgan-dip-after','Can you read the destination under the headlights?'],
+  ['The fork','rowans-straight','rowans-bent','Follow the branch in from the lower right.'],
+  ['Back at Maths','pips-bare','pips-air','The game going on in the background.'],
+  ['Past Computer Science','pips-before','pips-approach','Faces on the way to Zeeman.'],
+  ['Occupied','pips-vacant','pips-computing','What has the bench become?'],
+  ['The other side','pips-spray','pips-move','Look past the spray for a wave.'],
+  ['Walking past IDL','orlaj-wall','orlaj-clear','The lens used to get in behind the glass.'],
+  ['After Continue','saffh-label','saffh-strip','Read the type beneath the magnet.'],
+  ['Supper time','saffh-bread','saffh-toast','Which jobs can you do with your hands full?'],
+  ['Leamington station','akiv-station-before','akiv-station-after','Find the stairs from outside.'],
+  ['Coventry station','akiv-coventry-before','akiv-coventry-after','The game looks through the glass at a picture of itself.'],
+  ['Cannon Park','akiv-cannon-before','akiv-cannon-after','Can you see which shops face the doors?'],
+  ['Clockwise','akiv-clock-before','akiv-clock-after','Check the hour hands against the time of day.']
+ ]],
  ['Four singles',[
   ['Looking across the aisle','aisle','window-seat','The first proof assumed the reading panel was on the left. Find the cuff.'],
   ['Your seat','window-seat','boar','Nelly put Ruth’s student newspaper in the gap beside the glass.'],
@@ -349,6 +378,9 @@ const routes=[
   ['What went wrong',['kit2','moss1','kit8','iris2','ray2','rex2','kit14','simi3','morgan7','morgan10','kit23','kit24','kit25','megi1']],
   ['Making the light',['iris1','luc1','luc3','luc4','luc5','sol1','sol2','sol3','ray4']],
   ['From the pond to row four',['kit22','edie3','beck1','beck2','willb3','retro-bank','willb4','kit26']],
+  ['The top deck',['kit28','nellyp1','nellyp2','nellyp3','nellyp4','elisb2','elisb5','retro-singles','kit29']],
+  ['A tape to take home',['finlay1','veel3','maef1','maef2','kit30']],
+  ['A walk across Academic Square',['orlaj2','pips1','pips2','pips3','saffh3']],
   ['Most recent chapters',notes.slice(-10).map(n=>n.key)],
   ['Retrospectives',notes.filter(n=>n.retro).map(n=>n.key)],
   ['Illustrated chapters',notes.filter(n=>n.body.includes('![')).map(n=>n.key)]

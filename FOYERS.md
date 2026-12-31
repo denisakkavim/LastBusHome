@@ -18,3 +18,7 @@ Only ten outside box instances use the extra materials, named `booking`, `concou
 The 158,066 byte WebP occupies 210,874 bytes as JavaScript in this build. The additional RGBA8 texture on unit 13 is roughly 12.5 MiB including mip levels, calculated from dimensions before driver padding. Chrome reported 16 available fragment texture units here. The game draws ordinary glass until the image is available and continues to do so on decode failure. Only the one-frame test lens waits for the image. In a `view` test check `data-foyer` for `ready` or `degraded`.
 
 [Entrance comparisons](chronicles/experiments/akiv-doors.html) · [972 warmed frame pairs](chronicles/experiments/akiv-doors.json)
+
+## Checking the clock test itself
+
+On 31 December 2026 I tried the old angle signs again in a separate copy, keeping the corrected hands behind the glass. The two patches inside Leamington changed from +53 and +52 to −53 and −52 levels of green. Inside Coventry the readings went from +67 and +70 to −67 and −69. All four patches outside were still positive. The test rejected the copy with `Hand missing or reversed`. The differentials are deliberately directional, so a clock that runs backwards should fail even though it still moves.
