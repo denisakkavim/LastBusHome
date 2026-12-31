@@ -3,7 +3,7 @@
 'use strict'
 require('./test-world.js')
 const assert=require('node:assert/strict')
-const doors=['Students’ Union','The Copper Rooms','The Dirty Duck','The Library',
+const doors=['Students’ Union','The Dirty Duck','The Copper Rooms','SUHQ','Curiositea','Rootes Building','The Library',
   'Warwick Arts Centre','The Oculus','Rootes Grocery Store']
 let samples=0
 for(const name of doors){

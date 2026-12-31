@@ -9,7 +9,7 @@ function inset({x,z}){
   return [(u-588.8)*3/.64,(v-880)*3/.64]
 }
 const entry=name=>rooms.gates.find(g=>g.name===name)
-const places=['Warwick Arts Centre','Students’ Union','The Dirty Duck','The Copper Rooms','Rootes Grocery Store','The Oculus'].map(entry)
+const places=['Warwick Arts Centre','Students’ Union','The Dirty Duck','The Copper Rooms','SUHQ','Curiositea','Rootes Building','Rootes Grocery Store','The Oculus'].map(entry)
 const poi=name=>atlas.pois.find(p=>p.name===name)
 const blocks=[arts,rootes,su,oculus,...['concertWing','studioWing','unionWing'].map(t=>atlas.buildings.find(b=>b.type===t))]
 const covered=(b,{x,z})=>{

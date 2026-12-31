@@ -24,7 +24,7 @@ function feature(x,z,r,draw){
   let i=floor(x/58),j=floor(z/58),k=i*10000+j;
   if(!cells.has(k))cells.set(k,{x:i*58+29,z:j*58+29,r:42,models:[],lods:[]});
   let cell=cells.get(k);cell.r=max(cell.r,dist(cell,{x,z})+r);
-  cell.models.push(draw)
+  draw.location={x,z};cell.models.push(draw)
 }
 function addBlock(x,z,w,d,yaw){
   let r=hypot(w,d)/2+.1;
@@ -182,7 +182,7 @@ for(const n of nodes){
 }
 for(const b of A.buildings){
   if(b.solid!==false)addBlock(b.x,b.z,b.w,b.d,b.yaw);
-  feature(b.x,b.z,hypot(b.w,b.d)/2,lod=>building(b,lod))
+  feature(b.x,b.z,hypot(b.w,b.d)/2,Object.assign(lod=>building(b,lod),{plot:b}))
 }
 const rng=G.rand(2018);
 function plant(x,z,h){

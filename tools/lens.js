@@ -148,13 +148,15 @@ if(game.query.has('room')||game.query.has('interiors')){
       if(q.has('room')){
         const [u,v,yaw,pitch]=(q.get('at')||'').split(',').map(Number);
         if(q.has('at')){Object.assign(S.p,rooms.worldPoint(a,u,v),{y:a.floor(u,v)});S.yaw=a.yaw+(yaw??Math.PI);S.pitch=pitch??-.08}
+        if(a.walkDeck&&q.has('up')){unionInterior.select(1);S.p.y=4.62}
+        if(q.has('hour'))S.hour=Number(q.get('hour'));
         S.detail=2;step(3);S.render();capture();return
       }
       S.render();
       if(!S.stats.parts||!a.openAir&&S.view.rain||S.renderer.gl.getError())throw Error('Failed scene '+a.name);
       S.key(new KeyboardEvent('keydown',{code:'KeyV'}));S.keys.clear();
       if(S.first===first)throw Error('Indoor V ignored at '+g.name);
-      S.yaw=a.yaw;S.keys.add('KeyW');step(65);S.keys.clear();
+      S.yaw=g.back??a.yaw;S.keys.add('KeyW');step(65);S.keys.clear();
       if(S.room)throw Error('No exit '+a.name);
       if(S.first===first)throw Error('Door reset view leaving '+g.name);
       done.push(g.name)
@@ -698,4 +700,171 @@ if(game.query.has('lakewalk')){
     document.body.dataset.result=passed.join(' → ')
     capture()
   }
+}
+// One unbroken SU visit, including both unrelated stairs. Set a compass
+// bearing at each bend and use the game's own walking and interaction code.
+if(game.query.has('unionWalk')){
+ const capture=runTests
+ window.runTests=()=>{
+  const S=game,a=unionInterior.room,log=[],gl=S.renderer.gl
+  const pos=()=>rooms.local(a,S.p)
+  function check(ok,msg){if(!ok)throw Error(msg+' at '+JSON.stringify(pos())+' y='+S.p.y+' '+S.zone?.name+' '+S.spot?.title)}
+  const tick=(n=1)=>{for(let i=0;i<n&&!S.panel;i++)S.update(1/60)}
+  function shot(name){
+    S.render();check(!gl.getError()&&S.stats.parts>1000,'Bad render at '+name)
+    log.push(name)
+  }
+  function key(code){
+    document.dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true}))
+    tick()
+    document.dispatchEvent(new KeyboardEvent('keyup',{code,bubbles:true}))
+  }
+  function walk(...goals){
+    S.keys.add('KeyW');S.keys.add('ShiftLeft')
+    for(const [x,z] of goals){
+      for(let i=0;;i++){
+        const p=pos(),dx=x-p.x,dz=p.z-z
+        if(Math.hypot(dx,dz)<.11)break
+        check(i<540&&S.room===a,'Stuck walking to '+[x,z])
+        S.yaw=a.yaw+Math.atan2(dx,dz);tick()
+      }
+    }
+    S.keys.clear();tick(3)
+  }
+  function act(label,title){
+    check(S.spot?.title===title,'Not at '+title)
+    key('KeyF')
+    const b=[...document.querySelectorAll('#sheet button')].find(b=>b.textContent===label)
+    check(b,'No option for '+label);b.click();tick();shot(label)
+  }
+  S.hour=15
+  key('KeyM')
+  const search=S.$('search')
+  search.value='Curiositea';search.dispatchEvent(new Event('input'))
+  const result=[...document.querySelectorAll('#results button')].find(b=>b.textContent.startsWith('Curiositea'))
+  check(result,'Missing café destination');result.click()
+  const travel=[...document.querySelectorAll('.directions button')].find(b=>b.textContent.includes('Fast travel'))
+  check(travel,'Missing fast travel');travel.click();tick()
+  check(S.nearDoor?.name==='Curiositea','Café door')
+  const first=S.first
+  S.keys.add('KeyW');tick(55);S.keys.clear()
+  check(S.room===a&&S.first===first,'Café entry')
+  walk([-12.5,7.56])
+  act('Two hot chocolates','The second cup')
+  walk([-7,8.4],[-7,18.5],[7.6,18.5],[7.6,5],[12.5,5],[12.5,18.5])
+  check(a.deck===1&&S.p.y>4.5,'Public staircase')
+  shot('gallery')
+  walk([-7,18.5],[-7,1.65],[-8.12,1.62])
+  act('Keep the cups','Headphones on the rail')
+  check(S.jobs.twoCups.take==='mug','Balcony recording')
+  key('KeyV')
+  walk([-7,1.7],[-7,18.5],[16,18.5],[16,26])
+  check(a.deck===1&&S.zone?.name==='The Dirty Duck','Pub')
+  shot('pub')
+  walk([16,18.5],[20,18.5],[20,20])
+  act('Ground floor','Atrium lift')
+  check(a.deck===0&&S.p.y<.2,'Lift')
+  walk([-7,18.5],[-7,24.04],[1.17,24.04],[1.78,27.7])
+  check(S.spot?.title==='A check ticket','Room 1')
+  shot('Room 1')
+  walk([-.4,28],[-.4,35.82],[0,40],[0,45],[-14.6,45],[-14.6,47.42],[-21.85,47.42])
+  check(a.deck===1&&S.spot?.title==='The set list','Room 2')
+  shot('Room 2')
+  walk([-14.6,47.42],[-14.6,45],[0,45],[0,40],[-.4,35.82],[-.4,24.04],[-7,24.04],[-7,18.5],[7.6,18.5],[7.6,5],[14,5],[14,1.5])
+  check(S.nearDoor?.name==='Students’ Union','Piazza door')
+  S.yaw=a.yaw;S.keys.add('KeyW');tick(55);S.keys.clear()
+  check(!S.room&&S.first!==first&&world.dist(S.p,atlas.union.main)<5,'Exit with chosen camera')
+  shot('Piazza');capture();document.body.dataset.result=log.join(' → ')
+ }
+}
+if(game.query.has('northWalk')){
+ const capture=runTests
+ window.runTests=()=>{
+  const S=game,g=rooms.gates.find(g=>g.name==='SUHQ'),a=g.room,passed=[],step=()=>S.update(1/60)
+  S.warp(rooms.worldPoint(g,0,-1.9),g.yaw+Math.PI)
+  S.first=false;step()
+  if(S.nearDoor!==g)throw Error('No HQ door')
+  S.keys.add('KeyW')
+  for(let i=0;!S.room&&i<125;i++)step()
+  if(S.room!==a||S.first)throw Error('Threshold')
+  passed.push('Entered')
+  function walk(x,z,note){
+   for(let i=0;i<500;i++){
+    const q=rooms.local(a,S.p),dx=x-q.x,dz=z-q.z
+    if(Math.hypot(dx,dz)<.13){
+     S.render()
+     if(S.view.rain||S.renderer.gl.getError()||!S.stats.parts||S.first)throw Error('Render at '+note)
+     if(note&&S.spot?.title!==note)throw Error(note+' at '+JSON.stringify(q)+' '+S.spot?.title)
+     if(note)passed.push(note)
+     return
+    }
+    S.yaw=a.yaw+Math.atan2(dx,-dz);step()
+   }
+   throw Error('Blocked '+JSON.stringify(rooms.local(a,S.p))+' to '+x+','+z)
+  }
+  walk(0,10.4)
+  if(Math.abs(S.p.y-a.floor(0,10.4))>.03)throw Error('Stair')
+  passed.push('Up 3.74m')
+  walk(-4,12.5,'A pile of A3')
+  walk(0,11)
+  walk(5.14,11.4,'Room booking')
+  walk(0,11)
+  walk(0,17.42,'Three copies of The Boar')
+  walk(8.2,16.48)
+  walk(10.14,16.48)
+  walk(11.05,17.76,'Two for one')
+  walk(10.14,16.48);walk(8.2,16.48);walk(0,16.48);walk(0,1.5)
+  for(let i=0;S.room&&i<100;i++)step()
+  S.keys.clear();if(S.room||S.first)throw Error('Exit')
+  passed.push('Street')
+  S.render();capture();document.body.dataset.result=passed.join(' → ')
+ }
+}
+
+if(game.query.has('northShops')){
+ const capture=runTests
+ window.runTests=()=>{
+   const S=game,passed=[],step=()=>S.update(1/60)
+   function check(ok,message){
+     if(!ok)throw Error(message)
+     passed.push(message)
+   }
+   const names=['Rootes Grocery Store','SUHQ','Rootes Building']
+   for(const title of names){
+     const g=rooms.gates.find(g=>g.name===title)
+     check(g?.pin?.entry,'pin '+title)
+     for(const first of [true,false]){
+       S.walkView=first
+       check(S.fastTravel(g.pin),'fast travel '+title)
+       step()
+       check(S.nearDoor===g&&S.first===first,'arrival')
+       S.render()
+       S.keys.add('KeyW')
+       for(let i=0;!S.room&&i<120;i++)step()
+       check(S.room===g.room&&S.first===first,'auto-entry')
+       S.render()
+       check(!S.view.rain&&!S.renderer.gl.getError()&&S.stats.parts,'scene')
+       S.yaw=g.yaw
+       for(let i=0;S.room&&i<100;i++)step()
+       S.keys.clear()
+       check(!S.room&&S.first===first,'return to street')
+     }
+   }
+   S.ui.map()
+   for(let [term,name] of [
+    ['grocery',names[0]],['post office',names[0]],['su north',names[1]],['xananas',names[1]],
+    ['rootes building',names[2]],['costa',names[2]],['learning grid rootes',names[2]],
+    ['big screen','The Piazza'],['su','Students’ Union'],['union south','Students’ Union']
+   ]){
+     const box=document.querySelector('#search')
+     box.value=term
+     box.dispatchEvent(new Event('input'))
+     const label=document.querySelector('#results button span')?.firstChild?.nodeValue
+     check(label===name,term+' → '+name+' ('+label+')')
+   }
+   S.ui.close()
+   S.render()
+   capture()
+   document.body.dataset.result=passed.length+' North shop checks'
+ }
 }

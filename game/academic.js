@@ -444,8 +444,8 @@ faculty('University House','University House',['Westwood','Learning Grid'],'grid
  ['The all-nighter','Two people lie under a table discussing whether it counts as tomorrow yet. On the table, six highlighters arranged in order of remaining ink.'],{board:'LEARNING GRID',setback:2.3})
 faculty('Senate House','Senate House',['Student services'],'admin',16,19,4.67,plum,
  ['Ticket 87','The display says 86. The last ticket you pulled was 12. It is dawning on you that you are holding two different colours of paper.'],{board:'STUDENT ENQUIRIES'})
-faculty('Rootes Building','Rootes Grocery Store',['Rootes Building','Groceries'],'grocery',16,19,4.5,0x397351,
- ['A single onion','Two flatmates are buying the same onion by accident. Each insists the other takes it. As they leave, neither has the onion.'])
+faculty(atlas.piazzaPlan.su.name,'Rootes Grocery Store',['Groceries','Post Office','Rootes Grocery'],'grocery',16,19,4.5,0x397351,
+ ['A single onion','Two flatmates are buying the same onion by accident. Each insists the other takes it. As they leave, neither has the onion.'],{offset:-11.39})
 if(!atlas.cannon)faculty('Cannon Park','Cannon Park Shopping Centre',['Supermarket','Canley'],'grocery',18,20,5.13,0x254d7a,
  ['One good wheel','A shopping trolley outside makes a noise like a chair being dragged along the floor. You hear a student promise to take it back tomorrow.'])
 // Automatic wayfinding on the real footprint. Thin Warwicks-purple blades
@@ -453,7 +453,7 @@ if(!atlas.cannon)faculty('Cannon Park','Cannon Park Shopping Centre',['Supermark
 const standard=window.building
 window.building=(b,lod)=>{
   standard(b,lod)
-  if(lod||!b.academic)return
+  if(lod||!b.academic||b===atlas.piazzaPlan.su)return
   const {spec:a,c}=b.academic
   T(a.x,0,a.z,a.yaw)
   B(-2.66,1.13,-.21,.934,2.27,.216,ink,'metal')

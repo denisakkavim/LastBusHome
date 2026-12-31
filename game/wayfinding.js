@@ -64,9 +64,10 @@ function paint(v){
   }
   if(!a){
     if(S.p.onBridge)for(const g of S.bridge.doors)point(g.mark,7.4,true,g.name);
-    else for(let g of rooms.gates)point(g,2.15,true,g.name)
+    else for(let g of rooms.gates)point(g,(atlas.union?.level?.(g.x,g.z)??0)+2.15,true,g.name)
   }else{
-    for(let u of a.doors)point(rooms.worldPoint(a,u,.18),2.16,true,'Exit');
+    for(const m of a.exitMarks?.()||a.doors.map(x=>({x,z:.18})))
+      point(rooms.worldPoint(a,m.x,m.z),a.floor(m.x,m.z)+2.04,true,m.name||'Exit');
     const here=rooms.local(a,S.p);
     for(let spot of a.spots){
       if(spot.radius&&world.dist(here,spot)>=spot.radius)continue;

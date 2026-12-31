@@ -1918,9 +1918,15 @@ function update(dt,ctx) {
   for(const c of traffic)motor(c,dt,ctx);
 }
 function draw(ctx) {
+  const level=window.atlas?.union?.level;
   for(const p of people){
     const d=sqDist(ctx,p);
-    if(d<145**2)person(p,d<23**2?0:d<58**2?1:2);
+    if(d>=145**2)continue;
+    // On the Union steps sample the feet after the lateral passing shift.
+    // Keep the underlying footpath height for the next stretch of road.
+    const offset=p.avoid||0;
+    const y=p.e?.path&&level?level(p.x+offset*p.uz,p.z-offset*p.ux):undefined;
+    person(y===undefined?p:{...p,y},d<23**2?0:d<58**2?1:2);
   }
   for(const c of traffic){
     const d=sqDist(ctx,c);

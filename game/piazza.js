@@ -60,6 +60,11 @@ const slides=[
   [0x163b50,0xf7b632,'POP!','Wednesday','THE COPPER ROOMS    /    10 PM']
 ]
 function draw(S){
+  atlas.slideDoors?.(S)
+  atlas.union.drawVisitors?.(S)
+  bigScreen(S)
+}
+function bigScreen(S){
   const eye=S.view||S.focus()
   if(hypot(eye.x-screen.x,eye.z-screen.z)>95||rooms.local(screen,eye).z>.4)return
   const phase=S.time%28, index=phase<8||phase>=14&&phase<21?0:phase<14?1:2
@@ -85,48 +90,6 @@ function draw(S){
   P()
 }
 
-panel(rootes,30,near=>{
-  B(0,2,-.05,23,3.62,.34,glass,'glass')
-  B(0,4.34,-.17,23,1.05,.45,plum)
-  L(0,4.34,-.44,15,.85,'Rootes Grocery Store',plum,cream)
-  for(let i=-5;i<=5;i++)B(i*2,2,-.32,.105,3.69,.13,ink,'metal')
-  B(0,7.54,-.293,25.07,5.49,.27,cream,'stone')
-  B(0,10.12,-.4,25.22,.29,.74,alloy,'metal')
-  for(let s of sides){
-    B(s*7.89,7.42,-.44,8.33,3.87,.12,ink,'metal')
-    for(let i=0;i<5;i++)B(s*(4.57+i*1.667),7.4,-.511,1.56,3.68,.06,glass,'glass')
-    B(s*7.89,8.23,-.572,8.36,.098,.16,iron,'metal')
-    B(s*3.41,7.6,-.49,.54,5.08,.27,cream,'stone')
-    B(s*2.31,7.34,-.62,.12,3.16,.4,iron,'metal')
-  }
-  B(0,7.29,-.8,5.97,3.53,.408,ink,'metal')
-  B(0,7.29,-1.006,5.58,3.11,.026,0x203d53,'lamp')
-  B(0,3.76,-1.33,23.36,.19,2.52,iron,'metal')
-  B(0,3.756,-2.6,23.41,.08,.068,cream,'metal')
-  doubleDoors(0,-.61,3.3)
-  if(!near)return
-  // Café at the end of the glazed parade. No second label over the grocer.
-  B(-8,3.31,-.57,6.24,.91,.386,0x742547,'metal')
-  L(-8,3.31,-.793,4.67,.78,'C O S T A',0x742547,white)
-  for(let i=-5;i<=5;i++){
-    if(i)B(i*2,1.83,-.426,.079,3.66,.22,iron,'metal')
-    if(i%2===0)B(i*2,3.65,-1.86,1.33,.047,.113,warm,'lamp')
-  }
-  for(let i=-5;i<=5;i++)if(abs(i)>1)B(i*2-.99*Math.sign(i),1.71,-.383,1.86,2.77,.06,0x485755,'display')
-  for(let s of sides)B(s*6.48,1.46,-.43,9.48,.057,.026,cream)
-  for(let i=-1;i<=1;i++){
-    const x=-8.2+1.64*i
-    C(x,.775,-4.16,.784,.05,.784,0x845336,'wood')
-    C(x,.392,-4.16,.067,.74,.067,ink,'metal')
-    C(x,.043,-4.16,.56,.053,.56,iron,'metal')
-    for(let s of sides){
-      B(x+.22*s,.438,-4.16+.627*s,.418,.082,.49,iron,'metal')
-      B(x+.22*s,.652,-4.16+.842*s,.405,.423,.06,0x7b5437,'wood')
-      for(let j of sides)B(x+.22*s+j*.18,.223,-4.16+.627*s,.033,.433,.38,iron,'metal')
-    }
-    if(!i)C(x,.875,-4.16,.091,.155,.091,0x8b1d3a)
-  }
-})
 footing(rootes,'café',-8.2,-4.16,4.21,1.71)
 
 // The old University Road angles out in front of the Union. A band of red
@@ -154,25 +117,50 @@ if(atlas.piazzaPlan){
   apron([[510,499],[732,317],[788,425],[563,604]],-.043,0xb19b82)
 
   const circle=inset(562,615)
-  panel(circle,13,near=>{
-    C(0,.004,0,8.01,.038,8.01,0xb9936d,'paving')
-    for(let j=0;j<42;j++){
-      const a=2*PI*j/42
-      B(6.73*sin(a),.04,-6.73*cos(a),1.018,.028,.23,cream,'stone',a)
+  // Red inlaid brick and cream aggregate are on the Piazza side of the
+  // seated half-circle. The paths run continuously beneath both finishes.
+  panel(atlas.union.main,34,near=>{
+    const clay=0xa45b46
+    B(-11.845,.004,-10.953,34.98,.108,16.103,clay,'paving')
+    for(let j=-5;j<=5;j++){
+      const v=-11.09+1.371*j
+      B(-11.817,.062,v,34.911,.013,.154,0xdcaf83,'stone')
+      if(near)for(let i=-5;i<=5;i++){
+        const u=-11.883+i*2.8+(j%2)*1.368
+        B(u,.065,v+.237,.239,.015,.399,0xd59c70,'paving')
+      }
+    }
+    B(-11.815,.068,-18.776,34.924,.025,.309,cream,'stone')
+    // Faceted inlay, all annuli on one plane. No overlapping discs.
+    const x=-4.304,z=-13.661,radii=[0,1.03,1.26,2.47,2.737,4.003,4.222],n=near?48:24
+    const pt=(r,j)=>[x+r*sin(j*2*PI/n),.089,z-r*cos(j*2*PI/n)]
+    for(let j=1;j<radii.length;j++)for(let i=0;i<n;i++){
+      const inner=radii[j-1],r=radii[j],c=j%2?(i%3?0xe3d3ad:0xe4d2b1):0x964934
+      G.tri(pt(inner,i),pt(r,i+1),pt(r,i),c,'stone')
+      if(inner)G.tri(pt(inner,i),pt(inner,i+1),pt(r,i+1),c,'stone')
+    }
+    if(!near)return
+    for(let i=0;i<5;i++){
+      const u=-26.942+6.42*i
+      B(u,.072,-7.294,1.25,.029,.214,ink,'metal')
+      for(let j=-5;j<=5;j++)B(u+.114*j,.092,-7.294,.058,.018,.203,alloy,'metal')
     }
   })
-  // One solid per arc segment. The ends step down beside the through paths.
-  for(let j=-8;j<=7;j++){
+  // Preserve the gap facing both Union approaches. Three nested chords
+  // occupy the same collision footprint as each original seating segment.
+  for(let j=-8;j<=1;j++){
     const a=(j+.5)*.192
     const segment=shift(shift(circle,0,0,a),0,-8.51)
     if(!footing(segment,'bench',0,0,1.62,1.38))continue
     panel(segment,2,near=>{
-      const top=.469+(abs(j+.5)<6?.305:0)
-      B(0,top/2-.049,0,1.646,top+.057,1.414,concrete,'stone')
-      B(0,top-.033,0,1.644,.107,1.456,cream,'stone')
-      if(!near)return
-      B(0,top-.137,.71,1.607,.038,.045,iron,'metal')
-      if(j%2)B(0,top-.203,.72,.626,.087,.047,warm,'lamp')
+      const cap=abs(j+.5)<6?.714:.502
+      for(let n=0;n<3;n++){
+        const v=.496-.489*n,h=.171+(n+1)*(cap-.12)/3,w=1.648-v*.187
+        B(0,h/2-.037,v,w,h+.066,.513,0xc4b595,'stone')
+        B(0,h,v,w+.016,.077,.516,0xe3d4b7,'stone')
+        if(near)B(0,h-.061,v+.261,w-.007,.021,.029,iron,'metal')
+      }
+      if(near&&j%2)B(0,.198,.764,.512,.069,.046,warm,'lamp')
     })
   }
 
@@ -305,72 +293,6 @@ panel(sail,24,near=>{
       E(q[0],q[1]-.34,q[2],.13,.168,.13,warm,'lamp')
     }
   }
-})
-
-// The Union. Keep the existing Dirty Duck and Copper Rooms portals open.
-// The upper and ground-floor cafés share the western half of a glazed
-// frontage. Bursts of copper at the eastern end frame the club entrance.
-panel(su,39,near=>{
-  const tile=0x694332,china=0xece9de,teal=0x185664
-  // Tall sign tower, glazed seam and the pitched strip of tile below it.
-  B(-4.07,8.5,4.18,9.48,12.72,9.31,china,'stone')
-  B(-4.07,14.99,4.19,9.61,.258,9.52,iron,'metal')
-  B(-4.07,3.3,-.506,8.88,6.41,.19,glass,'darkglass')
-  spandrels(-4.07,3.31,-.64,6,8.88,6.53)
-  B(-4.07,4.08,-.635,8.9,.14,.18,iron,'metal')
-  B(-4.07,6.7,-.6,9.61,.3,.85,china,'stone')
-  B(-4.07,.37,-.69,9.15,.72,.24,0x914d36,'brick')
-  B(-20,9.97,1.04,25.27,.31,5.76,tile,'slate',0,-.568)
-  B(-20,8.384,-1.431,25.4,.216,.269,iron,'metal')
-  // Wrap the sign tower past the stub of the old front wall.
-  B(-4.04,10.9,-.527,9.45,7.83,.177,china,'stone')
-  B(-4.04,7.016,-.66,9.56,.146,.29,iron,'metal')
-  L(-4.016,12.01,-.665,8.14,1.991,'warwick SU',china,ink)
-  for(let i=0;i<8;i++){
-    const x=-30.66+2.965*i
-    B(x,6.03,-.114,2.97,3.626,.19,ink,'metal')
-    B(x,6.16,-.244,2.779,3.15,.097,i%3?glass:0x617579,'glass')
-    B(x,6.143,-.32,.087,3.445,.102,ink,'metal')
-    if(near){
-      B(x,6.982,-.321,2.889,.078,.106,iron,'metal')
-      B(x,7.79,-.475,2.88,.062,.11,warm,'lamp')
-    }
-  }
-  B(-20.23,4.217,-1.22,24.491,.258,3.44,concrete,'stone')
-  B(-20.23,4.43,-2.83,24.48,.147,.161,china,'metal')
-  B(-20.23,5.468,-2.83,24.48,.088,.131,china,'metal')
-  for(let i=0;i<=14;i++){
-    B(-32.41+i*1.741,4.986,-2.83,.067,1.17,.108,china,'metal')
-    if(near&&i<14)B(-31.557+i*1.741,4.966,-2.83,1.644,.953,.021,cream,'rail')
-  }
-  for(let x of [-32.166,-24.73,-15.33,-8.252])B(x,2.165,-2.53,.15,4.282,.167,ink,'metal')
-  B(-28.59,3.26,-.456,7.283,.851,.436,teal,'metal')
-  L(-28.59,3.26,-.693,5.061,.714,'Curiositea',teal,white)
-  B(-28.59,6.68,-.48,6.762,.922,.272,ink,'metal')
-  L(-28.59,6.68,-.651,6.485,.826,'Terrace Bar',ink,white)
-  B(-28.59,1.53,-.234,7.04,2.64,.066,0x32555b,'display')
-  B(-28.59,.348,-.346,7.04,.649,.186,teal,'wood')
-  spandrels(-28.59,1.61,-.329,5,7.03,2.42,ink)
-  // Entrance strip. Keep a short sight line from the western path to the
-  // main doors below the balcony and to the hanging pub sign.
-  B(-20,3.713,-2.869,9.081,.783,.342,ink,'metal')
-  L(-20,3.71,-3.062,8.881,.669,'Students’ Union',ink,cream)
-  B(-20,3.304,-2.834,8.824,.045,.227,warm,'lamp')
-  for(let k=0;k<6;k++){
-    const x=3.183+k*5.36
-    B(x,5.67,-.107,5.33,3.352,.389,[0x985338,0xa86446,0xab6d4c][k%3],'metal')
-    B(x,5.73,-.351,4.61,1.838,.202,ink,'metal')
-    B(x,5.762,-.47,4.43,1.613,.101,0x476778,'glass')
-    if(!near)continue
-    spandrels(x,5.757,-.564,3,4.52,1.715,ink)
-    for(let j of [-2,-1,0,1,2])B(x+j,6.997,-.315,.047,.7,.084,0x663122,'metal')
-  }
-  if(!near)return
-  for(let j=0;j<=5;j++)B(-8.05+1.596*j,10.884,-.61,.041,7.432,.034,concrete)
-  for(let i=1;i<=2;i++)B(-4.053,8.11+2.842*i,-.619,9.36,.036,.027,0xc7c1b5)
-  for(let j=0;j<8;j++)B(-20,8.823+j*.38,-1.09+j*.598,25.23,.084,.136,0x694b36,'metal',0,-.568)
-  B(-28.521,2.399,-.345,7.221,.062,.131,ink,'metal')
-  for(let x of [-32.358,-23.956,-8.013,1.128])C(x,4.157,-.755,.146,8.283,.146,iron,'metal')
 })
 
 // Arts Centre during 20:20. The temporary steelwork sits behind the
@@ -795,7 +717,7 @@ add(bx,bz,turn,18,near=>{
   P()
 })
 
-atlas.piazzaPlan?.decorate?.()
+
 
 // Solid bases, registered once. Keep these separate from visual LOD
 // callbacks, which can execute more than once as the renderer streams.
@@ -818,10 +740,6 @@ for(const [frame,x,z,angle] of anchors){
     break
   }
 }
-for(let x of [-32.166,-24.73,-15.33,-8.252])footing(su,'column',x,-2.53,.15,.167)
-const union=atlas.buildings.find(b=>b.type==='su'),copper=union.entrances?.copper
-footing(su,'cycles',union.w/2-2.71,-3.37,2.72,1.78)
-if(copper!==undefined)for(let s of sides)footing(su,'barrier',copper+s*3.335,-2.271,3.182,.074)
 footing(arts,'hoarding',22.5,-3.5,22.5,.19)
 function footing(frame,kind,u,v,w,d){
   const {x,z}=rooms.worldPoint(frame,u,v)
@@ -934,5 +852,27 @@ if(footing(cycle,'cycle stand',0,0,2.66,19.44)){
   })
 }
 
-window.piazza={draw}
+// The brick-faced retaining wall in front of the west ramp doubles as a
+// cycle parking bay. A second rack sits between planters on Whitefields.
+for(const [frame,u,v] of [[atlas.union.main,10.279,-8.117],[atlas.union.duck,12.136,-5.598]]){
+  const rack=shift(frame,u,v)
+  if(!footing(rack,'cycle stand',0,0,5.093,2.237))continue
+  panel(rack,4.3,near=>{
+    B(0,.012,0,5.51,.155,2.64,0xa18e7b,'paving')
+    B(0,.313,1.143,5.461,.635,.336,0x974a38,'brick')
+    B(0,.647,1.143,5.519,.088,.411,concrete,'stone')
+    for(let i=-2;i<=2;i++){
+      const u=.947*i
+      for(const s of sides)C(u,.431,-.092+.587*s,.052,.831,.057,alloy,'metal')
+      B(u,.847,-.092,.057,.055,1.193,alloy,'metal')
+      if(near&&i!==0){
+        T(0,-.025,0,0)
+        bike(u+.161,-.098,[0x882e27,0x397e83,0xf8b846,ink,0x30475a][i+2],i%2?PI/2-.046:-PI/2-.088)
+        P()
+      }
+    }
+  })
+}
+
+window.piazza={draw,screen:bigScreen}
 })()

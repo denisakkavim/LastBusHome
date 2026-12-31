@@ -11,8 +11,11 @@ const districts=[['All',120,-2880,7770],['Leamington',-60,120,1560],['Kenilworth
 // Local shorthand should put a useful arrival point ahead of a district-wide match.
 const aliases={
   'The Benjamin Satchwell':['the satchwell','spoons','wetherspoons'],
-  'The Piazza':['university of warwick','warwick uni','warwick university','central campus','campus','warwick campus','main campus','uni of warwick'],
-  'Students’ Union':['su','the su','warwick su','student union','the students union'],
+  'The Piazza':['university of warwick','warwick uni','warwick university','central campus','campus','warwick campus','main campus','uni of warwick','big screen'],
+  'Students’ Union':['su','the su','warwick su','student union','the students union','union south'],
+  'SUHQ':['su north','su hq','union hq','students union hq','xananas'],
+  'Rootes Building':['rootes grid','rootes learning grid','learning grid rootes','costa','costa coffee','bar fusion'],
+  'Rootes Grocery Store':['rootes grocery','post office','groceries'],
   'Computer Science':['cs','dcs','comp sci'],
   'Mathematics':['maths','zeeman','zeeman building','ms 01','ms 02','ms01','ms02','maths building'],
   'Mathematical Sciences Building':['statistics','stats','msb','new stats','new mathematical sciences'],
@@ -34,14 +37,14 @@ const aliases={
 const buildingNames={
   'Zeeman Building':'Mathematics','Mathematical Sciences':'Mathematical Sciences Building',
   Library:'The Library',IMC:'WMG · International Manufacturing Centre',
-  'Rootes Building':'Rootes Grocery Store','Cannon Park':'Cannon Park Shopping Centre',
+  'Union South':'Students’ Union','Cannon Park':'Cannon Park Shopping Centre',
   MEC:'Materials Engineering Centre',AMMC:'Advanced Materials Manufacturing Centre'
 };
 function campusLinks(){
   const doors=new Map(atlas.pois.filter(o=>o.entry&&o.area==='Warwick').map(o=>[o.name,o]));
   const links=[];
   for(const b of atlas.buildings){
-    const p=doors.get(buildingNames[b.name]||b.name);
+    const p=doors.get(b===atlas.piazzaPlan?.su?'SUHQ':buildingNames[b.name]||b.name);
     if(p)links.push({b,p})
   }
   return links

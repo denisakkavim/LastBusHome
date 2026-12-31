@@ -210,9 +210,84 @@ function leam(){
     }
   }
 }
+// The club checks cards at the top of the same ramp the Atrium uses by day.
+// Keep the stairs and the centre of the doors free in both directions.
+function unionLife(){
+  const {main,duck}=atlas.union;
+  function guest(frame,u,v,bearing,from,to,options={}){
+    const point=local(frame,u,v);
+    actor(point,frame.yaw+bearing,from,to,{union:true,...options})
+  }
+  // Two of Curiositea's turquoise seats are taken until the rain sets in.
+  for(let i of sides){
+    const {x,z}=local(main,atlas.union.tables[1],-10+.75*i);
+    benches.push([x,z,.446+atlas.union.height(x,z),main.yaw+(i<0?PI:0),9.15,16.87,i>0?3:0])
+  }
+  guest(main,-6.77,-5.25,1.17,8.34,16.88,{cup:true,covered:true});
+  guest(main,-5.65,-5.53,-1.47,8.77,16.98,{covered:true});
+  guest(main,-18.93,-6.94,-1.63,10.43,18.15,{cup:true});
+  guest(main,-20.17,-6.8,1.48,11.09,17.93);
+  guest(main,5.97,-4.72,PI+.81,9.11,18.67,{light:true});
+  guest(main,5.13,-3.92,.81,9.21,18.63,{meet:local(main,1.11,-.18),period:37});
+  // Friends on the return of the Dirty Duck steps, away from the door.
+  guest(duck,2.13,-1.73,.81,12.56,23.72,{light:true,meet:local(duck,.41,-.18),period:49});
+  guest(duck,2.88,-2.72,PI+.64,12.06,23.86,{light:true});
+  guest(duck,-2.41,-1.53,-.29,16.14,.32,{light:true});
+  guest(duck,-2.74,-2.82,PI-.24,16.32,.19,{light:true});
+  guest(main,6.36,-.83,.05,18.76,2.14,{staff:true,covered:true});
+  for(let rank=0;rank<=12;rank++){
+    const q=local(main,6.23+rank*1.04,-2.51);
+    folk.push({...q,rank,queue:true,union:true,from:19,to:2,social:true})
+  }
+  for(const frame of [main,duck]){
+    const {x,z}=local(frame,0,-1.54);
+    warm(x,atlas.union.height(x,z)+2.83,z,2.14)
+  }
+}
+// Step through the door to meet a friend, pause, then turn and go back.
+function greeting(p,time){
+  const t=time%p.period,last=p.period-7;
+  if(t>last)return null;
+  const dx=p.x-p.meet.x,dz=p.z-p.meet.z,length=hypot(dx,dz);
+  const duration=length/1.23,u=min(1,t/duration,(last-t)/duration);
+  const step=u*u*(3-2*u),turn=min(1,max(0,t-last+duration+1));
+  const speed=6*u*(1-u)*1.23;
+  return {...p,x:p.meet.x+step*dx,z:p.meet.z+step*dz,speed,rest:speed<.1?1:0,
+    phase:p.phase+length*4.27*(turn?2-step:step),bearing:p.bearing+PI*turn,
+    seed:p.seed+63*Math.floor(time/p.period)}
+}
+// One admission per turn. The wait travels down the line after the first
+// step. Tie a coat to a ticket so it follows its owner.
+function waiting(hour){
+  return max(0,min(12,Math.floor((hour-19)*4.56),Math.ceil((26-hour)*6.2)))
+}
+function checkIn(p,h,time){
+  const period=10.5,turn=Math.floor(time/period),t=time-turn*period;
+  // Hold each turn's count until the next admission. Keep the 360 seconds
+  // per game hour in sync with core.js, including the midnight rollover.
+  const hour=(h<2?h+24:h)-t/360;
+  const count=waiting(hour),next=waiting(hour+period/360),j=p.rank;
+  if(j>next)return null;
+  const ticket=(Math.imul(turn+j+1,2654435761)>>>9)%18000;
+  const seed=3*(1+ticket+Math.floor(ticket/6));
+  const arrive=j>=count,first=!j;
+  if(first&&!count)return null;
+  const x=arrive?18.75:6.23+j*1.04,goal=6.23+(j-1)*1.04;
+  const distance=x-goal,duration=first?1.68:arrive?.6+distance*.666:1.32;
+  const delay=arrive?j*.21+1.42*(j-max(1,count)):j*.21;
+  if(arrive&&t<delay)return null;
+  const u=min(1,max(0,(t-delay)/duration)),step=u*u*(3-2*u);
+  if(first&&u>=1)return null;
+  const along=x-distance*step;
+  const bend=max(0,7.8-along),rise=.64*bend;
+  const side=-2.61+.32*bend*bend+.14*sin(seed);
+  const q=local(atlas.union.main,along,side);
+  const speed=distance*6*u*(1-u)*hypot(1,rise)/duration;
+  return {...p,...q,seed,speed,phase:seed-along*4.27,rest:speed<.1?1:0,
+    bearing:atlas.union.main.yaw-PI/2-Math.atan(rise)}
+}
 function campus(){
   const {su,arts,oculus,rootes,bays,benches:seats}=atlas.piazzaArt;
-  const {copper,duck}=atlas.buildings.find(b=>b.type==='su').entrances;
   // Roll the carts aside when a changed route runs through their pitches.
   function pitch(frame,u,v,offset,palette,kind){
     const yaw=frame.yaw+offset;
@@ -236,28 +311,24 @@ function campus(){
     const [x,z]=atlas.academic.point(u,v);
     chat(x,z,n,8.15+rng()*2,17.5+rng()*4)
   }
-  for(let j=0;j<7;j++){
-    actor(local(su,duck-.61-j*.71,-1.71-.36*rng()),su.yaw+PI+.72*rng(),11.24+j*1.21,23.45-j*.11,{cup:j===3});
-    actor(local(rootes,6+j*.89,-1.62-.55*rng()),rootes.yaw+PI-.31+.48*rng(),10.26+j*.62,21.51-j*.168,{cup:j===5})
-  }
-  // Curl the late arrivals away from the cycle racks, leaving a gap at
-  // the end of the barrier. The supervisor steps aside for the player.
-  actor(local(su,copper-1.26,-1.54),su.yaw+.41,18.43,2.24,{staff:true,covered:true});
-  for(let j=0;j<11;j++){
-    const front=j<3;
-    const x=copper+(front?1.66+j*.86:3.61-.15*(j-3)+.28*rng());
-    const z=-3.13-.33*rng()-(front?0:.87*(j-2));
-    actor(local(su,x,z),su.yaw+PI+(front?.75:-.46)+.49*rng(),
-      18.48+j*.267,1.98-j*.132,{queue:true})
+  unionLife();
+  // A pair of conversations outside Rootes Grocery, with a clear run
+  // between the doors and the cashpoint. One shopper checks the bakery.
+  for(const [u,v,bearing,from,to,bag] of [
+    [-15.35,-1.78,2.81,8.45,15.05],[-7.8,-2.88,1.95,10.26,20.84,1],
+    [-6.64,-2.41,-1.21,10.84,20.72],[-5.08,-1.96,PI-.13,15.62,21.53],
+    [-3.19,-2.41,1.29,11.04,18.94,2],[-1.78,-2.84,-1.78,11.32,19.07]
+  ]){
+    actor(local(su,u,v),su.yaw+bearing,from,to,{bag,covered:v>-2.2})
   }
   for(const bay of bays){
     warm(bay.x,2.3,bay.z,1.05);
     fixture(bay.x,0,bay.z,bay.yaw,3,lod=>B(0,2.432,-.165,4.82,.043,.224,0xffe8bc,'lamp'));
     for(let i=0;i<6;i++)actor(local(bay,-2.14+i*.86,-.32),bay.yaw+.464-.94*rng(),6.54+i*.45,22.63-i*.42,{covered:true,cup:i===2})
   }
-  for(const [frame,u,v] of [[su,copper,-1.5],[su,duck,-1.5],[rootes,6,-1.5],[arts,1,-2.5]]){
+  for(const [frame,u,v] of [[su,-11.39,-1.48],[arts,1,-2.5]]){
     const {x,z}=local(frame,u,v);
-    warm(x,3.12,z,2.14)
+    warm(x,frame===su?2.8:3.12,z,2.14)
   }
   const square=local(rootes,2,-16.5);
   flock(square.x,square.z,4);
@@ -375,6 +446,22 @@ function init(){
 }
 function attire(p,lod){
   if(lod>1)return;
+  if(p.bag){
+    // Leave the shopping at their feet while they talk.
+    T(p.x,p.y,p.z,p.bearing);
+    G.shadow(.41,.015,.072,.44,.49);
+    B(.41,.182,.072,.232,.36,.312,ivory,'cloth');
+    B(.41,.172,.072,.239,.136,.32,pine,'cloth');
+    if(!lod){
+      for(const s of sides){
+        for(const k of sides)B(.41+s*.109,.41,.072+k*.062,.019,.119,.024,ivory,'cloth',0,-k*.17);
+        B(.41+s*.109,.465,.072,.019,.023,.134,ivory,'cloth')
+      }
+      if(p.bag===1)E(.39,.454,.032,.097,.382,.095,0xc68946,'plain',0,-.24);
+      else B(.419,.416,.053,.135,.146,.18,0x994939)
+    }
+    P()
+  }
   const h=.91+(p.seed%18)*.009;
   T(p.x,p.y,p.z,p.yaw);
   if(p.staff){
@@ -396,7 +483,7 @@ function attire(p,lod){
     B(-.43,.93,.09,.218,.046,.046,ink);
     if(!lod)B(-.366,.76,.061,.123,.068,.024,ivory)
   }
-  if(p.queue&&!lod)B(-.249,.949*h,-.115,.095,.136,.03,p.seed%3?ink:0xaec7c1,p.seed%3?'metal':'lamp',.43,.34);
+  if(p.queue&&!lod&&(!p.union||p.rest&&p.seed%5<2))B(-.249,.949*h,-.115,.095,.136,.03,p.seed%3?ink:0xaec7c1,p.seed%3?'metal':'lamp',.43,.34);
   P()
 }
 // Front doors are at z = -4.42 on Pip's double-decker. Only respond to a
@@ -453,20 +540,24 @@ function draw(S){
   const focus=S.focus(),h=S.hour;
   const view=S.view||focus;
   for(let p of folk){
-    const dx=focus.x-p.x,dz=focus.z-p.z;
-    if(abs(dx)>86||abs(dz)>86)continue;
-    const d=dx*dx+dz*dz;
-    if(d>86*86||d>30*30&&dx*sin(view.yaw)-dz*cos(view.yaw)>6)continue;
+    if(abs(focus.x-p.x)>86||abs(focus.z-p.z)>86)continue;
     if(p.to<p.from?h<p.from&&h>=p.to:h<p.from||h>=p.to)continue;
+    if(p.union&&(p.queue||p.meet)){
+      p=p.queue?checkIn(p,h,S.time):greeting(p,S.time);
+      if(!p)continue
+    }
+    const dx=focus.x-p.x,dz=focus.z-p.z,d=dx*dx+dz*dz;
+    if(d>86*86||d>30*30&&dx*sin(view.yaw)-dz*cos(view.yaw)>6)continue;
     const motion=sin(p.phase+S.time*.6)*.106+cos(p.phase+S.time*1.2)*.079;
-    const glance=p.queue?max(0,sin(.41*S.time+.8*p.phase))*(p.seed%2?.88:-.69):0;
+    const glance=p.queue?max(0,1-p.speed*3)*max(0,sin(.41*S.time+.8*p.phase))*(p.seed%2?.88:-.69):0;
     p.yaw=p.bearing+motion+glance;
     p.umbrella=S.rain>.55&&!p.covered&&!p.staff&&!p.queue&&p.seed%3===1;
     if(p.bus&&p.rank>0){
       p=platformPose(p,S.time);
       if(!p)continue
     }
-    if(!p.speed&&d<31*31)p=makeRoom(p,focus);
+    if((!p.speed||p.union)&&d<31*31)p=makeRoom(p,focus);
+    if(p.union)p.y=atlas.union.height(p.x,p.z);
     if(hypot(view.x-p.x,view.z-p.z)<.53||world.dist(focus,p)<.34)continue;
     if(S.local?.some(c=>insideCar(p,c)))continue;
     const lod=d<19*19?0:d<49*49?1:2;

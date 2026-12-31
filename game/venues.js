@@ -4,7 +4,7 @@
 (() => {
 'use strict'
 const A=window.atlas, standard=window.building, {PI,sin,cos}=Math
-const dark=0x191920, coal=0x252932, silver=0xb3b6b9, white=0xeeeae2, cream=0xf4e6ce, glass=0x314858, stone=0xbaa896, gold=0xdaa438, copper=0xb86942, red=0xbf372e
+const dark=0x191920, coal=0x252932, silver=0xb3b6b9, white=0xeeeae2, cream=0xf4e6ce, glass=0x314858, stone=0xbaa896, gold=0xdaa438, red=0xbf372e
 const blue=0x2168a5, mint=0x28c0c2, pink=0xff437e, yellow=0xffca54, light=0xffd18a, charcoal=0x30343b
 const sides=[-1,1], anchors=new Map()
 const B=(...a)=>G.box(...a),C=(...a)=>G.cyl(...a),S=(...a)=>G.sign(...a),T=(...a)=>G.push(...a),P=()=>G.pop()
@@ -33,20 +33,14 @@ place("Vialli's",'Leamington','food',-6.6,94,-17,81.25,viallis)
 place("Kelsey's",'Leamington','pub',-44,211,-41.5,220,kelsey)
 place('Shades','Leamington','club',-30,199,-33.75,190,shades)
 place('Gourmet Food Kitchen','Coventry','food',2084,-5846,2094,-5873,gfk)
-// All three signs, triggers and pins share the same frontage coordinates.
-// campusrooms.js moves each pin to the pavement at the selected door.
-const union=A.buildings.find(b=>b.type==='su')
-const gates=union.entrances={main:-20,copper:union.w/2-9,duck:-11.39}
-function unionPlace(name,kind,u,model){
-  const {x,z,yaw}=union,d=union.d/2+3.4
-  place(name,'Warwick',kind,x+u*cos(yaw)+d*sin(yaw),z+u*sin(yaw)-d*cos(yaw),x,z,model)
-}
-unionPlace('The Copper Rooms','club',gates.copper,copperRooms)
-unionPlace('The Dirty Duck','pub',gates.duck,duck)
+// Both venues are in South. Copper uses the Atrium entrance. The Duck
+// has its own stair and landing facing Whitefields.
+A.pois.push({...A.union.copper,area:'Warwick',kind:'club',name:'The Copper Rooms'},
+            {...A.union.duck,area:'Warwick',kind:'pub',name:'The Dirty Duck'})
 window.building=function(b,lod){
   const models=anchors.get(b)
   if(!models)return standard(b,lod)
-  const mixed=b.type==='su'||b.type==='fargo'
+  const mixed=b.type==='fargo'
   if(mixed)standard(b,lod)
   if(lod>1&&mixed)return
   T(b.x,0,b.z,b.yaw)
@@ -357,49 +351,6 @@ function gfk(lod,b){
   P()
   B(0,3.882,-2.914,15.01,.044,.041,dark)
   for(let j=-9;j<=9;j++)G.ball(j*.811,3.791,-2.913,.14,.169,.14,light,'lamp')
-  P()
-}
-function copperRooms(lod,b){
-  const brown=0x773d2b
-  T(b.entrances.copper,0,-.82)
-  B(0,3.747,-.12,8.371,.856,.61,brown,'metal')
-  S(0,3.747,-.433,7.983,.677,'THE COPPER ROOMS',brown,white)
-  B(0,3.349,-.392,8.239,.04,.127,0xffaa54,'lamp')
-  for(const s of sides){
-    B(s*3.964,1.676,-.14,.391,3.357,.59,copper,'metal')
-    B(s*3.052,1.902,.074,.922,1.471,.294,dark)
-    S(s*3.052,2.099,-.08,.815,.57,s>0?'POP!':'SKOOL',s>0?0xb53770:blue,white)
-    S(s*3.052,1.62,-.081,.811,.235,s>0?'WEDS':'FRI',dark,yellow)
-    barrier(s*3.335,-1.451,3.182,lod)
-  }
-  P()
-}
-function duck(lod,b){
-  const pine=0x25352e
-  T(b.entrances.duck,0,-.62)
-  B(0,1.525,.202,6.49,3.121,.413,pine,'wood')
-  S(0,2.825,-.199,6.09,.548,'The Dirty Duck',pine,0xfceec8)
-  doubleDoors(lod,0,1.721,pine)
-  for(const s of sides){
-    B(s*1.969,1.515,-.043,1.842,1.697,.112,0x74543a,'glass')
-    B(s*1.969,1.536,-.121,.063,1.72,.091,pine,'wood')
-    B(s*1.969,1.738,-.125,1.91,.087,.091,pine,'wood')
-    B(s*1.969,.635,-.084,2.023,.149,.34,0x8c5a40,'wood')
-    if(!lod){
-      C(s*2.671,2.421,-.246,.17,.252,.17,light,'lamp')
-      for(let j=0;j<5;j++)C(s*(1.317+.312*j),.817,-.178,.091,.224,.092,j%2?0x836638:0x2b4634,'glass')
-    }
-  }
-  if(!lod){
-    B(.026,3.21,-.076,6.832,.132,.46,gold)
-    B(-2.851,3.506,-.48,.11,.08,1.54,dark)
-    B(-2.85,2.847,-.928,.085,1.077,.87,pine)
-    for(let s of sides)S(-2.85+.049*s,2.928,-.928,.842,.539,'DUCK',pine,white,s*PI/2)
-    B(2.652,.669,-1.113,.843,1.27,.13,0x8d5834,'wood')
-    B(2.652,.679,-1.2,.781,1.171,.077,pine)
-    S(2.652,.908,-1.244,.746,.237,'QUIZ',pine,yellow)
-    S(2.652,.641,-1.244,.712,.195,'TONIGHT',pine,white)
-  }
   P()
 }
 })();

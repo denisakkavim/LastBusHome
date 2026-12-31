@@ -16,7 +16,7 @@ function add(spec){
     gate.room=a;gate.u??=0;gates.push(gate);
     let p=atlas.pois.find(p=>norm(p.name)===norm(gate.name));
     if(!p){p={name:gate.name,area:a.z> -660?'Leamington':a.z< -4900?'Coventry':'Warwick',kind:'landmark'};atlas.pois.push(p)}
-    if(!p.entry)Object.assign(p,worldPoint(gate,0,-1.9),{yaw:gate.yaw+PI,entry:true,aliases:a.aliases.join(' ')});
+    if(!p.entry)Object.assign(p,worldPoint(gate,0,-1.9),{yaw:gate.yaw+PI,entry:true,aliases:(gate.aliases||a.aliases).join(' ')});
     gate.pin=p
   }
   return a
@@ -26,6 +26,7 @@ function setup(){
     const w=a.w/2,d=a.d;
     a.solids=a.blocks.map(([x,z,w,d,yaw=0])=>({x,z,w:w/2,d:d/2,yaw}));
     a.lamps=a.lights.map(([x,y,z,n])=>{let p=worldPoint(a,x,z);return [p.x,y,p.z,n]});
+    a.prepare?.();
     if(!a.seamless)continue;
     function solid(x,z,w,d,yaw=0){
       const p=worldPoint(a,x,z);world.addBlock(p.x,p.z,w,d,a.yaw+yaw)
@@ -46,16 +47,22 @@ function setup(){
 function drawLocal(a,fn){G.push(a.x,0,a.z,a.yaw);fn();G.pop()}
 function groups(a){
   if(!a.group){G.begin();drawLocal(a,()=>a.draw(0));a.group=G.end()}
+  if(a.outlook&&a.canSeeOut?.(local(a,game.view))){
+    if(!a.outside){G.begin();a.outlook();a.outside=G.end()}
+    return [a.outside,a.group]
+  }
   return [a.group]
 }
 function actors(S){
   for(const a of all)if(a.animate&&(S.room===a||!S.room&&a.seamless&&world.dist(a,S.p)<40)){
     drawLocal(a,()=>a.animate(S.time))
+    if(S.room===a)a.outsideActors?.(S)
   }
 }
 function wall(a,x,z,r,cam=false){
   let p=local(a,{x,z});
-  if(abs(p.x)>a.w/2-r||p.z>a.d-r||p.z<r&&(cam||!a.doors.some(u=>abs(p.x-u)<a.door/2-r)))return true;
+  if(a.boundary){if(a.boundary(p,r,cam))return true}
+  else if(abs(p.x)>a.w/2-r||p.z>a.d-r||p.z<r&&(cam||!a.doors.some(u=>abs(p.x-u)<a.door/2-r)))return true;
   for(let b of a.solids){
     let q=local(b,p);if(abs(q.x)<b.w+r&&abs(q.z)<b.d+r)return true
   }
@@ -69,8 +76,9 @@ function enter(S,g,auto=false){
   S.p.air=S.p.jump=0;S.p.onBridge=false;S.room=a;S.gate=g;S.nearDoor=null;S.nearCar=S.nearStop=S.near=null;
   S.take=0;S.canRecord=false;S.pitch=S.first?-.065:-.15;S.redraw=true;
   if(!(a.seamless&&auto)){
-    S.yaw=a.yaw+PI;
-    Object.assign(S.p,worldPoint(a,g.u,1.35),{yaw:S.yaw,y:a.floor(g.u,1.35),umbrella:false})
+    const door=a.arrival?.(g)||{x:g.u,z:1.35,yaw:PI};
+    S.yaw=a.yaw+door.yaw;
+    Object.assign(S.p,worldPoint(a,door.x,door.z),{yaw:S.yaw,y:a.floor(door.x,door.z),umbrella:false})
   }
   S.say(a.name+'  ·  V changes view',2.3);
   S.audio?.pulse(362,153,.25,.098,'noise');
@@ -112,9 +120,9 @@ function walk(S,forward){
   }
   if(!S.room)return;
   const a=S.room,q=local(a,p);
-  if(q.z<-.025){leave(S,true);return}
+  if(a.walkDeck?a.walkDeck(S,q):q.z<-.025){leave(S,true);return}
   S.zone=a.zones.find(o=>o.contains?o.contains(q):world.dist(q,o)<o.r);
-  S.nearDoor=a.doors.some(u=>hypot(q.x-u,q.z)<2.65)?S.gate:null;
+  if(!a.walkDeck)S.nearDoor=a.doors.some(u=>hypot(q.x-u,q.z)<2.65)?S.gate:null;
   let near=2.65;
   for(let o of a.spots){
     let d=world.dist(q,o);
@@ -124,7 +132,7 @@ function walk(S,forward){
 }
 function use(S){
   if(S.room){
-    if(S.nearDoor)leave(S);else if(S.spot)inspect(S);else S.say('Follow the green door on the plan to leave');
+    if(S.nearDoor)leave(S);else if(S.spot)inspect(S);else S.say(S.room.directions?.(local(S.room,S.p))||'Follow the green door on the plan to leave',4);
   }else if(S.nearDoor)enter(S,S.nearDoor)
 }
 function inspect(S){
@@ -160,7 +168,7 @@ function view(S,v){
   const a=S.room||all.find(a=>a.seamless&&world.dist(a,v)<27);
   if(!a)return;
   if(S.room&&!S.room.openAir){v.rain=0;v.indoor=a.seamless?.76:1}
-  v.lights=[...a.lamps,...(v.lights||[])].slice(0,12)
+  v.lights=a.lighting?a.lighting(v):[...a.lamps,...(v.lights||[])].slice(0,12)
 }
 window.rooms={add,all,gates,setup,local,worldPoint,wall,groups,actors,reset,walk,street,inspect,use,plan,view};
 })();
