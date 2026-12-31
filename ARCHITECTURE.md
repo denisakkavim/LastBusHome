@@ -85,3 +85,13 @@ NODE
 | A release | Commit manuscripts before `node tools/press.js`. Commit updated indexes and run `tools/package` with matching Mac resources. See [SHARE.md](SHARE.md). |
 
 Run browser captures serially because [tools/shoot](tools/shoot) shares a disposable profile. Run native self-tests serially because they share a snapshot path. Check [TESTING.md](TESTING.md) for scenarios and [MAC.md](MAC.md) for the platform boundary.
+
+### Multi-storey scenes and signs
+
+The base room engine has optional entry, floor, boundary, door, illumination and exterior view functions. In Union South one model has two separate lists of obstacles, interactions and audio zones. The active list changes halfway up either flight. Matching height at the stair end prevents walking through a ceiling. The room test floods both reachable islands by following the actual walking code. Its exterior test also checks for a visual obstruction even where collision is disabled. See [the implementation](game/union.js) and [the checks](tools/check-union.js).
+
+Signs use a packed sequence of masks with independently stored foreground colours. A second bank is allocated only after reaching 2,048 distinct labels. Each bank holds two layers. Test the whole exterior and all interiors before extending the cast of places with `node tools/check-lettering.js`.
+
+### Freezing a candidate
+
+In a Git checkout, `tools/checkpoint 1.1` exports the committed runtime to a fresh directory under .work. It builds and tests there without replacing the app in the project root. To update the public-facing local copy, use `tools/build-app 1.1` on matching source. The two builds and the HTML all read the single launcher as their script manifest. Keep the version argument current.

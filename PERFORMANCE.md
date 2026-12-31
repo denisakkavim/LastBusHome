@@ -1,5 +1,28 @@
 # A real-time walk
 
+## 31 December 2026 · In through the front door
+
+Ray · 01:51–01:55 GMT · M3, headless Chrome 159 via ANGLE Metal, 1,512 × 839 CSS pixels at pixel ratio 2. The Union and Cannon Park walks used the working tree after 25e626d with the lettering changes in d73db14. The Vialli’s walk followed af746e8. Each test used the actual entrance, then held forward for at least 2.6 seconds after 550 ms of warmup. The gallery walk took the lift first and required the player to stay upstairs. Vialli’s starts at 22:00 and the counter stops the player after 4.73 game metres. The others covered 7.74–7.79 metres each.
+
+Each preset column gives game callbacks per second and p95 interval in milliseconds. The last two columns give maxima across all presets.
+
+| Walk | Economy | Balanced | Fine | Worst ms | Peak parts |
+|---|---:|---:|---:|---:|---:|
+| Union atrium | 59.97 / 18.2 | 59.99 / 18.3 | 60.01 / 18.4 | 19.5 | 14,864 |
+| Union first floor | 60.00 / 18.2 | 59.98 / 18.5 | 59.96 / 18.5 | 21.6 | 14,358 |
+| Cannon Park | 59.99 / 18.7 | 60.02 / 18.8 | 60.00 / 18.3 | 22.4 | 16,087 |
+| Vialli’s | 60.01 / 18.5 | 60.27 / 18.3 | 59.98 / 18.3 | 23.4 | 11,097 |
+
+The smaller earlier Union and Cannon Park entrances both managed about 60 callbacks per second too. One sample recorded 1,802 parts at the former Union and 3,332 at the former shopping centre. The current tests instead record the largest count during the whole walk. Rendering parts in batches kept the two larger new rooms within 41 instanced draws each in these tests. Vialli’s reached 253 on Fine. These short trials on a shared machine measure browser scheduling with audio locked. They cannot establish presentation on the physical screen, the cost of extended play or the frame rate of the packaged Mac player.
+
+### What happens on sign 2,049?
+
+In d73db14 the second two-layer R8 array is allocated only when the first one fills. Each array accounts for 42.66 MiB of nominal texel storage over six mip levels. The 64 × 64 RGBA palette adds 8 KiB over the previous palette from startup. The second sampler on unit 10 initially points to the existing array. Chrome reported 16 fragment units, a 16,384 maximum texture side, 2,048 array layers and 23 precision bits for high-precision floats in both shader stages on this Mac. The last packed material value is 131,058, an exact integer in float32. Each bank uses two 4,096 × 4,096 layers.
+
+I compared two temporary uploaders using a single new sign at the boundary followed by a blocking one-pixel read. Allocating four layers and copying all previous levels cost 68.8 ms in that trial. Starting another bank took 3.4–4.1 ms across three trials. These numbers include GPU synchronisation and exclude drawing the street. A separate paired test compared the original shader with the new integer tile addresses and edge guard. Over 36 Fine frames per place after 12 warmup frames, the middle paired differences in render plus readback cost were 0.0 ms on the Parade, −0.2 ms in wet dusk and 0.0 ms on campus. The guard intentionally changes some filtered edges relative to the old shader.
+
+`node tools/benchmark.js letters` freezes the opening view and grows the real renderer from its initial 195 labels to 4,096. No street colour channel changed on this run. The test compared 262,080 coverage values on thirteen matching signs across all six levels with no differences, checked palette entries and compared projected panels. Distinct strings at the same address in four different layers rendered distinctly. A deliberately overflowing sign drew a plain backing and the cached signs remained available. This is a GPU correctness check with forced readback. For a separate count of authored content, `node tools/check-lettering.js` found 2,014 unique labels across 10,368 surfaces around 6d48bb2. These counts change as content arrives.
+
 ## 31 December 2026 · The interchange
 
 Ray · 01:26 GMT · Working tree after c4a0fb9 · M3, headless Chrome 159 via ANGLE Metal
@@ -145,6 +168,11 @@ node tools/benchmark.js campus
 node tools/benchmark.js drive
 node tools/benchmark.js tour
 node tools/benchmark.js memory
+node tools/benchmark.js union
+node tools/benchmark.js gallery
+node tools/benchmark.js mall
+node tools/benchmark.js vialli
+node tools/benchmark.js letters
 ```
 
 Each command launches its own offline headless browser with an isolated project profile. The script writes the instrumented page, profile and raw JSON in the ignored .work directory. It exits its own browser after the trial. The archive holds the original samples, which remain unchanged on reruns. For a different question, `tools/shoot bench 'bench=48'` times a synchronous render loop with a forced one-pixel readback.

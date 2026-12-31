@@ -10,8 +10,9 @@ const exe='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const stem='LBH_TRACK';
 const presets=['Economy','Balanced','Fine'];
 const mode=process.argv[2]||'parade';
-if(!['parade','wet','campus','drive','tour','memory'].includes(mode))throw Error('Choose parade, wet, campus, drive, tour or memory.');
-const single=mode==='tour'||mode==='memory';
+const modes=['parade','wet','campus','drive','tour','memory','union','gallery','mall','vialli','letters'];
+if(!modes.includes(mode))throw Error('Choose one of '+modes.join(', ')+'.');
+const single=mode==='tour'||mode==='memory'||mode==='letters';
 fs.mkdirSync(work,{recursive:true});
 // This code runs in the sample page. Keep the production animation loop, including the HUD.
 function measure(){
@@ -24,9 +25,28 @@ function measure(){
   S.start();
   const gl=S.renderer.gl, ext=gl.getExtension('WEBGL_debug_renderer_info');
   const model=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
+  if(mode==='letters'){
+    try{return send({level,mode,model,...window.probeLettering(S)})}
+    catch(e){return send({failure:e.stack||e.message})}
+  }
   const mb=n=>n?+(n/1048576).toFixed(2):0;
   const start=performance.now();
   if(mode==='campus')S.warp(atlas.pois.find(p=>p.name==='The Piazza'),1.38);
+  // Walk in through the same public door used by the player. The upper
+  // route starts at the lift on the first floor and follows the gallery.
+  const roomName={union:'Students’ Union',gallery:'Students’ Union',mall:'Cannon Park Shopping Centre',vialli:"Vialli's"}[mode];
+  if(roomName){
+    if(mode==='vialli')S.hour=22;
+    const gate=rooms.gates.find(g=>g.name===roomName);
+    if(!gate)throw Error('Missing entrance for '+roomName);
+    S.warp(gate,gate.yaw+Math.PI);S.nearDoor=gate;rooms.use(S);
+    if(S.room!==gate.room)throw Error('Entry failed for '+roomName);
+    if(mode==='gallery'){
+      unionInterior.lift(1);
+      S.p.yaw=S.yaw=S.room.yaw-Math.PI/2
+    }
+    S.update(.001)
+  }
   if(mode==='drive'){
     S.enter(world.parked[0]);
     Object.assign(S.car,{running:true,fail:false,crank:0,lights:true})
@@ -83,7 +103,7 @@ function measure(){
     if(now-start<550){requestAnimationFrame(observe);return}
     if(!epoch){
       epoch=then=now; previous=S.frames;origin={x:S.focus().x,z:S.focus().z};
-      S.keys.add('KeyW');S.keys.add('ShiftLeft');
+      S.keys.add('KeyW');if(!roomName)S.keys.add('ShiftLeft');
     }else{
       if(S.frames!==previous+1)return send({failure:'Expected one game frame per animation callback'});
       result.intervals.push(+(now-then).toFixed(3)); then=now;previous=S.frames;
@@ -92,6 +112,11 @@ function measure(){
     result.heapPeakMiB=Math.max(result.heapPeakMiB,mb(performance.memory?.usedJSHeapSize));
     result.instanceBufferPeakMiB=Math.max(result.instanceBufferPeakMiB,mb(S.stats.bytes));
     result.callsMax=Math.max(result.callsMax,S.stats.calls);
+    if(roomName){
+      if(S.room?.name!==roomName)return send({failure:'Lost the room on '+mode});
+      if(mode==='gallery'&&S.p.y<3)return send({failure:'Left the gallery'});
+      result.partsMax=Math.max(result.partsMax||0,S.stats.parts)
+    }
     if(mode==='tour'){
       if(!result.stream)result.stream=[];
       const i=Math.floor(elapsed/1450);
@@ -108,6 +133,7 @@ function measure(){
     if(document.hidden||gl.isContextLost()||gl.getError()||!S.$('fault').hidden)return send({failure:'Window hidden or rendering failed'});
     result.distance=+Math.hypot(S.focus().x-origin.x,S.focus().z-origin.z).toFixed(2);
     if(mode==='tour')delete result.distance;
+    if(roomName&&result.distance<(mode==='vialli'?3.2:7))return send({failure:'Interior route blocked after '+result.distance+' m'});
     if(mode!=='tour'&&result.distance<1)return send({failure:'No movement detected'});
     const frames=result.intervals.length, sorted=[...result.intervals].sort((a,b)=>a-b);
     const pct=p=>sorted[Math.ceil(p*frames)-1];
@@ -123,13 +149,14 @@ function measure(){
 }
 const page=path.join(work,'ray-track.html');
 const original=fs.readFileSync(path.join(root,'Last Bus Home.html'),'utf8');
+const extra=mode==='letters'?'<script src="tools/atlas-probe.js"></script>':'';
 const html=original.replace('<head>','<head><base href="../">')
-  .replace("<script>try{game.start()}catch(e){window.onerror(e.message,'Startup',0,0,e)}</script>",()=>'<script>('+measure.toString()+')()</script>');
+  .replace("<script>try{game.start()}catch(e){window.onerror(e.message,'Startup',0,0,e)}</script>",()=>extra+'<script>('+measure.toString()+')()</script>');
 if(!html.includes('LBH_TRACK'))throw Error('Launcher changed. Check insertion point.');
 fs.writeFileSync(page,html);
 const url=pathToFileURL(page);
 url.searchParams.set('walk',mode);url.searchParams.set('preset',single?1:0);
-if(mode==='memory')url.searchParams.set('test','memory');
+if(mode==='memory'||mode==='letters')url.searchParams.set('test',mode);
 const chrome=spawn(exe,[
   '--headless','--user-data-dir='+path.join(work,'ray-profile'),
   '--host-resolver-rules=MAP * ~NOTFOUND','--disable-background-networking','--disable-component-update',
@@ -148,7 +175,7 @@ function done(message){
   else{
     const file=path.join(work,'ray-'+mode+'.json');
     fs.writeFileSync(file,JSON.stringify(data,null,2)+'\n');
-    console.log((mode==='memory'?'Memory samples in ':'Frame intervals in ')+path.relative(root,file))
+    console.log((mode==='memory'?'Memory samples in ':mode==='letters'?'Lettering samples in ':'Frame intervals in ')+path.relative(root,file))
   }
   if(chrome.exitCode===null)chrome.kill('SIGTERM')
 }

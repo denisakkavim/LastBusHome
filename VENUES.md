@@ -1,6 +1,6 @@
 # The night out
 
-Dee · research and original geometric façades in `game/venues.js`. The five Leamington lots use Rowan’s street revisions in `game/town.js`. The file attaches three additional street-level destinations to Fern’s SU and FarGo models. All eight map pins are outside. The rooms behind these doors are implied.
+Dee · research and original geometric façades in `game/venues.js`. The five Leamington lots use Rowan’s street revisions in `game/town.js`. The original pass also placed three destinations on Fern’s SU and FarGo models. The notes below cover the street study. See [NIGHTLIFE.md](NIGHTLIFE.md) for the current interiors, including the shared street and shop at No. 24, and [UNION-SURVEY.md](UNION-SURVEY.md) for the later SU research.
 
 ## Leamington
 
@@ -12,7 +12,7 @@ Dee · research and original geometric façades in `game/venues.js`. The five Le
 
 ## Warwick and Coventry
 
-**The Copper Rooms** and **The Dirty Duck** appear in the [2018 SU welcome guide](https://www.warwicksu.com/pageassets/your-union/how-the-su-works/publications-reports/UGWelcome-guide-2018-cropped.pdf#page=7). The [2017 student nightlife guide](https://theboar.org/2017/09/student-guide-warwick-nightlife/) links Wednesday circling to the Copper Rooms. I compressed their entrances onto the Piazza frontage. Finishes and posters are invented.
+**The Copper Rooms** and **The Dirty Duck** appear in the [2018 SU welcome guide](https://www.warwicksu.com/pageassets/your-union/how-the-su-works/publications-reports/UGWelcome-guide-2018-cropped.pdf#page=7). The [2017 student nightlife guide](https://theboar.org/2017/09/student-guide-warwick-nightlife/) links Wednesday circling to the Copper Rooms. I originally compressed their entrances onto the Piazza frontage. The later two-floor reconstruction supersedes that layout. Finishes and posters are invented.
 
 **Gourmet Food Kitchen** uses unit 2H at FarGo, following the [2017 inspection archive](https://dodgydinners.co.uk/place/coventry/gourmet-food-kitchen/399050). The counter board references a [December 2018 diner’s photograph](https://www.tripadvisor.co.uk/LocationPhotoDirectLink-g186403-d12634691-i367371875-Gourmet_Food_Kitchen-Coventry_West_Midlands_England.html). The [2020 account of the outdoor service](https://www.eatwithellen.com/2020/09/gourmet-food-kitchen-coventry/) is later evidence only. A picnic bench, menu slates, timber facing and string lights are my interpretation of a small kitchen in the market yard.
 
