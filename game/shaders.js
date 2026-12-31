@@ -759,10 +759,14 @@ void main(){
       float base=10.*floor(spillOrigin.z*.1);
       float y=clamp(pos.y*spillOrigin.w+spillOrigin.z,base+.5,base+9.5);
       vec3 point=vec3(pos.xz-spillOrigin.xy,y);
-      vec4 irradiance=texture(spill,point/vec3(textureSize(spill,0)));
+      vec3 dim=vec3(textureSize(spill,0));
+      vec4 irradiance=texture(spill,point/dim);
       float diffuse=.761+.239*abs(n.y);
       float sheen=(mat==14||mat==15)?.041+wet*.133:.0;
-      rgb+=2.*irradiance.rgb*(c*diffuse+sheen*irradiance.a)*smoothstep(.05,.94,night);
+      // The two campus stacks are 460 m apart. Fade out before
+      // handing off to an adjacent stack on the walk past the Library.
+      float edge=1.-smoothstep(154.,221.,length(eye.xz-spillOrigin.xy-dim.xy*.5));
+      rgb+=2.*edge*irradiance.rgb*(c*diffuse+sheen*irradiance.a)*smoothstep(.05,.94,night);
     }
 
  }

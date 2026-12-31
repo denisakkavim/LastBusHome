@@ -459,8 +459,10 @@ function person(p,lod=0){
   const mix=Math.imul(n+29,0x9e3779b1)>>>0,style=(mix^(mix>>>15))>>>0;
   const headgear=(style>>>5)%5,stance=close||p.staff||p.queue||p.travel?0:(style>>>11)%4;
   const radio=p.role==='Immy',dev=p.role==='Dev',ruth=p.role==='Ruth',mal=p.role==='Mal';
-  const coat=hero?0x205c68:radio?0x6f4651:dev?0x296058:ruth?0xa74329:mal?0x32445f:coats[(style>>>3)%coats.length];
-  const pants=hero?0x283b52:jeans[((named?n:style)>>>4)%6],trim=tintCloth(coat,.677);
+  const wet=hero&&p.pondKit,damp=wet?wet.damp:0;
+  const wade=wet&&!p.air&&!p.jump?wet.balance:0;
+  const coat=hero?tintCloth(0x205c68,1-.19*damp):radio?0x6f4651:dev?0x296058:ruth?0xa74329:mal?0x32445f:coats[(style>>>3)%coats.length];
+  const pants=hero?tintCloth(0x283b52,1-.42*damp):jeans[((named?n:style)>>>4)%6],trim=tintCloth(coat,.677);
   const accent=hero?0xca4b23:radio?0xd09841:dev?0x2b3440:ruth?0x2e5858:mal?0xe8a754:coats[(style>>>24)%coats.length];
   const cap=hero||mal||(!named&&headgear===1),hood=!close&&headgear===3;
   const skin=hero?0xb87855:radio?0xb36c48:dev?0xa36747:tones[(named?n>>>5:style>>>10)&7];
@@ -492,8 +494,8 @@ function person(p,lod=0){
   }
   // The pelvis rises as a foot takes weight, then falls between strides.
   // Give the planted half-cycle a flatter speed than the returning shoe.
-  const hip=.894+.031*idle+.0035*breath+(.021+.023*run)*amt*cos(2*t);
-  const sway=.021*amt*c+.025*weight;
+  const hip=.894-.046*wade+.031*idle+.0035*breath+(.021+.023*run)*amt*cos(2*t);
+  const sway=(.021+.031*wade)*amt*c+.025*weight;
   function limb(x,y,z,Y,Z,w,col,depth=1) {
     const H=Y-y,D=Z-z,len=h*sqrt(H*H+D*D),pitch=Math.atan2(D,H);
     if(lod)C(x,h*(Y+y)/2,h*(Z+z)/2,w,len+.042,w*depth,col,fleece,0,pitch);
@@ -501,7 +503,7 @@ function person(p,lod=0){
   }
   for(const k of side){
     const leg=k*.097*frame, q=-k*c,lift=Math.max(0,q)*amt+air*(k>0?.71:.38);
-    const ankle=.091+(.109+.207*run)*lift;
+    const ankle=.091+(.109+.207*run+.112*wade)*lift;
     const back=k*(q<0?Math.asin(s)*.63:s)*amt*(.307+.138*run)+lift*run*.209+k*idle*.049;
     const reach=hip-ankle,span=sqrt(reach*reach+back*back);
     const bend=sqrt(Math.max(.0001,.422*.422-.25*span*span))/span;
@@ -552,7 +554,7 @@ function person(p,lod=0){
     C(.164,.229,.025,.008,.337,.008,aluminiumCoat,chrome,0,0,-.372);
     pop();pop()
   }
-  const pitch=-.028-.061*amt-.171*run+nod*.3;
+  const pitch=-.028-.061*amt-.171*run+nod*.3-.088*wade;
   const slant=named?(radio?.134:dev?-.107:ruth?.159:-.144):hero?0:.107*(stance-1.5)*idle;
   push(sway,hip*h,0,-.139*walk+slant+(speaking?.026*sin(now*1.78-.35):0),pitch,
     .041*walk+.03*weight-.03*gesture);
@@ -602,10 +604,17 @@ function person(p,lod=0){
     const x=(.219*frame+.011+.027*amt)*k;
     const held=k===1?pole||dev||umbrella||coffee||phone||prop==='flask':cups||paper;
     const wave=k<0?(stance===2?.59*idle:gesture):0;
-    const swing=(.128+.121*run)*walk*k+.009*breath;
-    const elbowY=.194+run*.06+.081*abs(walk),elbowZ=held?-.016:.06-swing-.065*wave-air*.18;
-    const wristY=held?(cups&&k<0?.282:.318):-.018+.106*abs(walk)+run*.187+.276*wave+air*.125;
-    const wristZ=held?-.232:elbowZ-.109-.101*run-swing*.4-.118*wave;
+    // Rotate a free arm at the shoulder. The hand and cuff follow
+    // the same arc, even if rain brings the umbrella back at the lip.
+    const brace=!lod&&!held&&wade;
+    if(brace){
+      const angle=.59+.166*amt+.167*k*c*amt+.12*sin(2.64*now+k);
+      push(x,.446*h,0,0,0,k*brace*angle);push(-x,-.446*h,0)
+    }
+    const swing=(.128+.121*run-.053*wade)*walk*k+.009*breath;
+    const elbowY=.194+run*.06+.081*abs(walk)+.021*wade,elbowZ=held?-.016:.06-swing-.065*wave-air*.18;
+    const wristY=held?(cups&&k<0?.282:.318):-.018+.106*abs(walk)+run*.187+.276*wave+air*.125+.116*wade;
+    const wristZ=held?-.232:elbowZ-.109-.101*run-swing*.4-.118*wave-.062*wade;
     limb(x,elbowY,elbowZ,.446,0,.147*frame,coat,1.056);
     limb(x,wristY,wristZ,elbowY,elbowZ,.129*frame,coat,1.053);
     if(lod)continue;
@@ -619,6 +628,7 @@ function person(p,lod=0){
       E(-.025*k,-.032,-.038,.039,.078,.037,glove,mat,0,.203,-k*.31)
     }
     pop();
+    if(brace){pop();pop()}
     if(k>0&&pole){
       push(x,.34*h,-.242*h,0,-.27);
       C(0,.21,0,.032,.69,.032,0x576466,chrome);
@@ -690,7 +700,7 @@ function person(p,lod=0){
     }
   }
   if(hero||!named&&n%3&&!p.staff){
-    const bag=hero?0xc58a32:coats[(style>>>15)%coats.length];
+    const bag=hero?tintCloth(0xc58a32,1-.126*damp):coats[(style>>>15)%coats.length];
     const satchel=!hero&&(style>>>8)%3===0;
     if(satchel){
       B(-.018,.266*h,.137,.042,.512*h,.026,boots,fleece,0,-.117,.64);

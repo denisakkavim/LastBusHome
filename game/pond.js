@@ -142,29 +142,37 @@ for(let i=0;i<bank.length;i++){
   })
 }
 
-// Two sprays visible across the lawn in Warwick's 2015 conference photo.
-// A ribbon widens as each stream breaks up on the descending arc. The
-// renderer already stipples wet triangles above the surface into spray.
+// Each outlet feeds a small cluster of upward jets, then a lower tier of
+// diverging arcs. A handful of drops break free and follow nearby paths.
 const sprays=[];
 for(const f of [.359,.719]){
   const x=at(f),[lo,hi]=cut(x),z=(lo+hi)*.5;
   sprays.push({x,z});
+  // The water polygon owns the outlets. Feed their actual positions to
+  // the local lighting pass before the renderer is created.
+  window.evening?.fountain?.(...map(x,z));
   feature(x,z,5,lod=>{
     T(x,0,z);
-    C(0,.004,0,.726,.113,.726,iron,'metal');
-    const strands=[17,11,7][lod],steps=[9,6,5][lod],r=G.rand(101);
+    C(0,.004,0,.437,.097,.437,iron,'metal');
+    if(!lod)for(let j=0;j<5;j++){
+      const a=j*2*PI/5;
+      C(.167*cos(a),.066,.167*sin(a),.084,.031,.084,0xc0d9d8,'lamp')
+    }
+    const strands=[18,11,7][lod],steps=[10,8,6][lod],r=G.rand(f<.5?107:83);
     for(let i=0;i<strands;i++){
-      const theta=2.4*i,height=i%3?2.831+.92*r():1.15+1.04*r();
-      const radius=i%3?.20+.94*r():1.03+r()*1.11;
+      const high=i%3!==0,theta=2.4*i,height=high?1.69+.88*r():.67+.57*r();
+      const radius=high?.18+.57*r():.99+r()*.71;
       const u=cos(theta),v=sin(theta);
       function pt(t,k){
-        const w=k*(.03+t*(i%3?.17:.11));
-        return [radius*t*u-v*w+.074*t*t,.072+4*height*t*(1-t),radius*t*v+u*w]
+        const w=k*(.017+.021*t+.029*t*t);
+        const h=.075+4*height*t*(1-t)
+        const lateral=.027*sin(theta+t*21.6)*t;
+        return [radius*t*u-v*(w+lateral)+.17*t*t,h,radius*t*v+u*(w+lateral)]
       }
       let l=pt(0,-1),q=pt(0,1);
       for(let j=1;j<=steps;j++){
         const t=j/steps,a=pt(t,-1),b=pt(t,1);
-        F(l,a,b,0xe1efeb,'water'); F(l,b,q,0xc7e1e6,'water');
+        F(l,a,b,0xe0dcd2,'water');F(l,b,q,0xbec9c6,'water');
         l=a;q=b
       }
     }
@@ -172,20 +180,29 @@ for(const f of [.359,.719]){
   })
 }
 function mist(t,near){
-  const count=near?38:18;
+  const count=near?123:39;
   for(let i=0;i<count;i++){
-    const a=i*2.4,time=(t*.569+i*.141)%1,h=2.97+.97*cos(i*7.15),radius=.23+1.13*sin(i*7.54);
-    const x=cos(a)*radius*time,z=sin(a)*radius*time,y=.098+4*h*time*(1-time);
-    const len=.06+.1*abs(.5-time);
-    F([x-.023,y,z-.014],[x+.026,y,z+.026],[x+.014,y+len,z-.014],0xe4eeea)
+    const a=i*2.4,h=1.56+.98*cos(i*7.15),time=(t*Math.sqrt(9.81/(8*h))+i*.141)%1;
+    const radius=.27+(h<1.2?1.38:.732)*sin(i*7.54);
+    const x=cos(a)*radius*time+.219*time*time,z=sin(a)*radius*time,y=.087+4*h*time*(1-time);
+    const len=.013+.097*abs(.5-time);
+    F([x-.014,y,z-.006],[x+.013,y,z+.014],[x+.006,y+len,z-.008],i%3?0xc8d0c6:0xf4e6c4)
   }
-  for(let i=0;i<18;i++){
-    const a=i*PI/9,tick=(i*.38+t*.9)%1,r=.23+tick*1.79;
-    const p=q=>[r*cos(q),-.011,r*sin(q)];
-    F(p(a),p(a+.31),[(r+.16-.132*tick)*cos(a+.15),-.012,(r+.16-.132*tick)*sin(a+.15)],0xa5c3be)
+  // Short crests travel away from the falling spray. Leave gaps in
+  // each ring rather than drawing a continuous white line on the water.
+  for(let i=0;i<(near?74:28);i++){
+    const a=i*2.4,tick=(i*.319+t*(1.71+.634*sin(i)))%1;
+    const r=.22+.52*sin(i*.519)**2+.317*tick,delta=(.072+.081*sin(i*7.42)**2)*(1-tick);
+    const x=r*cos(a),z=r*sin(a),h=.079*(1-tick)**2;
+    F([x-delta*sin(a),-.004,z+delta*cos(a)],[x+delta*sin(a),-.004,z-delta*cos(a)],
+        [x+.84*delta*cos(a),h,z+.84*delta*sin(a)],i%3?0xe1e1d1:0xb0c5ce)
+  }
+  for(let i=0;i<29;i++){
+    const a=i*2.4,tick=(i*.38+t*.8)%1,r=.17+tick*1.42;
+    const p=q=>[r*cos(q),-.013,r*sin(q)];
+    F(p(a),p(a+.21),[(r+.118-.109*tick)*cos(a+.105),-.012,(r+.118-.109*tick)*sin(a+.105)],0xa5c3be)
   }
 }
-
 const black=0x242428,cream=0xe8e1c8,wing=0x514740;
 function goose(t,near,onLand,alert){
   if(onLand){
@@ -292,7 +309,71 @@ function nearestDry(p){
 function dryBank(S){
   if(S.focus()===S.p&&contains(S.p.x,S.p.z))return nearestDry(S.p)
 }
-function reset(S){S.wading=null;waves.length=0}
+// The first swash soaks the jeans more than the canvas pack. Hold
+// balance while wading, then let the shoulders fall over half a second.
+// This is a transient pose. Only the number of dips travels in a save.
+const soak=(()=>{
+  const marks=[];
+  const heel=p=>Math.floor((p.phase||0)/PI+.52); // same contact as sound.steps
+  const smooth=x=>x*x*(3-2*x);
+  function enter(S){
+    S.p.pondKit={in:S.time,balance:0,damp:0}
+  }
+  function balance(S){
+    const k=S.p.pondKit,age=S.time-k.in;
+    k.balance=smooth(min(1,age/.15))*(1+.36*Math.exp(-((age-.21)**2)/.028));
+    k.damp=min(1,age/.18)
+  }
+  function leave(S){
+    const k=S.p.pondKit;
+    k.out=S.time;k.last=heel(S.p);k.steps=0;k.high=k.balance
+  }
+  function dry(S){
+    const p=S.p,k=p.pondKit,t=S.time-k.out;
+    if(t>=32){reset(S);return}
+    k.damp=1-smooth(t/32);
+    k.balance=k.high*(1-smooth(min(1,t/.52)));
+    const foot=heel(p);
+    if(foot===k.last)return;
+    k.last=foot;
+    if(k.steps>=10||t>10||p.air||p.jump||p.speed<.5||S.room||p.onBridge)return;
+    const side=foot%2?-1:1;
+    const yaw=p.yaw,dx=sin(yaw),dz=-cos(yaw);
+    const reach=.365+.138*min(1,max(0,(p.speed-1.8)/3));
+    const x=p.x+reach*dx-.096*side*dz,z=p.z+reach*dz+.096*side*dx;
+    const ground=world.surface(x,z);
+    if(contains(x,z)||world.blocked(x,z,.2)||abs(p.y-ground)>.11)return;
+    const wet=(1-k.steps/12)*(1-t/11);
+    k.steps++;
+    if(marks.length>=10)marks.shift();
+    marks.push({x,z,y:ground+.014,yaw:yaw+.076*side,wet,born:S.time});
+    const pulse=S.audio?.pulse;
+    if(pulse){
+      pulse(1160,1,.127,.123*wet,'noise',.021,.19*side);
+      pulse(390+68*side,830,.073,.028*wet,'sine',.068,.19*side)
+    }
+  }
+  function draw(S){
+    if(S.room||S.p.onBridge)return;
+    for(const m of marks){
+      const t=S.time-m.born;
+      if(t>=8)continue;
+      const w=Math.sqrt(m.wet*(1-smooth(t/8)));
+      T(m.x,m.y,m.z,m.yaw);
+      // The floor texture uses pressure centres rather than flat decals.
+      // Let the two ends show separately as the arch dries out first.
+      if(S.detail){
+        G.shadow(0,0,-.077,.246*w,.31*w);
+        G.shadow(.009,0,-.009,.215*w*w,.249*w*w);
+        G.shadow(0,0,.079,.224*w,.213*w)
+      }else G.shadow(0,0,-.021,.144*w,.366*w)
+      P()
+    }
+  }
+  function reset(S){S.p.pondKit=null;marks.length=0}
+  return {enter,balance,leave,dry,draw,reset}
+})();
+function reset(S){S.wading=null;waves.length=0;soak.reset(S)}
 function climb(S){
   if(!S.wading||S.wading.out)return;
   S.wading.out=nearestDry(S.p);S.wading.elapsed=0
@@ -306,7 +387,7 @@ function land(S){
   if(!contains(S.p.x,S.p.z))return false;
   if(!eligible(S)){S.warp(nearestDry(S.p),S.p.yaw);return false}
   S.wading={stride:0,next:S.time+1,elapsed:0};S.p.speed=min(1.6,S.p.speed);
-  wave(S,1);
+  soak.enter(S);wave(S,1);
   const pulse=S.audio?.pulse;
   if(pulse){
     pulse(143,49,.32,.17);
@@ -324,10 +405,10 @@ function land(S){
 }
 function step(S,dt,moved){
   const w=S.wading,p=S.p;
-  if(!w)return;
+  if(!w){if(p.pondKit)soak.dry(S);return}
   if(w.out)w.elapsed+=dt;
   if(!contains(p.x,p.z)){
-    S.wading=null;
+    S.wading=null;soak.leave(S);
     S.audio?.pulse(1620,1,.44,.19,'noise',0,0,.041,.091);
     S.audio?.pulse(485,790,.069,.047,'sine',.25);
     S.say('Both socks. Right through.',2.3);return
@@ -336,7 +417,7 @@ function step(S,dt,moved){
   if(!eligible(S)||w.elapsed>3.1){
     S.warp(nearestDry(p),p.yaw);return
   }
-  w.stride+=moved;
+  soak.balance(S);w.stride+=moved;
   if(w.stride>.52||S.time>w.next){
     const moving=w.stride>.52;
     wave(S,moving?.35:.13);w.next=S.time+1.25;w.stride=0;
@@ -411,7 +492,7 @@ function draw(S){
   const [x,z]=local(S.view.x,S.view.z),t=S.time;
   if(hypot(x-cx,z-cz)>60+span/2)return;
   const [px,pz]=local(S.p.x,S.p.z);
-  drawSplash(S);
+  soak.draw(S);drawSplash(S);
   T(ox,0,oz,turn);
   for(const p of sprays){
     const d=hypot(x-p.x,z-p.z);

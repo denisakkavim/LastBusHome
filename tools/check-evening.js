@@ -4,7 +4,7 @@ require('./test-world.js')
 const assert=require('node:assert/strict')
 const {size,layers,data}=evening.bake()
 assert.equal(size,144)
-assert.equal(layers,30)
+assert.equal(layers,40)
 assert.equal(data.byteLength,size*size*layers*4)
 assert.deepEqual(evening.bake().data,data,'a second renderer changed the baked scene')
 const pixel=(x,y,z)=>4*((y*size+z)*size+x)
@@ -23,7 +23,7 @@ const {sail,arts}=atlas.piazzaArt
 const page=view(sail)
 assert.equal(page[2],.5)
 const lot=name=>atlas.buildings.find(b=>b.name===name)
-for(const [b,index] of [[arts,.5],[lot('All Saints Church'),10.5],[lot("Vialli's"),10.5],[lot('Lady Godiva'),20.5]]){
+for(const [b,index] of [[arts,.5],[lot('All Saints Church'),10.5],[lot("Vialli's"),10.5],[lot('Lady Godiva'),20.5],[lot('Zeeman Building'),30.5],[lot('Computer Science'),30.5]]){
   const p=view(b)
   assert.equal(p[2],index,b.name)
   const spot=b===arts?sail:b.type==='godiva'?b:rooms.worldPoint(b,b.porch??0,-b.d/2)
@@ -35,12 +35,26 @@ assert.equal(view({x:-1800,z:-3560})[3],0)
 global.game={room:unionInterior.room}
 const bar=view(sail,1)
 assert.deepEqual(bar,[page[0],page[1]+7,page[2]+1.43*page[3],page[3]],'Terrace Bar datum')
-assert(evening.posts.length>=5)
+const maths=view(lot('Zeeman Building'))
+global.game={room:{name:'IIPSI'}}
+assert.deepEqual(view(lot('IIPSI'),1),maths,'IIPSI outlook datum')
+// No position may be asked to display two fields at once. Both reach
+// zero at 221 metres and release the texture page one metre later.
+let checks=0
+for(const p of [page,maths,view(lot('Lady Godiva')),view(lot('All Saints Church'))]){
+  for(let i=0;i<180;i++){
+    const polar=r=>view({x:p[0]+size/2+r*Math.cos(i*Math.PI/90),z:p[1]+size/2+r*Math.sin(i*Math.PI/90)})
+    assert.deepEqual(polar(220.99),p)
+    assert.equal(polar(222.01)[3],0)
+    checks+=2
+  }
+}
+assert(evening.posts.length>=9)
 for(const p of evening.posts){
   assert(world.blocked(p.x,p.z,.11),'walk-through lamp at '+JSON.stringify(p))
   assert(world.nearestRoad(p.x,p.z,false).gap>.24,'lamp in traffic')
 }
-console.log({size,layers,bytes:data.byteLength,occupied,rim,lamps:evening.posts.length})
+console.log({size,layers,bytes:data.byteLength,occupied,rim,checks,lamps:evening.posts.length})
 
 // Optional GPU pass. Watch the actual surface program at the end of each
 // draw pass so that adding another uniform cannot quietly stop reflections.
@@ -56,9 +70,9 @@ function inspect(){
     use(program);last=program
   }
   function check(test,reason){if(!test)throw Error(reason)}
-  function wetFrame(x,z,yaw,detail=2){
+  function wetFrame(x,z,yaw,detail=2,hour=19){
     S.warp({x,z},yaw)
-    Object.assign(S,{pitch:.124,detail,first:true,hour:19,rain:.78,rainTarget:.78,autoRain:false})
+    Object.assign(S,{pitch:.124,detail,first:true,hour,rain:.78,rainTarget:.78,autoRain:false})
     S.update(.001);rows=[];S.render()
     const mirror=rows.find(r=>r.room[2]===1),ordinary=rows.find(r=>r.room[2]===0)
     check(ordinary,'Missing ordinary surface pass')
@@ -76,6 +90,9 @@ function inspect(){
   wetFrame(1399,-5940,0,1)
   wetFrame(6,104,.93)
   wetFrame(6,104,.93,0)
+  // Step through golden hour and past both sides of the handoff.
+  for(const hour of [15,16.74,17.63,6.72])wetFrame(-979.662,-4595.284,-.304,1,hour)
+  for(const z of [-4499,-4410,-4395,-4380,-4370,-4272])wetFrame(-1047,z,-.32,1)
   wetFrame(-1100,-4181,0)
   g.useProgram=use
   document.body.dataset.evening=frames+' frames, '+mirrorFrames+' reflections'

@@ -133,6 +133,7 @@ function splash(){
       lawn();sprint30();
       lawn();leap();travel('Royal Pump Rooms');
       dry('Fast travel cancels wading');
+      check(!player.pondKit,'Warp leaves dry clothes');
       lawn();leap();
       check(S.save(),'Save mid-pond');
       const record=S.readSave();
@@ -143,6 +144,7 @@ function splash(){
     }else{
       const bank=JSON.parse(localStorage.getItem('beauregard:bank'));
       dry('Continue on the bank');
+      check(!player.pondKit,'No wet clothes after Continue');
       check(bank&&world.dist(player,bank)<.1,'Continued from saved location');
       check(S.first,'Camera restored');
       check(S.jobs.dips===4,'Last saved dip count restored');

@@ -1,4 +1,4 @@
-// Last Bus Home • the Piazza, South Leamington and Broadgate at night.
+// Last Bus Home • Warwick, South Leamington and Broadgate at night.
 // Existing hard lights follow the player. Lights further away leave a softer
 // pool of colour on the floor, people and surrounding buildings, even when
 // seen from the Terrace Bar. Datum in game metres. These cues are art direction.
@@ -45,10 +45,18 @@ function bake(){
 const wash=area(arts.x+15,arts.z+44,2)
 const portal=pages[0],balcony=[portal[0],portal[1]+7,portal[2]+1.43*portal[3],portal[3]],dark=[0,0,0,0]
 function origin(view){
-  if(view.indoor)return window.game?.room===unionInterior.room?balcony:dark
-  const r=view.far+edge/2
-  for(const p of pages)if(Math.abs(view.x-p[0]-edge/2)<r&&Math.abs(view.z-p[1]-edge/2)<r)return p
-  return dark
+  if(view.indoor){
+    if(window.game?.room===unionInterior.room)return balcony
+    if(window.game?.room?.name!=='IIPSI')return dark
+  }
+  // The two campus pages are less than twice the Fine draw distance
+  // apart. Fade to zero before the closer of the two changes.
+  let near=dark,reach=222
+  for(const p of pages){
+    const r=hypot(view.x-p[0]-edge/2,view.z-p[1]-edge/2)
+    if(r<reach){near=p;reach=r}
+  }
+  return near
 }
 window.evening={origin,bake,posts}
 
@@ -252,4 +260,123 @@ for(const b of atlas.buildings){
     if(b.type==='leofric')broad(b,4.41,10.617,face-.66,19,10.6,5.74,pear,.382)
   }
 }
+
+// Evening in Academic Square. The existing full-height glazing, entrance
+// positions and bridge clearance all belong to scholars.js.
+const academic=atlas.academic
+const [x0,z0]=academic.point(0,0),field={x:x0,z:z0,yaw:academic.yaw}
+const [cx,cz]=academic.point(-32,48)
+const study=area(cx-17,cz,2.35)
+evening.fountain=(x,z)=>{
+  study({x,z,yaw:0},0,.467,0,3.72,3.84,3.72,[.683,.796,.847],.793)
+}
+for(const name of ['Zeeman Building','Computer Science','International Digital Laboratory','Mathematical Sciences','IMC']){
+  const b=lot(name),front=-b.d/2
+  study(b,0,2.85,front-2.22,9.87,5.71,6.139,pear,.98)
+  study(b,0,.14,front-4.78,9.21,6,8.92,warm,.728)
+  for(const s of [-1,1]){
+    study(b,s*b.w*.264,2.42,front-.331,b.w*.312,5.332,4.17,pear,.44)
+    study(b,s*b.w*.376,9.45,front-.612,b.w*.224,10.123,3.29,ice,.327)
+  }
+  const maths=b.type==='maths'
+  if(!maths&&b.type!=='dcs')continue
+  const n=maths?9:5,step=maths?13.72/n:7.75/n,mid=maths?-2.548:0
+  const pane=maths?-.301:-.529,height=maths?4:3.186
+  study(b,mid,8.488,front-.831,8.853,10.34,4.21,pear,.784)
+  // Through the fins, the long landings, pale undersides and lit handrails
+  // give a sense of the floors even from the other bank.
+  world.feature(b.x,b.z,b.d*.66,lod=>{
+    if(lod===2)return
+    T(b.x,0,b.z,b.yaw);T(0,0,front)
+    for(let j=1;j<(maths?4:3);j++){
+      const floor=j*height
+      if(!maths)B(mid,floor+.132,pane-.134,n*step-.082,.174,.163,steel,'metal')
+      for(let i=0;i<n;i++){
+        const u=mid+(i-(n-1)/2)*step
+        const pale=(i+3*j)%7<4
+        B(u,floor+height*.491,pane,step-.118,height-.27,.016,pale?0x887e6c:0x50595b)
+        if((i+j)%3!==1)B(u,floor+height*.859,pane-.015,step*.68,.094,.025,pale?ivory:0xd4dede,'lamp')
+        if(!lod){
+          B(u,floor+height*.30,pane-.064,step-.027,.062,.077,coal,'metal')
+          B(u+.313*step,floor+height*.17,pane-.028,.057,height*.272,.056,steel,'metal')
+          if((i+7*j)%5<2){
+            B(u-.122,floor+height*.328,pane-.031,.37,height*.378,.031,0x464640)
+            B(u-.099,floor+height*.42,pane-.062,.067,.343,.046,ivory)
+          }
+        }
+      }
+    }
+    // Lit map cases behind the side lights of the double doors.
+    const doorZ=maths?-1.635:-.784
+    for(const s of [-1,1]){
+      const x=s*(maths?2.79:2.53)
+      B(x,1.494,doorZ-.396,1.531,2.276,.064,steel,'metal')
+      B(x,1.548,doorZ-.439,1.389,1.968,.036,0xb3ad96)
+      if(!lod){
+        B(x,2.298,doorZ-.477,1.395,.312,.027,maths?slate:0x216971)
+        L(x,2.296,doorZ-.498,1.283,.212,s>0?'W A R W I C K':maths?'MATHEMATICS':'D C S',maths?slate:0x216971,ivory)
+        if(s>0){
+          for(let k=0;k<4;k++){
+            const y=1.897-.319*k
+            const tag=(maths?['MS.01','MS.02','BSc','MSc']:['DCS','BSc','MSc','PhD'])[k]
+            B(x-.343,y,doorZ-.477,.592,.219,.019,slate)
+            L(x-.343,y,doorZ-.495,.522,.189,tag,slate,ivory)
+            B(x+.293,y,doorZ-.477,.582,.033,.032,steel)
+          }
+        }else for(let i=0;i<6;i++){
+          B(x-.416+i%3*.423,1.886-floor(i/3)*.633,doorZ-.471,.363,.551,.033,[0xf6e4ac,slate,plum,0x315066,0xce7a37,ivory][i])
+          B(x-.416+i%3*.423,1.901-floor(i/3)*.633,doorZ-.498,.269,.049,.027,0x846459)
+        }
+      }
+      B(x,2.809,doorZ-.431,1.499,.067,.128,ivory,'lamp')
+    }
+    P();P()
+  })
+}
+study(field,-31.99,7.41,14,6.68,5.77,7.119,pear,1.13)
+study(field,-31.99,.21,14,7.93,7.48,8.12,pear,.651)
+study(field,-9,1.51,42,6.55,5.99,7.2,pear,.488)
+// Four simple walk lights on the open edge of the paving. Preserve all
+// sightlines through the gaps in the sweetgums.
+for(const [u,v] of [[-70,41.71],[-35,41.63],[-19.8,41.68],[8.52,41.81]]){
+  const p=at(field,u,v)
+  if(!world.furniture('lamp',p.x,p.z,.212,.212,field.yaw))continue
+  posts.push({...p,yaw:field.yaw})
+  world.feature(p.x,p.z,5,lod=>{
+    T(p.x,0,p.z,field.yaw)
+    C(0,2.098,0,.119,4.321,.119,steel,'metal')
+    C(0,.536,0,.211,1.181,.211,coal,'metal')
+    C(0,4.381,0,.352,.453,.352,ivory,'lamp')
+    C(0,4.633,0,.682,.099,.682,steel,'metal')
+    G.cone(0,4.748,0,.675,.17,.675,coal,'metal')
+    if(!lod)for(let k=0;k<3;k++)C(0,4.221+k*.102,0,.372,.014,.372,steel,'metal')
+    P()
+  })
+  study(field,u,3.993,v,5.15,4.52,5.161,pear,.62)
+  study(field,u,.319,v-1.05,10.24,5.75,10.72,warm,.93)
+}
+// The front of this case faces the doors. Make its blank rear into a
+// small orientation map, read from the pond.
+const back=at(field,-9,42),blue=0x275369,cream=0xeae4d3
+const board=world.fittings.find(b=>b.kind==='directory'&&world.dist(b,back)<.12)
+if(board)world.feature(board.x,board.z,3,lod=>{
+  if(lod===2)return
+  T(board.x,0,board.z,board.yaw+PI)
+  B(0,1.41,-.147,1.746,1.981,.038,cream)
+  B(0,2.164,-.181,1.761,.477,.067,plum)
+  L(0,2.174,-.228,1.692,.272,'ACADEMIC SQUARE',plum,ivory)
+  B(0,1.172,-.177,1.436,.309,.041,0x94ae68)
+  B(0,1.083,-.201,1.397,.086,.036,0x61a3bf)
+  B(-.446,1.605,-.198,.504,.497,.047,blue)
+  B(.168,1.613,-.198,.557,.294,.047,blue)
+  B(.479,1.511,-.198,.049,.221,.047,blue)
+  B(.119,.842,-.197,1.246,.262,.047,blue)
+  E(-.247,1.324,-.23,.098,.098,.071,0xc44f36)
+  if(!lod){
+    L(-.445,1.619,-.227,.385,.122,'MATHS',blue,ivory)
+    L(.179,1.6,-.227,.277,.127,'DCS',blue,ivory)
+    L(.106,.843,-.227,.844,.157,'DIGITAL LAB',blue,ivory)
+  }
+  P()
+})
 })()
