@@ -94,7 +94,7 @@ const common=head+`
 uniform highp sampler2D palette,grain,scene,floorMap;
 uniform highp sampler3D spill;
 uniform vec4 spillOrigin;
-uniform highp sampler2DArray ink,moreInk;
+uniform highp sampler2DArray ink,middleInk,moreInk;
 uniform highp sampler2DShadow depthMap;
 out vec4 frag;
 float noise(vec2 p){return texture(grain,p/256.).r;}
@@ -377,8 +377,9 @@ void main(){
    vec2 pad=min(21.,.72*footprint)/size;
    vec2 tex=(vec2(id&15,(id>>4)&63)+clamp(tile,pad,1.-pad))/vec2(16.,64.);
    vec3 fg=texelFetch(palette,ivec2(id&63,id>>6),0).rgb;
-   vec3 cell=vec3(tex,float((id>>10)&1));
-   float inked=id<2048?texture(ink,cell,-.69).r:texture(moreInk,cell,-.69).r;
+   vec3 cell=vec3(tex,id>=3072?1.:0.);
+   float inked=id<1024?texture(ink,cell,-.69).r:
+               id<2048?texture(middleInk,cell,-.69).r:texture(moreInk,cell,-.69).r;
    c=mix(c,fg,inked);
  }
  if(mat==1||mat==3){

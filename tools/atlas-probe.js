@@ -22,7 +22,7 @@ window.probeLettering=function(S){
   try{S.render()}finally{S.renderer.frame=frame}
   const street=()=>{frame(...recorded);return read(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight)};
   const start=G.labels.length,before=street(),first=pages(0),palette=binding(8,gl.TEXTURE_BINDING_2D);
-  if(!first||pages(10)!==first)throw Error('Expected one bank at startup');
+  if(!first||pages(6)!==first||pages(10)!==first)throw Error('Expected one bank at startup');
   const probes=[512,1023,1024,1025,2046,2047,2048,2049,3071,3072,3073,4094,4095];
   const markers=[768,1792,2816,3840];
   if(start>probes[0])throw Error('Choose test slots after the initial '+start+' labels');
@@ -36,11 +36,12 @@ window.probeLettering=function(S){
     b[3]=.04;b[7]=.06;b[11]=.055;
     return b
   }
-  // Cross the bank boundary in the middle of a single batch.
+  // Cross each bank boundary in the middle of a single batch.
   for(const end of [1023,1025,2047,2049,2050,3074,4096]){
     for(let i=G.labels.length;i<end;i++)sign(i);
     const stats=frame(...recorded);check();
-    if(stats.labels!==end||(pages(10)===first)!==(end<=2048)||pages(0)!==first)
+    if(stats.labels!==end||(pages(6)===first)!==(end<=1024)||
+       (pages(10)===first)!==(end<=2048)||pages(0)!==first)
       throw Error('Unexpected bank at '+end+' labels')
   }
   const blank=sign(4096);
@@ -54,7 +55,7 @@ window.probeLettering=function(S){
   gl.bindFramebuffer(T,fb);
   for(const id of probes){
     for(let level=0;level<6;level++){
-      gl.framebufferTextureLayer(T,A,pages(id>=2048?10:0),level,(id>>10)&1);
+      gl.framebufferTextureLayer(T,A,pages(id>=2048?10:id>=1024?6:0),level,id>=3072?1:0);
       if(gl.checkFramebufferStatus(T)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Incomplete layer at '+id);
       const w=256>>level,h=64>>level,data=read((id%16)*w,((id>>4)%64)*h,w,h);
       if(!refs[level]){

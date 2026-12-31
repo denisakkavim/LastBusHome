@@ -23,7 +23,7 @@ window.createRenderer=canvas=>{
       throw Error(name+' '+[...logs,g.getProgramInfoLog(p)].join(' '))
     }
     g.useProgram(p);
-    ['ink','depthMap','grain','scene','distanceMap','reflection','unused','effects','palette','floorMap','moreInk','spill'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
+    ['ink','depthMap','grain','scene','distanceMap','reflection','middleInk','effects','palette','floorMap','moreInk','spill'].forEach((k,i)=>g.uniform1i(g.getUniformLocation(p,k),i));
     const uniforms=['eye','rt','up','fw','sun','sx','sy','env','weather','screen','beam','bulbs[0]','room','tileInfo','spillOrigin'];
     programs[name]={p,loc:uniforms.map(n=>g.getUniformLocation(p,n))}
   }
@@ -35,14 +35,14 @@ window.createRenderer=canvas=>{
     if(!repeat)for(let k of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(tex,k,g.CLAMP_TO_EDGE);
     return t
   }
-  // One layer holds 16 × 64 labels at 256 × 64 pixels. Keep the initial
-  // two layers and allocate the next pair only if the player fills them.
+  // One layer holds 16 × 64 labels at 256 × 64 pixels. Start with one,
+  // then allocate one and finally two more without copying existing pages.
   const atlas=g.TEXTURE_2D_ARRAY,pigment=new Uint8Array(G.labelCapacity*4);
   const anisotropic=g.getExtension('EXT_texture_filter_anisotropic');
-  let nextLabel=0,extra;
-  function pages(){
+  let nextLabel=0,middle,extra;
+  function pages(layers){
     const t=g.createTexture();g.bindTexture(atlas,t);
-    g.texStorage3D(atlas,6,g.R8,4096,4096,2);
+    g.texStorage3D(atlas,6,g.R8,4096,4096,layers);
     g.texParameteri(atlas,g.TEXTURE_MAX_LEVEL,5);
     g.texParameteri(atlas,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);
     g.texParameteri(atlas,g.TEXTURE_MAG_FILTER,g.LINEAR);
@@ -51,8 +51,10 @@ window.createRenderer=canvas=>{
     return t
   }
   g.activeTexture(g.TEXTURE0);
-  const ink=pages();
-  // Keep the second sampler complete until it needs its own storage.
+  const ink=pages(1);
+  // Bind the first page to both reserve samplers until they fill. Unit 6
+  // also holds an unsampled 2D depth target, separate from the array.
+  g.activeTexture(g.TEXTURE6);g.bindTexture(atlas,ink);
   g.activeTexture(g.TEXTURE10);g.bindTexture(atlas,ink);
 
   const label=document.createElement('canvas');label.width=256;label.height=64;
@@ -73,9 +75,10 @@ window.createRenderer=canvas=>{
   function uploadSigns(){
     if(nextLabel===G.labels.length)return;
     const first=nextLabel>>6;
-    g.activeTexture(extra?g.TEXTURE10:g.TEXTURE0);g.bindTexture(atlas,extra||ink);
+    g.activeTexture(extra?g.TEXTURE10:middle?g.TEXTURE6:g.TEXTURE0);g.bindTexture(atlas,extra||middle||ink);
     for(;nextLabel<G.labels.length;nextLabel++){
-      if(nextLabel===2048){g.activeTexture(g.TEXTURE10);extra=pages()}
+      if(nextLabel===1024){g.activeTexture(g.TEXTURE6);middle=pages(1)}
+      if(nextLabel===2048){g.activeTexture(g.TEXTURE10);extra=pages(2)}
       let [s,bg,fg]=G.labels[nextLabel];
       pigment.set([fg>>16,(fg>>8)&255,fg&255,255],nextLabel*4);
       ctx.clearRect(0,0,256,64);
@@ -95,7 +98,7 @@ window.createRenderer=canvas=>{
             mip[i++]=(mip[t]+mip[t+1]+mip[t+2*w]+mip[t+2*w+1]+2)>>2
           }
         }
-        g.texSubImage3D(atlas,level,(nextLabel%16)*w,((nextLabel>>4)%64)*h,(nextLabel>>10)&1,w,h,1,g.RED,g.UNSIGNED_BYTE,mip)
+        g.texSubImage3D(atlas,level,(nextLabel%16)*w,((nextLabel>>4)%64)*h,nextLabel>=3072?1:0,w,h,1,g.RED,g.UNSIGNED_BYTE,mip)
       }
     }
     g.activeTexture(g.TEXTURE8);g.bindTexture(tex,palette);
