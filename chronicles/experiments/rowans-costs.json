@@ -1,0 +1,502 @@
+{
+  "camera": {
+    "gate": "-46,-106,2.48,-.08,15.3,.03,1,1",
+    "parade": "-65.3,-189,3.14159,-.14,15.4,0,0,1",
+    "road": "-66.1,-153,.038,.16,14.1,.05,1,2",
+    "garden": "-43,-104,1.6,.08,15.9,.05,1,2",
+    "entrance": "-12,-66,1.74,-.1,15.9,.07,0,1",
+    "beds": "21,-52,2.1,-.15,14.37,.13,1,2",
+    "prom": "65,-29,-1.9,.08,16.28,.1,1,1",
+    "pump": "-92,-111,-2.1,.07,15.45,.05,1,2",
+    "sunset": "-107,-96,-1.33,.04,17.3,.05,1,1",
+    "maths": "-981,-4595,-.79,-.06,14.1,0,1,1",
+    "hill": "-132,-1061,-.5,.04,15,.11,1,1",
+    "trees": "-18,-69,.29,.16,13.1,.04,1,2"
+  },
+  "stats": {
+    "gate": {
+      "old": {
+        "w": 1280,
+        "h": 657,
+        "parts": 58379,
+        "calls": 644,
+        "triangles": 1014680,
+        "times": [
+          9.2,
+          9.7,
+          9.1,
+          9.2,
+          9.3,
+          10.6,
+          9.4,
+          10.3,
+          10.9
+        ],
+        "median": 9.4
+      },
+      "new": {
+        "w": 1280,
+        "h": 657,
+        "parts": 60412,
+        "calls": 661,
+        "triangles": 932359,
+        "times": [
+          9.4,
+          9.3,
+          9.5,
+          9.3,
+          9.6,
+          8.9,
+          10.6,
+          9.6,
+          9.9
+        ],
+        "median": 9.5
+      }
+    },
+    "parade": {
+      "old": {
+        "w": 1280,
+        "h": 657,
+        "parts": 58096,
+        "calls": 668,
+        "triangles": 1031841,
+        "times": [
+          15.7,
+          14.9,
+          15.8,
+          16.9,
+          18.9,
+          18.8,
+          20.2,
+          10.5,
+          10.4
+        ],
+        "median": 15.8
+      },
+      "new": {
+        "w": 1280,
+        "h": 657,
+        "parts": 57283,
+        "calls": 673,
+        "triangles": 1003688,
+        "times": [
+          15.6,
+          13.9,
+          13.6,
+          17.6,
+          18.5,
+          20,
+          19,
+          10.5,
+          10
+        ],
+        "median": 15.6
+      }
+    },
+    "road": {
+      "old": {
+        "w": 1792,
+        "h": 920,
+        "parts": 69591,
+        "calls": 835,
+        "triangles": 1146735,
+        "times": [
+          18,
+          19.6,
+          18.9,
+          19.1,
+          24,
+          17.5,
+          17.7,
+          19.3,
+          18.7
+        ],
+        "median": 18.9
+      },
+      "new": {
+        "w": 1792,
+        "h": 920,
+        "parts": 69168,
+        "calls": 834,
+        "triangles": 1118298,
+        "times": [
+          17.8,
+          18.9,
+          18.4,
+          19.8,
+          19.4,
+          18.2,
+          18.3,
+          19.9,
+          19.1
+        ],
+        "median": 18.9
+      }
+    },
+    "garden": {
+      "old": {
+        "w": 1792,
+        "h": 920,
+        "parts": 71274,
+        "calls": 724,
+        "triangles": 1167139,
+        "times": [
+          19.8,
+          22.4,
+          19.9,
+          21.3,
+          19,
+          19.6,
+          19.1,
+          18.4,
+          29.1
+        ],
+        "median": 19.8
+      },
+      "new": {
+        "w": 1792,
+        "h": 920,
+        "parts": 73171,
+        "calls": 751,
+        "triangles": 1057108,
+        "times": [
+          18,
+          20.5,
+          21.5,
+          24.9,
+          18.1,
+          19.1,
+          18.4,
+          17.1,
+          20.8
+        ],
+        "median": 19.1
+      }
+    },
+    "entrance": {
+      "old": {
+        "w": 1280,
+        "h": 657,
+        "parts": 65254,
+        "calls": 635,
+        "triangles": 1170423,
+        "times": [
+          11.6,
+          11.6,
+          11.7,
+          13.2,
+          11.5,
+          12,
+          11.2,
+          12,
+          11.8
+        ],
+        "median": 11.7
+      },
+      "new": {
+        "w": 1280,
+        "h": 657,
+        "parts": 66913,
+        "calls": 657,
+        "triangles": 1031319,
+        "times": [
+          13.2,
+          12,
+          12.3,
+          12,
+          11,
+          16.4,
+          12.1,
+          12.5,
+          11.1
+        ],
+        "median": 12.1
+      }
+    },
+    "beds": {
+      "old": {
+        "w": 1792,
+        "h": 920,
+        "parts": 85306,
+        "calls": 690,
+        "triangles": 1352222,
+        "times": [
+          21.4,
+          22.3,
+          23,
+          25,
+          20.3,
+          20.9,
+          20.1,
+          20.8,
+          20.5
+        ],
+        "median": 20.9
+      },
+      "new": {
+        "w": 1792,
+        "h": 920,
+        "parts": 85927,
+        "calls": 723,
+        "triangles": 1134463,
+        "times": [
+          20.8,
+          21.7,
+          22.7,
+          23.4,
+          20.5,
+          20.1,
+          19.5,
+          22.9,
+          21.8
+        ],
+        "median": 21.7
+      }
+    },
+    "prom": {
+      "old": {
+        "w": 1280,
+        "h": 657,
+        "parts": 71486,
+        "calls": 545,
+        "triangles": 1046258,
+        "times": [
+          17,
+          16.4,
+          16.8,
+          18,
+          19,
+          22.8,
+          9.5,
+          8.6,
+          9.6
+        ],
+        "median": 16.8
+      },
+      "new": {
+        "w": 1280,
+        "h": 657,
+        "parts": 73179,
+        "calls": 566,
+        "triangles": 855357,
+        "times": [
+          17.7,
+          16.4,
+          18.7,
+          17.6,
+          18.2,
+          17,
+          18.9,
+          9.5,
+          8.9
+        ],
+        "median": 17.6
+      }
+    },
+    "pump": {
+      "old": {
+        "w": 1792,
+        "h": 920,
+        "parts": 48089,
+        "calls": 585,
+        "triangles": 745929,
+        "times": [
+          16.4,
+          14.4,
+          18.1,
+          10.6,
+          10.5,
+          11.5,
+          10,
+          10.3,
+          9.5
+        ],
+        "median": 10.6
+      },
+      "new": {
+        "w": 1792,
+        "h": 920,
+        "parts": 48063,
+        "calls": 587,
+        "triangles": 715753,
+        "times": [
+          10.8,
+          12.6,
+          12.2,
+          10.7,
+          10.4,
+          10.8,
+          19.6,
+          9.7,
+          10.1
+        ],
+        "median": 10.8
+      }
+    },
+    "sunset": {
+      "old": {
+        "w": 1280,
+        "h": 657,
+        "parts": 41495,
+        "calls": 519,
+        "triangles": 622153,
+        "times": [
+          7.2,
+          8.1,
+          8,
+          7.8,
+          8,
+          8.6,
+          7.8,
+          8.7,
+          8.1
+        ],
+        "median": 8
+      },
+      "new": {
+        "w": 1280,
+        "h": 657,
+        "parts": 40776,
+        "calls": 526,
+        "triangles": 589602,
+        "times": [
+          9.1,
+          7.3,
+          8,
+          8.4,
+          8.4,
+          8.2,
+          8,
+          7.6,
+          8.6
+        ],
+        "median": 8.2
+      }
+    },
+    "maths": {
+      "old": {
+        "w": 1280,
+        "h": 657,
+        "parts": 49025,
+        "calls": 355,
+        "triangles": 553608,
+        "times": [
+          9.6,
+          8.2,
+          11.1,
+          8.4,
+          8.9,
+          11.1,
+          10.8,
+          10,
+          12.8
+        ],
+        "median": 10
+      },
+      "new": {
+        "w": 1280,
+        "h": 657,
+        "parts": 49293,
+        "calls": 361,
+        "triangles": 524729,
+        "times": [
+          8.2,
+          9.5,
+          9,
+          10,
+          10,
+          9.4,
+          11.9,
+          14.5,
+          14.3
+        ],
+        "median": 10
+      }
+    },
+    "hill": {
+      "old": {
+        "w": 1280,
+        "h": 657,
+        "parts": 42896,
+        "calls": 255,
+        "triangles": 290245,
+        "times": [
+          9.5,
+          6.3,
+          6,
+          5.9,
+          6.4,
+          7.5,
+          6.7,
+          6.3,
+          6.4
+        ],
+        "median": 6.4
+      },
+      "new": {
+        "w": 1280,
+        "h": 657,
+        "parts": 42588,
+        "calls": 234,
+        "triangles": 223079,
+        "times": [
+          12.4,
+          5.9,
+          6.7,
+          6.4,
+          6.8,
+          6.4,
+          6.6,
+          9,
+          5.8
+        ],
+        "median": 6.6
+      }
+    },
+    "trees": {
+      "old": {
+        "w": 1792,
+        "h": 920,
+        "parts": 80647,
+        "calls": 824,
+        "triangles": 1309255,
+        "times": [
+          19,
+          19.7,
+          18.1,
+          19.8,
+          26.1,
+          17,
+          19.8,
+          14.4,
+          18.1
+        ],
+        "median": 19
+      },
+      "new": {
+        "w": 1792,
+        "h": 920,
+        "parts": 82253,
+        "calls": 851,
+        "triangles": 1190993,
+        "times": [
+          18.1,
+          21,
+          21,
+          20.2,
+          18.7,
+          17.9,
+          18.6,
+          16.1,
+          14.3
+        ],
+        "median": 18.6
+      }
+    }
+  },
+  "event": "2026-12-31 02:57 GMT, Mill Weir Studio",
+  "method": "Isolated offline Chrome. In each scene the old and new canopies, bedding and wind matrices used a shared game clock, camera, GL context, population, buildings and light. Two warmups each, then nine draw and one pixel readback samples in alternating order per variant. No virtual time. Triangles are instance count times primitive count over GL draws, including repeated views. Median and times in milliseconds.",
+  "limits": "Early Glasshouse interior prototype installed, both variants. The frame comparison is local to this development snapshot. Other tests were running on the machine. Render and readback work excludes simulation, new cell generation, presentation and pacing. No sustained frame rate inferred.",
+  "cameras": "tools/shoot tag view=x,z,yaw,pitch,hour,rain,first,detail&clean"
+}
