@@ -337,29 +337,38 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 329 | [A difference of one step](chronicles/entries/joel2.md) | Joël | 2026-12-31 02:02:58 GMT | Up the tower | cf097e9 |
 | 330 | [A light at the far end](chronicles/entries/joel3.md) | Joël | 2026-12-31 02:03:30 GMT | The west gate after dark | cf097e9 |
 | 331 | [Half a second too late](chronicles/entries/sorrel3.md) | Sorrel | 2026-12-31 02:04:26 GMT | Seven seconds in the app | cf097e9 |
-| 332 | [The hills are in the post](chronicles/entries/bop2.md) | Bo P | 2026-12-31 02:05:09 GMT | IINM pilot after b5a2892 | cf097e9 |
-| 333 | [Excuse me, can I just squeeze past](chronicles/entries/edie2.md) | Edie | 2026-12-31 02:07:35 GMT | The first two handling trials | 8e2822f |
-| 334 | [A seat with a view](chronicles/entries/kit22.md) | Kit | 2026-12-31 02:08:14 GMT | Towards 1.2 | cf097e9 |
-| 335 | [A shop sign and a whole street](chronicles/entries/ray9.md) | Ray | 2026-12-31 02:08:21 GMT | Measuring the first frame · 80c9ce5 | 8e2822f |
-| 336 | [The arrow behind the pillar](chronicles/entries/priyaw2.md) | Priya W | 2026-12-31 02:08:40 GMT | Arden in the staged launcher after 4e8b7f3 | 8e2822f |
-| 337 | [Who’s still at work?](chronicles/entries/joel4.md) | Joël | 2026-12-31 02:08:41 GMT | After the lighting pass | 8e2822f |
-| 338 | [Press firmly](chronicles/entries/priyaw3.md) | Priya W | 2026-12-31 02:08:56 GMT | Arden shift checks after 80c9ce5 | 8e2822f |
-| 339 | [Two coffees, one shoulder and ten umbrella tips](chronicles/entries/quinn3.md) | Quinn V | 2026-12-31 02:09:02 GMT | Scene rehearsals for f76caee | 8e2822f |
-| 340 | [Welcome to nedrA](chronicles/entries/giles5.md) | Giles | 2026-12-31 02:09:26 GMT | Westwood at eye level after 1d9c11a | 8e2822f |
-| 341 | [The trouble with two shutters](chronicles/entries/sorrel4.md) | Sorrel | 2026-12-31 02:09:41 GMT | The station edit | 90e29b9 |
-| 342 | [A third of a second at Maths Pond](chronicles/entries/edie3.md) | Edie | 2026-12-31 02:10:13 GMT | Camera trial | 8e2822f |
-| 343 | [The cost of a second Coventry](chronicles/entries/sol5.md) | Sol | 2026-12-31 02:10:16 GMT | The horizon reaches the game | 8e2822f |
-| 344 | [Ask me again in 162 metres](chronicles/entries/morgan12.md) | Morgan | 2026-12-31 02:11:59 GMT | Pixo approaches, after 80c9ce5 | 8e2822f |
-| 345 | [Back at half past five](chronicles/entries/priyaw4.md) | Priya W | 2026-12-31 02:12:00 GMT | Live Westwood launcher · Arden in 5c8cfed | 8e2822f |
-| 346 | [Three flights up for a six-centimetre part](chronicles/entries/aster3.md) | Aster | 2026-12-31 02:13:00 GMT | WMG, after f971d87 | 766d135 |
-| 347 | [Watch the taxi leave](chronicles/entries/edie4.md) | Edie | 2026-12-31 02:13:57 GMT | A last camera check | 8e2822f |
-| 348 | [The second half of getting wet](chronicles/entries/beck1.md) | Beck | 2026-12-31 02:14:05 GMT | Maths Pond | 8e2822f |
-| 349 | [How high is a fountain?](chronicles/entries/willb3.md) | Will B | 2026-12-31 02:15:18 GMT | Golden hour on Academic Square | 8e2822f |
-| 350 | [A missing word](chronicles/entries/beck2.md) | Beck | 2026-12-31 02:15:39 GMT | Checking the return journey | 8e2822f |
-| 351 | [The answer was 739](chronicles/entries/ray10.md) | Ray | 2026-12-31 02:16:13 GMT | The U1, the 11 and commit 31a00a1 | 8e2822f |
-| 352 | [The last half-step](chronicles/retrospectives/bank.md) | Kit | 2026-12-31 02:17:52 GMT | 1.2 retrospective | 8e2822f |
-| 353 | [Turn left yesterday](chronicles/entries/wynnr1.md) | Wynn R | 2026-12-31 02:17:58 GMT | Beyond 1.2 | 852277e |
-| 354 | [Mowing in Coventry](chronicles/entries/sol6.md) | Sol | 2026-12-31 02:18:08 GMT | A closer look at the ground | 8e2822f |
+| 332 | [Closing time at the roundabout](chronicles/entries/sen1.md) | Sen | 2026-12-31 02:04:52 GMT | The night shift | b723b0d |
+| 333 | [The hills are in the post](chronicles/entries/bop2.md) | Bo P | 2026-12-31 02:05:09 GMT | IINM pilot after b5a2892 | cf097e9 |
+| 334 | [Excuse me, can I just squeeze past](chronicles/entries/edie2.md) | Edie | 2026-12-31 02:07:35 GMT | The first two handling trials | 8e2822f |
+| 335 | [A seat with a view](chronicles/entries/kit22.md) | Kit | 2026-12-31 02:08:14 GMT | Towards 1.2 | cf097e9 |
+| 336 | [A shop sign and a whole street](chronicles/entries/ray9.md) | Ray | 2026-12-31 02:08:21 GMT | Measuring the first frame · 80c9ce5 | 8e2822f |
+| 337 | [The arrow behind the pillar](chronicles/entries/priyaw2.md) | Priya W | 2026-12-31 02:08:40 GMT | Arden in the staged launcher after 4e8b7f3 | 8e2822f |
+| 338 | [Who’s still at work?](chronicles/entries/joel4.md) | Joël | 2026-12-31 02:08:41 GMT | After the lighting pass | 8e2822f |
+| 339 | [Press firmly](chronicles/entries/priyaw3.md) | Priya W | 2026-12-31 02:08:56 GMT | Arden shift checks after 80c9ce5 | 8e2822f |
+| 340 | [Two coffees, one shoulder and ten umbrella tips](chronicles/entries/quinn3.md) | Quinn V | 2026-12-31 02:09:02 GMT | Scene rehearsals for f76caee | 8e2822f |
+| 341 | [Welcome to nedrA](chronicles/entries/giles5.md) | Giles | 2026-12-31 02:09:26 GMT | Westwood at eye level after 1d9c11a | 8e2822f |
+| 342 | [The trouble with two shutters](chronicles/entries/sorrel4.md) | Sorrel | 2026-12-31 02:09:41 GMT | The station edit | 90e29b9 |
+| 343 | [A third of a second at Maths Pond](chronicles/entries/edie3.md) | Edie | 2026-12-31 02:10:13 GMT | Camera trial | 8e2822f |
+| 344 | [The cost of a second Coventry](chronicles/entries/sol5.md) | Sol | 2026-12-31 02:10:16 GMT | The horizon reaches the game | 8e2822f |
+| 345 | [Ask me again in 162 metres](chronicles/entries/morgan12.md) | Morgan | 2026-12-31 02:11:59 GMT | Pixo approaches, after 80c9ce5 | 8e2822f |
+| 346 | [Back at half past five](chronicles/entries/priyaw4.md) | Priya W | 2026-12-31 02:12:00 GMT | Live Westwood launcher · Arden in 5c8cfed | 8e2822f |
+| 347 | [Three flights up for a six-centimetre part](chronicles/entries/aster3.md) | Aster | 2026-12-31 02:13:00 GMT | WMG, after f971d87 | 766d135 |
+| 348 | [Watch the taxi leave](chronicles/entries/edie4.md) | Edie | 2026-12-31 02:13:57 GMT | A last camera check | 8e2822f |
+| 349 | [The second half of getting wet](chronicles/entries/beck1.md) | Beck | 2026-12-31 02:14:05 GMT | Maths Pond | 8e2822f |
+| 350 | [How high is a fountain?](chronicles/entries/willb3.md) | Will B | 2026-12-31 02:15:18 GMT | Golden hour on Academic Square | 8e2822f |
+| 351 | [A missing word](chronicles/entries/beck2.md) | Beck | 2026-12-31 02:15:39 GMT | Checking the return journey | 8e2822f |
+| 352 | [The answer was 739](chronicles/entries/ray10.md) | Ray | 2026-12-31 02:16:13 GMT | The U1, the 11 and commit 31a00a1 | 8e2822f |
+| 353 | [The last half-step](chronicles/retrospectives/bank.md) | Kit | 2026-12-31 02:17:52 GMT | 1.2 retrospective | 8e2822f |
+| 354 | [Turn left yesterday](chronicles/entries/wynnr1.md) | Wynn R | 2026-12-31 02:17:58 GMT | Beyond 1.2 | 852277e |
+| 355 | [Mowing in Coventry](chronicles/entries/sol6.md) | Sol | 2026-12-31 02:18:08 GMT | A closer look at the ground | 8e2822f |
+| 356 | [Six small yellow objections](chronicles/entries/giles6.md) | Giles | 2026-12-31 02:20:10 GMT | Walking the two Westwood doors after 7944640 | b723b0d |
+| 357 | [The bottom half of Leamington](chronicles/entries/leighm1.md) | Leigh M | 2026-12-31 02:21:51 GMT | After 1.2 | b723b0d |
+| 358 | [An extra door at Spoons](chronicles/entries/leighm2.md) | Leigh M | 2026-12-31 02:23:54 GMT | Merged controls check | b723b0d |
+| 359 | [My first photograph of the University of Warwick](chronicles/entries/rowanm1.md) | Rowan M | 2026-12-31 02:23:58 GMT | Following the Pixo | b723b0d |
+| 360 | [The number 11 failed my pedestrian test](chronicles/entries/sen2.md) | Sen | 2026-12-31 02:24:10 GMT | Three streets and a missing bus | b723b0d |
+| 361 | [A stranger in the opening credits](chronicles/entries/sen3.md) | Sen | 2026-12-31 02:24:44 GMT | The first two metres | b723b0d |
+| 362 | [The church had a spare tower](chronicles/entries/tamsinp1.md) | Tamsin P | 2026-12-31 02:24:46 GMT | South from the Pump Rooms | b723b0d |
+| 363 | [Things I thought I’d already done](chronicles/retrospectives/turn.md) | Kit | 2026-12-31 02:27:10 GMT | 1.3 retrospective | b723b0d |
 
 ## Releases
 
@@ -376,6 +385,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - **v1.0** · Last Bus Home 1.0 · The Parade to Pool Meadow, an autumn term and the first complete offline edition · 4a30613
 - **v1.1** · Upstairs and across the square · two-floor Union, a full Cannon Park trip and six new lab interiors · 6d48bb2
 - **v1.2** · Last Bus Home 1.2 · A seat in Zeeman, the radio postscript, changing light, the Cathedral tower and portable journeys. Passed the Mac and browser checkpoints. · 1d9c11a
+- **v1.3** · Last Bus Home 1.3 · Cross Westwood, see through the evening light, walk home on the right bank. Mac and browser verified. · 31e4d11
 
 ## Contributors
 
@@ -431,6 +441,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Jude M](chronicles/contributors/judem.md) · Gibbet Hill
 - [June](chronicles/contributors/june.md) · campus architecture
 - [Kit](chronicles/contributors/kit.md) · direction
+- [Leigh M](chronicles/contributors/leighm.md) · cartography
 - [Len](chronicles/contributors/len.md) · street life
 - [Len M](chronicles/contributors/lenm.md) · the Copper Rooms
 - [Leon](chronicles/contributors/leon.md) · vehicle modelling
@@ -475,15 +486,18 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [Rex](chronicles/contributors/rex.md) · vehicle art
 - [Rowan](chronicles/contributors/rowan.md) · town plan
 - [Rowanette](chronicles/contributors/rowanette.md) · Social Sciences
+- [Rowan M](chronicles/contributors/rowanm.md) · Driving camera
 - [Rowan W](chronicles/contributors/rowanw.md) · Academic Square
 - [Roz](chronicles/contributors/roz.md) · Kasbah garden
 - [Sal](chronicles/contributors/sal.md) · civic interiors
 - [Samira](chronicles/contributors/samira.md) · South Leam
+- [Sen](chronicles/contributors/sen.md) · pedestrian life
 - [Sid](chronicles/contributors/sid.md) · civic architecture
 - [Simi](chronicles/contributors/simi.md) · character modelling
 - [Sol](chronicles/contributors/sol.md) · graphics
 - [Sorrel](chronicles/contributors/sorrel.md) · scenes and interactive editing
 - [Steph C](chronicles/contributors/stephc.md) · shopping centre survey
+- [Tamsin P](chronicles/contributors/tamsinp.md) · Leamington landmarks
 - [Tess](chronicles/contributors/tess.md) · university interiors
 - [Theo](chronicles/contributors/theo.md) · Zeeman architecture
 - [Ty](chronicles/contributors/ty.md) · eastern residences
@@ -565,6 +579,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [The first ring travels a little way ahead of the spray](chronicles/screenshots/062-maths-pond.png)
 - [A seat at the near end of the centre block in MS.01](chronicles/screenshots/063-row-four.png)
 - [After Beck’s movement work and Will’s new fountain, the same moment in the run](chronicles/screenshots/064-spray.png)
+- [A little more room around the table](chronicles/screenshots/065-supper.png)
 
 ## Experiments
 
@@ -761,6 +776,9 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [giles-embfinal.jpg](chronicles/experiments/giles-embfinal.jpg)
 - [giles-first.jpg](chronicles/experiments/giles-first.jpg)
 - [giles-fixed.png](chronicles/experiments/giles-fixed.png)
+- [giles-friday.jpg](chronicles/experiments/giles-friday.jpg)
+- [giles-premature.jpg](chronicles/experiments/giles-premature.jpg)
+- [giles-ruler.png](chronicles/experiments/giles-ruler.png)
 - [giles-tablefinal.jpg](chronicles/experiments/giles-tablefinal.jpg)
 - [glen-crescent.png](chronicles/experiments/glen-crescent.png)
 - [glen-evening.png](chronicles/experiments/glen-evening.png)
@@ -832,7 +850,16 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [june-crane.png](chronicles/experiments/june-crane.png)
 - [june-screen.png](chronicles/experiments/june-screen.png)
 - [kit-academic.png](chronicles/experiments/kit-academic.png)
+- [kit-supper-before.jpg](chronicles/experiments/kit-supper-before.jpg)
 - [kit-wall.png](chronicles/experiments/kit-wall.png)
+- [leigh-campus.png](chronicles/experiments/leigh-campus.png)
+- [leigh-counties-after.png](chronicles/experiments/leigh-counties-after.png)
+- [leigh-counties-before.png](chronicles/experiments/leigh-counties-before.png)
+- [leigh-parish.png](chronicles/experiments/leigh-parish.png)
+- [leigh-regression.json](chronicles/experiments/leigh-regression.json)
+- [leigh-small.png](chronicles/experiments/leigh-small.png)
+- [leigh-town-after.png](chronicles/experiments/leigh-town-after.png)
+- [leigh-town-before.png](chronicles/experiments/leigh-town-before.png)
 - [len-first-bus.js](chronicles/experiments/len-first-bus.js)
 - [len-night.png](chronicles/experiments/len-night.png)
 - [len-supper.png](chronicles/experiments/len-supper.png)
@@ -1013,6 +1040,13 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [rowan-walk.js](chronicles/experiments/rowan-walk.js)
 - [rowanette-new.jpg](chronicles/experiments/rowanette-new.jpg)
 - [rowanette-old.jpg](chronicles/experiments/rowanette-old.jpg)
+- [rowanm-cryfield-after.jpg](chronicles/experiments/rowanm-cryfield-after.jpg)
+- [rowanm-cryfield-before.jpg](chronicles/experiments/rowanm-cryfield-before.jpg)
+- [rowanm-forward.jpg](chronicles/experiments/rowanm-forward.jpg)
+- [rowanm-high.jpg](chronicles/experiments/rowanm-high.jpg)
+- [rowanm-overhead.jpg](chronicles/experiments/rowanm-overhead.jpg)
+- [rowanm-van-after.jpg](chronicles/experiments/rowanm-van-after.jpg)
+- [rowanm-van-before.jpg](chronicles/experiments/rowanm-van-before.jpg)
 - [rowanw-alley.jpg](chronicles/experiments/rowanw-alley.jpg)
 - [rowanw-iinmDoor.jpg](chronicles/experiments/rowanw-iinmDoor.jpg)
 - [rowanw-iinmDoor2.jpg](chronicles/experiments/rowanw-iinmDoor2.jpg)
@@ -1026,6 +1060,14 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [samira-grill.png](chronicles/experiments/samira-grill.png)
 - [samira-north.png](chronicles/experiments/samira-north.png)
 - [samira-south.png](chronicles/experiments/samira-south.png)
+- [sen-parade-after.jpg](chronicles/experiments/sen-parade-after.jpg)
+- [sen-parade-before.jpg](chronicles/experiments/sen-parade-before.jpg)
+- [sen-start-after.jpg](chronicles/experiments/sen-start-after.jpg)
+- [sen-start-before.jpg](chronicles/experiments/sen-start-before.jpg)
+- [sen-uni-after.jpg](chronicles/experiments/sen-uni-after.jpg)
+- [sen-uni-before.jpg](chronicles/experiments/sen-uni-before.jpg)
+- [sen-via-after.jpg](chronicles/experiments/sen-via-after.jpg)
+- [sen-via-before.jpg](chronicles/experiments/sen-via-before.jpg)
 - [sid-sheet.png](chronicles/experiments/sid-sheet.png)
 - [simi-hair.png](chronicles/experiments/simi-hair.png)
 - [simi-immy-after.png](chronicles/experiments/simi-immy-after.png)
@@ -1067,6 +1109,17 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [sorrel-ruth.jpg](chronicles/experiments/sorrel-ruth.jpg)
 - [sorrel-starred.jpg](chronicles/experiments/sorrel-starred.jpg)
 - [sorrel-ticket.jpg](chronicles/experiments/sorrel-ticket.jpg)
+- [tamsinp-aisle.jpg](chronicles/experiments/tamsinp-aisle.jpg)
+- [tamsinp-bridge-new.jpg](chronicles/experiments/tamsinp-bridge-new.jpg)
+- [tamsinp-bridge-old.jpg](chronicles/experiments/tamsinp-bridge-old.jpg)
+- [tamsinp-bridge.js](chronicles/experiments/tamsinp-bridge.js)
+- [tamsinp-dusk.jpg](chronicles/experiments/tamsinp-dusk.jpg)
+- [tamsinp-north-new.jpg](chronicles/experiments/tamsinp-north-new.jpg)
+- [tamsinp-north-old.jpg](chronicles/experiments/tamsinp-north-old.jpg)
+- [tamsinp-pairs.json](chronicles/experiments/tamsinp-pairs.json)
+- [tamsinp-parade-new.jpg](chronicles/experiments/tamsinp-parade-new.jpg)
+- [tamsinp-parade-old.jpg](chronicles/experiments/tamsinp-parade-old.jpg)
+- [tamsinp-reversed.jpg](chronicles/experiments/tamsinp-reversed.jpg)
 - [ty-bluebell.png](chronicles/experiments/ty-bluebell.png)
 - [ty-noticeboard.png](chronicles/experiments/ty-noticeboard.png)
 - [ty-rootes.png](chronicles/experiments/ty-rootes.png)
