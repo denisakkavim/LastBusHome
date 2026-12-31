@@ -58,15 +58,29 @@ function enter(c){
   S.car=c;c.parked=false;c.speed=0;c.running=false;S.yaw=c.yaw;S.pitch=-.18;S.look=0;
   S.first=false;S.headlights=0;S.nearCar=null;lastRoute=-1;startEngine()
 }
+// The driver's door often faces live traffic. Try both sides of the
+// vehicle, then a step towards the bonnet or boot to clear a lamp.
+// The greatest offset still leaves Jo within reach of the E prompt.
+function pavementBy(c,clear){
+  const C=cos(c.yaw),D=sin(c.yaw);
+  for(const along of [0,1.2,-1.2,2.2,-2.2])for(const side of [1.66,-1.66,2.25,-2.25,2.9,-2.9]){
+    const x=c.x+C*side+D*along,z=c.z+D*side-C*along;
+    if(world.nearestRoad(x,z,false).gap>.34&&clear(x,z)&&world.walkable(c,{x,z}))return {x,z}
+  }
+}
 function exit(){
   let c=S.car;if(!c)return;
   if(abs(c.speed)>1.8){say('Brake before getting out');return}
-  for(let r of [1.42,2,3.4,4.7])for(let i of [0,PI,.82,-.82,PI/2,-PI/2]){
-    let x=c.x+cos(c.yaw+i)*r,z=c.z+sin(c.yaw+i)*r;
-    if(blocked(x,z,.265,true))continue;
+  function leave({x,z}){
     Object.assign(c,{speed:0,running:false,crank:0,parked:true,brake:false,lights:false,interior:false});
     Object.assign(p,{x,z,yaw:c.yaw,speed:0,y:world.surface(x,z)});
-    S.car=null;S.first=!!S.walkView;S.look=0;lastRoute=-1;return
+    S.car=null;S.first=!!S.walkView;S.look=0;lastRoute=-1
+  }
+  const space=pavementBy(c,(x,z)=>!blocked(x,z,.29,true));
+  if(space)return leave(space);
+  for(let r of [1.42,2,3.4,4.7])for(let i of [0,PI,.82,-.82,PI/2,-PI/2]){
+    let x=c.x+cos(c.yaw+i)*r,z=c.z+sin(c.yaw+i)*r;
+    if(!blocked(x,z,.265,true)&&world.walkable(c,{x,z}))return leave({x,z})
   }
   say('Pull forwards a little. The door is blocked.')
 }
@@ -119,7 +133,7 @@ function fastTravel(o){
   // Stand inside the sail with the Big Screen on the right, the SU on the left,
   // and the outside broadcast still within reach for the story.
   const yaw=forecourt?1.38:square?1.64:o.lines?stopView(o):o.yaw??(o.area==='Warwick'?-.2:PI);
-  const base=forecourt?rooms.worldPoint(atlas.piazzaArt.rootes,-9,-22.6):square?{x:o.x-8,z:o.z+1.2}:car?{x:o.x+cos(yaw)*1.66,z:o.z+sin(yaw)*1.66}:o;
+  let base=forecourt?rooms.worldPoint(atlas.piazzaArt.rootes,-9,-22.6):square?{x:o.x-8,z:o.z+1.2}:car?{x:o.x+cos(yaw)*1.66,z:o.z+sin(yaw)*1.66}:o;
   function clear(x,z){
     if(world.blocked(x,z,.3))return false;
     for(let v of [...world.parked,...cast.traffic,...bus.cars]){
@@ -128,6 +142,7 @@ function fastTravel(o){
     }
     return true
   }
+  if(car)base=pavementBy(o,clear)||base;
   for(let r of [0,.9,1.65,2.35,3.65,5.4,7.25])for(let j=0;j<(r?12:1);j++){
     let x=base.x+r*sin(j*PI/6),z=base.z-r*cos(j*PI/6);
     if(!clear(x,z)||rooms.all.some(a=>{

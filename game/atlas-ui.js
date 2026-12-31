@@ -13,7 +13,7 @@ const aliases={
   'My red Pixo':['nissan','nissan pixo','red nissan pixo','pixo','car','my car','red car','my pixo'],
   'Jo’s house':['home','my house','my flat','student house'],
   'The Benjamin Satchwell':['the satchwell','spoons','wetherspoons'],
-  'The Piazza':['university of warwick','warwick uni','warwick university','central campus','campus','warwick campus','main campus','uni of warwick','big screen'],
+  'The Piazza':['warwick','university of warwick','warwick uni','warwick university','central campus','campus','warwick campus','main campus','uni of warwick','big screen'],
   'Students’ Union':['su','the su','warwick su','student union','the students union','union south'],
   'SUHQ':['su north','su hq','union hq','students union hq','xananas'],
   'Rootes Building':['rootes grid','rootes learning grid','learning grid rootes','costa','costa coffee','bar fusion'],

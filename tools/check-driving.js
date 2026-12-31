@@ -186,6 +186,8 @@ function go(name){assert(S.fastTravel(stop(name)));step();ticket(name)}
 go('Parade');
 const abandoned=choose('Westwood'),s0=abandoned.s;
 assert(S.fastTravel(pixo));
+assert(world.nearestRoad(S.p.x,S.p.z,false).gap>.34,'Pixo return put Jo in a moving lane');
+assert(world.dist(S.p,pixo)<3.9,'Pixo return lost the E prompt');
 assert(!S.passenger&&!abandoned.waiting&&!abandoned.boarded&&!abandoned.target);
 step(180);assert(abandoned.s>s0,'Abandoned bus did not return to service');
 go('Parade');
@@ -223,3 +225,26 @@ assert(!S.passenger&&S.busGoal.name==='Royal Pump Rooms');
 ticket('University Interchange');choose('Parade');press('KeyE');step();
 assert(!S.busGoal&&S.goal.name==='Royal Pump Rooms'&&S.path.length);
 console.log(legs,'directed arrivals with ticket menus and saved kerbs. Live U1, cancellation, 11 → U1 transfer and final walk passed.');
+if(bays){
+  // Exchange places with each parked car. A Pixo return and a real
+  // exit should both find a nearby verge without hopping a railing.
+  const home={x:pixo.x,z:pixo.z,yaw:pixo.yaw}
+  for(const other of world.parked){
+    const bay={x:other.x,z:other.z,yaw:other.yaw}
+    if(other!==pixo)Object.assign(other,home)
+    Object.assign(pixo,bay)
+    S.local=world.parked.filter(o=>world.dist(o,pixo)<15)
+    const check=mode=>{
+      const where=mode+' at '+bay.x+','+bay.z
+      assert(!S.car&&!S.blocked(S.p.x,S.p.z,.25,true),'Obstructed '+where)
+      assert(world.walkable(pixo,S.p),'Cut a wall '+where)
+      assert(world.nearestRoad(S.p.x,S.p.z,false).gap>.34,'In a lane '+where)
+      assert(world.dist(pixo,S.p)<3.9,'Outside E range '+where)
+    }
+    assert(S.fastTravel(pixo));check('return')
+    S.enter(pixo);S.exit();check('exit')
+    Object.assign(pixo,home)
+    Object.assign(other,bay)
+  }
+  console.log(world.parked.length,'Pixo parking positions passed E and fast travel.')
+}

@@ -179,3 +179,9 @@ I extended the pavement guidance with Ines from Christchurch Gardens down both s
 `node tools/check-lowerpaths.js` sampled 44,831 points at .45 m clearance against buildings, furniture and parked cars and tried 552 pavement walks, 1,059 replans and 75 off-centre and crossing positions. The last 4 m of the first crossing used to show the following left turn. I watched the new cue on the way to the Pump Rooms, including halfway over. The war memorial on the near side kept a separate walking line. The route is local, and checks for parked vehicles apply to the new walking links. It won't work around every moving van.
 
 A second independent critic, Finlay, is playing through from scratch. Their first three findings concern story continuity after fast travel, arrival at the Copper Rooms and how easy it is to find a pub. We've split the follow-up between us.
+
+## 03:00 GMT • The driver’s door
+
+Finlay’s pub search, bus stops, U1 and 11, nightlife, my car and student destinations now have dedicated lookups in the route book. I exercised 24 map views at each of five display sizes in Chrome and checked two more queries at the default size. Warwick goes to the Piazza. Warwick Street stays on the Parade.
+
+After searching for the Nissan I turned up in traffic at the driver’s door. The check for spare pavement now runs on both fast travel and getting out. `node tools/check-driving.js --bays` exercised both with a Pixo at all 1,308 initial parking positions. The motion suite and 20 browser checks on the approach to Broadgate also passed. You can still drive past all of those spaces and abandon the car on a roundabout.
