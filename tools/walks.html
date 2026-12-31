@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Come in out of the rain · Last Bus Home</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--paper:#faf5e9;--pine:#103931;--green:#20574d;--red:#a83520;--sand:#e4ddc9;--orange:#ffbd59;--line:#d6d0be}
+*{box-sizing:border-box}
+body{margin:0;color:var(--pine);background:var(--paper);font:15px/1.45 system-ui,sans-serif}
+header{background:var(--pine);color:var(--paper);border-bottom:5px solid var(--orange);padding:14px 0}
+.wrap{width:min(95%,1360px);margin:auto}
+.row,.line,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row{justify-content:space-between}
+mark,.num,b.small,small,nav,.label{font-size:11px;text-transform:uppercase;font-weight:750;letter-spacing:.105em}
+header .line svg{color:var(--orange)}
+a{color:inherit;text-underline-offset:3px}
+nav a{color:var(--paper);font-size:11px}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0;background:none;border-radius:3px}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #eb882a;outline-offset:2px}
+button:hover{background:var(--sand)}
+h1,h2,p{margin:0}
+h1,h2,.standfirst{font:normal 54px/1 Georgia,serif;letter-spacing:-.045em}
+h1 i{color:var(--red)}
+h2{font-size:clamp(32px,3.2vw,48px);line-height:1.03;text-wrap:balance}
+.title{margin:24px 0}
+.title .standfirst{font-size:22px;letter-spacing:-.02em;font-style:italic}
+.layout{display:grid;grid-template-columns:minmax(287px,28%) minmax(0,1fr);gap:clamp(18px,2.6vw,50px)}
+.controls{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+select,input{background:#fffdf5;border:1px solid #b8b5a5;border-radius:3px;min-width:0;padding:10px 8px;font-size:15px}
+input{grid-column:1/-1;width:100%;padding:12px}
+#total{color:var(--green);padding:15px 0 8px}
+#list{border-top:2px solid var(--pine);border-bottom:1px solid var(--pine);overflow:auto;max-height:clamp(370px,calc(100vh - 332px),660px);scrollbar-gutter:stable}
+#list button{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border-bottom:1px solid var(--line);border-radius:0;font-size:14px;font-weight:640;line-height:1.2;padding:7px}
+#list button:focus-visible{outline-offset:-3px}
+#list img{width:66px;height:43px;object-fit:cover;border-radius:2px}
+#list [aria-current]{background:var(--pine);color:white}
+#list small{display:block;font-size:10px;font-weight:500;letter-spacing:.05em;margin-top:4px;text-transform:none}
+aside .hint{margin:12px 0;font-size:13px}
+article{border-top:2px solid var(--pine)}
+article .row:first-child{margin:12px 0}
+article small{color:var(--red)}
+#page{font-variant-numeric:tabular-nums}
+.steps{display:flex;align-items:center;gap:8px}
+.steps button,#reset{border:1px solid #a6a895;padding:5px 11px}
+#reset{margin:8px 0}
+.front{display:grid;grid-template-columns:55% 1fr;gap:20px;align-items:center;margin:14px 0 21px}
+figure{position:relative;margin:0}
+#room{display:block;width:100%;height:auto;aspect-ratio:1.6;background:var(--pine)}
+figcaption{position:absolute;left:10px;bottom:10px;color:white;background:#0e322ede;padding:6px 10px;font-size:11px;font-weight:700;letter-spacing:.06em}
+#tip{font:clamp(19px,1.65vw,25px)/1.3 Georgia,serif;margin:6px 0 18px}
+#inside{font-size:14px;margin:5px 0 10px;line-height:1.55}
+.pass{display:grid;grid-template-columns:minmax(245px,.82fr) 1.5fr;border:1px solid #c4c1af;border-radius:4px;overflow:hidden}
+.ticket{padding:18px 20px;border-right:2px dashed #bebab0;background:#f2eddd}
+.ticket .code{display:inline-block;margin-right:4px;font-size:19px;line-height:1;font-weight:800;background:var(--pine);padding:6px 10px;color:var(--orange);min-width:43px;text-align:center}
+.ticket strong{font:normal 25px/1.06 Georgia,serif;display:block;margin:5px 0 8px}
+.ticket p{font-size:14px}
+.route{margin:13px 0;padding-bottom:12px;border-bottom:1px solid #cec5ac}
+#route{position:relative;min-height:242px;background:#e9e6d8}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#empty{padding:20px 0}
+.legend{margin-top:9px;display:flex;gap:10px;align-items:center;justify-content:end;font-size:12px}
+.legend b{color:var(--red)}
+.legend span{padding:2px 5px;background:var(--pine);color:var(--paper);font-weight:700;font-size:11px}
+.how{padding:18px 0;border-top:1px solid var(--line);margin-top:22px}
+.how p{max-width:86ch;margin-top:8px}
+summary{cursor:pointer;font:italic 21px Georgia,serif}
+footer{border-top:2px solid var(--pine);padding:20px 0 40px}
+[hidden]{display:none!important}
+@media(max-width:980px){.title .standfirst{font-size:18px}.layout{grid-template-columns:260px minmax(0,1fr)}.front{grid-template-columns:1fr 1fr;gap:12px}.pass{grid-template-columns:200px 1fr}h1{font-size:42px}.ticket{padding:12px}#list{max-height:525px}}
+@media(max-width:780px){.layout{display:block}.title{margin:18px 0}.title .standfirst{font-size:18px}h1{font-size:clamp(32px,7vw,43px)}#list{display:flex;overflow-x:auto;max-height:none;border-bottom:0}#list button{display:block;width:130px;flex-shrink:0;padding:6px;align-content:start;font-size:12px}#list img{width:100%;height:65px;margin-bottom:4px}#list small{display:none}.controls{display:flex;flex-wrap:wrap}.controls select{flex:1}.hint{display:none}#total{padding-top:9px}.title{gap:7px}header .row{gap:6px}header .line{gap:8px}header .small{font-size:10px}article{margin-top:15px}.front{margin-bottom:10px}.ticket{padding:14px}.steps{gap:5px}#print{display:none}.legend{justify-content:start;flex-wrap:wrap}}
+@media(max-width:560px){.wrap{width:93%}.front,.pass{display:block}.ticket{border:0;border-bottom:2px dashed #c5c5b6}.front figure{margin:0 0 11px}#tip{font-size:20px;margin-bottom:10px}.title .standfirst{font-size:17px}header .row nav{gap:8px}nav a{font-size:10px}#list button{width:112px}#list img{height:54px}header .line svg{width:24px}}
+@media print{header,aside,nav,.steps,details,footer,.title{display:none!important}.layout{display:block}body{background:white}article{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head>
+<body>
+<header><div class="wrap row">
+<div class="line"><svg width="30" height="28" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 30 28" aria-hidden="true"><path d="M2 25h26M5 25V5h17v20M11 25V5L25 2v23M14 16h3"/></svg><b class="small">Last Bus Home · Visitor’s book</b></div>
+<nav><a href="../index.html#front">Diary</a> <a href="kit-roadbook.html">Ride along</a></nav></div></header>
+<main class="wrap">
+<div class="row title"><h1>Come in out of the <i>rain.</i></h1><span class="standfirst" id="intro"></span></div>
+<div class="layout">
+<aside>
+<div class="controls">
+<input type="search" id="query" autocomplete="off" spellcheck="false" placeholder="Try “Zeeman”, “pub” or “Smack”" aria-label="Search rooms, activities and stops">
+<select id="area" aria-label="Area"><option value="">Everywhere</option><option>Leamington</option><option>Kenilworth</option><option>Warwick</option><option>Coventry</option></select>
+<select id="line" aria-label="Service"><option value="">Any bus</option><option>U1</option><option>11</option></select>
+</div>
+<div class="row"><div id="total" role="status" class="label"></div><button id="reset">Clear</button></div>
+<div id="list" aria-label="Accessible places"></div>
+<p class="hint">Press / to search. Use ↑ and ↓ for the previous or next place.</p>
+</aside>
+<section>
+<p id="empty" hidden>Try a different name or clear the filters. Some places are in the outdoor world.</p>
+<article>
+<div class="row"><small id="town"></small><div class="steps"><button id="print">Print</button><button id="previous" aria-label="Previous place">←</button><b id="page" class="small"></b><button id="next" aria-label="Next place">→</button></div></div>
+<h2 id="name" aria-live="polite"></h2>
+<div class="front">
+<figure><img id="room" width="480" height="300" alt=""><figcaption id="view"></figcaption></figure>
+<div><small>On your visit</small><p id="tip"></p><small>Look for</small><p id="inside"></p></div>
+</div>
+<div class="pass">
+<div class="ticket">
+<div id="bus"></div>
+<div class="route"><small>Get off at</small><strong id="stop"></strong><p id="length"></p></div>
+<small>In the game</small>
+<p>Press <b>M</b> then <b>/</b> and search for <b id="pin"></b>. Select with Return, then Return for directions or F for fast travel. Find the mint door and follow the prompt.</p>
+</div>
+<div id="route"><canvas id="map" aria-label="North-up map from the bus stop to this map pin"></canvas></div></div>
+<div class="legend"><span>B</span> Bus stop <b>●</b> Entrance pin &nbsp; · &nbsp; Game map &nbsp; · &nbsp; North ↑</div>
+</article>
+</section></div>
+<details class="how"><summary>Which door, which stop?</summary>
+<p>The Mint door symbol marks places you can enter. The two Benjamin Satchwell doors share a pin. Four routes lead to the Students’ Union. Once inside the Atrium, try the stairs to the Terrace Bar. Outside this directory, the Royal Priors galleries, the Piazza and Maths Pond are places you can visit directly in the open world.</p>
+<p>These photographs are from the game. Some venues share a building and show the same room here. The room at the far end of a building can look quite different from the entrance. What’s open is our playable interpretation of each site in 2018.</p>
+<p>The line on each map uses the game’s walking directions from a bus shelter to the destination pin. The suggested shelter has the shortest clear route we found from the modelled platforms. The return bus might leave you on another kerb. Traffic moves, so check before you cross. Distances are in game metres. These maps are for play only.</p>
+</details>
+</main>
+<footer class="wrap row"><small>Mill Weir Studio · October 2018</small><a href="../index.html#front">Back to the diary ↗</a></footer>
+<script id="photos" type="application/json"><!--PLATES-->PLATE_DATA<!--PLATES--></script>
+<script>
+'use strict'
+const {walks,roads,blocks,green,ponds}=ATLAS_DATA
+const $=id=>document.getElementById(id)
+const {plates,tips}=JSON.parse($('photos').textContent.split('<!--PLATES-->')[1])
+const named={Leamington:'Royal Leamington Spa',Warwick:'University of Warwick & Cannon Park',Kenilworth:'Kenilworth',Coventry:'Coventry'}
+const extra={1:'pub spoons wetherspoons',4:'bar pub bread oven terrace copper rooms',6:'pub pool',7:'club',8:'club',9:'club',10:'club',54:'shop shopping groceries',65:'estate agent',66:'lower avenue kitchen',67:'petrol',72:'pub quiz'}
+const unique={ 'The Dirty Duck':'Take the Whitefields steps and look for the pub above the Piazza.', 'Curiositea':'Enter the Union by the café. Look for The second cup.', 'The Copper Rooms':'Use the entrance beside the Atrium and look for the check ticket.' }
+const normal=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')
+const all=walks.map((p,i)=>({...p,key:i,slug:normal(p.name),find:normal([p.name,plates[p.id].name,named[p.town],p.path.stop,...p.spots,...p.aliases,extra[p.id],p.id>=11&&p.id<=22?'halls accommodation':''].join(' '))}))
+$('intro').textContent=plates.length+' places to explore · '+all.length+' ways in'
+let current=all.find(p=>p.slug===location.hash.slice(1))||all.find(p=>p.id===1),subset=all
+const surface=$('map'),ctx=surface.getContext('2d')
+function chart(){
+ if(!current||!surface.clientWidth)return
+ const {points}=current.path,w=surface.clientWidth,h=surface.clientHeight
+ const ratio=Math.min(2,devicePixelRatio||1)
+ surface.width=Math.round(w*ratio);surface.height=Math.round(h*ratio)
+ const xs=points.map(p=>p[0]),zs=points.map(p=>p[1])
+ const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...zs),bottom=Math.max(...zs)
+ const mag=Math.min((w-52)/Math.max(64,right-left),(h-52)/Math.max(52,bottom-top))
+ const midX=(left+right)/2,midZ=(top+bottom)/2
+ const X=x=>w/2+(x-midX)*mag,Y=z=>h/2+(z-midZ)*mag
+ ctx.setTransform(ratio,0,0,ratio,0,0)
+ ctx.lineJoin='round';ctx.lineCap='round'
+ function line(path,colour,thick=0){
+  ctx.beginPath()
+  path.forEach(([x,z],i)=>{if(!i)ctx.moveTo(X(x),Y(z));else ctx.lineTo(X(x),Y(z))})
+  if(thick){ctx.strokeStyle=colour;ctx.lineWidth=thick;ctx.stroke()}
+  else{ctx.fillStyle=colour;ctx.fill()}
+ }
+ green.forEach(p=>line(p,'#ccdbb9'))
+ ponds.forEach(p=>line(p,'#96cbd4'))
+ roads.forEach(([kind,d,p])=>line(p,kind==='rail'?'#ad9e8a':'#fffdf5',Math.max(1,d*mag)))
+ blocks.forEach(p=>line(p,'#c6bdad'))
+ line(points,'#fffdf5',7)
+ line(points,'#b93b21',3.6)
+ const [ax,az]=points[0],[bx,bz]=points.at(-1)
+ ctx.fillStyle='#103931';ctx.fillRect(X(ax)-11,Y(az)-11,22,22)
+ ctx.fillStyle='white';ctx.font='bold 14px system-ui';ctx.textAlign='center'
+ ctx.fillText('B',X(ax),Y(az)+5)
+ ctx.beginPath();ctx.arc(X(bx),Y(bz),7,0,Math.PI*2)
+ ctx.fillStyle='#be4026';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2.5;ctx.stroke()
+ surface.setAttribute('aria-label','From '+current.path.stop+' to '+current.name+' · '+current.path.length+' game metres')
+}
+function openPin(p,move=true){
+ current=p
+ const pos=subset.indexOf(p),id=p.id,plate=plates[id]
+ $('town').textContent=named[p.town]
+ $('name').textContent=$('pin').textContent=p.name
+ $('page').textContent=(pos+1)+' / '+subset.length
+ $('room').src=plate.src;$('room').alt='Inside '+plate.name+' in Last Bus Home'
+ $('view').textContent=plate.name
+ $('tip').textContent=unique[p.name]||tips[id]
+ $('inside').textContent=p.spots.join(' · ')
+ $('bus').replaceChildren(...p.path.lines.map(line=>{const code=document.createElement('b');code.className='code';code.textContent=line;return code}))
+ $('stop').textContent=p.path.stop
+ $('length').textContent=p.path.length+' m walk from the shelter'
+ const area=$('list')
+ for(const el of area.children){
+  if(+el.dataset.i!==p.key)el.removeAttribute('aria-current')
+  else{
+   el.setAttribute('aria-current','location')
+   if(move){
+    const a=area.getBoundingClientRect(),b=el.getBoundingClientRect()
+    if(b.top<a.top||b.bottom>a.bottom)area.scrollTop+=b.top-a.top-area.clientHeight/3
+    if(b.left<a.left||b.right>a.right)area.scrollLeft+=b.left-a.left-4
+   }
+  }
+ }
+ try{history.replaceState(null,'','#'+p.slug)}catch{}
+ chart()
+}
+function search(){
+ const words=$('query').value.trim().split(/\s+/).map(normal)
+ subset=all.filter(p=>(!$('line').value||p.path.lines.includes($('line').value))&&(!$('area').value||p.town===$('area').value)&&words.every(s=>p.find.includes(s)))
+ $('total').textContent=subset.length+' / '+all.length+' map pins'
+ $('empty').hidden=!!subset.length
+ document.querySelector('article').hidden=!subset.length
+ $('list').replaceChildren(...subset.map(p=>{
+   const btn=document.createElement('button'),label=document.createElement('span'),picture=document.createElement('img'),where=document.createElement('small')
+   btn.dataset.i=p.key;picture.src=plates[p.id].src;picture.alt=''
+   label.textContent=p.name;where.textContent=p.town+' · '+p.path.lines.join(' / ')
+   label.append(where);btn.append(picture,label);btn.onclick=()=>openPin(p,false)
+   return btn
+ }))
+ if(subset.length)openPin(subset.includes(current)?current:subset[0])
+}
+function step(n){if(subset.length)openPin(subset[(subset.indexOf(current)+n+subset.length)%subset.length])}
+$('previous').onclick=()=>step(-1)
+$('next').onclick=()=>step(1)
+$('print').onclick=()=>window.print()
+$('query').oninput=$('area').onchange=$('line').onchange=search
+$('reset').onclick=()=>{$('query').value=$('area').value=$('line').value='';search()}
+addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('select'))return
+ if(e.key==='/'&&!e.target.matches('input')){e.preventDefault();$('query').focus();$('query').select()}
+ if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}
+})
+new ResizeObserver(chart).observe($('route'))
+addEventListener('beforeprint',chart)
+search()
+</script>
+</body>
+</html>

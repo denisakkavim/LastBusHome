@@ -74,11 +74,21 @@ function assemble(root,work,revision){
   match(runtime,inventory(browser),'Browser copy')
   const fallback='Double-click Last Bus Home.html in a WebGL 2 browser. Keep the game and tools directories beside it.\n'
   const provenance=name+' · Mill Weir Studio\nLocal source revision '+revision+'\n\n'
-  fs.writeFileSync(path.join(browser,'START HERE.txt'),provenance+fallback)
+  fs.writeFileSync(path.join(browser,'START HERE.txt'),provenance+fallback+
+    '\nChoose New game for Jo’s story. The title stays quiet until you click or press a key.\n'+
+    'Walk south down the Parade with W. Hold Space at the gold recording prompt.\n'+
+    'E opens doors and gets you in or out of vehicles. F talks or inspects.\n'+
+    'Press Esc for controls. If the mouse is captured, the first Esc releases it.\n'+
+    'If the red Nissan Pixo clicks, wait for the prompt and press I to retry, then W to accelerate.\n'+
+    'Press M, then / and type a destination. Use the arrow keys and Return to select it.\n'+
+    'Press Return again for directions or F to fast travel. J opens the field book.\n'+
+    '\nStory and Free roam share one Continue slot. Before moving your game, export a copy\n'+
+    'from Settings → Journey files. The separate Studio edition includes the diary and guides.\n')
   fs.writeFileSync(path.join(studio,'START HERE.txt'),provenance+
     'On an Apple silicon Mac running macOS 13 or newer, double-click Last Bus Home.app.\n'+
     'The local signature is not notarised. If a Mac blocks the app, use the browser edition.\n'+fallback+
-    'Open chronicles/index.html for the illustrated diary. See README.md and SHARE.md for the source handoff.\n')
+    'Open chronicles/index.html for the illustrated diary. See README.md and SHARE.md for the source handoff.\n'+
+    'Browse the 73 interiors in chronicles/experiments/kit-walks.html or follow one trip in kit-roadbook.html.\n')
 
   const results=[]
   for(const [label,dir] of [['Mac',path.join(studio,app)],['Browser',browser],['Studio',studio]]){

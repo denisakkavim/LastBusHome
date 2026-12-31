@@ -1,6 +1,8 @@
 # Where can I go inside?
 
-Use **M** and choose **Inside**. Press **/** and type a name to narrow the list. **Return** selects the first result. Use **F** to travel there, **H** to call a car, or follow the route. Look for the mint door on the building and a gold dot at each interaction. **E** and **F** follow the prompts. **V** switches view inside and outside.
+Press **M** and choose **Inside** to browse entrances. To search by name instead, press **/** and type. This replaces the Inside filter. Look for **Walk in** in the results and a mint door on the map.
+
+After typing, use **↑ ↓** to pick a result and **Return** to select it. Press **Return again** to set a route, **F** to fast travel or **H** outdoors on foot to review a cab fare. Timed deliveries disable fast travel and cabs. Walk through the doorway or use **E** at the prompt. Inspect gold dots with **F**. **V** switches view inside and outside.
 
 The game has **76 entrance pins**, **77 thresholds** and **73 interior spaces**. The two Satchwell entrances share a map pin. Four pins lead into the connected Students’ Union. Each space may include multiple floors, shops or rooms. An accessible building opens the portion modelled for the game.
 
@@ -106,6 +108,8 @@ The tables list stops from the in-game services. The closest is measured in a st
 
 ## A few connected places
 
+- For the Wetherspoons on the Parade, search **The Benjamin Satchwell**, **Spoons** or **Wetherspoons**.
+- Visit **Sherbourne** for the 2018 flat. On foot choose **B → One year later · Sherbourne** for the [separate 2019 episode](SHERBOURNE.md).
 - **The Terrace Bar** is upstairs in the Union. The Dirty Duck has its own entrance. Use the signs by the landings.
 - For **MS.01 and MS.02** choose Mathematics. The Mathematical Sciences Building has its own entrance nearby.
 - **Royal Priors** and **Cannon Park Shopping Centre** are different trips. Cannon Park has an entrance pin and the 11 stops nearby.
