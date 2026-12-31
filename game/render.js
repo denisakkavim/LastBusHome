@@ -6,7 +6,7 @@ window.createRenderer=canvas=>{
   const g=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});
   if(!g)throw Error('WebGL 2 unavailable. Open this file in Safari or Chrome with hardware acceleration enabled.');
   const tex=g.TEXTURE_2D,fb=g.FRAMEBUFFER,buf=g.ARRAY_BUFFER;
-  // Queue all six links before asking the driver for results. Shader
+  // Queue all links before asking the driver for results. Shader
   // diagnostics are still available on the attached stages if a link fails.
   const programs={},pending=[];
   for(const [name,[vs,fs]] of Object.entries(shaders)){
@@ -260,6 +260,7 @@ window.createRenderer=canvas=>{
   }
   g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,null);
   let serial=0,calls=0,parts=0,bytes=0,movingBytes=0;
+  const horizon=skyline.build(g);bytes+=horizon.bytes;
   const records=new Map(),moving=new Map();
   function batch(data,dynamic=false){
     const list=[];
@@ -405,6 +406,13 @@ window.createRenderer=canvas=>{
       else g.drawArraysInstanced(g.TRIANGLES,0,e.verts,e.n);
       calls++;parts+=e.n
     }
+    function backdrop(){
+      if(!view.indoor){
+        use('horizon')
+        horizon.draw(draw,x,z,dx,dz,side,tanW,limit)
+      }
+      g.bindVertexArray(null);use('sky');g.drawArrays(g.TRIANGLES,0,3)
+    }
     if(useFloor){use('floorTile');drawFloor(all,patch)}
     if(enable){
       g.bindFramebuffer(fb,light);g.viewport(0,0,S,S);g.enable(g.DEPTH_TEST);g.clear(g.DEPTH_BUFFER_BIT);
@@ -418,7 +426,7 @@ window.createRenderer=canvas=>{
       g.enable(g.SCISSOR_TEST);g.scissor(0,0,M,Math.ceil(N*clamp(.647-Math.tan(pitch)*f*.5)));
       g.clear(g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);use('main');
       for(const e of all)if(e.mirror&&e.k!=='shade')draw(e);
-      g.bindVertexArray(null);use('sky');g.drawArrays(g.TRIANGLES,0,3);
+      backdrop();
       g.disable(g.SCISSOR_TEST);
       g.invalidateFramebuffer(fb,[g.DEPTH_ATTACHMENT]);
       room[2]=0;
@@ -427,7 +435,7 @@ window.createRenderer=canvas=>{
     g.enable(g.DEPTH_TEST);use('main');
     for(const e of all)if(e.visible&&e.k!=='shade')draw(e);
     // Shade clouds only where opaque geometry left a gap.
-    g.bindVertexArray(null);use('sky');g.drawArrays(g.TRIANGLES,0,3);use('main');
+    backdrop();use('main');
     if(!useFloor){
       g.enable(g.BLEND);g.depthMask(false);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ZERO,g.ONE_MINUS_SRC_ALPHA);
       for(const e of all)if(e.visible&&e.k==='shade')draw(e);

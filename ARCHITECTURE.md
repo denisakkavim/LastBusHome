@@ -43,7 +43,7 @@ Scripts run in order and share a few globals. Keep new helpers private in a func
 
 [geometry.js](game/geometry.js) groups transforms and material data by mesh. Each instance uses 16 floats. [render.js](game/render.js) reuses static GPU batches, rebuilds dynamic instances each frame and indexes matching vertices where possible. Outdoor cells build their detail levels lazily. The following figures are configuration values from the camera, cell selection and renderer, independent of measured frame rate.
 
-| Preset | Pixel cap, approximate | Near / middle cell cutoffs | Far range | Sun map | Reflection per axis |
+| Preset | Pixel cap, approximate | Near / middle cell cutoffs | Street range | Sun map | Reflection per axis |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Economy | 0.92 MP | 55 / 130 m | 238 m | Off | Off |
 | Balanced | 1.8 MP | 78 / 165 m | 332 m | 1536² | ⅓ |
@@ -51,7 +51,9 @@ Scripts run in order and share a few globals. Keep new helpers private in a func
 
 Cutoffs use distance to the cell centre. Range rejection also considers cell radius. The higher presets request supported multisampling up to 4×. Daylight, weather, proximity to water and interior state gate extra passes. Check [shaders.js](game/shaders.js) for material and lighting changes. Reuse sign text and colours. The label cache admits 2,048 distinct combinations before new signs lose their lettering.
 
-`game.stats.bytes` reports retained instance buffers after releasing the frame’s dynamic batch. It excludes textures, render targets, base meshes and JavaScript memory. `parts` can count an instance in more than one pass. See [PERFORMANCE.md](PERFORMANCE.md) for measurements and repeatable camera runs.
+[horizon.js](game/horizon.js) builds a second layer in 820 m cells. Three attributes hold the position, shape and paint of each tree or building. The direct and reflected views share a 0.1 m to 2 km depth range. The pass uses the game atlas beyond the street range, then blends the silhouettes into atmospheric haze. Run `node tools/check-horizon.js --browser` for the placement checks and paired captures with the skyline suppressed and enabled on each preset.
+
+`game.stats.bytes` includes retained instance buffers and the static skyline buffers. It excludes textures, render targets, the other base meshes and JavaScript memory. `parts` can count an instance in more than one pass. See [PERFORMANCE.md](PERFORMANCE.md) for measurements and repeatable camera runs.
 
 ## Save compatibility
 

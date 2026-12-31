@@ -5,21 +5,25 @@
 const head=`#version 300 es
 precision highp float;
 precision highp int;
+// One perspective depth range for the street and the horizon, 0.1–2,000 m.
+float projectDepth(float z){return 1.0001*z-.20001;}
+float depthMetres(float z){return .100005/(1.00005-z);}
 uniform vec4 eye,rt,up,fw,sun,sx,sy,env,weather,screen,beam,bulbs[16],room,tileInfo;
 `;
-const inst=head+`
+const terrain=`float level(float z){
+  if(z> -690.||z< -3810.)return 0.;
+  float t=z> -1600.?clamp((-z-690.)/776.,0.,1.):z> -2700.?clamp((-z-1780.)/519.,0.,1.):clamp((-z-2970.)/840.,0.,1.);
+  float a=sin(t*3.14159265);
+  return a*a*(z> -1600.?9.:z> -2700.?5.6:9.8);
+}
+`;
+const inst=head+terrain+`
 layout(location=0) in vec3 pt;
 layout(location=1) in vec3 norm;
 layout(location=2) in vec4 A;
 layout(location=3) in vec4 B;
 layout(location=4) in vec4 C;
 layout(location=5) in vec4 D;
-float level(float z){
-  if(z> -690.||z< -3810.)return 0.;
-  float t=z> -1600.?clamp((-z-690.)/776.,0.,1.):z> -2700.?clamp((-z-1780.)/519.,0.,1.):clamp((-z-2970.)/840.,0.,1.);
-  float a=sin(t*3.14159265);
-  return a*a*(z> -1600.?9.:z> -2700.?5.6:9.8);
-}
 vec3 world(){
   vec3 p=A.xyz*pt.x+B.xyz*pt.y+C.xyz*pt.z+D.xyz;
   // Flat fallback grass extends 600 m from the camera. Its remote
@@ -53,7 +57,7 @@ void main(){
  elevation=dot(vec3(A.y,B.y,C.y),pt)+D.y;
  if(room.z>.5)d.y=-pos.y-eye.y;
  float z=dot(d,fw.xyz);
- gl_Position=vec4(dot(d,rt.xyz)*rt.w,dot(d,up.xyz)*up.w,1.00036*z-.200036,z);
+ gl_Position=vec4(dot(d,rt.xyz)*rt.w,dot(d,up.xyz)*up.w,projectDepth(z),z);
  sc=shadowSpace(pos)*.5+.5;
  col=vec3(A.w,B.w,C.w);
  N=length(C.xyz)<.00001?normalize(cross(A.xyz,B.xyz)):
@@ -100,7 +104,35 @@ vec3 horizon(){
  vec3 c=mix(vec3(.086,.122,.212),overcast,env.x);
  return mix(c,vec3(1.,.665,.435),env.y*(.71-env.z*.33));
 }
+// Ground, distant scenery and sky must meet at the same radiance.
+// Distance in metres for clearance, optical depth for a weather front.
+vec3 veil(vec3 air,float metres){
+ float cool=smoothstep(92.,568.,metres)*(1.-smoothstep(1020.,1870.,metres));
+ return air*(vec3(1.)-vec3(.121,.085,.042)*cool*(env.x-env.y*.25)*(1.-env.z*.65));
+}
+float transmission(float tau,float metres){
+ float slope=.748-.573*env.z;
+ float air=tau/(1.+slope*max(.0,tau-.244))+max(.0,metres-210.)*(.000408+.00113*env.z);
+ return exp(-air);
+}
+vec3 haze(vec3 dir){
+ float w=pow(max(0.,dot(dir,sun.xyz)),7.);
+ vec3 air=horizon()+vec3(.31,.162,.076)*env.x*w*(1.-env.z*.65);
+ if(env.x<.96&&room.x<.5){
+   // Diffuse sodium glow under cloud over the two denser settlements.
+   vec2 spot=eye.xz+dir.xz*910.;
+   vec2 c=(spot-vec2(1410.,-5940.))/vec2(1880.,1500.);
+   vec2 l=(spot-vec2(-40.,-120.))/vec2(1170.,1470.);
+   float glow=exp(-dot(c,c))+.72*exp(-dot(l,l));
+   air+=vec3(.148,.071,.025)*glow*(.96-env.x)*(.86+.81*env.z);
+ }
+ return air;
+}
 vec3 sky(vec3 dir){
+ // A cloud deck seen below zero elevation gets stretched into a
+ // vertical curtain if projected onto a level plane. Let it vanish in
+ // the haze before that plane, including in wet-road reflections.
+ if(dir.y<=0.)return haze(dir);
  float t=pow(max(0.,dir.y),.49);
  float light=env.x,amber=env.y,wet=env.z;
  vec3 zenith=mix(vec3(.009,.027,.092),vec3(.119,.365,.622),light);
@@ -109,7 +141,7 @@ vec3 sky(vec3 dir){
  float sunward=max(0.,dot(dir,sun.xyz));
  float warm=pow(sunward,4.);
  c+=vec3(.48,.23,.069)*warm*amber;
- vec2 q=dir.xz/(max(.0,dir.y)+.088)*2.26+env.w*vec2(.016,-.004);
+ vec2 q=dir.xz/(dir.y+.088)*2.26+env.w*vec2(.016,-.004);
  // Two layers of low stratocumulus. Wind shears the low deck.
  q+=.62*(texture(grain,q*.81/256.).gb-.5);
  vec2 p=vec2(q.x*.86+q.y*.51,-q.x*.51+q.y*.86)*vec2(1.,1.42);
@@ -127,7 +159,7 @@ vec3 sky(vec3 dir){
  c=mix(c,cloud,cover*.963);
  c+=vec3(1.,.72,.45)*(.22*pow(sunward,10.)+pow(sunward,150.)*.43+pow(sunward,2100.)*.92+smoothstep(.99991,.99998,sunward))*
       (1.-cover*.77)*(1.-wet*.85)*light;
- return mix(horizon(),c,smoothstep(-.104,.184,dir.y));
+ return mix(haze(dir),c,smoothstep(.0,.145,dir.y));
 }
 `;
 // A leaf cluster occupies the inscribed ellipse of a single triangle.
@@ -304,6 +336,7 @@ void main(){
     frag=vec4(.014,.014,.021,a);return;
  }
  vec3 d=pos-eye.xyz;if(room.z>.5)d.y+=2.*eye.y;float dist=length(d);d/=dist;
+ if(room.x<.5&&dist>eye.w*.98&&mat!=13)discard;
  vec3 n=normalize(dot(N,d)>0.?-N:N);
  float daylight=env.x, dusk=env.y, night=1.-daylight,wet=env.z;
  vec3 c=col;float glow=0.,reflectivity=0.;
@@ -764,9 +797,8 @@ void main(){
  // the reflection pass draws the same atmosphere from a mirrored eye.
  float range=dist*weather.x;
  float tau=pow(range,1.53)*(.74+.46*wet);
- vec3 air=horizon();
+ vec3 air=haze(d);
  float sunward=pow(max(0.,dot(d,sun.xyz)),7.);
- air+=vec3(.31,.162,.076)*daylight*sunward*(1.-wet*.65);
  if(room.x<.5){
    float base=max(.0,eye.y);
    float dz=(max(.0,elevation)-base)*.227;
@@ -781,8 +813,12 @@ void main(){
    float low=1.-smoothstep(1.,8.,elevation);
    air=mix(air,layer,.38*low*(1.-smoothstep(.28,.72,dist/eye.w)));
  }
- float fog=1.-exp(-tau);
- rgb=mix(rgb,air,min(1.,fog+smoothstep(eye.w*.72,eye.w,dist)));
+ float visibility=room.x<.5?transmission(tau,dist):exp(-tau);
+ if(room.x<.5)air=veil(air,dist);
+ if(mat==13)visibility*=1.-smoothstep(290.,605.,dist)*.334;
+ if((mat==14||mat==15||mat==16)&&dist>eye.w*.76)
+    rgb=mix(rgb,vec3(.267,.271,.172)*(.28+.72*daylight),smoothstep(.76,1.,dist/eye.w));
+ rgb=mix(air,rgb,visibility);
  frag=vec4(rgb,reflectivity);
 }
 `;
@@ -793,7 +829,7 @@ const contact=common+`
 uniform highp sampler2D distanceMap;
 in vec2 uv;
 vec3 unproject(vec2 p){
- float z=.100018/(1.00018-texture(distanceMap,p).r);
+ float z=depthMetres(texture(distanceMap,p).r);
  return vec3((p*2.-1.)/vec2(rt.w,up.w),1.)*z;
 }
 float occlusion(vec2 p){
@@ -885,7 +921,7 @@ void main(){
 const post=common+`
 uniform highp sampler2D distanceMap,reflection,effects;
 in vec2 uv;
-float zAt(vec2 p){return .100018/(1.00018-texture(distanceMap,p).r);}
+float zAt(vec2 p){return depthMetres(texture(distanceMap,p).r);}
 float beamLine(vec2 p,float layer,float z){
  p*=vec2(103.,6.8)*layer;
  p.x+=p.y*1.1;
@@ -1035,7 +1071,137 @@ void main(){
  frag=vec4(loss,0.,0.,1.);
 }
 `;
+// A single static low-detail pass beyond the streamed streets. On the
+// ground grid, adjacent vertices see the same world position even when
+// the viewer crosses a tile boundary. Matte silhouettes use the scene
+// depth buffer and take part in both the direct and reflected view.
+const farVertex=head+terrain+`
+layout(location=0) in vec4 point;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec4 anchor;
+layout(location=3) in vec4 shape;
+layout(location=4) in vec4 paint;
+out vec3 sight,tint;
+out vec2 uv;
+flat out vec2 lot;
+flat out int kind;
+float ridge(vec2 p,float d){
+  float broad=sin(.0026*p.x+.0016*p.y)*cos(.0024*p.y-.0009*p.x);
+  float fold=sin(.0075*p.y+.0018*p.x)*cos(.0079*p.x-.0034*p.y);
+  return smoothstep(445.,1020.,d)*(25.+24.*broad+12.*fold)-smoothstep(1600.,2110.,d)*64.;
+}
+void main(){
+  kind=int(paint.a);
+  bool infill=kind>=10;
+  if(infill)kind-=10;
+  vec2 centre=anchor.xy;
+  if(kind<0){
+    ivec2 index=ivec2(gl_InstanceID%48,gl_InstanceID/48);
+    centre=100.*(floor(eye.xz*.01)+vec2(index)-23.5+point.xz);
+  }
+  vec2 delta=centre-eye.xz;
+  float d=length(delta);
+  float clipNear=infill||kind<0?0.:eye.w*.98;
+  // Leave room for a 90 m spire and the elevated viewing gallery.
+  float onset=infill?240.:clipNear-.72*max(anchor.z,shape.x)-25.;
+  if(kind>=0&&(d>1970.||d<onset)){
+    gl_Position=vec4(2.,2.,2.,1.);return;
+  }
+  float ground=level(centre.y)-level(eye.z)+ridge(centre,d);
+  float rise=infill?smoothstep(240.,440.,d):1.;
+  mat2 rot=mat2(shape.y,shape.z,-shape.z,shape.y);
+  float seed=fract(dot(centre,vec2(.14159,.38197)));
+  lot=vec2(seed,clipNear);
+  vec3 n=normal;
+  vec3 p=vec3(centre.x,ground-(1.-rise)*3.4,centre.y);
+  if(kind<0){
+    p.y-=4.;
+    uv=centre;
+  }else if(kind==0){
+    p.xz+=vec2(-delta.y,delta.x)/d*point.x*anchor.z;
+    p.y+=anchor.w*(point.y+rise-1.);
+    uv=vec2(point.x*2.,point.y*2.-1.);
+  }else{
+    vec2 local=point.xz*vec2(anchor.z,shape.x);
+    float h=point.y*anchor.w+point.w*shape.w;
+    if(kind==4){
+      h=mix(shape.w,anchor.w,point.y);
+      local*=1.-point.y;
+    }
+    p.xz+=rot*local;
+    p.y+=h-(1.-rise)*(anchor.w+shape.w);
+    n.xz=rot*n.xz;
+    uv=vec2(dot(local,abs(normal.zx)),h);
+  }
+  sight=p-eye.xyz;
+  vec3 v=sight;
+  if(room.z>.5)v.y=-p.y-eye.y;
+  float z=dot(v,fw.xyz);
+  gl_Position=vec4(dot(v,rt.xyz)*rt.w,dot(v,up.xyz)*up.w,projectDepth(z),z);
+  tint=paint.rgb;
+  if(kind>0){
+    if(normal.y>.5){
+      tint=mix(vec3(.22,.226,.25),vec3(.37,.328,.31),seed);
+      n.xz*=shape.w>0.?.58:0.;
+      kind=5;
+    }
+    float exposure=.61+.51*max(0.,dot(normalize(n),sun.xyz))*(1.-env.z);
+    tint*=exposure;
+    if(kind==4)tint*=vec3(.589,.62,.77);
+  }
+}
+`;
+const farFragment=common+`
+in vec3 sight,tint;
+in vec2 uv;
+flat in vec2 lot;
+flat in int kind;
+void main(){
+  float d=length(sight);
+  float day=env.x,dusk=env.y,wet=env.z;
+  if(d<lot.y)discard;
+  vec3 ray=sight/d,rgb=tint,lit=vec3(0.);
+  if(room.z>.5){
+    if(sight.y+eye.y<.126)discard;
+    ray=normalize(sight+vec3(0.,2.*eye.y,0.));
+  }
+  float seed=lot.x;
+  if(kind<0){
+    vec2 st=uv*mat2(.89,.456,-.456,.89)/vec2(87.,132.);
+    float f=noise(floor(st)+.5)*.61+.39*noise(st*5.);
+    rgb=mix(vec3(.185,.212,.169),vec3(.429,.421,.238),f);
+  }else if(kind==0){
+    vec2 st=uv*vec2(5.,2.)+seed*117.;
+    float branch=noise(st),twigs=noise(st*7.);
+    float crown=uv.x*uv.x*(.42+.58*uv.x*uv.x)+uv.y*uv.y*.83;
+    if(crown>.125+branch*.68+twigs*.403)discard;
+    float limb=dot(sun.xyz,rt.xyz);
+    float lobe=noise(st*2.36+.45*limb);
+    rgb*=.41+.245*uv.y+.173*limb*uv.x+.404*branch+.232*lobe+.255*twigs;
+  }else if(kind<4){
+    vec2 pattern=uv/vec2(kind==1?3.22:2.69,3.25);
+    float nw=hash(floor(pattern)+seed*15.);
+    float door=hash(vec2(floor(pattern.x*.5),seed));
+    rgb*=.78+.35*door;
+    vec2 width=max(fwidth(pattern)*.59,vec2(.048));
+    vec2 pane=1.-smoothstep(.28-width,.28+width,abs(fract(pattern)-.5));
+    float glass=pane.x*pane.y;
+    rgb*=.61+.39*smoothstep(.0,5.,uv.y);
+    if(kind==3)glass*=.57;
+    rgb*=1.-glass*(.71-.44*nw);
+    lit=mix(vec3(1.36,.916,.47),vec3(.873,.961,1.02),door*door)*glass*
+          smoothstep(.495,.943,nw)*(.26+.95*seed);
+  }
+  rgb*=mix(vec3(.094,.138,.24),vec3(.864,.88,.932),day);
+  rgb*=vec3(1.+.34*dusk,1.,1.-.28*dusk);
+  rgb+=lit*(1.-day);
+  float tau=pow(d*weather.x,1.53)*(.74+.46*wet);
+  float visibility=transmission(tau,d)*(1.-smoothstep(1520.,1930.,d));
+  frag=vec4(mix(veil(haze(ray),d),rgb,visibility),0.);
+}
+`;
 window.shaders={
+  horizon:[farVertex,farFragment],
   floorTile:[floorVertex,floorFragment],
   shadow:[inst+`
    out vec4 patchUV;

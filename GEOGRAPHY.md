@@ -27,6 +27,8 @@ Street frontages are split into plots by the row and block helpers in game/atlas
 
 ## Artistic interpretation
 
+The skyline uses reduced versions of the game’s building footprints and planted trees, including the two spires of St Michael’s and Holy Trinity. Extra terraces, unnamed blocks, tree clumps and rolling ground in [horizon.js](game/horizon.js) are illustrative scenery. Their density, alignment and elevation are inventions. Those extra shapes sink below ground on approach and have no address, collision or route.
+
 This is a compressed, navigable memory map. Streets are straightened, merged, shifted and occasionally renamed. Individual buildings are interpretations. Routes, traffic rights, the number of lanes, widths, junctions, signals, pedestrian shortcuts, platform positions and the use of street space suit the game. Do not use it for directions.
 
 ## Editing
