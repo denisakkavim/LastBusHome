@@ -104,6 +104,15 @@ function trip(browser){
         assert(buttons().length===4,'Missing hint')
         choose('Ask your flatmate  ·  once')
         assert(buttons().length===2&&buttons().includes(answer),'Hint removed the answer')
+        if(edition===0){
+          // Leave a half-used hint on the bar, walk away and return.
+          if(browser)tap('Escape')
+          walk(-3.641,3.061);walk(-3.641,9.038);walk(-4.75,9.038);walk(-4.75,9.438)
+          inspect('Next on the table')
+          walk(-4.75,9.038);walk(-3.641,9.038);walk(-3.641,3.061);walk(0,3.061)
+          inspect('Pub quiz','Resume the sheet')
+          assert(buttons().length===2&&buttons().includes(answer),'Hint reset after walking away')
+        }
       }else assert(buttons().length===3,'Hint repeated or leaked')
       const pick=i<score?answer:buttons().find(b=>b!==answer)
       if(browser&&i%2===0){
@@ -187,13 +196,21 @@ function trip(browser){
   const first=S.first
   tap('KeyE')
   assert(!S.room&&S.first===first&&!world.blocked(S.p.x,S.p.z,.26)&&world.dist(S.p,g.pin)<3,'Bad pub exit')
+  const theatre=rooms.gates.find(o=>o.name==='The Albany Theatre')
+  // The two buildings face different streets. Cross the road, head for the
+  // opening in the rail, then follow the apron to the theatre entrance.
+  walk(0,-14)
+  for(const [x,z] of [[-4,-6.73],[-4,-2.25],[0,-1.92]]){
+    const q=rooms.local(g,rooms.worldPoint(theatre,x,z))
+    walk(q.x,q.z)
+  }
+  assert(S.nearDoor===theatre,'Missed the theatre entrance')
+  tap('KeyE');step(.025)
+  assert(S.room===theatre.room&&S.first===first,'Neighbouring door failed')
+  tap('KeyE');step(.025)
+  assert(!S.room&&world.dist(theatre.pin,S.p)<3,'Bad theatre exit')
   if(browser){
-    const theatre=rooms.gates.find(o=>o.name==='The Albany Theatre')
-    assert(S.fastTravel(theatre.pin),'No fast travel to theatre')
-    step(.023);tap('KeyE');step(.025)
-    assert(S.room===theatre.room&&S.first===first,'Neighbouring door failed')
-    tap('KeyE');step(.025)
-    assert(!S.room&&S.fastTravel(g.pin),'Cannot get back to The Aardvark')
+    assert(S.fastTravel(g.pin),'Cannot get back to The Aardvark')
     enter();walk(0,2.97)
     assert(S.spot?.text.includes('9 / 9'),'Returning lost score')
     if(S.query.has('sheet')){
@@ -241,5 +258,5 @@ if(process.argv.includes('--browser')){
   if(result.error)throw result.error
   if(result.status!==0||!result.stdout.match(/data-aardvark="[0-9]+"/))
     throw Error(decodeURIComponent(result.stdout.match(/data-reason="([^"]+)"/)?.[1]||'Browser test failed'))
-  console.log('Aardvark · offline Chrome · '+result.stdout.match(/data-aardvark="([0-9]+)"/)[1]+' forward steps, cab from the Parade, saved address, fast travel, E/F keys, buttons, resume and WebGL passed')
+  console.log('Aardvark · offline Chrome · '+result.stdout.match(/data-aardvark="([0-9]+)"/)[1]+' forward steps, cab from the Parade, saved address, on foot to the Albany, fast travel, E/F keys, buttons, resume and WebGL passed')
 }

@@ -1710,3 +1710,65 @@ if(game.test&&game.query.has('priors'))window.runTests=()=>{
   test(gl.getError()===0,'WebGL')
   stop()
 }
+// A passenger asks for the last hundred metres on four services.
+// Wait on the moving vehicle and let the real arrival code drop Jo.
+if(game.query.has('bell')){
+ const capture=runTests
+ window.runTests=()=>{
+  const S=game,mode=S.query.get('bell'),passed=[]
+  const press=code=>{for(const type of ['keydown','keyup'])document.dispatchEvent(new KeyboardEvent(type,{code,bubbles:true,cancelable:true}))}
+  const check=(ok,msg)=>{if(!ok)throw Error('Upstairs · '+msg);passed.push(msg)}
+  const tick=n=>{for(let j=0;j<n;j++)S.update(1/30)}
+  const choose=tag=>{
+    const button=[...document.querySelectorAll('#sheet button')].find(el=>el.textContent.includes(tag))
+    check(button,'Select '+tag);button.click()
+  }
+  function shot(name){
+    S.render();check(!S.renderer.gl.getError(),name)
+    if(mode!==name&&name!=='tickets')return false
+    capture();document.body.dataset.result=passed.join(' / ');return true
+  }
+  const trips=[['Parade','Upper Parade','Ruth'],['High Street','Pool Meadow','Dev'],['Pool Meadow','High Street','Mal'],['Upper Parade','Parade','Immy']]
+  function getOn(from,to){
+    S.fastTravel(bus.platforms.find(o=>o.name===from));tick(4)
+    check(S.nearStop?.name===from,'kerb '+from)
+    press('KeyE');check(S.panel==='buses','timetable')
+    choose(to);tick(8)
+    check(S.passenger?.target.name===to,'board for '+to)
+  }
+  getOn(...trips[0]);press('KeyF');choose('watch for it')
+  press('KeyG');check(S.panel==='chapter'&&!S.deck.total(),'early bell')
+  choose('Keep riding');press('KeyE');tick(10)
+  check(!S.passenger&&!S.deck.total(),'skip')
+  for(let i=0;i<trips.length;i++){
+    const [from,to,who]=trips[i]
+    getOn(from,to)
+    press('KeyV');tick(3)
+    if(shot('up'+i))return
+    const first=S.first,yaw=S.yaw
+    press('KeyF')
+    check(S.panel==='chapter'&&S.$('sheet').textContent.includes(who),'talk to '+who)
+    if(shot('ask'+i))return
+    choose('watch for it')
+    check(S.first===first&&S.yaw===yaw&&!S.portrait,'same camera')
+    let count=0
+    while(S.passenger&&S.passenger.remaining>59&&count++<4500)tick(1)
+    check(S.passenger?.remaining<60,'within range '+to)
+    if(mode==='sleep'+i){S.yaw+=1.87;S.pitch=-.075}
+    if(shot('sleep'+i))return
+    press('KeyG')
+    check(S.jobs.deck?.[i]>0&&S.jobs.deck[i]<=60,'ticket '+to)
+    if(shot('ring'+i))return
+    choose('Keep the ticket')
+    if(shot('lamp'+i))return
+    while(S.passenger&&count++<5500)tick(1)
+    check(!S.passenger,'arrive '+to)
+  }
+  const {read,encode}=S.vault.check
+  const data=read(encode(S.journeyStore.current()))
+  check(data.jobs.deck.every(d=>d>0&&d<=60),'all four saved')
+  press('KeyB');choose('Upstairs')
+  check(S.$('sheet').textContent.includes('concertina'),'collection')
+  shot('tickets')
+ }
+}

@@ -293,41 +293,135 @@ function update(dt,ctx){
 // Front left upstairs. The screen is open geometry so the actual street
 // remains visible. Eye relative to the body is (-.56, 3.48, -3.93).
 function upperDeck(c){
-  const {box:B,cyl:C,sign:S,push:T,pop:P}=G;
-  const rail=0xe9ac26,rubber=0x1b2428,blue=0x233c58,ceiling=0xaca89a;
+  const {box:B,cyl:C,ball:A,ruck:R,sign:S,push:T,pop:P}=G;
+  // Both services ran Enviro400s. Orange and blue for Stagecoach, yellow
+  // rails and red-flecked grey moquette for National Express before Platinum.
+  const nx=c.route==='11',rail=nx?0xf3c622:0xf58429,seat=nx?0x53545d:0x295187,
+    shell=nx?0x3b3b45:0x18334f,trim=nx?0x9c1a33:0x275f98,lining=nx?0xcac4bc:0xc6d1ce,
+    floor=nx?0x555157:0x374657,rubber=0x1b2025,alu=0x8a9293,card=0xfff8df;
+  const woven=nx?0x414149:0x1b3e74;
+  const tube=(x,y,z,r,len,col,across=false)=>C(x,y,z,r,len,r,col,'metal',0,across?0:PI/2,across?PI/2:0);
   T(c.x,0,c.z,c.yaw);
-  B(0,2.47,0,2.52,.15,10.7,0x303337,'cloth');
-  B(0,4.15,0,2.52,.16,10.7,ceiling);
+  B(0,2.47,0,2.52,.15,10.7,floor,'cloth');
+  B(0,4.15,0,2.52,.16,10.7,lining);
+  // Front header and sill. The signs have to face back into the saloon
+  // and sit on the near edges, clear of the passenger's sightline.
   B(0,4.03,-5.24,2.5,.19,.18,rubber);
-  B(0,2.67,-5.25,2.5,.43,.21,blue);
+  B(0,4.035,-5.137,2.34,.169,.155,lining);
+  B(-.43,3.996,-5.047,.908,.132,.072,rubber);
+  S(-.43,3.996,-5.007,.871,.097,c.nextStop?'Next stop  •  '+c.nextStop:'Terminus',0x121517,0xffba4e,PI);
+  B(-.99,3.996,-5.049,.174,.126,.046,trim);
+  S(-.99,3.996,-5.022,.161,.067,c.route,trim,card,PI);
+  const stopping=c.boarded&&window.game?.deck?.stopping?.();
+  B(.227,3.996,-5.047,.367,.132,.072,rubber);
+  S(.227,3.996,-5.007,.342,.096,'STOPPING',0x230e10,stopping?0xff442e:0x541e21,PI);
+  B(.227,3.949,-5.004,.306,.007,.003,stopping?0xef3025:rubber,stopping?'lamp':'plain');
+  B(-1.112,3.78,-5.067,.133,.06,.051,alu);
+  S(-1.112,3.78,-5.038,.124,.051,nx?'4768':'10040',lining,rubber,PI);
+  for(let i=0;i<9;i++)B(.56+i*.037,4.01,-5.056,.012,.082,.009,0x4a5257);
+  B(0,2.68,-5.155,2.5,.43,.357,shell);
   B(0,2.906,-5.14,2.48,.053,.37,rubber);
   B(0,2.96,-5.28,2.5,.058,.042,rubber);
-  B(0,3.088,-5.08,2.47,.018,.018,0x925621,'metal');
-  C(0,3.095,-5.08,0.036,2.49,.036,rail,'metal',0,0,PI/2);
-  B(0,3.471,-5.30,.035,1.04,.036,rubber);
-  B(0,3.31,5.26,2.5,1.6,.13,blue);
-  S(-.54,2.798,-5.139,.696,.115,'NO STANDING UPSTAIRS',0xf0e8d5,0x85251a,PI);
-  S(.63,2.798,-5.139,.8,.115,(c.nextStop?'Next stop  •  '+c.nextStop:'Terminus'),rubber,0xffb545,PI);
+  tube(0,2.912,-4.96,.042,2.37,alu,true);
+  tube(0,3.095,-5.08,.036,2.32,rail,true);
+  // Bell button mounted on the rail within reach of the front benches.
   for(const k of [-1,1]){
-    B(k*1.221,2.72,0,.072,.44,10.56,blue);
+    const x=k*.926;
+    C(x,3.087,-5.08,.104,.163,.104,rail,'metal');
+    B(x,3.087,-5.04,.102,.155,.052,rail);
+    C(x,3.063,-5.01,.082,.024,.082,rubber,'plain',0,PI/2);
+    C(x,3.063,-4.997,.069,.018,.069,0xdb201c,'metal',0,PI/2);
+    S(x,3.132,-5.009,.091,.041,'STOP',rubber,card,PI);
+  }
+  B(0,3.471,-5.30,.035,1.04,.036,rubber);
+  B(-.5,2.99,-5.062,.574,.104,.024,rubber);
+  S(-.5,2.99,-5.047,.56,.092,'NO STANDING UPSTAIRS',card,0x9f2018,PI);
+  for(const k of [-1,1]){
+    B(-.5+k*.23,2.963,-5.069,.042,.13,.025,alu);
+    B(k*.87,2.716,-4.97,.4,.212,.023,rubber);
+    for(let i=0;i<6;i++)B(k*.87,2.636+i*.032,-4.954,.39,.012,.015,0x535c6d);
+    // Rubber trim on the cab pillars, caps on the rail elbows.
+    B(k*1.159,3.437,-5.19,.167,1.16,.203,rubber,'plain',-k*.31);
+    B(k*1.128,3.48,-5.108,.123,1.095,.077,lining,'plain',-k*.31);
+    B(k*1.076,3.44,-5.187,.027,1.13,.071,shell);
+    C(k*1.119,3.095,-5.061,.063,.33,.063,rail,'metal');
+    A(k*1.103,3.095,-5.051,.081,.07,.081,rail,'metal');
+    tube(k*1.119,3.095,.036,.035,10.25,rail);
+    for(const v of [2.954,3.237])C(k*1.119,v,-5.061,.074,.052,.074,rubber);
+    tube(k*1.07,3.095,-5.08,.046,.038,rubber,true);
+    tube(k*1.119,3.095,-5.017,.046,.038,rubber);
+    // Window capping and the continuous overhead trunking.
+    B(k*1.221,2.72,0,.072,.44,10.56,lining);
     B(k*1.208,3.997,0,.107,.136,10.58,rubber);
     B(k*1.213,2.96,0,.113,.075,10.58,rubber);
-    B(k*1.159,3.437,-5.19,.167,1.16,.203,rubber,'plain',-k*.31);
-    B(k*1.078,3.437,-5.187,.027,1.16,.071,blue);
-    C(k*1.153,3.094,.035,.035,10.25,.036,rail,'metal',0,PI/2);
-    B(k*.724,4.055,.1,.097,.035,9.5,0xfff4d8,'lamp');
+    B(k*1.152,2.965,-4,.057,.058,.45,shell);
+    B(k*1.176,2.59,0,.041,.082,10.5,shell);
+    B(k*1.066,4.025,.33,.27,.069,9.84,lining,'plain',0,0,-k*.31);
+    B(k*.832,4.036,.25,.202,.069,9.84,alu);
+    B(k*.832,4.008,-4.607,.185,.058,.112,lining);
+    B(k*.277,4.065,.78,.071,.028,8.79,shell);
+    tube(k*.277,3.992,.225,.032,7.61,rail);
     for(let j=0;j<6;j++){
-      const z=-3.39+j*1.51;
-      B(k*1.219,3.443,z,.07,1.074,.095,rubber);
-      C(k*.273,3.695,z,.039,.79,.039,rail,'metal');
+      const z=-3.87+j*1.51;
+      B(k*1.219,3.443,z+.48,.07,1.074,.095,rubber);
+      B(k*.832,3.997,z,.134,.033,1.435,card,'lamp');
+      if(j%2===0){
+        B(k*1.213,3.746,z-(j?.27:.42),.053,.041,j?1.51:1.81,rubber);
+        B(k*1.178,3.765,z-.27,.046,.056,.173,alu);
+        B(k*1.156,3.765,z-.27,.018,.018,.121,rubber);
+      }
+      // Two seats on a single cantilever frame tied into the side wall.
+      B(k*.468,2.723,z,.065,.356,.093,alu,'metal');
+      B(k*.468,2.562,z,.125,.036,.19,rubber);
+      B(k*.73,2.852,z,.937,.066,.365,shell);
+      C(k*.277,3.65,z+.283,.035,.793,.035,rail,'metal');
+      for(const h of [3.325,3.995])C(k*.277,h,z+.283,.053,.069,.053,rubber);
       for(const pair of [0,1]){
-        const x=k*(.48+pair*.46);
-        B(x,2.86,z,.441,.137,.48,blue,'cloth');
-        B(x,3.083,z+.229,.437,.616,.128,0x38566b,'cloth',0,.11);
-        B(x,3.365,z+.263,.443,.067,.13,rail);
+        const x=k*(.49+pair*.48);
+        // Soft corners using the same superellipse as the students' bags.
+        // Surface y=2.982, backrest z+0.26. Shared with seated passengers.
+        R(x,2.925,z,1.47,.26,2.45,seat,'cloth');
+        R(x,3.131,z+.26,1.53,1.09,.7,shell,'plain',0,.091);
+        R(x,3.131,z+.204,1.405,1.012,.61,seat,'cloth',0,.091);
+        // Close the small openings in the bag mesh. The flecks sit on
+        // a tangent to the front panel, using the lettering atlas.
+        B(x,2.977,z,.034,.008,.046,seat,'cloth');
+        if(j<2){
+          B(x,3.348,z+.224,.021,.004,.018,seat,'cloth',0,.091);
+          B(x,3.366,z+.281,.023,.004,.023,shell);
+          T(x,3.108,z+.142,0,.103);
+          B(0,0,.011,.257,.24,.018,woven,'cloth');
+          for(let i=-2;i<3;i++){
+            S(0,.047*i,0,.253,.047,
+              nx?(i&1?'•     •     •     •     •':'•     •     •     •'):(i&1?'/    •    /    •    /':'•    /    •    /    •'),
+              woven,nx?(i&1?0x939295:0xb94449):(i&1?0x6689bc:0xca793b));
+          }
+          P();
+        }
+        tube(x,3.425,z+.283,.032,.272,rail,true);
+        for(const m of [-1,1]){
+          C(x+m*.136,3.381,z+.283,.033,.088,.033,rail,'metal');
+          if(j===0)A(x+m*.136,3.425,z+.283,.034,.034,.034,rail,'metal');
+        }
       }
     }
   }
+  B(0,3.31,5.26,2.5,1.6,.13,lining);
+  B(0,3.43,5.18,1.68,.94,.063,rubber);
+  B(0,3.43,5.14,1.6,.86,.04,0x313d46,'darkglass');
+  S(0,3.92,5.135,.729,.106,'EMERGENCY EXIT',0x236f46,card);
+  // Ruth folds the student paper down into the gap beside the glass.
+  if(!nx&&c.run.calls[0].name==='Railway Station'){
+    T(1.141,3.122,-3.988,-PI/2,-.159,.048);
+    B(0,0,0,.21,.285,.012,0xcdc5b7);
+    B(.004,.001,-.005,.207,.277,.006,card);
+    S(.002,.105,-.011,.199,.053,'The Boar',card,0x161c24);
+    B(.002,.074,-.011,.199,.005,.003,0x9f252b);
+    B(-.052,.026,-.011,.089,.078,.002,trim);
+    for(let i=0;i<7;i++)B(.051,.061-i*.011,-.011,.089,.004,.002,0x786b64);
+    P();
+  }
+  window.game?.deck?.draw(c);
   P();
 }
 function draw(ctx){

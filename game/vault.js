@@ -54,6 +54,7 @@ const activities={
     cart:fields({},{veg:item,dry:item,chill:item})},{tracking:bool,answer:either,mugs:bool}),
   postscript:fields({source:small,start:range(0,30),keys:bool,sent:bool}),
   nightlight:fields({drink:one('tea','coffee'),step:int(1,3)},{recorded:bool}),
+  deck:check(list(int(0,100),4),v=>v.length===4),
   pixoLog:check(fields({miles:elapsed,zero:elapsed,fitted:bool}),o=>o.zero<=o.miles),
   flyloft:phase,priors:phase,aardvark:int(0,9),
   arden:fields({},{order:bool,amended:bool,tea:bool,alarm:one('06.53')}),relief:phase,

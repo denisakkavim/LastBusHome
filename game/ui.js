@@ -91,7 +91,7 @@ function buses(p){
   for(let l of atlas.lines.filter(l=>p.lines.includes(l.name)))for(let name of l.stops){
     if(name!==p.name)actions.push([l.name+'  ·  '+name,()=>S.board(p,name)])
   }
-  actions.push(['Stay here']);card('buses','Bus stop  /  '+p.lines.join(' • '),p.name,'<p>Choose a stop. V takes you upstairs. E skips to your stop.</p>',actions)
+  actions.push(['Stay here']);card('buses','Bus stop  /  '+p.lines.join(' • '),p.name,'<p>Choose a stop. V takes you upstairs. F to talk, G to ring the bell. E skips to your stop.</p>',actions)
 }
 // Campus polygons share the same world axes as water and road segments.
 // Cache the irregular paths once and cull by their actual reach. A wing
@@ -234,7 +234,7 @@ function paint(){
   const climate=S.rain>.42?'rain':S.hour>17.6||S.hour<6.4?'night':S.rain>.2?'cloud':'day';
   html('clock',weather[climate]+'<strong>'+time()+'</strong><small>'+(S.episode?'23 OCT 2019':'Oct 2018')+'</small>');
   let car=S.car,bus=S.passenger,pr='',pace=car||bus;
-  if(pace)pr=bus?'<b>E</b> Skip to '+bus.target.name:car.crank>0?'Turning over…':!car.running?'<b>I</b> Try ignition':abs(car.speed)<1?'<b>E</b> Get out':'';
+  if(pace)pr=bus?(S.deck?.prompt()||'<b>E</b> Skip to '+bus.target.name):car.crank>0?'Turning over…':!car.running?'<b>I</b> Try ignition':abs(car.speed)<1?'<b>E</b> Get out':'';
   else if(S.aisle?.active)pr='<b>F</b> Read the note &nbsp; <b>E</b> Stand up &nbsp; <b>V</b> View';
   else if(S.room)pr=(S.nearDoor?'<b>E</b> Leave ':'')+(S.spot?'<b>F</b> '+S.spot.title:'');
   else if(S.nearDoor)pr='<b>E</b> Enter '+S.nearDoor.name;

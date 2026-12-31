@@ -60,6 +60,7 @@ function guide(){
   if(S.nightCard?.complete())items.push(['Night card  ·  '+venues.length+' / '+venues.length+'  ·  The eighth stamp',S.nightCard.open])
   else option('Night card  ·  '+night.length+' / '+venues.length,'Night card',
     'Between 7 pm and 3 am press F outside each venue and punch the card. Before 7 pm you can wait there for dusk.'+progress(venues,night),near)
+  if(S.deck)items.push(['Upstairs  ·  '+S.deck.total()+' / 4 tickets',S.deck.ticket])
   if(S.cab)items.push(['Meter & Meteor  ·  H',()=>S.cab.open()])
   if(window.homeTable){
     const h=homeTable.help()

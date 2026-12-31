@@ -86,7 +86,7 @@ function exit(){
 }
 function board(stop,dest){
   let c=bus.call(stop,dest);if(!c)return;
-  c.boarded=true;S.passenger=c;S.yaw=c.yaw;S.pitch=-.22;S.first=false;
+  c.boarded=true;S.passenger=c;S.deck?.board(c);S.yaw=c.yaw;S.pitch=-.22;S.first=false;
   say(c.route+'  /  '+dest)
 }
 // The platform normal points into the road. Look along the kerb to leave
@@ -106,7 +106,7 @@ function stopView(o){
 }
 function arrive(){
   let c=S.passenger;
-  c.boarded=false;S.passenger=null;
+  c.boarded=false;S.passenger=null;S.deck?.leave();
   p.x=c.exit.x;p.z=c.exit.z;p.yaw=stopView(c.exit);p.y=world.surface(p.x,p.z);p.speed=0;
   S.redraw=true;
   if(S.busGoal){
@@ -122,7 +122,7 @@ function warp(o,yaw=PI){
   S.contact?.cancel();S.aisle?.stand();window.pond?.reset(S);
   S.hire?.reset();S.p.onBridge=false;
   rooms.reset(S);
-  if(S.passenger){Object.assign(S.passenger,{boarded:false,waiting:false,target:null,interior:false});S.passenger=null}
+  if(S.passenger){S.deck?.leave();Object.assign(S.passenger,{boarded:false,waiting:false,target:null,interior:false});S.passenger=null}
   if(S.car){S.car.speed=0;S.car.parked=true;S.car.interior=false;S.car.running=false;S.car.crank=0;S.car.lights=false;S.car=null}
   Object.assign(p,{x:o.x,z:o.z,yaw,speed:0,jump:0,air:0,y:world.surface(o.x,o.z)});
   Object.assign(S,{yaw,redraw:true,pitch:S.walkView?-.045:-.12,first:!!S.walkView,look:0});lastRoute=-1
@@ -183,6 +183,7 @@ function key(e){
   let k=e.code;keys.add(k);
   if(k==='KeyB')S.activities.open();
   if(k==='KeyE')use();
+  if(k==='KeyF'&&S.passenger)S.deck?.ask();
   if(k==='KeyF'&&S.car)window.pixoLog?.open();
   if(k==='KeyF'&&S.contact?.offer())return;
   if(k==='KeyF'&&focus()===p)S.room?rooms.inspect(S):S.story?.interact();
@@ -192,7 +193,7 @@ function key(e){
   if(k==='KeyI')startEngine();
   if(k==='KeyV'){S.first=!S.first;if(focus()===p)S.walkView=S.first;S.pitch=S.first?-.045:-.15}
   if(k==='KeyL'&&S.car){S.headlights=(S.headlights+1)%3;say(['Lights · Auto','Lights · On','Lights · Off'][S.headlights])}
-  if(k==='KeyG')S.audio?.horn();
+  if(k==='KeyG')S.passenger?S.deck?.bell():S.audio?.horn();
   if(k==='KeyP')$('hud').hidden=!$('hud').hidden;
   if(k==='KeyR'){S.autoRain=false;S.rainTarget=S.rain>.5?0:1}
   if(k==='KeyT')S.hour=(S.hour+1)%24;
@@ -451,7 +452,7 @@ function scene(v,exposure=false){
     let d=dist(c,a);
     if(d<167){c.interior=c===S.car&&S.first;cast.car(c,d<30?0:d<73?1:2)}
   }
-  for(let c of bus.cars)c.interior=S.passenger===c&&S.first;
+  for(let c of bus.cars)c.interior=S.passenger===c&&!!(S.first||S.portrait?.deck);
   bus.draw(S.ctx);cast.draw(S.ctx);S.hire?.draw(S.ctx);life.draw(S);window.leam?.draw(S);worldArt.autumn(S);window.pond?.draw(S);window.primrose?.draw(S);atlas.cannon?.draw?.(S);window.piazza?.draw(S);S.after?.draw();
   if(!exposure)S.contact?.actor();
   S.story?.draw();county.trains(S);window.details?.tick(S.hour)
