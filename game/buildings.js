@@ -1643,6 +1643,18 @@ window.building = function (b,lod) {
     B(0,h-.134,D,w,.384,d-.015,trim,'stone')
     B(0,h+.043,D,w-.523,.089,d-.32,0x514e4d,'slate')
     B(x,h+.613,D,w*.174,1.209,d*.373,wall,mat)
+    // One through-pane serves both elevations. Keep occupied windows
+    // at every distance so whole floors don't go dark on the approach.
+    const office=type==='office'
+    for(let i=0;i<floors;i++)for(let j=0;j<n;j++){
+      const xx=X(j,n,w-.616)
+      if(Math.abs(x-xx)<w*.078)continue
+      const use=random(),pane=pick(panes)
+      const cool=office&&use<.061,lit=use<(office?.365:.579)
+      if(!near&&!lit)continue
+      B(xx,dy*(i+.5),D,bay*(grid?.898:.805),dy*(grid?.658:.508),d-.118,
+        cool?0x92a9b0:pane,cool?'lamp':lit?'glass':'darkglass')
+    }
     if(far)return
     for(let s of sides){
       B(s*(W-.186),h*.5,D,.211,h,d*.314,wall,mat)
@@ -1653,11 +1665,6 @@ window.building = function (b,lod) {
     B(-x,h+.723,D-1.67,2.128,1.286,3.73,lead,'metal')
     if(!near)return
     for(let s of sides){
-      for(let i=0;i<floors;i++)for(let j=0;j<n;j++){
-        const xx=X(j,n,w-.616)
-        if(Math.abs(x-xx)<w*.078)continue
-        B(xx,dy*(i+.5),D+s*(D-.09),bay*(grid?.898:.805),dy*(grid?.658:.508),.069,pick(panes),'glass')
-      }
       C(-x+.51*s,h+1.433,D-1.663,.877,.214,.877,0x3b4145,'metal')
     }
     B(0,1.518,.008,3.199,3.032,.164,iron,'metal')

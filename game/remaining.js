@@ -25,21 +25,27 @@ const [x0,z0]=p(582.656,391.04)
 const at=(u,v)=>inv(x0+c*u+s*v,z0-s*u+c*v)
 const ar=(role,u,v,w,d,theta=H-R,h=9.28)=>build(role==='porch'?'Arden':'',at(u,v),w,d,h,theta,role)
 ar('dining',-14,14,20,14)
-ar('dining',-14,26,7.4,17.8,H-R,8.98)
-ar('dining',-13.7,34.6,10.5,7.6,H-R,8.85)
-ar('stairs',-23.2,10.3,8.8,4.6,H-R,8.96)
-ar('stairs',-13.27,-2,12.25,6.44,H-R,9.59)
-ar('link',-8.87,.511,7.835,9.12,-R,9.08)
+ar('dining',-14,26.85,5.70,17.8,H-R,8.98)
+ar('dining',-13.7,34.775,10.15,7.6,H-R,8.85)
+ar('stairs',-23.3,10.3,8.8,4.6,H-R,8.96)
+ar('stairs',-15.9,-2.125,12.25,6.44,H-R,9.59)
+ar('link',-8.8725,-.1,7.615,8.2,-R,9.08)
 const arden=ar('porch',4.945,1.044,20.02,10.232,PI-R,9.62)
-ar('lodge',8.52,-19.747,30.46,9.88,H-R,9.42)
-ar('rooms',22.93,2.38,17.22,7.4,-R,9.84)
+ar('lodge',8.52,-19.302,30.46,9.88,H-R,9.42)
+ar('rooms',23.565,2.38,17.22,7.4,-R,9.84)
 const ardenPoint=entrance(arden)
 pin('Arden',...ardenPoint,arden.yaw+PI)
 // Separate offices and teaching wing, with a dogleg on the south elevation.
-const house=build('Westwood House',[635,377.8],37.8,10.7,9.4,.19,'house')
-const emb=build('Engineering Management Building',[635,393.1],32.8,16.05,11.85,PI+.186,'emb')
-build('',[619.27,393.5],15.9,16.45,11.87,PI-.48,'bend')
-build('',[634.67,384.05],9.7,12.4,7.75,.19,'glazing')
+const house=build('Westwood House',[635,377.8],37.8,10.7,9.4,.186,'house')
+const emb=build('Engineering Management Building',[635,393.1],29.4,16.05,11.85,PI+.186,'emb')
+// Align the inside corner of the bend and the short glass stair tower
+// with the two straight ranges. Each footprint ends at the party wall.
+const yaw=.186,theta=yaw+.48
+const across=emb.w/2+(14.1*cos(theta)+13.7*sin(theta))/2
+const shift=(u,v)=>inv(emb.x+cos(yaw)*u-sin(yaw)*v,emb.z+sin(yaw)*u+cos(yaw)*v)
+build('',shift(-across,4.76),14.1,13.7,11.87,PI-.48,'bend')
+const gap=(emb.z-house.z)*cos(yaw)-(house.d+emb.d)/2
+build('',shift(-2.6,-(emb.d+gap)/2),9.7,gap,7.75,yaw,'glazing')
 const embPoint=entrance(emb)
 pin(emb.name,...embPoint,emb.yaw+PI)
 // Keep clear of the north bedroom wing on the walk to the tennis courts.
