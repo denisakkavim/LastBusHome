@@ -4,7 +4,7 @@
 
 [Last Bus Home](.github/workflows/game.yml) runs the following jobs in order.
 
-- `tools/ci-check` runs the local reference and guide checks, Node simulation suite, then Chrome startup, story, save and pond tests. The Ubuntu job uses the runner’s installed Chrome with SwiftShader. It measures behaviour, not display speed.
+- `tools/ci-check` runs the local reference and guide checks, Node simulation suite, then Chrome startup, story, save, pond, touch and preview tests. The Ubuntu job uses the runner’s installed Chrome with SwiftShader. These are functional checks.
 - `tools/ci-build` builds on the [Apple silicon macOS 15 runner](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). It checks arm64, the macOS 13 minimum in the plist and executable, the signature and all ZIP contents. A fresh GitHub-hosted Mac with the specific WebGL 2 unavailable error emits a warning and continues with package checks after Chrome passes. Other launch errors fail the build. Local builds always require native smoke. Inspect the job summary before tagging.
 - The `browser` job extracts the Mac-built Browser ZIP on Ubuntu and runs `node tools/ci-browser.js '.work/Linux player'` in Chrome with SwiftShader. It drives the Pixo, checks campus and Coventry, takes a bus, opens the map and verifies that Continue restores a Sherbourne save across two browser launches. Publication uses that same ZIP. Windows and hardware graphics performance remain untested.
 - Only a new release tag triggers [publication](docs/SHARE.md). CI uses the runners’ preinstalled software. It requires no dependency install in the game.
@@ -20,10 +20,18 @@ From the project root, run the checks relevant to your change. The test environm
 | `node tools/check-docs.js` | Relative links in guides and the illustrated diary, the guide directory and launcher files | Node, including in an extracted source ZIP |
 | `node tools/visits.js --check` | Entrance pins, rooms, stops and the [visitor directory](docs/VISIT.md) | Node |
 | `tools/verify data` | World geometry, driving, collisions, story, audio calculations and save logic | Node and a POSIX shell |
+| `node tools/check-touch.js --frames` | Emulated touches in the offline launcher, with captures in `.work/touch-qa/` | Node and Chrome |
+| `node tools/check-touch.js --preview` | Loopback-only playtest server, asset URLs, preview storage, Continue and hybrid input | Node and Chrome |
 | `tools/build-app 1.8` then `tools/verify` | Data suite, signature, source match and WebKit sessions | Apple silicon Mac, macOS 13+, Apple command line tools and Node |
 | `tools/verify browser` | Data suite, Chrome scenarios and a separate native WebKit contact sheet comparison | Same Mac build environment and Chrome in `/Applications` |
 
 Use a new numeric version for a changed release. Run the full suites one at a time, from a writable checkout. They stop on failure. Logs and temporary profiles go under `.work/`. See [Contributing](CONTRIBUTING.md) for the source layout and [Performance](docs/PERFORMANCE.md) for timing limitations.
+
+## Touchscreen preview
+
+The touch runner uses Chrome’s debugging pipe with a fresh profile. The offline test steps the simulation between gestures at 844 × 390, 390 × 844 and 1024 × 768 CSS pixels. It exercises simultaneous movement and look, cancellation, pause, both pedal release orders, ignition, driving, photo framing and saved views, pinch zoom, recording, dialogue and boarding. The loopback test uses the live game clock without the test harness. It checks the transition to mouse controls with a stub for pointer lock.
+
+For a [physical playtest](docs/TOUCH.md), check Safari and Chrome on real phones and tablets. Check safe areas, the on-screen keyboard, changes of orientation, sound after returning from another app, downloads, Continue and sustained play. Chrome emulation cannot establish these results or Wi-Fi reachability. Report hardware and browser alongside the preview details.
 
 ## Verification history
 

@@ -6,6 +6,8 @@ Free on desktop with WebGL 2, a keyboard and a mouse. No account or installation
 
 [Visit the game website](https://denisakkavim.github.io/LastBusHome/) · [Read the illustrated diary](https://denisakkavim.github.io/LastBusHome/chronicles/) · [Download for offline play](https://github.com/denisakkavim/LastBusHome/releases/latest)
 
+**Testing on a phone or tablet?** On the touchscreen branch, double-click **Preview Touch.command** on your Mac and scan the QR code on the same Wi-Fi. [Playtest instructions and feedback](docs/TOUCH.md).
+
 I had a pile of promotional ChatGPT credits about to expire, so I decided to spend them on a hackathon. I gave a team of AI agents a MacBook, the tools already on it and a question I could answer from memory. Could they recreate my old commute from Leamington Spa to the University of Warwick well enough that I’d recognise the way without a map?
 
 I asked the team to keep a [developer’s diary](CHRONICLES.md) as they went, including the mistakes. I also insisted they put in my old red Nissan Pixo, right down to the trouble it had starting.

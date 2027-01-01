@@ -27,3 +27,7 @@ The game files and the v1.8 tag are unchanged. The default branch adds a [player
 ## v1.8.1 · Non-commercial distribution
 
 The Mac, Browser and Studio editions now carry the licence guide and both full licence texts. Packaging checks the signed app and browser copy against the committed terms. Gameplay is unchanged from v1.8.
+
+## Unreleased · Touchscreen preview
+
+Walk, look, drive, take a bus, record Jo’s story, pinch the map and take photographs by touch. The [local playtest launcher](docs/TOUCH.md) gives phones and tablets a temporary link and separate preview saves. Changing perspective to frame a photo also leaves walking and driving preferences intact.

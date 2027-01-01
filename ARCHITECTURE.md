@@ -30,6 +30,10 @@ Scripts run in order and share a few globals. Keep new helpers private in a func
 
 **One frame.** [core.js](game/core.js) advances the active player or vehicle, room traversal, buses, cabs, traffic, story, sound and autosave. The step is elapsed seconds capped at 0.085. A game hour takes 360 seconds of ordinary play. The title has its own camera tick. Opening a panel suspends the normal update and render loop. Close panels before expecting held keys or time to advance. [sound.js](game/sound.js) starts local synthesis on user input. [look.js](game/look.js) handles browser and native mouse input.
 
+**Touch input.** [touch.js](game/touch.js) owns pointer IDs for the stick, camera and action buttons. A coarse primary pointer or a touch activates the layout. A mouse click on the scene gives control back. Use `?touch=1` or `?touch=0` to force a mode. Use `game.down(code)` to read held actions from either input. One-shot buttons use the same `game.key` rules as the keyboard. Opening a panel clears the stick and held touches because the frame loop can be paused indefinitely.
+
+The optional [preview server](tools/preview-touch.js) reads the launch manifest on each page load and keeps the last four distinct sets of resources in memory. Each set has its own URL prefix. The injected build stamp enables the [feedback card](docs/TOUCH.md) and isolates the preview save, settings and photo roll. Normal offline play requires no server.
+
 ## Add a street, facade and doorway
 
 1. **Edit the atlas before the world compiles.** Use [campus.js](game/campus.js) and [square.js](game/square.js) for an example of a district with its own rotated grid. Record sources and liberties in [GEOGRAPHY.md](GEOGRAPHY.md). The ground plane uses game metres, X east, Z south, Y up. Yaw zero faces north, clockwise in radians. Roads are at Y = 0, raised pavements normally at 0.12.

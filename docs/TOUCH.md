@@ -1,0 +1,34 @@
+# Try the touchscreen build
+
+This is a local playtest of `feature/touchscreen`. The public Play link still opens the released game. You can use several devices at once, each with its own journey.
+
+## From the development Mac
+
+1. Put the Mac and the devices on the same **trusted private Wi-Fi**. Leave the Mac awake with this branch checked out.
+2. Double-click **Preview Touch.command** in the project folder. On a source copy without the launcher, run `node tools/preview-touch.js` from the project root. Only the host needs Node.
+3. Scan the QR code with the phone camera, or type the full Terminal link into Safari or Chrome. Use your normal browser so you can come back to your save. Look for **Preview** and a short build number on the title screen.
+4. Keep Terminal open. Refresh the page to pick up saved changes to the game. **Control-C** in Terminal stops serving new pages. The next launch gives you a fresh link.
+
+The link serves the game over local HTTP. Keep it on your own network and out of public screenshots. The preview serves only the launch page and the scripts and styles it names, excluding the test harness. Anyone with the link and network access can play while the preview runs. Nothing is uploaded for review.
+
+**No connection?** Check that both devices can reach each other. Guest networks can block this. If the Mac has multiple connections, run `node tools/preview-touch.js --host PRIVATE_IP` with its Wi-Fi IPv4 address. If the port is busy, stop the other preview or pass `--port 8019`. Use the latest printed address. The tool leaves firewall settings alone.
+
+**No Continue?** Preview saves and photos stay in that browser on that device. Changing the Mac’s address or port changes the browser storage location. A fresh QR code alone doesn’t. Use [journey files](PORTABLE.md) for a portable copy of your progress.
+
+## A five-minute test drive
+
+Start in landscape and choose **New game**. The first tap enables audio. The default on touch is **Economy** with a **30 fps cap**. Change either in Settings. The cap says how often the game aims to draw.
+
+- **Walk and look.** Ease the left stick forward for a careful step. Push to the edge to sprint. Drag open scenery with the other thumb. Try both at once, then pause while moving and check Jo stops.
+- **Drive.** Walk towards the red Pixo and tap **Get in**. If it clicks, wait for **Start** and try again. Steer with the left control while holding **Drive**. Hold **Brake / R** to stop and then reverse.
+- **Find Immy.** Get out, tap the radar and pinch the map. Turn the phone upright. Tap **Places → Story → Fast travel** on the narrow layout. Hold **Record** at the marker and choose a reply.
+- **Go somewhere familiar.** Search for **Spoons**, **Zeeman** or **SU**. Visit a mint door. Try **Inspect** inside or take a picture with **Menu → Camera**. Swipe to frame, then tap the shutter.
+- **Come back.** Try **Pause → Save journey**, reload and choose **Continue**. Try switching apps while holding a control. Check movement and sound when you return.
+
+## Send useful feedback
+
+Open **Menu → Test details** during play. Send a screenshot of that card with the device model, browser and what you were trying to do. If something overlaps or disappears, a picture of the problem before opening the menu helps too. If the game never starts, send the title or error screen, leaving out the private address.
+
+The card gives the build, viewport, preset, location, play mode and, after a few seconds of uninterrupted play, a recent rendering sample. It doesn’t measure input latency, heat or how the controls feel. Those are the most useful things to tell us about. There is no automatic reporting.
+
+Physical device checks are still pending. The [automated tests](../TESTING.md) use Chrome touch emulation on a computer.

@@ -1,6 +1,6 @@
 # Integration checkpoint · 1 January 2027
 
-The game remains at v1.8. The current branch reorganises the [documentation](docs/README.md) and adds a [source handoff](CONTRIBUTING.md) for GitHub. The original release ZIPs and tag keep their December layout. The counts below describe the original published edition. See [CHRONICLES.md](CHRONICLES.md) for the current diary.
+**Touchscreen playtest** · The public release is v1.8.1. The local branch `feature/touchscreen` adds multi-touch input, responsive menus and an optional [Wi-Fi preview](docs/TOUCH.md). Rehearse on physical devices before proposing a release. Collect the build, device, browser and reproduction steps. The remaining notes describe the original playable baseline. See [CHRONICLES.md](CHRONICLES.md) for the current diary.
 
 **Playable baseline** · 1.8. Both suites passed on the frozen export c6c69f1. The local Apple silicon app is the signed, tested bundle from that export. All later changes in this edition are in the diary, field guides, packaging and tests. Mac and browser saves are separate. [Play](README.md) · [Diary](chronicles/index.html) · [Checks](TESTING.md) · [Transfer](docs/SHARE.md).
 
