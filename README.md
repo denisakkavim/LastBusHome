@@ -14,7 +14,13 @@ It’s October 2018. Jo has a student radio programme to make and a choice betwe
 
 ![Jo on the Parade near Leamington Town Hall, with the red Pixo waiting at the kerb. Captured in the Mac game.](chronicles/screenshots/088-homeward.png)
 
-## Play from GitHub
+## Play online
+
+[Play in your desktop browser](https://denisakkavim.github.io/LastBusHome/play/) · [Visit the game website](https://denisakkavim.github.io/LastBusHome/) · [Read the illustrated diary](https://denisakkavim.github.io/LastBusHome/chronicles/)
+
+Use a keyboard, mouse and WebGL 2. The website, offline files and Mac app keep separate saves. Use **Settings → Journey files** to move between them.
+
+## Play offline from GitHub
 
 1. Download the **Browser.zip** edition from [Releases](https://github.com/denisakkavim/LastBusHome/releases/latest) and extract the entire ZIP. On Windows, right-click and choose **Extract All**. For the full source and diary, choose **Code → Download ZIP** instead.
 2. Double-click **Last Bus Home.html** in the extracted folder. Use a desktop browser with WebGL 2. Keep `game/` and `tools/` alongside the launch page.

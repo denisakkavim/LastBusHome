@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Bus Home · Mill Weir Studio</title>
+<meta name="description" content="Drive a stubborn red Pixo from Leamington Spa to Warwick and Coventry. A free open-world game set in October 2018.">
+<meta property="og:image" content="https://denisakkavim.github.io/LastBusHome/parade.jpg">
+<meta name="theme-color" content="#0b2025">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main>
+<section class="cover" aria-label="Last Bus Home">
+<img class="scene" src="parade.jpg" alt="The red Pixo parked on the wet Parade at dusk" fetchpriority="high">
+<header>
+<a class="brand" href="./"><img src="mark.svg" width="42" height="28" alt="">Mill Weir Studio</a>
+<nav><a href="#about">About</a><a href="chronicles/">Diary</a><a href="#download">Downloads</a><a class="git" href="{{repo}}">GitHub ↗</a></nav>
+</header>
+<div class="intro">
+<div class="date"><b>U1</b> Warwickshire &nbsp; / &nbsp; October 2018</div>
+<h1>Last Bus<br><i>Home</i></h1>
+<p>One student radio show to finish. One bus left.<br>And a red Nissan Pixo that might just start.</p>
+<div class="actions"><a class="play" href="play/"><span aria-hidden="true">▶</span> Play now</a><a class="secondary" href="chronicles/">Read the diary <span>↗</span></a></div>
+<small>Free in your desktop browser · Keyboard &amp; mouse · WebGL 2</small>
+</div>
+<div class="route" role="group" aria-label="Choose an in-game view">
+<button aria-pressed="true">Leamington Spa</button>
+<button aria-pressed="false" data-image="chronicles/screenshots/083-crossing-the-square.jpg" data-alt="Jo crossing the Piazza at the University of Warwick">University of Warwick</button>
+<button aria-pressed="false" data-image="chronicles/screenshots/085-broadgate.jpg" data-alt="Broadgate in Coventry at night">Coventry</button>
+</div>
+</section>
+<section class="paper" id="about">
+<div>
+<div class="label">01 &nbsp; / &nbsp; The game</div>
+<h2>Take the long way.</h2>
+<p>It’s autumn term. Play as Jo, gathering sounds for student radio, or pick Free roam and follow a familiar street to see where it goes. Walk down the Parade, catch the U1 to campus or keep driving until the lights come on in Coventry.</p>
+<p>Use <b>WASD</b> to move, <b>E</b> for doors and vehicles, and <b>M</b> for the map. If the Pixo clicks, wait a moment and press <b>I</b>.</p>
+<a href="{{repo}}/blob/main/docs/PLAY.md">Player’s guide ↗</a>
+</div>
+<figure><img src="chronicles/screenshots/081-behind-the-bus.jpg" loading="lazy" alt="Following the U1 through town in the Pixo"><figcaption>In game &nbsp; / &nbsp; Behind the U1</figcaption></figure>
+</section>
+<section class="night">
+<div class="label">02 &nbsp; / &nbsp; The experiment</div>
+<h2>A commute, from memory.</h2>
+<p>What would you do with a pile of expiring ChatGPT credits? One former Warwick student asked a team of AI agents to rebuild the journey to lectures. They kept a diary, from the first street to the first time someone noticed Jo jumping into the Maths pond.</p>
+<a href="chronicles/">Open the illustrated diary →</a>
+<div class="numbers"><div><strong>3.42 billion</strong>Tokens including automated reviews</div><div><strong>$1,771.63</strong>API equivalent for development alone</div></div>
+<a href="chronicles/#retro-credits">How we counted the cost ↗</a>
+</section>
+<section id="download">
+<div class="label">03 &nbsp; / &nbsp; Release {{tag}}</div>
+<h2>Take it offline.</h2>
+<p>Extract the whole ZIP before playing. Saves stay in this browser on this device. To move one, use <b>Settings → Journey files</b>.</p>
+<a class="edition" href="{{asset}}Browser.zip"><b>Browser</b><span>Open Last Bus Home.html in a desktop WebGL 2 browser.</span><em>ZIP ↓</em></a>
+<a class="edition" href="{{asset}}Mac.zip"><b>Mac</b><span>Apple silicon, macOS 13+. Locally signed and unnotarised. If blocked, use Browser.</span><em>ZIP ↓</em></a>
+<a class="edition" href="{{asset}}Studio.zip"><b>Studio</b><span>Both editions, source and the illustrated diary.</span><em>ZIP ↓</em></a>
+<p><a href="{{repo}}/releases">Release history ↗</a> &nbsp; <a href="{{asset}}SHA256.txt">Checksums ↗</a></p>
+</section>
+<footer>Mill Weir Studio <a href="{{repo}}/blob/main/LICENSE.md">Non-commercial licences ↗</a><a href="{{repo}}/blob/main/CHANGELOG.md">Changelog ↗</a></footer>
+</main>
+<script>
+const img=document.querySelector('.scene'), original=img.alt
+const stops=document.querySelectorAll('.route button')
+for(const stop of stops)stop.onclick=()=>{
+  img.src=stop.dataset.image?stop.dataset.image:'parade.jpg'
+  img.alt=stop.dataset.alt||original
+  img.style.objectPosition=stop.dataset.image?'50% 50%':''
+  for(const b of stops)b.setAttribute('aria-pressed',String(b===stop))
+}
+</script>
+</body>
+</html>

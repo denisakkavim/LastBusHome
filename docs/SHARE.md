@@ -72,3 +72,11 @@ If the current branch has advanced since testing, specify the annotated release 
 Nothing is published. The Studio archive includes release source and the full recorded diary. Its START HERE file names the original source revision. The Git repository, scratch files, local settings and earlier app snapshots stay behind. A recipient can rebuild from the extracted source using [MAC.md](MAC.md). To package their own changes, they need a Git checkout with their own committed source.
 
 A person who wants to carry on from their own game can export a [journey file](PORTABLE.md) in Settings. The three archives leave personal saves and photos on the original device.
+
+## Hosting on GitHub Pages
+
+[Publish Last Bus Home](https://github.com/denisakkavim/LastBusHome/actions/workflows/pages.yml) runs from main after a successful version tag workflow, a site or diary index update, or a manual run. In Settings → Pages, the source is GitHub Actions. A manual run on main republishes the latest stable release without creating a tag. Check the deployment summary for the public URL. A failed deployment leaves the previous site available.
+
+The job verifies the Browser ZIP against its SHA256 list, serves the released player at /LastBusHome/play/ and takes the site and journal from main. Web documentation can therefore advance independently of the player. The uploaded directory excludes repository history, local profiles, saves, native binaries and downloadable archives. Downloads come from GitHub Releases.
+
+To rehearse locally, extract the checked Browser ZIP into an empty .work/publication/extracted folder, leaving its inner folder intact. With an empty .work/pages, run `node tools/build-site.js v1.8.1 .work/publication/extracted` using the appropriate version, then `node tools/check-site.js`. The latter starts a temporary loopback server and runs Chrome gameplay and save recovery checks under the project URL prefix.

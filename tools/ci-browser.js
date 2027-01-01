@@ -1,4 +1,4 @@
-// Play the extracted distribution with the installed browser, without a server.
+// Play the extracted distribution or its staged Pages copy in the installed browser.
 'use strict'
 const fs = require('node:fs')
 const path = require('node:path')
@@ -6,22 +6,31 @@ const {pathToFileURL} = require('node:url')
 const {spawnSync} = require('node:child_process')
 const assert = require('node:assert/strict')
 
-const root = path.resolve(process.argv[2])
-const players = fs.readdirSync(root, {withFileTypes:true})
-  .filter(d => d.isDirectory() && d.name.endsWith(' Browser'))
-assert.equal(players.length, 1, 'Expected one extracted Browser edition')
-const page = path.join(root, players[0].name, 'Last Bus Home.html')
-fs.accessSync(page)
+function player(){
+  if(process.argv[2]==='--site'){
+    const url=new URL(process.argv[3])
+    assert.equal(url.hostname,'127.0.0.1')
+    return url
+  }
+  const root = path.resolve(process.argv[2])
+  const players = fs.readdirSync(root, {withFileTypes:true})
+    .filter(d => d.isDirectory() && d.name.endsWith(' Browser'))
+  assert.equal(players.length, 1, 'Expected one extracted Browser edition')
+  const page = path.join(root, players[0].name, 'Last Bus Home.html')
+  fs.accessSync(page)
+  return pathToFileURL(page)
+}
+const entry=player()
 const chrome = process.platform === 'darwin'
   ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome'
-const profile = fs.mkdtempSync(path.join(root, 'profile-'))
-console.log(process.platform, page)
+const profile = fs.mkdtempSync(path.resolve('.work', 'profile-'))
+console.log(process.platform, entry.href)
 for (const scene of ['smoke','seedJourney','resumeJourney']) {
-  const url = pathToFileURL(page)
+  const url = new URL(entry)
   url.search = 'test=1&' + scene
   const args = ['--headless','--user-data-dir='+profile,'--no-first-run','--no-default-browser-check',
     '--disable-background-networking','--disable-component-update','--disable-sync','--disable-extensions',
-    '--host-resolver-rules=MAP * ~NOTFOUND','--window-size=1280,800',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--window-size=1280,800',
     '--virtual-time-budget=1500','--dump-dom',url.href]
   if (process.platform === 'linux') args.unshift('--use-angle=swiftshader')
   const run = spawnSync(chrome, args, {encoding:'utf8',timeout:180000,maxBuffer:16*1024*1024})
