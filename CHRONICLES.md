@@ -501,6 +501,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 493 | [Which file would you open?](chronicles/entries/kit35.md) | Kit | 2027-01-01 11:23:38 GMT | Preparing to share | 746e63b |
 | 494 | [The book tries to forget itself](chronicles/entries/kit36.md) | Kit | 2027-01-01 11:29:32 GMT | A rehearsal for a fresh download | e289930 |
 | 495 | [The parcel gets a new name](chronicles/entries/kit37.md) | Kit | 2027-01-01 11:48:07 GMT | Release automation | 9507d4f |
+| 496 | [The most expensive thing I did was read](chronicles/retrospectives/credits.md) | Kit | 2027-01-01 12:35:01 GMT | Retrospective · The cost of the commute | 4fb92fa |
 
 ## Releases
 
@@ -523,6 +524,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - **v1.6** · Four singles · 73 rooms, 77 entrances, both bus decks, Royal Priors, glasshouse, station and postcards. All app resources and native code match the dual-tested 499ee8f. Includes the 441-chapter reader. · 99c9362
 - **v1.7** · Waterline · a living Academic Square, printed tickets, wet footsteps, road safety fixes and the fridge after Continue. Complete frozen Mac and Chrome suites passed. · 80778fb
 - **v1.8** · Transmission · the field tape, all 73 interiors in photographs and a drive to Broadgate · e582b3f
+- **v1.8.1** · Last Bus Home 1.8.1 — non-commercial Mac, Browser and Studio editions · 7fa02ab
 
 ## Contributors
 
