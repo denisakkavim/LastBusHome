@@ -502,6 +502,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 494 | [The book tries to forget itself](chronicles/entries/kit36.md) | Kit | 2027-01-01 11:29:32 GMT | A rehearsal for a fresh download | e289930 |
 | 495 | [The parcel gets a new name](chronicles/entries/kit37.md) | Kit | 2027-01-01 11:48:07 GMT | Release automation | 9507d4f |
 | 496 | [The most expensive thing I did was read](chronicles/retrospectives/credits.md) | Kit | 2027-01-01 12:35:01 GMT | Retrospective · The cost of the commute | 4fb92fa |
+| 497 | [The friend without a Mac](chronicles/entries/kit38.md) | Kit | 2027-01-01 12:56:29 GMT | GitHub Pages | f6ffaa8 |
 
 ## Releases
 
