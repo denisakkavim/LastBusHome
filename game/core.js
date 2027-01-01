@@ -7,7 +7,7 @@ const p={x:6.7,y:.12,z:-132,...atlas.start,seed:18,player:true,yaw:PI,phase:1,sp
 const keys=new Set(),query=new URLSearchParams(location.search),test=query.has('test');
 const S=window.game={p,keys,query,test,detail:1,car:null,passenger:null,hour:15.35,rain:.17,time:0,
  yaw:PI,pitch:-.12,first:false,free:false,volume:.55,autoRain:true,headlights:0,
- goal:null,path:[],panel:null,frames:0,look:0,message:'',discovered:[],journal:[],stage:0,choices:{},jobs:{},miles:0};
+ goal:null,path:[],panel:null,frames:0,look:0,message:'',discovered:[],journal:[],stage:0,choices:{},jobs:{},miles:0,walkerHits:0};
 let last=0,lastRoute=-1,renderer;
 const down=S.down=(...codes)=>codes.some(c=>keys.has(c)||S.touch?.held.has(c)),angle=t=>atan2(sin(t),cos(t));
 const focus=()=>S.car||S.passenger||S.hire?.riding||p;
@@ -120,6 +120,7 @@ function arrive(){
   S.yaw=p.yaw;S.first=!!S.walkView;S.pitch=S.first?-.045:-.13;lastRoute=-1;say(c.stopName)
 }
 function warp(o,yaw=PI){
+  cast.clearFalls();
   S.contact?.cancel();S.aisle?.stand();window.pond?.reset(S);
   S.hire?.reset();S.p.onBridge=false;
   rooms.reset(S);
@@ -275,8 +276,15 @@ function update(dt){
     c.offroad=world.nearestRoad(c.x,c.z,false).gap>1.6;
     c.wet=S.rain;c.lights=S.headlights===1||!S.headlights&&(S.hour>16.35||S.hour<7.2||S.rain>.56);
     const previousSpeed=c.speed;
-    cast.drive(c,{gas:gas&&c.running,brake:reverse&&c.running,left,right,walkers:window.life?.nearby?.(S),
+    const impacts=cast.drive(c,{gas:gas&&c.running,brake:reverse&&c.running,left,right,walkers:window.life?.nearby?.(S),
       stopOnly:stick?.stopOnly,handbrake:!c.running||down('Space')},dt,blocked);
+    if(impacts){
+      S.walkerHits+=impacts;
+      const force=min(1,.2+abs(c.speed)*.065);
+      c.pitchRate+=Math.sign(c.speed)*force*.24;
+      S.audio?.pulse(121,44,.21,.34*force,'sine');
+      S.audio?.pulse(425,82,.13,.23*force,'noise');
+    }
     const miles=abs(c.speed)*dt/1609.344;
     S.miles+=miles;
     window.pixoLog?.move(c,miles,previousSpeed);

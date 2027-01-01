@@ -99,7 +99,11 @@ const notes={
 const name=s=>typeof s.name==='function'?s.name():s.name;
 function current(){return S.free?null:story[S.stage]}
 function dest(){let scene=current();return scene&&place(name(scene))}
-function here(){return !S.p.onBridge&&!S.hire?.riding&&dest()&&world.dist(S.p,dest())<11&&!S.car&&!S.passenger}
+function here(){
+  const target=dest()
+  return !S.p.onBridge&&!S.hire?.riding&&target&&world.dist(S.p,target)<11&&!S.car&&!S.passenger&&
+    (!current().who||!cast.fallen({streetId:'story:'+current().who}))
+}
 // The station and the tape library use one running order. A starred
 // interchange replaces the usual bus cue. Save the last bell for the pause.
 function runningOrder(){
@@ -352,20 +356,20 @@ const props={
   'Gourmet Food Kitchen':'cups','Cathedral ruins':'ticket','Royal Leamington Spa station':'suitcase'
 };
 function friend(){
-  const target=current()?.who&&dest();
-  return target&&world.dist(S.focus(),target)<130?speaker(target):null
+  const who=current()?.who,target=who&&dest();
+  if(!target||world.dist(S.focus(),target)>=130)return null
+  const q=speaker(target)
+  return {streetId:'story:'+who,x:q.x,z:q.z,y:q.y??world.surface(q.x,q.z),seed:castNames[who],role:who,
+    prop:props[target.name],social:true,rest:2,phase:S.time*1.14,speed:0,
+    yaw:S.portrait?.facing??atan2(S.p.x-q.x,q.z-S.p.z),lens:S.portrait?.subject ? S.portrait : null,
+    // At the Library she stands 3.6 m from the entrance under the
+    // metal canopy (3.862 m from the wall). At Kelsey's she's outside.
+    umbrella:S.rain>.45&&who==='Ruth'&&target.name!=='The Library'}
 }
 function draw(){
   S.delivery?.draw();
-  const who=current()?.who,target=who&&dest(),q=friend();
-  if(q&&who&&world.dist(S.focus(),q)<115){
-    let yaw=S.portrait?.facing??atan2(S.p.x-q.x,q.z-S.p.z);
-    cast.person({x:q.x,z:q.z,y:q.y??world.surface(q.x,q.z),seed:castNames[who],role:who,prop:props[target.name],
-      social:true,rest:2,phase:S.time*1.14,yaw,speed:0,lens:S.portrait?.subject ? S.portrait : null,
-      // At the Library she stands 3.6 m from the entrance under the
-      // metal canopy (3.862 m from the wall). At Kelsey's she's outside.
-      umbrella:S.rain>.45&&who==='Ruth'&&target.name!=='The Library' },0)
-  }
+  const p=friend()
+  if(p&&world.dist(S.focus(),p)<115)cast.person(p,0)
 }
 function insideHint(s,q){
   if(!s?.who||S.jobs.run||S.gate?.pin!==q&&!S.room.anchors.some(g=>g.pin===q))return '';

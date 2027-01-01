@@ -524,7 +524,7 @@ function memorial(lod){
 }
 const customers=[[4.89,-5.91,.3],[5.62,-6.72,2.8],[-4.16,-8.4,1.7],[13.3,-8.4,2.9],[14.15,-8.87,.3]].map(([u,v,yaw],i)=>{
   const [x,z]=at(u,v)
-  return {x,z,y:.065,yaw:b.yaw+yaw,seed:40367+i,phase:6+i,queue:true,social:i!==2,rest:1,speed:0}
+  return {x,z,y:.065,yaw:b.yaw+yaw,seed:40367+i,streetId:'cannon:'+i,phase:6+i,queue:true,social:i!==2,rest:1,speed:0}
 })
 function shoppers(hour){
   if(hour<7||hour>22)return []
@@ -534,6 +534,7 @@ function draw(S){
   const focus=S.focus?.()||S.p,d=hypot(focus.x-pin.x,focus.z-pin.z)
   if(d>75)return
   for(const [i,p] of shoppers(S.hour).entries()){
+    if(cast.fallen(p))continue
     const {x,z}=p
     cast.person(p,d>42?1:0)
     if(i===0||i===4){

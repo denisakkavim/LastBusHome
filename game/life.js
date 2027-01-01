@@ -223,7 +223,7 @@ function unionLife(){
   // Two of Curiositea's turquoise seats are taken until the rain sets in.
   for(let i of sides){
     const {x,z}=local(main,atlas.union.tables[1],-10+.75*i);
-    benches.push([x,z,.446+atlas.union.height(x,z),main.yaw+(i<0?PI:0),9.15,16.87,i>0?3:0])
+    seatGuest(x,z,.446+atlas.union.height(x,z),main.yaw+(i<0?PI:0),9.15,16.87,i>0?3:0)
   }
   guest(main,-6.77,-5.25,1.17,8.34,16.88,{cup:true,covered:true});
   guest(main,-5.65,-5.53,-1.47,8.77,16.98,{covered:true});
@@ -285,7 +285,8 @@ function checkIn(p,h,time){
   const side=-2.61+.32*bend*bend+.14*sin(seed);
   const q=local(atlas.union.main,along,side);
   const speed=distance*6*u*(1-u)*hypot(1,rise)/duration;
-  return {...p,...q,seed,speed,phase:seed-along*4.27,rest:speed<.1?1:0,
+  // The person keeps the same ticket as their rank in the queue changes.
+  return {...p,...q,streetId:'union:'+(turn+j),seed,speed,phase:seed-along*4.27,rest:speed<.1?1:0,
     bearing:atlas.union.main.yaw-PI/2-Math.atan(rise)}
 }
 function campus(){
@@ -340,13 +341,13 @@ function campus(){
   }
   for(let i=0;i<seats.length;i++){
     const b=seats[i],{x,z}=local(b,i%2?-.52:.61,0);
-    benches.push([x,z,.55,b.yaw+(i%3-1)*.17,7.51+i*.67,15.94+i*.67,i%4])
+    seatGuest(x,z,.55,b.yaw+(i%3-1)*.17,7.51+i*.67,15.94+i*.67,i%4)
   }
   // Students sit on the actual arc of each step, looking at the screen.
   for(const [row,angle,from,to,id] of [[0,-.159,11.27,15.9,3],[0,-.117,10.48,15.86,0],
     [2,-.159,9.71,16.2,1],[1,.075,12.4,18.1,1],[1,.117,12.83,17.9,2]]){
     const r=27.49+.96*row,{x,z}=local(rootes,r*sin(angle),-r*cos(angle));
-    benches.push([x,z,.47+.45*row,rootes.yaw+PI+angle,from,to,id])
+    seatGuest(x,z,.47+.45*row,rootes.yaw+PI+angle,from,to,id)
   }
 }
 // A last throw before lectures. Keep the approaches clear. Everyone on the
@@ -355,7 +356,8 @@ const square=(()=>{
   const {point}=atlas.academic;
   const at=(u,v)=>{const [x,z]=point(u,v);return {x,z}};
   const benches=[],centre=at(-33,53);
-  const team=[{...at(-40.76,52.33),seed:174},{...at(-24.94,54.23),seed:549}];
+  const team=[{...at(-40.76,52.33),seed:174},{...at(-24.94,54.23),seed:549}]
+    .map((p,i)=>({...p,streetId:'disc:'+i,y:-.041}));
   // The grass is public. Give way along the full strip between players.
   const dx=team[1].x-team[0].x,dz=team[1].z-team[0].z,length=hypot(dx,dz);
   function crossing(p){
@@ -417,17 +419,21 @@ const square=(()=>{
     }
     P()
   }
+  function reader(b,i){
+    return {...local(b,i?-.44:.44,0),y:-.034,yaw:b.yaw,seed:i?711:29,streetId:'pondSeat:'+i}
+  }
   function seated(S,focus,view){
     for(const [i,b] of benches.entries()){
       const d=world.dist(b,focus);
       if(d>42||d<.61||S.hour<8.8+2.6*i||S.hour>16.65+i)continue;
-      const side=i?1:-1,a=local(b,-.44*side,0),seed=i?711:29;
+      const side=i?1:-1,a=reader(b,i);
+      if(cast.fallen(a))continue;
       const age=S.time-(S.p?.pondKit?.in??-Infinity)-.18-i*.34;
       const lean=ease(age/.37)*ease((4.78-age)/.82);
       const watching=face(a,S.p||focus)-b.yaw;
-      const turn=angle(.18*sin(S.time*.92+seed)-.31*side,watching,lean);
+      const turn=angle(.18*sin(S.time*.92+a.seed)-.31*side,watching,lean);
       if(world.dist(a,view)>.68){
-        cast.person({...a,y:-.034,seed,yaw:b.yaw,seated:true,turn},d<13?0:d<24?1:2);
+        cast.person({...a,seated:true,turn},d<13?0:d<24?1:2);
         books(b,side,d<16)
       }
     }
@@ -472,6 +478,13 @@ const square=(()=>{
     return [t-delay+max(0,min(until-from,left)),turn,wave]
   }
   function play(S,focus,view){
+    if(team.some(p=>cast.fallen(p))){
+      for(const [i,p] of team.entries())if(!cast.fallen(p)){
+        const q=world.dist(p,focus)<6?makeRoom(p,focus):p;
+        cast.person({...q,yaw:face(q,team[1-i]),hail:.7},world.dist(q,view)<22?0:1)
+      }
+      return
+    }
     const [time,turn,wave]=moment(S,focus);
     // The right arm reaches out to meet the rim, drops it to the hip,
     // then extends again with the shoulder as the throw leaves the hand.
@@ -485,7 +498,7 @@ const square=(()=>{
       const lean=ease((t-flight)/.33)*ease((period-t)/.18);
       const bearing=face(base,team[1-i]);
       const ready=holding?-.61*lean:.21*lean;
-      let p={...base,y:-.041,speed:0,rest:0,yaw:angle(bearing+ready,face(base,S.p||focus),turn),
+      let p={...base,speed:0,rest:0,yaw:angle(bearing+ready,face(base,S.p||focus),turn),
         customer:{reach},hail:holding?0:wave};
       if(world.dist(p,focus)<6)p=makeRoom(p,focus);
       const h=.91+p.seed%18*.009;
@@ -512,7 +525,7 @@ const square=(()=>{
     if(S.rain>.49||world.dist(centre,focus)>65)return;
     if(playing(S))for(const p of team)add(world.dist(p,focus)<6?makeRoom(p,focus):p);
     for(const [i,b] of benches.entries()){
-      if(S.hour>=8.8+2.6*i&&S.hour<=16.65+i)add(local(b,i?-.44:.44,0))
+      if(S.hour>=8.8+2.6*i&&S.hour<=16.65+i)add(reader(b,i))
     }
   }
   function draw(S,focus,view){
@@ -541,11 +554,15 @@ function city(){
 }
 // Knees at the table or facing out to the square. The same seated figure can
 // fit a backless timber bench and FarGo's picnic seats with a different yaw.
-const benches=[];
+const guests=[];
+function seatGuest(x,z,seat,yaw,from,to,id){
+  // Match the four bespoke seated outfits to the nearest walking outfits.
+  guests.push({x,z,y:seat-.46,seat,yaw,from,to,id,seed:[142,2713,2,212][id],streetId:'bench:'+guests.length})
+}
 const picnic={x:2094-67/7,z:-5852+.392+3.292,yaw:PI+.21};
 for(const k of sides){
   const p=local(picnic,k*.28,k*.77);
-  benches.push([p.x,p.z,.543,picnic.yaw+(k<0?PI:0),9.27,18.1,k>0?1:3])
+  seatGuest(p.x,p.z,.543,picnic.yaw+(k<0?PI:0),9.27,18.1,k>0?1:3)
 }
 function sit(x,z,seat,yaw,id,time,close){
   const coat=[plum,ginger,navy,pine][id],skin=[0xf3bf89,0x855445,0xa56543,0xe3a974][id];
@@ -617,6 +634,9 @@ function init(){
     if(['covstation','station','pool'].includes(b.type))station(b)
   }
   leam();campus();city();square.init();
+  // The poses returned by makeRoom and platformPose are temporary copies.
+  // Keep an identity on the anchor, independent of position or costume.
+  folk.forEach((p,i)=>{p.streetId='folk:'+i});
   world.lights.push(...sockets)
 }
 function attire(p,lod){
@@ -732,10 +752,11 @@ function nearby(S){
     if(p.bus&&p.rank>0)p=platformPose(p,S.time);
     if(!p)continue;
     if((!p.speed||p.union)&&world.dist(p,focus)<31)p=makeRoom(p,focus);
+    if(p.union)p.y=atlas.union.height(p.x,p.z);
     if(!S.local?.some(c=>c!==focus&&insideCar(p,c)))add(p)
   }
-  if(S.rain<=.51)for(const [x,z,,,from,to] of benches){
-    if(S.hour>=from&&S.hour<=to)add({x,z})
+  if(S.rain<=.51)for(const p of guests){
+    if(S.hour>=p.from&&S.hour<=p.to)add(p)
   }
   square.nearby(S,focus,add);
   window.primrose?.queue(S.hour).forEach(add);
@@ -754,7 +775,7 @@ function draw(S,balcony=false){
     if(balcony&&p.x>atlas.union.main.x-9)continue;
     if(abs(focus.x-p.x)>86||abs(focus.z-p.z)>86)continue;
     p=onShift(p,h,S.time);
-    if(!p)continue;
+    if(!p||cast.fallen(p))continue;
     const dx=focus.x-p.x,dz=focus.z-p.z,d=dx*dx+dz*dz;
     if(d>86*86||d>30*30&&dx*sin(view.yaw)-dz*cos(view.yaw)>6)continue;
     const motion=sin(p.phase+S.time*.6)*.106+cos(p.phase+S.time*1.2)*.079;
@@ -770,16 +791,18 @@ function draw(S,balcony=false){
     if(hypot(view.x-p.x,view.z-p.z)<.53||world.dist(focus,p)<.34)continue;
     if(S.local?.some(c=>c!==S.car&&insideCar(p,c)))continue;
     const lod=d<19*19?0:d<49*49?1:2;
+    p=cast.witness(p);
     cast.person(p,lod);attire(p,lod)
   }
   if(balcony)return;
   square.draw(S,focus,view);
   coventryRail.streetClock(S);
   atlas.spaClock(S);
-  for(const [x,z,y,yaw,from,to,id] of benches){
-    if(h<from||h>to||S.rain>.51)continue;
+  for(const guest of guests){
+    const {x,z,seat,yaw,from,to,id}=guest;
+    if(h<from||h>to||S.rain>.51||cast.fallen(guest))continue;
     const d=hypot(focus.x-x,focus.z-z);
-    if(d>.58&&d<39&&hypot(view.x-x,view.z-z)>.7)sit(x,z,y,yaw,id,S.time,d<17)
+    if(d>.58&&d<39&&hypot(view.x-x,view.z-z)>.7)sit(x,z,seat,yaw,id,S.time,d<17)
   }
   if(h>6&&h<18.3&&S.rain<.68)for(const f of flocks){
     const d=world.dist(focus,f);

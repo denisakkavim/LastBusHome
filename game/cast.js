@@ -803,8 +803,52 @@ tailor('flaskWall',18,[-.092,-.079,-.072,-.065,-.058,-.052,-.045,-.034,-.021,.02
     p[0]-=s*dent;p[2]+=c*dent
   })
 
+// The simulation moves the pelvis along the street. Solve the rest in
+// metres relative to the paving, including a kneel before standing up.
+function tumble(f){
+  const progress=clamp(f.age/f.land),getUp=clamp((f.age-f.rise)/(f.stand-f.rise));
+  const ease=t=>{t=clamp(t);return t*t*(3-2*t)};
+  const fall=ease(progress),kick=sin(pi*progress),force=clamp(f.speed/16);
+  const press=ease(getUp*2.7),plant=ease((getUp-.25)*3.2),stand=ease((getUp-.55)/.45);
+  const landed=clamp((f.age-f.land)/.18);
+  const recoil=sin(pi*landed)*(1-landed)*force;
+  const prone=fall*(1-press),kneel=press*(1-stand),upright=(1-fall)+stand;
+  const lean=-.028*upright-1.557*prone-(.99-.29*plant)*kneel+.11*recoil;
+  const twist=f.side*(kick*(.23+.29*force)+.14*prone-.113*kneel);
+  // Blend the flight arc with the support height of both knees and toes.
+  // A planted knee limits the drop even with the other leg still airborne.
+  let hip=.923+(.205-.923)*progress**2+4*progress*(1-progress)*(.06+.47*force)+.095*recoil;
+  const limbs=[];
+  for(const k of side){
+    const lead=k===f.side,step=lead?plant:0;
+    const thigh=-.145*upright+(1.35+.012*k)*prone+(.35-1.59*step)*kneel+
+      kick*(.18+.38*k*f.side);
+    const shin=.265*upright+(1.845+.066*k*f.side)*prone+(1.86-1.63*step)*kneel+
+      kick*(.74-.31*k*f.side);
+    const ky=-.42*cos(thigh),kz=.42*sin(thigh);
+    const ay=ky-.42*cos(shin),az=kz+.42*sin(shin);
+    const foot=-.74*prone-.65*kneel*(1-step)-kick*.43;
+    hip=Math.max(hip,.126-ky,.096-.18*sin(foot)-ay);
+    // Swing out from the shoulders, fold the elbows to cushion contact,
+    // then bring the hands towards the leading knee to push upright.
+    const spread=.067*upright+.211*prone+.133*kneel+.084*kick;
+    const arm=-.149*upright+.60*prone+.153*kneel+.49*kick;
+    const fore=Math.min(arm+2.64,.43*upright+3.03*prone+1.22*kneel+1.22*kick);
+    const upper=sqrt(.29**2-spread**2);
+    const ey=.44-upper*cos(arm),ez=-upper*sin(arm);
+    const wy=ey-.228*cos(fore),wz=ez-.228*sin(fore);
+    limbs.push({ky,kz,ay,az,foot,spread,ey,ez,wy,wz,fore});
+  }
+  return {hip,lean,twist,limbs,prone,kick,kneel};
+}
 function person(p,lod=0){
   const {push,pop,box:B,cyl:C,cone:K}=G;
+  const fall=p.fall&&tumble(p.fall);
+  if(fall){
+    lod=Math.min(1,lod);
+    p={...p,air:0,speed:0,seated:false,umbrella:false,hail:0,customer:null,
+      social:false,prop:null,lens:null,grip:null}
+  }
   const n=(p.seed||0)>>>0, hero=p.player, named=!!p.role;
   // Seat height comes from the bus interior in metres. Keep the
   // passengers' pelvis on the cushion while the shoulders follow a look.
@@ -815,7 +859,7 @@ function person(p,lod=0){
   // Rooms often use small consecutive seeds. Taking just the high bits
   // used to put almost everybody in the same hat and rucksack.
   const mix=Math.imul(n+29,0x9e3779b1)>>>0,style=(mix^(mix>>>15))>>>0;
-  const headgear=(style>>>5)%5,stance=seated||close||p.staff||p.queue||p.travel?0:(style>>>11)%4;
+  const headgear=(style>>>5)%5,stance=fall||seated||close||p.staff||p.queue||p.travel?0:(style>>>11)%4;
   const radio=p.role==='Immy',dev=p.role==='Dev',ruth=p.role==='Ruth',mal=p.role==='Mal';
   const wet=hero&&p.pondKit,damp=wet?wet.damp:0;
   const wade=wet&&!p.air&&!p.jump?wet.balance:0;
@@ -826,7 +870,7 @@ function person(p,lod=0){
   const skin=hero?0xb87855:radio?0xb36c48:dev?0xa36747:tones[(named?n>>>5:style>>>10)&7];
   const locks=hero?0x30201c:ruth?0x663326:dev||radio?0x2a1d1a:hair[(named?n>>>2:style>>>17)&7];
   const speed=abs(p.speed||0),amt=clamp(speed*1.2),run=clamp((speed-1.8)/3)
-  const fitted=seated||close&&!lod
+  const fitted=!!fall||seated||close&&!lod
   const fast=clamp((speed-1.68)/4.5),drive=fast*fast*(3-2*fast)
   // Accelerate the point of heel contact to keep the audible footstep
   // at the same phase when spanning more ground in the air.
@@ -846,7 +890,8 @@ function person(p,lod=0){
   const y=p.y??.12,h=hero?1:(.91+(n%18)*.009);
   const frame=hero?.988:radio?.945:dev?1.029:ruth?.92:.9+.037*(n%7);
   const x=p.x+(p.avoid||0)*(p.uz||0),z=p.z-(p.avoid||0)*(p.ux||0);
-  G.shadow(x,y+.014,z,.72,.71,p.yaw||0);
+  if(fall)G.shadow(x,y+.014,z,.72+.32*fall.prone,.71+h*(1.34*fall.prone+.72*fall.kneel+.58*fall.kick),p.yaw||0);
+  else G.shadow(x,y+.014,z,.72,.71,p.yaw||0);
   push(x,y+air,z,p.yaw||0);
   if(lod>1){
     if(seated){
@@ -871,11 +916,12 @@ function person(p,lod=0){
   // Preserve the leading knee even when the running cycle wraps in air.
   const bound=clamp(1.42*air)
   const leadLeg=bound?clamp(-3.8*sin(t+.56-(3.95-(p.jump||0))*.151*speed/stride),-1,1)*amt:0
-  const left=fitted&&!seated&&shoe(t+pi,stride,drive,amt,-1,idle,bound,wade,frame,leadLeg)
-  const right=fitted&&!seated&&shoe(t,stride,drive,amt,1,idle,bound,wade,frame,leadLeg)
-  const sway=seated?.004*weight:fitted?(.022*(1-drive)+.029*wade)*amt*c+idle*(.022+.016*weight):(.021+.031*wade)*amt*c+.025*weight
+  const left=fitted&&!fall&&!seated&&shoe(t+pi,stride,drive,amt,-1,idle,bound,wade,frame,leadLeg)
+  const right=fitted&&!fall&&!seated&&shoe(t,stride,drive,amt,1,idle,bound,wade,frame,leadLeg)
+  const sway=fall?0:seated?.004*weight:fitted?(.022*(1-drive)+.029*wade)*amt*c+idle*(.022+.016*weight):(.021+.031*wade)*amt*c+.025*weight
   let hip=.894-.046*wade+.031*idle+.0035*breath+(.021+.023*run)*amt*cos(2*t)
-  if(seated)hip=.532/h
+  if(fall)hip=fall.hip
+  else if(seated)hip=.532/h
   else if(fitted){
     // A runner dips over the supporting leg, a walker rises. Lower
     // the hip a little if both moving ankle constraints cannot be met.
@@ -892,7 +938,14 @@ function person(p,lod=0){
     else sleeve(x,h*(Y+y)/2,h*(Z+z)/2,w/.14,(rise+.088)/.336,depth*w/.14,col,fleece,0,pitch)
   }
   for(const k of side){
-    if(seated){
+    if(fall){
+      const q=fall.limbs[k<0?0:1],base=k*.097*frame;
+      const spread=k*(.039*fall.prone+.124*fall.kick+.052*fall.kneel);
+      const kneeX=base+spread,ankleX=base+spread*1.46;
+      limb(ankleX,hip+q.ay,q.az,hip+q.ky,q.kz,.139,pants,1.079,G.cutCalf,kneeX);
+      limb(kneeX,hip+q.ky,q.kz,hip,0,.174*frame,pants,1.042,G.cutJeans,base);
+      push(ankleX,(hip+q.ay-.033)*h,q.az*h,k*.12,q.foot)
+    }else if(seated){
       const x=k*.109*frame,j=k*.145*frame
       const z=-.415+.024*k+.031*sin(n),ankle=.089/h,bend=.517/h
       limb(j,ankle,z,bend,-.402,.139,pants,1.079,G.cutCalf,k*.129*frame)
@@ -962,10 +1015,10 @@ function person(p,lod=0){
     C(.164,.229,.025,.008,.337,.008,aluminiumCoat,chrome,0,0,-.372);
     pop();pop()
   }
-  const pitch=seated?-.081+.009*breath:-.028-.061*amt-.171*run+nod*.3-.088*wade;
-  const slant=seated?.139*turn:named?(radio?.134:dev?-.107:ruth?.159:-.144):hero?0:.107*(stance-1.5)*idle;
+  const pitch=fall?fall.lean:seated?-.081+.009*breath:-.028-.061*amt-.171*run+nod*.3-.088*wade;
+  const slant=fall?fall.twist:seated?.139*turn:named?(radio?.134:dev?-.107:ruth?.159:-.144):hero?0:.107*(stance-1.5)*idle;
   push(sway,hip*h,0,-.139*walk+slant+(speaking?.026*sin(now*1.78-.35):0),pitch,
-    seated?.006*weight:.041*walk+.03*weight-.03*gesture);
+    fall?p.fall.side*(.34*fall.kick-.076*fall.prone):seated?.006*weight:.041*walk+.03*weight-.03*gesture);
   if(fitted)G.pelvis(0,.011*h,0,frame*.976,h*.86,.856,pants,fleece,.326*walk);
   else C(0,.019*h,0,.371*frame,.155*h,.252,pants,fleece);
   const long=ruth||radio||(!close&&(style>>>14)%6===0);
@@ -1009,16 +1062,16 @@ function person(p,lod=0){
   // Ruth lifts the canopy to talk in the rain. Move the elbow and
   // handle together, leaving the fingers wrapped around the shaft.
   const raise=umbrella&&ruth&&p.lens ? .294 : 0
-  const coffee=!seated&&!close&&n%7===0&&!umbrella&&!phone;
-  const pole=radio&&!prop,cups=prop==='cups';
+  const coffee=!fall&&!seated&&!close&&n%7===0&&!umbrella&&!phone;
+  const pole=!fall&&radio&&!prop,cups=prop==='cups';
   const order=!seated&&!lod&&(p.customer||hero&&window.game?.delivery?.carrying());
-  const bagged=dev&&!seated&&!cups&&!umbrella
+  const bagged=!fall&&dev&&!seated&&!cups&&!umbrella
   const paper=prop==='notice'||prop==='rota'||prop==='ticket';
   for(const k of side){
     const arm=order&&k===(hero?-1:1),parcel=arm&&(hero||order.parcel);
     const reach=arm?order.reach:0;
     const x=(.219*frame+.011+.027*amt+(parcel?.031:0))*k;
-    const held=k===1?pole||!seated&&dev||umbrella||coffee||phone||prop==='flask':cups||paper;
+    const held=!fall&&(k===1?pole||!seated&&dev||umbrella||coffee||phone||prop==='flask':cups||paper);
     const wave=k<0&&!parcel?(stance===2?.59*idle:gesture):0;
     // Rotate a free arm at the shoulder. The hand and cuff follow
     // the same arc, even if rain brings the umbrella back at the lip.
@@ -1045,7 +1098,11 @@ function person(p,lod=0){
     if(fitted){
       const shoulder=.181*frame*k,elbow=.223*frame*k
       elbowX=x+.016*k
-      if(raise&&k>0){
+      if(fall){
+        const q=fall.limbs[k<0?0:1];
+        elbowX=shoulder+k*q.spread;elbowY=q.ey;elbowZ=q.ez;
+        wristX=elbowX-k*.082;wristY=q.wy;wristZ=q.wz;
+      }else if(raise&&k>0){
         elbowY=.365;elbowZ=-.185
         wristX=x+.025;wristY=.318+raise;wristZ=-.224
       }else if(seated){
@@ -1090,7 +1147,7 @@ function person(p,lod=0){
     if(!fitted)E(x,elbowY*h,elbowZ*h,.13,.131,.139,coat,fleece);
     const glove=hero?boots:skin,mat=hero?fleece:'skin';
     const carrying=cups||k>0&&(bagged||prop==='flask'||raise)
-    const curl=seated?1.432:carrying?1.912:held?1.33:Math.atan2(elbowZ-wristZ,elbowY-wristY)*.73
+    const curl=fall?fall.limbs[k<0?0:1].fore:seated?1.432:carrying?1.912:held?1.33:Math.atan2(elbowZ-wristZ,elbowY-wristY)*.73
     push(wristX,wristY*h,wristZ*h,seated?-.112*k:-k*(.093+.47*wave),curl,seated?0:-k*.118)
     if(seated)push(0,0,0,-k*1.181)
     if(!fitted)C(0,.026,0,.108*frame,.048,.115,trim,'wool');
@@ -1262,7 +1319,7 @@ function person(p,lod=0){
   // eye. Follow the listener partly with the chin and partly with the gaze.
   const tilt=lens?clamp(Math.atan2(lens.y-y-(hip+.69)*h,Math.hypot(x-lens.x,z-lens.z)),-.47,.27):0
   const look=lens?delta(p.yaw,Math.atan2(lens.x-x,z-lens.z)):0
-  const yaw=seated?turn+.218*glance:lens?.57*look+.036*glance:
+  const yaw=fall?p.fall.side*(.97*fall.prone-.26*fall.kick):seated?turn+.218*glance:lens?.57*look+.036*glance:
     .122*walk+.054*sin(.5*t+n)+(offering?.12:named?.25:1)*glance
   const pitchHead=lens?.024+.605*tilt+nod*.34:
     (seated?.063-.427*doze:.036)+.23*run+nod-(offering?.137:phone?.372:0)
@@ -2111,15 +2168,105 @@ const tune={pixo:[2.36,3.11,34,8.5,.658,10],hatch:[2.48,4.31,41,9.7,.598,11],est
 const approach=(x,y,step)=>x+clamp(y-x,-step,step);
 const sqDist=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2;
 const traffic=[], people=[];
-// Signed distance to the nearest face of the vehicle, measured on its axes.
-// Give the shoulders room even at a corner and use the same boundary when
-// either the car or the person moves. Negative means already inside.
+// Walkers keep a little more room when passing a vehicle than they need
+// for physical contact. Keep this steering margin out of the driving model.
 const shoulders=.46;
 function pedestrianGap(dx,dz,s,u,w,l){
   return Math.max(abs(dx*u+dz*s)-w*.5,abs(dx*s-dz*u)-l*.5);
 }
+// The walking graph owns the route. An impact temporarily owns the actor's
+// pose, including while the player gets out or points the camera elsewhere.
+// Scripted groups rebuild their poses each frame, so use a stable cast ID.
+const falls=new Map();
+function fallen(p){return falls.get(p.streetId??p)}
+function clearFalls(){falls.clear()}
+function streetPerson(p,lod){
+  if(!fallen(p))person(p,lod);
+}
+// A conversation breaks off when somebody falls nearby. Use a temporary
+// pose so glances can't accumulate in the actor's scheduled bearing.
+function witness(p){
+  if(!falls.size||p.speed||p.seated)return p;
+  let nearest,dist=6.5**2;
+  for(const f of falls.values()){
+    const d=sqDist(p,f);
+    if(f.age<f.stand&&d<dist){nearest=f;dist=d}
+  }
+  if(!nearest)return p;
+  const f=nearest,delay=.1+(p.seed%7)*.04,elapsed=f.age-delay;
+  const turn=clamp(elapsed*3.2)*clamp((f.stand-f.age)*1.6);
+  if(!turn)return p;
+  const yaw=p.yaw+turn*delta(p.yaw,Math.atan2(f.x-p.x,p.z-f.z));
+  const hail=p.umbrella||p.seed%3?0:turn*clamp((1.8-elapsed)*2)*.95;
+  return {...p,yaw,social:false,hail};
+}
+const bumperGap=(x,z,yaw,w,l)=>{
+  const s=sin(yaw),u=cos(yaw);
+  const side=abs(x*u+z*s)-w*.5, end=abs(x*s-z*u)-l*.5;
+  return side<=0||end<=0?Math.max(side,end):Math.hypot(side,end);
+};
+function knockDown(p,x,z,heading,across,speed){
+  const side=Math.sign(across)||((p.seed||0)%2?1:-1);
+  const yaw=heading+side*(.12+.93*clamp(abs(across))**2);
+  const land=.45+clamp(speed/25)*.27,rise=land+2.1+clamp(speed/18)*2.3;
+  const range=.38+Math.min(speed,19)*.26;
+  falls.set(p.streetId??p,{
+    p,x,z,yaw,side,speed,age:0,land,rise,stand:rise+1.2,
+    dx:sin(yaw)*range,dz:-cos(yaw)*range
+  });
+}
+function underVehicle(x,z,ctx){
+  function covers(c){
+    if(abs(x-c.x)>8||abs(z-c.z)>8)return false;
+    return bumperGap(x-c.x,z-c.z,c.yaw||0,...size(c.type))<.4;
+  }
+  return ctx.car&&covers(ctx.car)||ctx.nearby.some(covers)||traffic.some(covers);
+}
+function stepFalls(dt,ctx){
+  for(const [id,f] of falls){
+    if(sqDist(f,ctx)>145**2){falls.delete(id);continue}
+    // Integrate the same decelerating slide at any frame rate. Stop short
+    // of solid scenery, but let the car pass over the fallen pedestrian.
+    const coast=t=>1-(1-clamp(t/(f.land+.32)))**2;
+    const travel=coast(f.age+dt)-coast(f.age);
+    if(travel){
+      const n=Math.max(1,Math.ceil(travel*Math.hypot(f.dx,f.dz)/.18));
+      for(let i=0;i<n;i++){
+        const x=f.x+travel*f.dx/n,z=f.z+travel*f.dz/n;
+        if(ctx.blocked?.(x,z,.28)){f.dx=f.dz=0;break}
+        f.x=x;f.z=z;
+      }
+    }
+    // A stopped car may still be over them even after the driver gets out.
+    if(f.age+dt>=f.rise&&f.age<f.stand&&underVehicle(f.x,f.z,ctx)){
+      f.age=Math.min(f.age,f.rise);continue
+    }
+    f.age+=dt;
+    if(f.age<f.stand)continue;
+    // Walk back to the visible position on the original route. This also
+    // keeps a displaced quest giver available at their usual meeting place.
+    const p=f.p,q=p.avoid||0;
+    const dx=p.x+q*(p.uz||0)-f.x,dz=p.z-q*(p.ux||0)-f.z;
+    const d=Math.hypot(dx,dz),step=Math.min(d,dt*1.54);
+    if(d<.04){falls.delete(id);continue}
+    const x=f.x+dx*step/d,z=f.z+dz*step/d;
+    f.stepping=!underVehicle(x,z,ctx);
+    if(!f.stepping)continue;
+    f.x=x;f.z=z;f.yaw=Math.atan2(dx,-dz);
+    f.walk=(f.walk||0)+step;
+  }
+}
+function drawFalls(ctx){
+  for(const f of falls.values()){
+    const d=sqDist(f,ctx);
+    if(d>145**2)continue;
+    const y=window.world?.surface?.(f.x,f.z)??f.p.y??0;
+    person({...f.p,x:f.x,y,z:f.z,yaw:f.yaw,avoid:0,umbrella:false,hail:0,rest:0,
+      fall:f.age<f.stand?f:null,speed:f.stepping?1.54:0,phase:(f.walk||0)*4.25},d<23**2?0:d<58**2?1:2);
+  }
+}
 function drive(c,input,dt,blocked) {
-  if(!(dt>0)) return;
+  if(!(dt>0)) return 0;
   const [wb,power,maximum,braking,lock,spring]=tune[c.type]||tune.hatch;
   const [w,l]=size(c.type),r=w*.478, reach=l*.5-r;
   const wet=clamp(c.wet||0), dirt=!!c.offroad;
@@ -2128,44 +2275,46 @@ function drive(c,input,dt,blocked) {
   const n=Math.ceil(dt*60), t=dt/n;
   // Check the pavement position we actually draw, including any step aside.
   // Street queues and named actors are supplied by their own scene owners.
-  const walkers=[],range=31+abs(v)*dt;
+  const walkers=[],range=l+2.5+abs(v)*dt;
+  let contacts=0;
   function collect(list){
     for(const p of list){
+      const f=fallen(p);
+      if(f){f.p=p;continue}
       if(abs(p.x-x)>range||abs(p.z-z)>range)continue;
-      const offset=p.avoid||0;
-      walkers.push(p.x+offset*(p.uz||0),p.z-offset*(p.ux||0));
+      const q=p.avoid||0;
+      walkers.push({p,x:p.x+q*(p.uz||0),z:p.z-q*(p.ux||0)});
     }
   }
   collect(people);
   if(input.walkers)collect(input.walkers);
-  c.yielding=false;
-  function yieldToWalkers(decel){
-    const s=sin(yaw),u=cos(yaw),dir=Math.sign(v);
-    for(let j=0;j<walkers.length;j+=2){
-      const dx=walkers[j]-x,dz=walkers[j+1]-z;
-      if(abs(dx*u+dz*s)>w*.5+shoulders)continue;
-      const gap=dir*(dx*s-dz*u)-l*.5;
-      if(gap<0||gap>26)continue;
-      // Apply a stopping-distance limit in either gear. Clamp late arrivals
-      // before the bumper reaches them, without a crash impulse or sound.
-      const room=Math.max(0,gap-.72);
-      const limit=Math.min(room/t,sqrt(2*decel*room));
-      if(abs(v)>limit){
-        v=dir*limit;c.brake=c.yielding=true;
+  // Once upright they can be hit again, even if a parked car is preventing
+  // them from rejoining a queue. Test their current feet, not the queue.
+  for(const f of falls.values())if(f.age>=f.stand)walkers.push({p:f.p,x:f.x,z:f.z,returning:f});
+  function advance(X,Z,heading){
+    // Test only the motion accepted by the solid collision model. Sweeping
+    // the turning corners catches glancing blows and reversing at full lock.
+    if(v&&walkers.length){
+      const steps=Math.max(1,Math.ceil((abs(v*t)+l*abs(heading-yaw))/.17));
+      for(const a of walkers){
+        if(fallen(a.p)!==a.returning)continue;
+        let gap=bumperGap(a.x-x,a.z-z,yaw,w,l);
+        for(let i=1;i<=steps;i++){
+          const k=i/steps,h=yaw+k*(heading-yaw);
+          const dx=a.x-x-k*(X-x),dz=a.z-z-k*(Z-z);
+          const next=bumperGap(dx,dz,h,w,l);
+          if(next<.32&&next<gap-1e-9){
+            const direction=h+(v<0?pi:0);
+            const across=(dx*cos(direction)+dz*sin(direction))/(w*.5);
+            knockDown(a.p,a.x,a.z,direction,across,abs(v));
+            contacts++;
+            break
+          }
+          gap=next;
+        }
       }
     }
-  }
-  function clipsWalker(X,Z,heading){
-    const s=sin(heading),u=cos(heading);
-    for(let j=0;j<walkers.length;j+=2){
-      const dx=walkers[j]-X,dz=walkers[j+1]-Z;
-      if(abs(dx)>l||abs(dz)>l)continue;
-      const gap=pedestrianGap(dx,dz,s,u,w,l);
-      // The rear corner can swing sideways when pulling away. A pre-existing
-      // overlap should always allow backing out or passing tangentially.
-      if(gap<shoulders&&gap<pedestrianGap(walkers[j]-x,walkers[j+1]-z,sin(yaw),cos(yaw),w,l)-1e-9)return true;
-    }
-    return false;
+    x=X;z=Z;yaw=heading;
   }
   function hits(X,Z,R,station,lateral=0) {
     if(blocked(X,Z,R)) return true;
@@ -2222,7 +2371,6 @@ function drive(c,input,dt,blocked) {
       v+=t*dir*torque*(1-ratio*ratio)*(dirt?.78:1);
     }
     v=approach(v,0,t*(.223+(dir?0:.413)+speed*.012+(dirt?.042*speed*speed:0)));
-    if(v&&walkers.length)yieldToWalkers(braking*grip*.86);
     const yawMax=9.7*grip/Math.max(5,speed);
     const yawRate=clamp(v/wb*Math.tan(turn),-yawMax,yawMax)*(hand?1.68:1);
     const heading=yaw+yawRate*t, middle=yaw+yawRate*t*.5;
@@ -2231,16 +2379,14 @@ function drive(c,input,dt,blocked) {
     const travel=middle+c.slip+.33*turn*clamp(1-speed/24);
     const X=x+sin(travel)*v*t, Z=z-cos(travel)*v*t;
     c.bump=approach(c.bump||0,0,t*2.81);
-    if(v&&walkers.length&&clipsWalker(X,Z,heading)){
-      c.brake=c.yielding=true;v=0;
-    }else if(v!==0 && crash(X,Z,heading)){
+    if(v!==0 && crash(X,Z,heading)){
       // Allow backing away with the wheel turned at a corner.
-      if(abs(v)<3 && !clipsWalker(X,Z,yaw) && !crash(X,Z,yaw)){x=X;z=Z;turn*=.81}
+      if(abs(v)<3 && !crash(X,Z,yaw)){advance(X,Z,yaw);turn*=.81}
       else {
         c.bump=Math.max(c.bump,clamp(speed/13));c.brake=true;
         v=speed>1.5?-.152*v:0;c.slip=0;
       }
-    } else { x=X;z=Z;yaw=heading; }
+    } else advance(X,Z,heading);
     c.spin=((c.spin||0)-v*t/(c.type==='van'?.379:c.type==='pixo'?.279:.324))%tau;
     const pitch=clamp((v-prev)/t,-13,7)*.0033, roll=clamp(yawRate*v,-11,11)*(c.type==='van'?.008:.0049);
     for(const axis of ['pitch','roll']){
@@ -2251,6 +2397,7 @@ function drive(c,input,dt,blocked) {
   }
   c.x=x;c.z=z;c.yaw=yaw;c.speed=v;c.steer=turn;
   c.bounce=.025*c.bump+(dirt?.014:.003)*sin(c.spin*2)*clamp(abs(v)*.14);
+  return contacts;
 }
 // Local simulation. A road has two directed lanes, a roundabout just the
 // clockwise one supplied by the atlas. A timetable influences demand, while
@@ -2276,6 +2423,7 @@ const roundabout={
   }
 };
 function init(atlas,graph) {
+  clearFalls();
   traffic.length=people.length=0;
   // A rain shower sends walkers indoors. It shouldn't change a driver's
   // random choice of exit at the next roundabout.
@@ -2559,7 +2707,7 @@ function motor(c,dt,ctx) {
   for(const o of traffic)obstacle(o,false);
   for(const o of ctx.nearby)if(o.parked)pass(o);else obstacle(o,false);
   if(ctx.player)obstacle(ctx.player,true);
-  for(const p of people)if(p.e.path||p.crossing&&!p.wait)obstacle(p,true);
+  for(const p of people)if(p.e.path||p.crossing&&!p.wait)obstacle(fallen(p)||p,true);
   const prev=c.offset;
   c.offset=approach(c.offset,offset,dt*1.62);
   const angle=Math.atan2(c.offset-prev,dt*Math.max(6,c.speed));
@@ -2786,7 +2934,7 @@ function stroll(p,dt,ctx){
   let avoid=0;
   if(!p.join&&!p.wait&&p.dist>2) {
     for(const q of people){
-      if(q===p)continue;
+      if(q===p||fallen(q))continue;
       const dx=q.x-p.x,dz=q.z-p.z;
       if(abs(dx)>3.8||abs(dz)>3.8)continue;
       const front=dx*p.ux+dz*p.uz;
@@ -2949,6 +3097,7 @@ function update(dt,ctx) {
   // T and story waits can skip several hours between two frames. A normal
   // midnight rollover is a continuous walk and must keep the cast in shot.
   const elapsed=abs(ctx.hour-hourNow),cut=elapsed>.5&&elapsed<23.5;
+  if(reset||cut)clearFalls();
   if(reset){traffic.length=people.length=0;spawnAt=0}
   else if(cut){people.length=0;spawnAt=0}
   last={x:ctx.x,z:ctx.z};clock+=dt;hourNow=ctx.hour;
@@ -2957,24 +3106,27 @@ function update(dt,ctx) {
     populate(ctx,reset,cut);spawnAt=clock+.65;
   }
   if(dt<=0)return;
-  for(const p of people)stroll(p,dt,ctx);
+  if(falls.size)stepFalls(dt,ctx);
+  for(const p of people)if(!fallen(p))stroll(p,dt,ctx);
   for(const c of traffic)motor(c,dt,ctx);
 }
 function draw(ctx) {
   const level=window.atlas?.union?.level;
+  if(falls.size)drawFalls(ctx);
   for(const p of people){
+    if(fallen(p))continue;
     const d=sqDist(ctx,p);
     if(d>=145**2)continue;
     // On the Union steps sample the feet after the lateral passing shift.
     // Keep the underlying footpath height for the next stretch of road.
     const offset=p.avoid||0;
     const y=p.e?.path&&level?level(p.x+offset*p.uz,p.z-offset*p.ux):undefined;
-    person(y===undefined?p:{...p,y},d<23**2?0:d<58**2?1:2);
+    person(witness(y===undefined?p:{...p,y}),d<23**2?0:d<58**2?1:2);
   }
   for(const c of traffic){
     const d=sqDist(ctx,c);
     if(d<180**2)car(c,d<33**2?0:d<83**2?1:2);
   }
 }
-window.cast={person,size,car,pane,drive,traffic,people,init,draw,update,roundabout};
+window.cast={person:streetPerson,size,car,pane,drive,traffic,people,init,draw,update,roundabout,fallen,clearFalls,witness};
 })();

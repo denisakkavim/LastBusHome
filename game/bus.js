@@ -271,7 +271,7 @@ function step(c,dt,ctx){
     for(const o of ctx.nearby)avoid(o);
     for(const o of cars)avoid(o);
     if(!c.boarded)avoid(ctx.player,true);
-    for(const p of cast.people)if(!p.wait&&p.crossing)avoid(p,true);
+    for(const p of cast.people)if(!p.wait&&p.crossing)avoid(cast.fallen(p)||p,true);
   }
   goal=min(goal,Math.sqrt(clearance*5.3));
   const old=c.speed,yaw=c.yaw;

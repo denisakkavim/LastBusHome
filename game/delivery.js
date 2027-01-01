@@ -21,7 +21,7 @@ function start(){
   const origin=rooms.worldPoint({...pin,yaw:s.yaw??pin.yaw},s.side,-s.forward)
   // The Promenade leaves the path fork beside the bowling greens.
   const exit=pin.entry?rooms.gates.find(g=>g.name===name):{x:pin.x-22,z:pin.z+14.14}
-  stop={...s,...origin,pin,exit,name,owner:S.jobs,arrived:null,hello:0,reach:0,parcel:false,speed:0,step:0}
+  stop={...s,...origin,pin,exit,name,streetId:'delivery:'+name,staff:true,owner:S.jobs,arrived:null,hello:0,reach:0,parcel:false,speed:0,step:0}
 }
 function finish(won){
   if(!won){stop=null;S.say('Missed the delivery. Try another shift.',4);return}
@@ -39,6 +39,7 @@ function tick(dt){
   if(!r)return
   const a=S.focus(),d=world.dist(a,r),elapsed=S.time-r.arrived
   if(r.owner!==S.jobs||!S.jobs.run&&r.arrived===null||r.arrived!==null&&(elapsed<0||d>55)){stop=null;return}
+  if(cast.fallen(r)){r.speed=0;return}
   if(r.arrived===null&&d>47)return
   if(r.arrived!==null){
     // The original automatic payment at 14 metres also works from a vehicle.
@@ -72,8 +73,8 @@ function draw(){
   const a=S.focus(),d=world.dist(a,r)
   if(d>47)return
   const facing=r.speed?r.exit:a,yaw=atan2(facing.x-r.x,r.z-facing.z)
-  cast.person({x:r.x,z:r.z,y:world.surface(r.x,r.z),yaw,seed:r.seed,rest:1,social:true,
-    speed:r.speed,phase:r.step,staff:true,hail:r.hello,customer:r},0)
+  cast.person({x:r.x,z:r.z,y:world.surface(r.x,r.z),yaw,seed:r.seed,streetId:r.streetId,rest:1,social:true,
+    speed:r.speed,phase:r.step,staff:r.staff,hail:r.hello,customer:r},0)
 }
 // Eight pieces. Keep the rolled top at the end of the arm as Jo moves.
 // The three shops use different paper bands that read from both sides.

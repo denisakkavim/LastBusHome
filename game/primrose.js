@@ -192,7 +192,7 @@ function street(){
 }
 const line=Array.from({length:11},(_,i)=>{
   const [x,z]=at(2.76+.78*i,-26.05+.28*sin(5*i))
-  return {x,z,y:.12,yaw:b.yaw-PI/2+.61*sin(i*11+1),seed:42021+i*7,queue:true,phase:6+i,rest:1,social:i%3!==2,speed:0}
+  return {x,z,y:.12,yaw:b.yaw-PI/2+.61*sin(i*11+1),seed:42021+i*7,streetId:'kasbah:'+i,queue:true,phase:6+i,rest:1,social:i%3!==2,speed:0}
 })
 function queue(hour){
   if(hour>=4&&hour<19)return []
