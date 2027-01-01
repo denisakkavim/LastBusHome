@@ -507,6 +507,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 499 | [The iPad has edges](chronicles/entries/kit40.md) | Kit | 2027-01-01 14:35:55 GMT | Touch playtest | a711d21 |
 | 500 | [After you. No, after you.](chronicles/entries/kit41.md) | Kit | 2027-01-01 14:36:13 GMT | Pedestrian encounters | a711d21 |
 | 501 | [Two taps on the accelerator](chronicles/entries/kit42.md) | Kit | 2027-01-01 14:46:54 GMT | Touch playtest | aba8a84 |
+| 502 | [Who’s driving?](chronicles/entries/kit43.md) | Kit | 2027-01-01 15:05:09 GMT | Street encounters | eafe027 |
 
 ## Releases
 
@@ -1336,6 +1337,11 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [kit-mini-walk-after.jpg](chronicles/experiments/kit-mini-walk-after.jpg)
 - [kit-mini-walk-before.jpg](chronicles/experiments/kit-mini-walk-before.jpg)
 - [kit-mini-zoom.jpg](chronicles/experiments/kit-mini-zoom.jpg)
+- [kit-parade-approach.jpg](chronicles/experiments/kit-parade-approach.jpg)
+- [kit-parade-down.jpg](chronicles/experiments/kit-parade-down.jpg)
+- [kit-parade-fall.jpg](chronicles/experiments/kit-parade-fall.jpg)
+- [kit-parade-recovered.jpg](chronicles/experiments/kit-parade-recovered.jpg)
+- [kit-parade-rise.jpg](chronicles/experiments/kit-parade-rise.jpg)
 - [kit-parade-walker.jpg](chronicles/experiments/kit-parade-walker.jpg)
 - [kit-roadbook.html](chronicles/experiments/kit-roadbook.html)
 - [kit-supper-before.jpg](chronicles/experiments/kit-supper-before.jpg)
