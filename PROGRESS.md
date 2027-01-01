@@ -1,6 +1,8 @@
 # Integration checkpoint · 1 January 2027
 
-**Touchscreen playtest** · The public release is v1.8.1. The local branch `feature/touchscreen` adds multi-touch input, responsive menus and an optional [Wi-Fi preview](docs/TOUCH.md). The first iPad mini report prompted larger, raised controls, steering arrows, separate pedals and **Menu → Controls**. The same playtester confirmed the fix for accidental page zoom while driving. The next playtest should check thumb reach, braking and how the player car gives way to walkers on a smaller phone. Include the Test details card, device, browser and reproduction steps.
+**Touchscreen playtest** · The public release is v1.8.1. The local branch `feature/touchscreen` adds multi-touch input, responsive menus and an optional [Wi-Fi preview](docs/TOUCH.md). The first iPad mini report prompted larger, raised controls, steering arrows, separate pedals and **Menu → Controls**. The same playtester confirmed the fix for accidental page zoom while driving.
+
+**Pedestrian impacts** · The player now has full control of braking. The [driving checks](docs/DRIVING.md) cover collisions in both gears and recovery. The next device playtest should check steering during contact, braking and thumb reach on a smaller phone.
 
 **Street checks** · At 076cf9b the extended simulated commute covered 6.09 game miles to Broadgate with zero bumps and no off-road samples. A stationary car can still be close to someone appearing at a change of shift. Check these transitions before release. The remaining notes describe the original playable baseline. See [CHRONICLES.md](CHRONICLES.md) for the current diary.
 

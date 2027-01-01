@@ -23,6 +23,7 @@ if(extended){
 }
 assert(result.miles>3&&result.walk>80,'Missed part of the journey')
 assert.equal(result.bumps,0,'Hit an obstacle')
+assert.equal(result.walkerHits,0,'Hit a pedestrian')
 assert.equal(result.offroad,0,'Car centre left the road')
 assert(report.log.some(row=>row.join(' ').includes('↱  now · Stoneleigh Road')),'Missed the Dalehouse fork')
 assert(report.log.some(row=>row.join(' ').includes('Find parking')),'No arrival cue')
@@ -53,8 +54,9 @@ function traverse(S,select,log,extended,frame=()=>{}){
  const read=()=>S.guide.directions().split('<br>')[0].replace(/<.*?>/g,'')
  const pos=o=>[+o.x.toFixed(1),+o.z.toFixed(1)].join(',')
  const near=r=>[...cast.traffic,...bus.cars,...W.parked].filter(o=>o!==car&&d(o,S.focus())<r).map(o=>[o.type,pos(o),o.speed.toFixed(1),Math.round(o.yaw*57.3)].join('/')).join(' ')
- const step=()=>{const before=S.bump;S.update(dt);ticks++
+ const step=()=>{const before=S.bump,contacts=S.walkerHits;S.update(dt);ticks++
    if(S.bump&&!before){bumps++;log('BUMP',ticks,pos(car),read(),near(10))}
+   if(S.walkerHits>contacts)log('PEDESTRIAN',ticks,pos(car),read(),S.walkerHits-contacts)
    if(ticks%5===0&&S.car){if(W.nearestRoad(car.x,car.z,false).gap>0)off++}
  }
  const report=(...args)=>log((ticks/hz).toFixed(1),S.hour.toFixed(2),pos(S.focus()),...args)
@@ -103,6 +105,7 @@ function traverse(S,select,log,extended,frame=()=>{}){
  }
  function drive(road,city){
    const prior=reversals
+   const [carWidth,carLength]=cast.size(car.type)
    const end=road.at(-1),points=[],signals=[],islands=[]
    let len=0
    for(let i=1;i<road.length;i++){
@@ -166,12 +169,36 @@ function traverse(S,select,log,extended,frame=()=>{}){
        const side=Math.sin(o.yaw-car.yaw),cross=side*u.x<-.2
        // In Canley allow for cars approaching diagonally from the side roads.
        const extra=city&&cross&&o.speed>1?Math.min(4,Math.abs(side*o.speed)*1.2):0
+       // On the city leg leave an oncoming bus room to clear parked cars.
+       // Move the steering target towards the kerb on straight approaches.
+       if(city&&o.type==='bus'&&Math.cos(o.yaw-p.yaw)<-.97&&u.x>0&&u.x<3.6&&
+          Math.abs(angle(aim.yaw-p.yaw))<.05&&S.local.some(v=>{
+            if(!v.parked||Math.cos(v.yaw-p.yaw)>-.95)return false
+            const q=rooms.local(car,v)
+            return q.x>2&&q.x<5.6&&q.z>u.z-5&&q.z<6
+          })){
+         const x=aim.x-.48*Math.cos(p.yaw),z=aim.z-.48*Math.sin(p.yaw)
+         if(W.nearestRoad(x,z,false).gap< -carWidth/2)aim={...aim,x,z}
+       }
        const reach=2.12+(cross?Math.abs(side)*(o.type==='bus'?3:1.4):0)+extra
        if(Math.abs(u.x)>reach)continue
        if(waiting>hz*4&&Math.cos(o.yaw-car.yaw)<-.93&&Math.abs(u.x)>1.58)continue
        const gap=-u.z-(o.type==='bus'?8.6:5.5),follow=Math.max(0,o.speed*Math.cos(o.yaw-car.yaw))
        const safe=Math.max(0,Math.min(gap/1.35+follow*.47,Math.sqrt(Math.max(0,gap)*6.5)))
        if(safe<speed){speed=safe;reason='vehicle'}
+     }
+     // This test driver has to brake for people too. Include footpaths
+     // crossing the carriageway even when there is no marked crossing.
+     for(const walker of cast.people){
+       const {x,z,ux,uz,avoid=0}=walker
+       const u=rooms.local(car,{x:x+avoid*uz,z:z-avoid*ux})
+       if(u.z>=0||u.z< -30)continue
+       const gap=-u.z-carLength*.5-1
+       const look=Math.min(1.5,Math.max(0,gap)/Math.max(3,car.speed))
+       const side=u.x+(ux*Math.cos(car.yaw)+uz*Math.sin(car.yaw))*(walker.speed||0)*look
+       if(u.x*side>0&&Math.min(Math.abs(u.x),Math.abs(side))>carWidth*.5+.5)continue
+       const safe=Math.sqrt(Math.max(0,gap)*6.1)
+       if(safe<speed){speed=safe;reason='pedestrian'}
      }
      const cue=read(),text=cue.replace(/\d+ m|\d+\.\d km/g,'#')
      if(text!==last||p.name!==old){
@@ -205,7 +232,7 @@ function traverse(S,select,log,extended,frame=()=>{}){
       steer>.007&&steer>=car.steer-.01?'D':steer<-.007&&steer<=car.steer+.01?'A':'')
      step()
    }
-   control(':Space');for(let i=0;i<hz;i++)step();control();report('park',read(),{bumps,stops,off});frame('park')
+   control(':Space');for(let i=0;i<hz;i++)step();control();report('park',read(),{bumps,walkerHits:S.walkerHits,stops,off});frame('park')
    press('E');for(let i=0;i<3;i++)step();report('exit',read(),near(8));frame('exit')
    if(S.car)return report('failed exit')
    return walkTo(city?'Broadgate':'finish')
@@ -220,7 +247,7 @@ function traverse(S,select,log,extended,frame=()=>{}){
        report('ARRIVED',d(S.p,goal).toFixed(1),S.room?.name,S.miles.toFixed(2),S.rain.toFixed(2))
        frame(name)
        return {ticks,seconds:+(ticks/hz).toFixed(1),miles:+S.miles.toFixed(2),walk:+walk.toFixed(1),
-         gap:+d(S.p,goal).toFixed(3),indoors:!!S.room,bumps,offroad:off,nonGreenSignals:stops,reversals}
+         gap:+d(S.p,goal).toFixed(3),indoors:!!S.room,bumps,walkerHits:S.walkerHits,offroad:off,nonGreenSignals:stops,reversals}
      }
      const q=S.goal===goal&&S.path.find(p=>d(p,S.p)>tolerance)||goal
      const a=angle(Math.atan2(q.x-S.p.x,S.p.z-q.z)-S.yaw)

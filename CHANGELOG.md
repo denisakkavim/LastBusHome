@@ -32,4 +32,6 @@ The Mac, Browser and Studio editions now carry the licence guide and both full l
 
 Walk, look, drive, take a bus, record Jo’s story, pinch the map and take photographs by touch. The [local playtest launcher](docs/TOUCH.md) gives phones and tablets a temporary link and separate preview saves. Changing perspective to frame a photo also leaves walking and driving preferences intact.
 
-The tablet controls sit higher and further in. Adjust their size and reach under **Menu → Controls**. Driving has two steering arrows, separate pedals and a handbrake. Holding the brake keeps the car stopped. Player cars now give way to walkers and street queues in both gears.
+The tablet controls sit higher and further in. Adjust their size and reach under **Menu → Controls**. Driving has two steering arrows, separate pedals and a handbrake. Holding the brake keeps the car stopped. Rapid taps on the controls no longer trigger page zoom in the iPad mini playtest.
+
+Driving into a pedestrian knocks them down. You keep control of the accelerator, brakes and steering in both gears. Nearby bystanders react and the person gets up once the car is clear.

@@ -25,7 +25,7 @@ Open **Menu → Controls** while walking or driving. Rest your thumbs where they
 
 - **Walk and look.** Ease the left stick forward for a careful step. Push to the edge to sprint. Drag open scenery with the other thumb. Try both at once, then pause while moving and check Jo stops.
 - **Drive.** Walk towards the red Pixo and tap **Get in**. If it clicks, wait for **Start** and try again. Hold a steering arrow on the left and press the tall **Drive** pedal on the right. Slide your left thumb between the arrows or lift it to straighten up.
-- **Stop.** Slide from **Drive** to the shorter **Brake** pedal. Keep holding to stay stopped. Lift and press again to reverse. **Handbrake** is separate. If the car gives way to a pedestrian, wait for them to pass or back away.
+- **Stop.** Slide from **Drive** to the shorter **Brake** pedal. Keep holding to stay stopped. Lift and press again to reverse. **Handbrake** is separate. You control when to brake for pedestrians. Hitting one knocks them down without stopping the car.
 - **Find Immy.** Get out, tap the radar and pinch the map. Turn the phone upright. Tap **Places → Story → Fast travel** on the narrow layout. Hold **Record** at the marker and choose a reply.
 - **Go somewhere familiar.** Search for **Spoons**, **Zeeman** or **SU**. Visit a mint door. Try **Inspect** inside or take a picture with **Menu → Camera**. Swipe to frame, then tap the shutter.
 - **Come back.** Try **Pause → Save journey**, reload and choose **Continue**. Try switching apps while holding a control. Check movement and sound when you return.
