@@ -19,3 +19,7 @@
 - v1.6 — Both decks of the U1 and 11, four conversations and a working stop bell. Added the Aardvark, Royal Priors, Jephson Glasshouse, Coventry platforms, pond photos, local postcard export, revised civic architecture and compressed vertex storage.
 - v1.7 — Students on Academic Square react to the pond, the bus ticket wallet remembers each journey, and wet shoes sound different. Added steering guidance, barrier collision with save recovery, kitchen print recovery and closer conversations.
 - v1.8 — Copy the radio edit to a WAV. Hear the Pixo hesitate and try again. Explore Canley and Spon Street, look up from the bus along the Parade, see through three more entrances and follow revised street directions into South Leamington. Restored driving camera and traffic clearance, improved the field book at small sizes and added an illustrated directory and a single 68-frame journey to the diary.
+
+## Repository handoff · 1 January 2027
+
+The game files and the v1.8 tag are unchanged. The default branch adds a [player’s guide](docs/PLAY.md), a [directory of specialist notes](docs/README.md) and [instructions for contributors](CONTRIBUTING.md). `node tools/check-docs.js` checks the local references. The diary generator protects the published edition when history is missing. `tools/package --check` verifies all three ZIPs without replacing existing archives.

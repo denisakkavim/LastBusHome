@@ -34,7 +34,7 @@ function signature(bundle){
   run(bundle,'codesign','--verify','--strict','--deep',bundle)
   requireOK(fs.statSync(path.join(bundle,'Contents/MacOS/LastBusHome')).mode&0o111,'Missing launch permission')
 }
-function assemble(root,work,revision){
+function assemble(root,work,revision,checkOnly=false){
   const source=path.join(work,'source'),bundle=path.join(root,app)
   const src=inventory(source),signed=inventory(bundle),info=key=>run(bundle,'plutil','-extract',key,'raw','Contents/Info.plist')
   const version=info('CFBundleShortVersionString'),name='Last Bus Home '+version
@@ -106,6 +106,10 @@ function assemble(root,work,revision){
   }
   const checks=name+' - SHA256.txt'
   fs.writeFileSync(path.join(work,checks),results.map(file=>digest(fs.readFileSync(path.join(work,file)))+'  '+file+'\n').join(''))
+  if(checkOnly){
+    console.log('All three archives passed extraction checks. dist/ is unchanged.')
+    return
+  }
   const dist=path.join(root,'dist')
   fs.mkdirSync(dist,{recursive:true})
   requireOK(fs.lstatSync(dist).isDirectory(),'Expected dist to be a local directory')
@@ -115,8 +119,10 @@ function assemble(root,work,revision){
 function main(){
   const root=path.resolve(__dirname,'..')
   requireOK(fs.existsSync(path.join(root,'.git')),'Run tools/package from a local Git checkout with a committed release.')
-  const tag=process.argv[2]
-  requireOK(process.argv.length<=3&&(!tag||/^v\d+(?:\.\d+)*$/.test(tag)),'Usage: tools/package [vVERSION]')
+  const args=process.argv.slice(2),checkOnly=args[0]==='--check'
+  if(checkOnly)args.shift()
+  const [tag]=args
+  requireOK(args.length<=1&&(!tag||/^v\d+(?:\.\d+)*$/.test(tag)),'Usage: tools/package [--check] [vVERSION]')
   const ref=tag?'refs/tags/'+tag:'HEAD'
   if(tag){
     requireOK(run(root,'git','cat-file','-t',ref)==='tag','Expected an annotated local release tag')
@@ -134,7 +140,7 @@ function main(){
     run(root,'git','archive','--format=tar','--output='+path.join(work,'source.tar'),revision,'--',
       '.gitignore',':(top,glob)*.md',html,'CAMPUS-PLAN.html','game','native','tools','chronicles',...extras)
     run(work,'tar','-xf','source.tar','-C','source')
-    assemble(root,work,revision)
+    assemble(root,work,revision,checkOnly)
   }finally{
     // This unique directory contains only the scratch copies just created above.
     fs.rmSync(work,{recursive:true,force:true})

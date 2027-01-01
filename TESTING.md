@@ -93,3 +93,9 @@ The first 1.8 packaging pass was unpacked again under a new path containing spac
 - The diary preview gained a check on the last comparison’s address after rapid turns. It passed 472 checks at 1280 pixels in both Chrome and WebKit on the 487-chapter proof. No test result here implies a sustained foreground frame rate. [Performance evidence](docs/PERFORMANCE.md) describes the sampling conditions.
 
 With the final 492 chapters and 172 comparison pairs, the 1280-pixel proof passed 474 checks in each of Chrome and WebKit. The offline reader audit found 1,042 image records, 22 reading routes and 155 contributor profiles. It found no missing local destinations or manuscripts and no pending entries. The last three numbered frames came from the unpacked Mac application with `--self-test title`, `--self-test 'dip=air&clean'` and `--self-test clean`.
+
+## Source handoff · 1 January 2027
+
+An export of 40b2d89 into a separate directory with a space in its name passed the 86 data groups, visitor directory, campus comparison, walking guide and local reference checks. Offline Chrome passed the smoke journey. The Mac app built from that directory and passed its WebKit smoke gate. The directory had no Git history. A publication attempt stopped and the existing reader and index kept their checksums. The Git checkout’s 493-chapter preview passed 474 Chrome checks.
+
+The package rehearsal compared the restructured snapshot and tag v1.8 against the installed app, matching all 154 runtime files in both layouts. All three editions from each layout passed ZIP extraction and file comparisons. The original three distribution ZIPs still matched their checksum list. These local tests do not cover GitHub’s hosted UI or another computer’s launch permissions.

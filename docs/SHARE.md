@@ -14,11 +14,15 @@ The Mac app has no Developer ID or Apple notarisation. A receiving Mac may decli
 
 ## Sharing through GitHub
 
-The repository holds the browser game, editable source, evidence and diary. A visitor can download and extract the source ZIP, then open the local HTML files. A developer who wants to rebuild the illustrated history needs a full clone with tags. Keep `.work/`, `dist/`, the app and personal exports out of the Git tree.
+The repository holds the browser game, editable source, evidence and diary. A visitor can download and extract the source ZIP, then open the local HTML files. A developer who wants to rebuild the illustrated history needs a full clone with tags. When setting up a remote, preserve the original commit history and include the annotated release tags. The diary uses them to credit chapters and display milestones. Keep `.work/`, `dist/`, the app and personal exports out of the Git tree.
 
 For a [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases), use the tested tag and the matching files from `dist/`. For v1.8 those are the Browser, Mac and Studio ZIPs plus `Last Bus Home 1.8 - SHA256.txt`. The small Browser ZIP is the simplest way to share just the game. The release files have to be attached separately. GitHub’s source archive does not contain the Mac application.
 
 Before publishing, check the bylines, history, place names and photos you want to share. Review reuse terms for the code, writing and artwork separately. The project has no chosen open-source licence. See [GitHub’s licensing guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository). The real places provide a setting for a fictional student story.
+
+## Verify a package without replacing it
+
+With a matching built app in the project root, run `tools/package --check` to assemble, extract and compare all three editions in temporary storage. `tools/package --check v1.8` checks the December tag with its original folder layout. Both commands leave existing archives in `dist/` intact.
 
 ## Preparing the three editions
 
