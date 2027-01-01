@@ -1,5 +1,7 @@
 # Working on Last Bus Home
 
+If you’re working with a coding agent, start with the [repository instructions](AGENTS.md).
+
 Open **Last Bus Home.html** from the project root to play the working copy. You can edit the classic scripts and reload the page. No package manager, server or asset download is involved. The [player’s guide](docs/PLAY.md) covers controls, transport, activities and saves.
 
 ## Find the right files
