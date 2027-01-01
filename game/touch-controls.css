@@ -132,8 +132,11 @@ body.inMenu #touchTop{visibility:hidden}
  #touchMenu strong,#thumbFit strong{font-size:18px}
  #thumbFit label{gap:4px;grid-template-columns:54px 1fr 48px}
 }
-@media(orientation:portrait) and (max-width:620px){
- #touchControls{--mid:calc(18vh + var(--lift)*2.5vh);--unit:min(calc(.72px * var(--size)),.19vw)}
+@media(orientation:portrait) and (max-width:640px){
+ #touchControls{
+   --mid:max(calc(18vh + var(--lift)*2.5vh),calc(94 * var(--unit) + 64px + env(safe-area-inset-bottom)));
+   --unit:min(calc(.72px * var(--size)),.19vw)
+ }
 }
 @media(max-height:345px),(max-width:360px){
  #touchTop button{min-width:42px;min-height:42px}

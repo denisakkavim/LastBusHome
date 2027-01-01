@@ -66,6 +66,20 @@ module.exports=async function tabletLayout({page,frame,tick,size,touch,finger,po
     assert(await page('!game.touch.x&&!game.touch.y&&!game.touch.held.size&&!game.keys.size&&!game.panel'),
       label+' input remaining after release')
   }
+  // The action prompt used to run straight through a raised thumb on phones.
+  for(const [w,h] of [[390,844],[320,568],[568,320]]){
+    await resize(w,h)
+    if(w===390)await capture(mode+'-phone-portrait')
+    for(const k of controls)await point(selector(k))
+    const blocked=await page(`(()=>{
+      const p=game.$('prompt').getBoundingClientRect()
+      return [...document.querySelectorAll('#touchControls button,#touchStick')].filter(e=>{
+        const r=e.getBoundingClientRect()
+        return r.width&&r.height&&p.width&&p.height&&p.left<r.right&&p.right>r.left&&p.top<r.bottom&&p.bottom>r.top
+      }).map(e=>e.dataset.touchKey||e.id)
+    })()`)
+    assert.deepEqual(blocked,[],mode+' prompt collides at '+w+'×'+h)
+  }
   await resize(844,390)
   console.log('Tablet '+mode+' reach, hit testing and gestures passed at 1133×744, 744×1133 and 1024×650')
 }

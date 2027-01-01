@@ -98,7 +98,8 @@ html.touch #hud{
   html.touch #hud{
     --wing:calc(50vw - 24px);
     --prompt-width:calc(100vw - var(--l-edge) - var(--r-edge));
-    --base:calc(168px + env(safe-area-inset-bottom,0px))
+    /* The space below both hands stays clear even at the lowest setting. */
+    --base:max(10px,env(safe-area-inset-bottom,0px))
   }
   .touch #corner{top:calc(var(--top) + var(--radar) + 12px);left:var(--l-edge);max-width:var(--wing)}
   .touch #hud #district,.touch #dispatch .mmSays{display:none}
@@ -111,5 +112,6 @@ html.touch #hud{
     background:#0b2025ca
   }
   .touch #prompt{font-size:13px}
+  .touch #meter{bottom:max(calc(23vh + 90px),calc(232px + env(safe-area-inset-bottom)))}
   .touch #target span{display:none}
 }

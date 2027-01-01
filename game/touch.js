@@ -9,8 +9,7 @@ const pressed=new Map(), buttons=new Map()
 const across={KeyA:'KeyD',KeyD:'KeyA',KeyW:'KeyS',KeyS:'KeyW'}
 const fitNames=['Size','Height','Inset']
 function fit(){
-  const steps=fitNames.map((_,i)=>Math.max(-2,Math.min(2,Math.round(Number(S.thumbFit?.[i])||0))))
-  return steps
+  return fitNames.map((_,i)=>Math.max(-2,Math.min(2,Math.round(Number(S.thumbFit?.[i])||0))))
 }
 function layout(){
   const [size,height,inset]=fit()
@@ -58,11 +57,11 @@ function sample(){
   }
 }
 function report(){
-  const p=S.focus()
+  const p=S.focus(),[size,height,inset]=fit()
   const lines=['Last Bus Home · '+window.previewBuild,
     innerWidth+' × '+innerHeight+' · '+['Economy','Balanced','Fine'][S.detail]+(S.limit?' · 30 cap':''),
     (S.room?.name||S.$('street').textContent)+' · '+mode+' · '+Math.round(p.x)+', '+Math.round(p.z),
-    'Controls · '+(100+fit()[0]*8)+'% · height '+fit()[1]+' · inset '+fit()[2]]
+    'Controls · '+(100+size*8)+'% · height '+height+' · inset '+inset]
   if(recent)lines.push('Last play sample · '+recent)
   S.ui.card('test-report','Local preview','Test details',
     '<p class="playtestDetails"></p><p>Share a screenshot here or copy the details. Include the device, browser and what happened. Nothing is sent automatically.</p>',
