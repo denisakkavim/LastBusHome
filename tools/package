@@ -84,7 +84,9 @@ function assemble(root,work,revision,checkOnly=false){
   const fallback='Double-click Last Bus Home.html in a WebGL 2 browser. Keep the game and tools directories beside it.\n'
   const provenance=name+' · Mill Weir Studio\nLocal source revision '+revision+'\n\n'
   fs.writeFileSync(path.join(browser,'START HERE.txt'),provenance+fallback+
-    '\nChoose New game for Jo’s story. The title stays quiet until you click or press a key.\n'+
+    '\nChoose New game for Jo’s story. Sound starts with a tap, click or key.\n'+
+    'On touchscreens, drag the stick to move, swipe to look and tap the radar for the map.\n'+
+    'Open Menu → Controls to adjust the size and position of the buttons.\n\n'+
     'Walk south down the Parade with W. Hold Space at the gold recording prompt.\n'+
     'E opens doors and gets you in or out of vehicles. F talks or inspects.\n'+
     'Press Esc for controls. If the mouse is captured, the first Esc releases it.\n'+

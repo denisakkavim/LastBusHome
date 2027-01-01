@@ -2,11 +2,11 @@
 
 ## [▶ Play Last Bus Home in your browser](https://denisakkavim.github.io/LastBusHome/play/)
 
-Free on desktop with WebGL 2, a keyboard and a mouse. No account or installation needed.
+Free in a WebGL 2 browser. Play with touch or a keyboard and mouse. No account or installation needed.
 
 [Visit the game website](https://denisakkavim.github.io/LastBusHome/) · [Read the illustrated diary](https://denisakkavim.github.io/LastBusHome/chronicles/) · [Download for offline play](https://github.com/denisakkavim/LastBusHome/releases/latest)
 
-**Testing on a phone or tablet?** On the touchscreen branch, double-click **Preview Touch.command** on your Mac and scan the QR code on the same Wi-Fi. [Playtest instructions and feedback](docs/TOUCH.md).
+**On a phone or tablet?** Open the play link above in landscape. Drag the left stick to move, swipe the scenery to look around and tap the radar for the map. Adjust the layout in **Menu → Controls**. [Touchscreen guide](docs/TOUCH.md)
 
 I had a pile of promotional ChatGPT credits about to expire, so I decided to spend them on a hackathon. I gave a team of AI agents a MacBook, the tools already on it and a question I could answer from memory. Could they recreate my old commute from Leamington Spa to the University of Warwick well enough that I’d recognise the way without a map?
 
@@ -28,7 +28,7 @@ It’s October 2018. Jo has a student radio programme to make and a choice betwe
 
 The website, offline files and Mac app keep separate saves. Use **Settings → Journey files** to move between them.
 
-Open the files **on your computer**. GitHub’s file viewer shows the source. The game needs no installation, account, web server or internet connection. Sound begins after the first key or click.
+Open the files **on your computer**. GitHub’s file viewer shows the source. The offline game needs no installation, account, web server or internet connection. Sound begins after the first key, tap or click.
 
 **On a Mac** the separately packaged Mac and Studio editions target M1 and newer Apple silicon Macs running macOS 13 or later with WebGL 2. Local testing used an M3 MacBook Pro. It’s locally signed and hasn’t been notarised by Apple. If macOS declines to open it, use the browser edition. The source checkout includes [Mac build instructions](docs/MAC.md).
 

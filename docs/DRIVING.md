@@ -8,7 +8,7 @@ At **Find parking**, pull in by the kerb, stop and press **E** to get out. Follo
 
 **W** accelerates. **A** and **D** steer. **S** brakes, then selects reverse. **Space** is the handbrake. **L** cycles the lamps through automatic, on and off. **V** switches view. Driving and walking remember separate camera choices.
 
-On the [touch preview](TOUCH.md), hold or slide between the steering arrows. The tall pedal accelerates. Hold the short pedal to brake, then lift and press again to reverse.
+With [touch controls](TOUCH.md), hold or slide between the steering arrows. The tall pedal accelerates. Hold the short pedal to brake, then lift and press again to reverse.
 
 You control the brakes in both gears. You can run pedestrians over, including while turning or reversing. A collision knocks them down and the car keeps moving. People get back up once the car is clear. If you’ve parked over someone or blocked their way back to a meeting place, move the car to let them resume.
 

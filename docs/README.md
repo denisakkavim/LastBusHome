@@ -16,7 +16,7 @@ These are three stops on one drive. The place guides mix directions, period rese
 
 | What would you like to do? | Guides |
 | --- | --- |
-| Get set up | [Mac app and shortcuts](MAC.md) · [Preview on a phone or tablet](TOUCH.md) · [Transfer a saved journey](PORTABLE.md) · [Share the game and diary](SHARE.md) |
+| Get set up | [Mac app and shortcuts](MAC.md) · [Play on a phone or tablet](TOUCH.md) · [Transfer a saved journey](PORTABLE.md) · [Share the game and diary](SHARE.md) |
 | Get across town | [Start the Pixo and change buses](DRIVING.md) · [Book a minicab](CABS.md) · [Catch the local train](RAIL.md) |
 | Drive north | [Blackdown to Chesford](CHESFORD.md) · [Abbey End and Kenilworth Castle](KENILWORTH.md) |
 | Settle in | [Lower Avenue and the house hunt](HOUSE.md) · [A delivery shift and supper](DISPATCH.md) |

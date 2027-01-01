@@ -4,7 +4,7 @@
 
 ## The first afternoon
 
-**Touchscreen preview** · Use the left stick to move, swipe to look and tap the radar for the map. Open **Menu** for the field book, activities, cabs, camera and view controls. See the [device playtest guide](TOUCH.md).
+**Touchscreen** · Use the left stick to move, swipe to look and tap the radar for the map. Open **Menu** for the field book, activities, cabs, camera and view controls. See the [touchscreen guide](TOUCH.md).
 
 Choose **New game** for Jo’s nine-part student radio story. Press **W** to head down the Parade towards the river. Follow the gold marker to Immy outside the Royal Pump Rooms. On foot, hold **Space** when Jo gets a recording cue. At the final station scene press **F**. The dialogue is written. The game creates every sound you can collect.
 
