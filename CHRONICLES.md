@@ -506,6 +506,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 498 | [Both thumbs were already taken](chronicles/entries/kit39.md) | Kit | 2027-01-01 14:00:45 GMT | Touch preview | bba76e8 |
 | 499 | [The iPad has edges](chronicles/entries/kit40.md) | Kit | 2027-01-01 14:35:55 GMT | Touch playtest | a711d21 |
 | 500 | [After you. No, after you.](chronicles/entries/kit41.md) | Kit | 2027-01-01 14:36:13 GMT | Pedestrian encounters | a711d21 |
+| 501 | [Two taps on the accelerator](chronicles/entries/kit42.md) | Kit | 2027-01-01 14:46:54 GMT | Touch playtest | aba8a84 |
 
 ## Releases
 
@@ -1334,6 +1335,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [kit-mini-fit.jpg](chronicles/experiments/kit-mini-fit.jpg)
 - [kit-mini-walk-after.jpg](chronicles/experiments/kit-mini-walk-after.jpg)
 - [kit-mini-walk-before.jpg](chronicles/experiments/kit-mini-walk-before.jpg)
+- [kit-mini-zoom.jpg](chronicles/experiments/kit-mini-zoom.jpg)
 - [kit-parade-walker.jpg](chronicles/experiments/kit-parade-walker.jpg)
 - [kit-roadbook.html](chronicles/experiments/kit-roadbook.html)
 - [kit-supper-before.jpg](chronicles/experiments/kit-supper-before.jpg)
