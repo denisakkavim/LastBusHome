@@ -15,7 +15,7 @@ function proof(){
   const pages=path.join(out,'chronicles');
   fs.mkdirSync(pages,{recursive:true});
   for(const name of ['entries','retrospectives','experiments','contributors','screenshots'].map(n=>'chronicles/'+n).concat(
-     fs.readdirSync(root).filter(n=>/\.md$/.test(n)&&n!=='CHRONICLES.md'),['game','tools','Last Bus Home.html','CAMPUS-PLAN.html'])){
+     fs.readdirSync(root).filter(n=>/\.md$/.test(n)&&n!=='CHRONICLES.md'),['docs','game','tools','Last Bus Home.html','CAMPUS-PLAN.html'])){
     const dst=path.join(out,name);
     if(fs.existsSync(path.join(root,name))&&!fs.existsSync(dst))fs.symlinkSync(path.relative(path.dirname(dst),path.join(root,name)),dst)
   }
@@ -24,7 +24,8 @@ function proof(){
 const read=p=>fs.readFileSync(path.join(root,p),'utf8').trim();
 const list=(folder,re)=>fs.readdirSync(path.join(books,folder)).filter(f=>re.test(f))
   .sort((a,b)=>a.localeCompare(b,'en',{numeric:true})).map(f=>folder+'/'+f);
-const git=(...args)=>cp.execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
+const git=(...args)=>cp.execFileSync('git',args,{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024,
+  env:{...process.env,GIT_ALLOW_PROTOCOL:'',GIT_NO_LAZY_FETCH:'1',GIT_OPTIONAL_LOCKS:'0'}}).trim();
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pad=n=>(''+n).padStart(3,'0');
 const pretty=s=>s.split('/').pop().replace(/\.[^.]+$/,'').replace(/^\d+[-_]/,'').replace(/[-_]/g,' ').replace(/^\w/,v=>v.toUpperCase());
@@ -39,15 +40,44 @@ const plates=pictures.concat(studies);
 const plateBySrc=new Map(plates.map(p=>[p.src,p]));
 let tags=[];
 try {
-  const log=git('log','--reverse','--date=iso','--format=!%h%x09%ad%x09%s','--name-status');
+  // A Studio ZIP may be unpacked inside an unrelated checkout. Never use
+  // its parent repository to replace the published commit book.
+  if(!fs.existsSync(path.join(root,'.git'))||fs.realpathSync(git('rev-parse','--show-toplevel'))!==fs.realpathSync(root))
+    throw Error('This directory is missing its own Git checkout.');
+  if(git('rev-parse','--is-shallow-repository')!=='false')throw Error('The checkout is shallow.');
+  const log=git('log','--reverse','--date=iso','--format=!%H%x09%h%x09%ad%x09%s','--name-status');
   for(const line of log.split('\n')){
-    const [op,src,msg]=line.split('\t');
-    if(op.startsWith('!')) commits.push({id:op.slice(1),date:src.slice(0,19),title:msg});
+    const [op,src,date,title]=line.split('\t');
+    if(op.startsWith('!')) commits.push({full:op.slice(1),id:src,date:date.slice(0,19),title});
     else if(op[0]==='A' && src.startsWith('chronicles/')) firstIn[src.slice(11)]=commits.at(-1).id;
   }
-  tags=git('tag','--sort=creatordate','--format=%(refname:short)%09%(subject)').split('\n').filter(Boolean)
-    .map(line=>{const [name,title]=line.split('\t');return {name,title,id:git('rev-parse','--short',name+'^{}')}});
-} catch(err){console.warn('Incomplete Git metadata',err.message)}
+  if(!Object.keys(firstIn).some(p=>p.startsWith('entries/')))throw Error('No diary entries were found in the project history.');
+  tags=git('tag','--sort=creatordate','--format=%(refname:strip=2)%09%(subject)').split('\n').filter(Boolean)
+    .flatMap(line=>{
+      const [name,title]=line.split('\t'),full=git('rev-parse','refs/tags/'+name+'^{}');
+      const commit=commits.find(c=>c.full===full);
+      return commit?[{name,title,id:commit.id,full}]:[]
+    });
+  // Use the previous edition as the baseline. Short hashes can grow as a
+  // repository grows, and either published index may be rebuilt on its own.
+  const prior=p=>fs.existsSync(path.join(root,p))?read(p):'';
+  const ledger=prior('CHRONICLES.md'), reader=prior('chronicles/index.html');
+  const recorded=new Set();
+  for(const [,id] of reader.matchAll(/\bid="git-([0-9a-f]+)"/g))recorded.add(id);
+  for(const [,id] of ledger.matchAll(/^\| \d+ \| .* \| ([0-9a-f]+) \|$/gm))recorded.add(id);
+  for(const id of recorded)if(!commits.some(c=>c.full.startsWith(id)))
+    throw Error('The published history includes missing commit '+id+'.');
+  for(const [,name,id] of ledger.matchAll(/^- \*\*(.+?)\*\* · .* · ([0-9a-f]+)$/gm))
+    if(!tags.some(t=>t.name===name&&t.full.startsWith(id)))throw Error('Published release '+name+' is missing or has changed.');
+} catch(err){
+  if(!preview){
+    console.error('Publication stopped. '+err.message+' Use the full project history and release tags, or run node tools/press.js --preview for a separate copy.');
+    process.exit(1)
+  }
+  console.warn('Preview without project history. '+err.message);
+  tags=[];commits.length=0;
+  for(const p of Object.keys(firstIn))delete firstIn[p]
+}
 function link(src){
   if(/^https:\/\//i.test(src))return src;
   if(/^\.\.\/index\.html#[a-z0-9-]+$/i.test(src))return src.slice(src.indexOf('#'));
@@ -1283,7 +1313,7 @@ ${guides?`<section id="guide" aria-labelledby="routes-title">
  <p class="bio">${['ARCHITECTURE','GEOGRAPHY','TESTING','CHANGELOG','PROGRESS','ROADMAP'].map(doc=>'<a href="../'+doc+'.md">'+doc.toLowerCase()+'</a>').join(' · ')}</p>
  ${tags.length||notes.some(n=>n.retro)?`<h3>Releases &amp; retrospectives</h3><div class="releases">${tags.map(t=>`<a href="#git-${t.id}"><b>${esc(t.name)}</b>${esc(t.title)}</a>`).join('')}${notes.filter(n=>n.retro).map(n=>`<a href="#${n.key}"><b>${n.num}</b>${esc(n.title)}</a>`).join('')}</div>`:''}
  <h3 id="history">The commit book</h3>
- <p class="bio">Edition compiled from the working tree at ${hash(commits.at(-1)?.id)}. The timetable follows the authors’ timestamps. “First filed” identifies the commit that added each manuscript.</p>
+ <p class="bio">${commits.length?'Edition compiled from the working tree at '+hash(commits.at(-1).id)+'.':'Preview without project history.'} The timetable follows the authors’ timestamps. “First filed” identifies the commit that added each manuscript.</p>
  <ul class="log">${commits.map(card).join('')}</ul>
 </section></div></main>
 <footer class="end"><div class="wrap row"><strong>Mill Weir Studio</strong>${playLink}<a href="#front">Back to the cover ↑</a></div></footer>

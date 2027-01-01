@@ -7,3 +7,14 @@ __pycache__/
 .vscode/
 /dist/
 /Last Bus Home.app/
+
+# Local credentials and player exports
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.mobileprovision
+Last Bus Home - Journey*.json
+Last Bus Home - *.jpg
+Last Bus Home - On air*.wav

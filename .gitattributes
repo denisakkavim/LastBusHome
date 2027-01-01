@@ -1,0 +1,14 @@
+# The macOS launcher scripts need their Unix shebangs intact.
+/tools/build-app text eol=lf
+/tools/checkpoint text eol=lf
+/tools/package text eol=lf
+/tools/shoot text eol=lf
+/tools/verify text eol=lf
+
+# Keep the offline editions in Git. Review changes in their sources first.
+/CHRONICLES.md linguist-generated=true
+/CAMPUS-PLAN.html linguist-generated=true
+/docs/VISIT.md linguist-generated=true
+/chronicles/index.html linguist-generated=true
+/chronicles/experiments/kit-roadbook.html linguist-generated=true
+/chronicles/experiments/kit-walks.html linguist-generated=true
