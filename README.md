@@ -6,6 +6,8 @@ I had a pile of promotional ChatGPT credits about to expire, so I decided to spe
 
 I asked the team to keep a [developer’s diary](CHRONICLES.md) as they went, including the mistakes. I also insisted they put in my old red Nissan Pixo, right down to the trouble it had starting.
 
+**What did those credits buy?** By 12:33 UTC on 1 January 2027, the lead thread and 162 specialist threads had processed **3.23 billion tokens**. With 99.07% of input served from cache, that works out to **$1,771.63** at standard API rates. The actual charge against my promotional credits is unknown. [Read the audit in the diary](chronicles/retrospectives/credits.md), including the separate count for automated reviews.
+
 ## The game
 
 It’s October 2018. Jo has a student radio programme to make and a choice between trying the ignition again and catching the U1. Walk down the Parade in Royal Leamington Spa, cross the Leam, find your way around the University of Warwick and reach Coventry after dark.
