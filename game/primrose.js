@@ -190,14 +190,18 @@ function street(){
     W.lights.push([x,y,z,l])
   }
 }
+const line=Array.from({length:11},(_,i)=>{
+  const [x,z]=at(2.76+.78*i,-26.05+.28*sin(5*i))
+  return {x,z,y:.12,yaw:b.yaw-PI/2+.61*sin(i*11+1),seed:42021+i*7,queue:true,phase:6+i,rest:1,social:i%3!==2,speed:0}
+})
+function queue(hour){
+  if(hour>=4&&hour<19)return []
+  return hour>=21||hour<1?line:line.slice(0,hour<4?3:5)
+}
 function draw(S){
   const d=hypot(S.ctx.x-b.x,S.ctx.z-b.z)
-  if(d>120||S.hour>=4&&S.hour<19)return
-  const count=S.hour>=21||S.hour<1?11:S.hour<4?3:5
-  for(let i=0;i<count;i++){
-    const [x,z]=at(2.76+.78*i,-26.05+.28*sin(5*i))
-    cast.person({x,z,y:.12,yaw:b.yaw-PI/2+.61*sin(i*11+1),seed:42021+i*7,queue:true,phase:6+i,rest:1,social:i%3!==2,speed:0},d>84?2:d>45?1:0)
-  }
+  if(d>120)return
+  for(const p of queue(S.hour))cast.person(p,d>84?2:d>45?1:0)
 }
-window.primrose={street,draw}
+window.primrose={street,draw,queue}
 })();

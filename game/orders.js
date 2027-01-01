@@ -148,6 +148,11 @@ function table(a,p,drinks){
   G.pop()
 }
 for(const [a,p] of [[pub,mat],[club,landing]])a.blocks.push([p.x,p.z,.747,.747])
+function walkers(){
+  const v=shift()
+  if(!S.menu&&!S.room&&v?.step===1&&v.leg>=0&&world.dist(S.focus(),pub)<84)
+    return [position(v,0),position(v,1)]
+}
 function draw(){
   if(S.menu)return
   const v=shift()
@@ -161,14 +166,9 @@ function draw(){
       player(1,p.x+.536,p.z+.533,-.72)
     }
     G.pop()
-  }else if(!S.room&&v?.step===1&&v.leg>=0&&world.dist(S.focus(),pub)<84){
-    for(let i=0;i<2;i++){
-      const p=position(v,i)
-      player(i,p.x,p.z,p.yaw,!v.waiting,v.metres*PI/.69+i*2.7)
-    }
-  }
+  }else walkers()?.forEach((p,i)=>player(i,p.x,p.z,p.yaw,!v.waiting,v.metres*PI/.69+i*2.7))
 }
-S.orders={key,paint,update,draw}
+S.orders={key,paint,update,draw,walkers}
 // Headless only. Use real E and F prompts, clock and card buttons, both choices.
 if(S.test)S.orders.check=()=>{
   const checks=[]

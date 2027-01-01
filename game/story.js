@@ -351,9 +351,13 @@ const props={
   'The Library':'notice',"Kelsey's":'rota','The Copper Rooms':'flask',
   'Gourmet Food Kitchen':'cups','Cathedral ruins':'ticket','Royal Leamington Spa station':'suitcase'
 };
+function friend(){
+  const target=current()?.who&&dest();
+  return target&&world.dist(S.focus(),target)<130?speaker(target):null
+}
 function draw(){
   S.delivery?.draw();
-  const who=current()?.who,target=who&&dest(),q=who&&speaker(target);
+  const who=current()?.who,target=who&&dest(),q=friend();
   if(q&&who&&world.dist(S.focus(),q)<115){
     let yaw=S.portrait?.facing??atan2(S.p.x-q.x,q.z-S.p.z);
     cast.person({x:q.x,z:q.z,y:q.y??world.surface(q.x,q.z),seed:castNames[who],role:who,prop:props[target.name],
@@ -401,5 +405,5 @@ function paint(){
   mark.innerHTML='<span>'+(target===q&&s.who?s.who:target.name||'Pixo')+' · '+S.ui.fmt(world.dist(marker,S.focus()))+'</span><i></i>'
 }
 function init(){if(!S.free&&dest())S.navigate(dest())}
-S.story={afterDark,init,update,draw,paint,journal,free,resume,current,dest,here,interact:interaction,story}
+S.story={afterDark,init,update,draw,paint,journal,free,resume,current,dest,friend,here,interact:interaction,story}
 })();

@@ -258,7 +258,7 @@ function update(dt){
   const a=focus(),c=S.car,heading=a.yaw;
   if(a!==p){p.jump=0;p.air=0}
   S.local=world.parked.filter(o=>abs(a.x-o.x)<233&&abs(a.z-o.z)<233);
-  const ctx={x:a.x,z:a.z,hour:S.hour,rain:S.rain,player:a===p&&!S.p.onBridge?p:null,nearby:S.local,blocked:world.blocked};
+  const ctx={x:a.x,z:a.z,hour:S.hour,rain:S.rain,car:c,player:a===p&&!S.p.onBridge?p:null,nearby:S.local,blocked:world.blocked};
   let gas=down('KeyW'),reverse=down('KeyS'),left=down('KeyA'),right=down('KeyD');
   const stick=S.touch?.active?S.touch:null;
   const pan=+down('ArrowRight')-down('ArrowLeft');
@@ -275,7 +275,7 @@ function update(dt){
     c.offroad=world.nearestRoad(c.x,c.z,false).gap>1.6;
     c.wet=S.rain;c.lights=S.headlights===1||!S.headlights&&(S.hour>16.35||S.hour<7.2||S.rain>.56);
     const previousSpeed=c.speed;
-    cast.drive(c,{gas:gas&&c.running,brake:reverse&&c.running,left,right,
+    cast.drive(c,{gas:gas&&c.running,brake:reverse&&c.running,left,right,walkers:window.life?.nearby?.(S),
       stopOnly:stick?.stopOnly,handbrake:!c.running||down('Space')},dt,blocked);
     const miles=abs(c.speed)*dt/1609.344;
     S.miles+=miles;

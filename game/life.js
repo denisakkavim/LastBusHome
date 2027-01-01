@@ -507,12 +507,20 @@ const square=(()=>{
       G.shadow(x,-.043,z,.292,.244)
     }
   }
+  function playing(S){return S.hour>10.39&&S.hour<17.31}
+  function nearby(S,focus,add){
+    if(S.rain>.49||world.dist(centre,focus)>65)return;
+    if(playing(S))for(const p of team)add(world.dist(p,focus)<6?makeRoom(p,focus):p);
+    for(const [i,b] of benches.entries()){
+      if(S.hour>=8.8+2.6*i&&S.hour<=16.65+i)add(local(b,i?-.44:.44,0))
+    }
+  }
   function draw(S,focus,view){
     if(S.rain>.49||world.dist(centre,focus)>65)return;
     seated(S,focus,view);
-    if(S.hour>10.39&&S.hour<17.31)play(S,focus,view)
+    if(playing(S))play(S,focus,view)
   }
-  return {init,draw}
+  return {init,draw,nearby}
 })();
 function city(){
   const y=.06;
@@ -703,6 +711,40 @@ function insideCar(p,c){
   const [w,l]=cast.size(c.type),sa=sin(c.yaw),ca=cos(c.yaw);
   return abs(dx*ca+dz*sa)<w*.5+.22&&abs(dz*ca-dx*sa)<l*.5+.22
 }
+function onShift(p,h,time){
+  if(p.to<p.from?h<p.from&&h>=p.to:h<p.from||h>=p.to)return null;
+  if(p.union&&(p.queue||p.meet))return p.queue?checkIn(p,h,time):greeting(p,time);
+  return p
+}
+// Resolve outdoor actors before the car moves. Use the same poses as the
+// painter, independent of viewing angle, graphics quality and camera mode.
+// Only parked vehicles can conceal a spawn. Never cull against the driver.
+function nearby(S){
+  const focus=S.car,contacts=[];
+  if(!focus||S.menu||S.room||S.episode)return contacts;
+  function add(p){
+    if(p&&abs(p.x-focus.x)<36&&abs(p.z-focus.z)<36)contacts.push(p)
+  }
+  for(const anchor of folk){
+    if(abs(anchor.x-focus.x)>44||abs(anchor.z-focus.z)>44)continue;
+    let p=onShift(anchor,S.hour,S.time);
+    if(!p)continue;
+    if(p.bus&&p.rank>0)p=platformPose(p,S.time);
+    if(!p)continue;
+    if((!p.speed||p.union)&&world.dist(p,focus)<31)p=makeRoom(p,focus);
+    if(!S.local?.some(c=>c!==focus&&insideCar(p,c)))add(p)
+  }
+  if(S.rain<=.51)for(const [x,z,,,from,to] of benches){
+    if(S.hour>=from&&S.hour<=to)add({x,z})
+  }
+  square.nearby(S,focus,add);
+  window.primrose?.queue(S.hour).forEach(add);
+  atlas.cannon?.shoppers(S.hour).forEach(add);
+  add(S.story?.friend?.());
+  add(S.delivery?.customer?.());
+  S.orders?.walkers?.()?.forEach(add);
+  return contacts
+}
 function draw(S,balcony=false){
   const focus=S.focus(),h=S.hour;
   const view=S.view||focus;
@@ -711,11 +753,8 @@ function draw(S,balcony=false){
     // the cast must be in front of the glazing even after the camera shift.
     if(balcony&&p.x>atlas.union.main.x-9)continue;
     if(abs(focus.x-p.x)>86||abs(focus.z-p.z)>86)continue;
-    if(p.to<p.from?h<p.from&&h>=p.to:h<p.from||h>=p.to)continue;
-    if(p.union&&(p.queue||p.meet)){
-      p=p.queue?checkIn(p,h,S.time):greeting(p,S.time);
-      if(!p)continue
-    }
+    p=onShift(p,h,S.time);
+    if(!p)continue;
     const dx=focus.x-p.x,dz=focus.z-p.z,d=dx*dx+dz*dz;
     if(d>86*86||d>30*30&&dx*sin(view.yaw)-dz*cos(view.yaw)>6)continue;
     const motion=sin(p.phase+S.time*.6)*.106+cos(p.phase+S.time*1.2)*.079;
@@ -729,7 +768,7 @@ function draw(S,balcony=false){
     if((!p.speed||p.union)&&d<31*31)p=makeRoom(p,focus);
     if(p.union)p.y=atlas.union.height(p.x,p.z);
     if(hypot(view.x-p.x,view.z-p.z)<.53||world.dist(focus,p)<.34)continue;
-    if(S.local?.some(c=>insideCar(p,c)))continue;
+    if(S.local?.some(c=>c!==S.car&&insideCar(p,c)))continue;
     const lod=d<19*19?0:d<49*49?1:2;
     cast.person(p,lod);attire(p,lod)
   }
@@ -749,5 +788,5 @@ function draw(S,balcony=false){
     flutter(f,S.time)
   }
 }
-window.life={init,draw,sit};
+window.life={init,draw,sit,nearby,insideCar};
 })();

@@ -53,7 +53,7 @@ function tick(dt){
       if(left<.075){stop=null;return}
       const stride=min(dt*1.31,left)
       const x=r.x+(r.exit.x-r.x)*stride/left,z=r.z+(r.exit.z-r.z)*stride/left
-      if(hypot(x-a.x,z-a.z)<.58&&elapsed<15){r.speed=0;return}
+      if((hypot(x-a.x,z-a.z)<.58&&elapsed<15)||S.car&&life.insideCar({x,z},S.car)){r.speed=0;return}
       r.x=x;r.z=z;r.speed=1.31;r.step+=stride*4.15
     }
   }
@@ -63,9 +63,12 @@ function tick(dt){
 }
 function receipt(){return stop?.arrived!=null&&S.time-stop.arrived<5?stop.reply:''}
 function carrying(){return stop&&!stop.parcel?stop:null}
+function customer(){
+  return S.menu||S.episode||S.room?null:stop
+}
 function draw(){
-  const r=stop
-  if(!r||S.menu||S.episode||S.room)return
+  const r=customer()
+  if(!r)return
   const a=S.focus(),d=world.dist(a,r)
   if(d>47)return
   const facing=r.speed?r.exit:a,yaw=atan2(facing.x-r.x,r.z-facing.z)
@@ -87,6 +90,6 @@ function bag(order,x,y,z,swing,k){
   }
   pop()
 }
-S.delivery={start,finish,tick,draw,receipt,carrying,bag}
+S.delivery={start,finish,tick,draw,receipt,carrying,customer,bag}
 if(S.test)S.delivery.state=()=>stop
 })()

@@ -8,7 +8,7 @@ node tools/visits.js --check
 node tools/campus-plan.js --check
 node tools/walks.js --check
 tools/verify data
-for scene in smoke story save dip; do
+for scene in smoke story save dip yieldWalker; do
   tools/shoot "ci-$scene" "$scene"
 done
 node tools/check-touch.js

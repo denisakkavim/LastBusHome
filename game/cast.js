@@ -2111,6 +2111,13 @@ const tune={pixo:[2.36,3.11,34,8.5,.658,10],hatch:[2.48,4.31,41,9.7,.598,11],est
 const approach=(x,y,step)=>x+clamp(y-x,-step,step);
 const sqDist=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2;
 const traffic=[], people=[];
+// Signed distance to the nearest face of the vehicle, measured on its axes.
+// Give the shoulders room even at a corner and use the same boundary when
+// either the car or the person moves. Negative means already inside.
+const shoulders=.46;
+function pedestrianGap(dx,dz,s,u,w,l){
+  return Math.max(abs(dx*u+dz*s)-w*.5,abs(dx*s-dz*u)-l*.5);
+}
 function drive(c,input,dt,blocked) {
   if(!(dt>0)) return;
   const [wb,power,maximum,braking,lock,spring]=tune[c.type]||tune.hatch;
@@ -2119,6 +2126,47 @@ function drive(c,input,dt,blocked) {
   const hand=!!input.handbrake, steer=+!!input.right-+!!input.left;
   let x=c.x,z=c.z,yaw=c.yaw||0,v=c.speed||0,turn=c.steer||0;
   const n=Math.ceil(dt*60), t=dt/n;
+  // Check the pavement position we actually draw, including any step aside.
+  // Street queues and named actors are supplied by their own scene owners.
+  const walkers=[],range=31+abs(v)*dt;
+  function collect(list){
+    for(const p of list){
+      if(abs(p.x-x)>range||abs(p.z-z)>range)continue;
+      const offset=p.avoid||0;
+      walkers.push(p.x+offset*(p.uz||0),p.z-offset*(p.ux||0));
+    }
+  }
+  collect(people);
+  if(input.walkers)collect(input.walkers);
+  c.yielding=false;
+  function yieldToWalkers(decel){
+    const s=sin(yaw),u=cos(yaw),dir=Math.sign(v);
+    for(let j=0;j<walkers.length;j+=2){
+      const dx=walkers[j]-x,dz=walkers[j+1]-z;
+      if(abs(dx*u+dz*s)>w*.5+shoulders)continue;
+      const gap=dir*(dx*s-dz*u)-l*.5;
+      if(gap<0||gap>26)continue;
+      // Apply a stopping-distance limit in either gear. Clamp late arrivals
+      // before the bumper reaches them, without a crash impulse or sound.
+      const room=Math.max(0,gap-.72);
+      const limit=Math.min(room/t,sqrt(2*decel*room));
+      if(abs(v)>limit){
+        v=dir*limit;c.brake=c.yielding=true;
+      }
+    }
+  }
+  function clipsWalker(X,Z,heading){
+    const s=sin(heading),u=cos(heading);
+    for(let j=0;j<walkers.length;j+=2){
+      const dx=walkers[j]-X,dz=walkers[j+1]-Z;
+      if(abs(dx)>l||abs(dz)>l)continue;
+      const gap=pedestrianGap(dx,dz,s,u,w,l);
+      // The rear corner can swing sideways when pulling away. A pre-existing
+      // overlap should always allow backing out or passing tangentially.
+      if(gap<shoulders&&gap<pedestrianGap(walkers[j]-x,walkers[j+1]-z,sin(yaw),cos(yaw),w,l)-1e-9)return true;
+    }
+    return false;
+  }
   function hits(X,Z,R,station,lateral=0) {
     if(blocked(X,Z,R)) return true;
     for(let i=0;i<traffic.length;i++){
@@ -2174,6 +2222,7 @@ function drive(c,input,dt,blocked) {
       v+=t*dir*torque*(1-ratio*ratio)*(dirt?.78:1);
     }
     v=approach(v,0,t*(.223+(dir?0:.413)+speed*.012+(dirt?.042*speed*speed:0)));
+    if(v&&walkers.length)yieldToWalkers(braking*grip*.86);
     const yawMax=9.7*grip/Math.max(5,speed);
     const yawRate=clamp(v/wb*Math.tan(turn),-yawMax,yawMax)*(hand?1.68:1);
     const heading=yaw+yawRate*t, middle=yaw+yawRate*t*.5;
@@ -2182,9 +2231,11 @@ function drive(c,input,dt,blocked) {
     const travel=middle+c.slip+.33*turn*clamp(1-speed/24);
     const X=x+sin(travel)*v*t, Z=z-cos(travel)*v*t;
     c.bump=approach(c.bump||0,0,t*2.81);
-    if(v!==0 && crash(X,Z,heading)){
+    if(v&&walkers.length&&clipsWalker(X,Z,heading)){
+      c.brake=c.yielding=true;v=0;
+    }else if(v!==0 && crash(X,Z,heading)){
       // Allow backing away with the wheel turned at a corner.
-      if(abs(v)<3 && !crash(X,Z,yaw)){x=X;z=Z;turn*=.81}
+      if(abs(v)<3 && !clipsWalker(X,Z,yaw) && !crash(X,Z,yaw)){x=X;z=Z;turn*=.81}
       else {
         c.bump=Math.max(c.bump,clamp(speed/13));c.brake=true;
         v=speed>1.5?-.152*v:0;c.slip=0;
@@ -2669,6 +2720,39 @@ function crossingBusy(p,vehicles){
   }
   return false;
 }
+// Check the next *visible* foot position. A pedestrian can reach a door
+// or a wing even when the driver is stationary. Walk around a stopped car
+// if the pavement continues, otherwise wait for it to move and look up.
+function passDriver(p,c,ctx,dt,rate,avoid){
+  const dx=c.x-p.x,dz=c.z-p.z,s=sin(c.yaw),u=cos(c.yaw),[w,l]=size(c.type);
+  const clearance=(step,q)=>pedestrianGap(dx-step*p.ux-q*p.uz,dz-step*p.uz+q*p.ux,s,u,w,l);
+  const current=p.avoid||0,gap=clearance(0,current);
+  if(rate&&!p.wait&&abs(c.speed)<1&&p.dist>1.3){
+    const side=dx*p.uz-dz*p.ux,front=dx*p.ux+dz*p.uz;
+    const a=abs(p.ux*u+p.uz*s),b=abs(p.ux*s-p.uz*u);
+    const width=(w*b+l*a)*.5+shoulders+.2,depth=(l*b+w*a)*.5+shoulders;
+    if(front> -depth&&front<depth+2.4&&abs(side)<width){
+      const dir=Math.sign(current-side)||p.k;
+      for(const q of [side+dir*width,side-dir*width]){
+        if(abs(q)>2.5||(!p.e.path&&!p.join&&q*p.k+p.margin<.3))continue;
+        const x=p.x+q*p.uz,z=p.z-q*p.ux;
+        if(ctx.blocked?.(x,z,.3)||ctx.blocked?.(x+p.ux,z+p.uz,.3))continue;
+        avoid=q;break
+      }
+    }
+  }
+  const next=approach(current,avoid,dt*1.5);
+  const limit=Math.min(gap,shoulders+.04)-1e-9;
+  if(clearance(Math.min(p.dist,rate*dt),next)<limit){
+    rate=0;
+    p.avoid=clearance(0,next)>=limit?next:current;
+  }else p.avoid=next;
+  if(!rate&&gap<1.6){
+    p.yaw+=clamp(delta(p.yaw,Math.atan2(dx,-dz)),-dt*3.8,dt*3.8);
+    if(!p.umbrella)p.hail=approach(p.hail||0,1,dt*4);
+  }
+  return rate;
+}
 function stroll(p,dt,ctx){
   p.umbrella=ctx.rain>p.threshold&&!atlas.priors?.inside(p.x,p.z);
   let rate=p.pace*(1+(p.travel ? .18*timetable.rush : 0)+timetable.wet*(p.umbrella ? .14 : .23));
@@ -2721,7 +2805,9 @@ function stroll(p,dt,ctx){
     }
   }
   avoid=sidestep(p,avoid,ctx)*clamp((p.dist-.23)*1.25);
-  p.avoid=approach(p.avoid||0,avoid,dt*1.16);
+  if(p.hail)p.hail=approach(p.hail,0,dt*2);
+  if(ctx.car&&sqDist(ctx.car,p)<9*9)rate=passDriver(p,ctx.car,ctx,dt,rate,avoid);
+  else p.avoid=approach(p.avoid||0,avoid,dt*1.16);
   const step=Math.min(p.dist,rate*dt);
   p.speed=rate;
   p.phase=(p.phase+step*4.25+dt*(rate?.06:.46))%tau;

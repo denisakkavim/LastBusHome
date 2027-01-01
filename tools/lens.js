@@ -42,6 +42,47 @@ if(game.query.has('smoke')){
     document.body.dataset.result=pass.join(' | ')
   }
 }
+// Stage a short drive along the Parade pavement, behind a real passer-by
+// taking a break. Extend the pause so waiting for the engine and holding
+// the accelerator cannot turn this into an empty stretch of pavement.
+if(game.query.has('yieldWalker')){
+  const capture=runTests;
+  window.runTests=()=>{
+    const S=game,c=world.parked[0],dt=1/60;
+    const p=cast.people.find(o=>o.e.road.name==='The Parade'&&o.rest>2&&world.dist(c,o)<15);
+    if(!p)throw Error('Missing paused Parade walker near the Pixo');
+    p.rest=10;
+    Object.assign(c,{x:p.x,z:p.z-5.5,yaw:Math.PI});
+    S.enter(c);
+    for(let i=0;i<140;i++){
+      if(i===70)S.startEngine();
+      S.update(dt)
+    }
+    if(!c.running)throw Error('Pixo failed to start');
+    const nose=cast.size(c.type)[1]/2;
+    let closest=Infinity,peak=0,held=0;
+    function drive(code,steps){
+      S.key({code,preventDefault(){}});
+      for(let i=0;i<steps;i++){
+        S.update(dt);
+        const x=p.x+(p.avoid||0)*p.uz,z=p.z-(p.avoid||0)*p.ux;
+        if(!cast.people.includes(p)||Math.abs(x-c.x)>.8)throw Error('Walker left the driving line');
+        closest=Math.min(closest,z-c.z-nose);
+        if(closest<.39)throw Error('Pixo crossed pedestrian clearance at step '+i);
+        peak=Math.max(peak,c.speed)
+        if(code==='KeyW')held=c.yielding&&c.brake&&Math.abs(c.speed)<.001?held+1:0
+      }
+      S.keys.delete(code)
+    }
+    drive('KeyW',180);
+    if(peak<1||closest>1.5||held<30)throw Error('Failed to stop for the pedestrian under power');
+    const stop=c.z;
+    drive('KeyS',60);
+    if(c.yielding||c.speed>=0||stop-c.z<.5)throw Error('Unable to reverse away from the pedestrian');
+    S.yaw=Math.PI-1.14;S.pitch=-.21;S.render();capture();
+    document.body.dataset.result='Parade walker · minimum clearance '+closest.toFixed(2)+' m · held at rest · reversed '+(stop-c.z).toFixed(2)+' m'
+  }
+}
 if(game.query.has('audio')){
   const initial=runTests;
   window.runTests=async()=>{
