@@ -82,7 +82,7 @@ function resolve(ref){
 function snapshot(){
   const car=S.car,p=S.p.onBridge?S.bridge.ground:S.room?rooms.street(S):S.hire?.riding?S.hire.kerb():S.passenger?bus.nearest(S.passenger.x,S.passenger.z):window.pond?.bank(S)??S.focus();
   const data={deck:S.p.onBridge?S.bridge.position():undefined,first:S.walkView??false,
-    driverView:car?S.first:S.driverView,...Object.fromEntries(keys.map(k=>[k,S[k]])),p:coords(p),car:world.parked.indexOf(car),bay:bays.get(car),
+    driverView:car?(S.darkroom?.journeyView??S.first):S.driverView,...Object.fromEntries(keys.map(k=>[k,S[k]])),p:coords(p),car:world.parked.indexOf(car),bay:bays.get(car),
     moves:world.parked.flatMap((o,i)=>o.attempt?[[i,o.type,...Object.values(coords(o)),o.attempt,bays.get(o)]]:[]),
     engine:car&&{running:!!car.running,crank:Math.max(0,car.crank||0),fail:!!car.fail,lights:S.headlights},
     goalRef:reference(S.goal),busGoalRef:reference(S.busGoal),goal:S.goal===world.parked[0]?'Pixo':S.goal?.name};

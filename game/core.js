@@ -195,8 +195,10 @@ function key(e,fromTouch=false){
   if(k==='KeyI')startEngine();
   if(k==='KeyV'){
     S.first=!S.first;
-    if(focus()===p)S.walkView=S.first;
-    else if(S.car)S.driverView=S.first;
+    if(!S.photo){
+      if(focus()===p)S.walkView=S.first;
+      else if(S.car)S.driverView=S.first
+    }
     S.pitch=S.first?-.045:-.15
   }
   if(k==='KeyL'&&S.car){S.headlights=(S.headlights+1)%3;say(['Lights · Auto','Lights · On','Lights · Off'][S.headlights])}

@@ -4,7 +4,7 @@
 'use strict'
 const S=game, {$}=S, screen=$('screen')
 const {sin,cos,tan,abs,min,max,PI,round}=Math
-const keyName='millweir:lastbus:prints:1'+(S.test?':checks':'')
+const keyName='millweir:lastbus:prints:1'+(S.test?':checks':window.previewBuild?':preview':'')
 const count=12, cap=165000
 const stocks=[
   ['Daylight 100','none'],
@@ -80,11 +80,8 @@ function mountControls(){
     }
     S.audio?.unlock()
     const input=new KeyboardEvent('keydown',{code,cancelable:true})
-    if(code==='KeyV'){
-      const held=S.keys.has(code)
-      S.key(input)
-      if(!held)S.keys.delete(code)
-    }else key(input)
+    if(code==='KeyV')S.key(input,true)
+    else key(input)
   }
   finder.append(bar)
 }
@@ -419,7 +416,8 @@ function strip(sheet){
   write()
   S.say((volatile?'This session only':'“That last one’s going on the fridge.”')+'   ·   '+albumHint()+' to see the photo strip',5)
 }
-S.darkroom={album,key,view,paint,booth,space,strip,latestStrip}
+S.darkroom={album,key,view,paint,booth,space,strip,latestStrip,
+  get journeyView(){return S.photo&&restore.focus===S.focus()?restore.first:S.first}}
 if(S.test&&S.query.has('photo'))S.darkroom.check=()=>{
   const pass=[]
   function assert(ok,what){if(!ok)throw Error('Camera · '+what);pass.push(what)}
