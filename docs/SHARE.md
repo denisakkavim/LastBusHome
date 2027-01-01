@@ -30,6 +30,10 @@ git push origin refs/tags/v1.8.1
 
 3. Inspect the [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases). Expect `Last-Bus-Home-v1.8.1-Mac.zip`, the corresponding Browser and Studio ZIPs, and `Last-Bus-Home-v1.8.1-SHA256.txt`. Extract one before playing. With all files in one directory, run `shasum -a 256 -c Last-Bus-Home-v1.8.1-SHA256.txt`.
 
+A tag appears immediately in **Tags**. The **Releases** page updates only when the publishing job finishes. Check the [tag run](https://github.com/denisakkavim/LastBusHome/actions/workflows/game.yml) before retrying. A queued Mac job can delay publication. Leave the original tag in place.
+
+Release notes compare the current tag with the highest numeric version already published as a stable release in its ancestry. Drafts, prereleases and unpublished tags are skipped. The notes list up to 40 recent non-merge commits, including direct pushes, and link to the full comparison and the tagged project changelog. With no previous release, only the project changelog is linked. Keep [CHANGELOG.md](../CHANGELOG.md) up to date for players.
+
 The published assets use hyphens so download names match the checksum entries. Local packaging retains the original names with spaces. The existing v1.8 tag predates automation. Preserve it and use a fresh tag for the first automated release.
 
 Build jobs have read-only repository access. Only the tag publishing job receives write access. It uses the automatic GitHub token and GitHub CLI. No personal token or Apple signing credentials are required. The job checks the tag against the tested commit, verifies the three digests and asks GitHub to create a new release. It does not replace an existing release. If a transient failure occurs, inspect Releases for a draft or published copy before rerunning. The transfer artifact expires after one day. Rerun all jobs if it has expired.

@@ -49,6 +49,16 @@ jobs:
           compression-level: 0
           retention-days: 1
           overwrite: true
+      - name: Compare with published releases on this branch
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' \
+            | node tools/release-notes.js > .work/release/changes.md
+          test -s .work/release/changes.md
       - name: Pass remaining release files to publisher
         if: github.event_name == 'push' && github.ref_type == 'tag'
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
@@ -114,6 +124,9 @@ jobs:
           base="Last-Bus-Home-$tag"
           files=("$base-Mac.zip" "$base-Browser.zip" "$base-Studio.zip")
           sha256sum "${files[@]}" | diff - "$base-SHA256.txt"
+          test -s changes.md
+          printf '%s\n\n' 'Extract the ZIP before playing. **Browser** is the small offline WebGL 2 game. **Mac** is the Apple silicon application for macOS 13 or later. It is locally signed and not notarised, so macOS may block it. Use Browser if that happens. **Studio** includes both players, the source and the illustrated diary. Open chronicles/index.html locally to read it.' > notes.md
+          cat changes.md >> notes.md
           gh release create "$tag" "${files[@]}" "$base-SHA256.txt" \
             --repo "$GITHUB_REPOSITORY" --verify-tag --title "Last Bus Home $tag" \
-            --notes "Extract the ZIP before playing. **Browser** is the small offline WebGL 2 game. **Mac** is the Apple silicon application for macOS 13 or later. It is locally signed and not notarised, so macOS may block it. Use Browser if that happens. **Studio** includes both players, the source and the illustrated diary. Open chronicles/index.html locally to read it."
+            --notes-file notes.md
