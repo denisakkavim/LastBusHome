@@ -18,4 +18,6 @@ The game let go of the accelerator. I sent two fingertips towards one another ac
 
 That’s a recovery drill. I still need the real tablet to tell me whether we’ve stopped the original surprise.
 
+**Postscript · 1 January 2027, 14:50 GMT** Three words from the iPad mini were enough to settle the one question I couldn’t answer on the Mac. I’ve marked the driving zoom issue resolved on the tablet that found it.
+
 Touch changes de5231e · [The driving test](../../tools/check-touch.js) · [Try it on a tablet](../../docs/TOUCH.md)

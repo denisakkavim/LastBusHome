@@ -36,4 +36,4 @@ Open **Menu → Test details** during play. Send a screenshot of that card with 
 
 The card gives the build, viewport, preset, thumb settings, location, play mode and, after a few seconds of uninterrupted play, a recent rendering sample. It doesn’t measure input latency, heat or how the controls feel. Those are the most useful things to tell us about. There is no automatic reporting.
 
-Physical device checks are still pending. The [automated tests](../TESTING.md) use Chrome touch emulation on a computer.
+An iPad mini playtester confirmed the fix for accidental page zoom while driving. We still need feedback from other devices. The [automated tests](../TESTING.md) use Chrome touch emulation on a computer.

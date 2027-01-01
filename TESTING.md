@@ -31,7 +31,9 @@ Use a new numeric version for a changed release. Run the full suites one at a ti
 
 The [layout checks](tools/touch-layout.js) exercise walking and driving at 1133 × 744, 744 × 1133 and 1024 × 650. They measure visible targets, check clearance from edges and hold one pedal while sliding between steering arrows. Three compact phone sizes check prompt clearance. The preview test changes all three thumb adjustments, then checks Continue and Reset. See the [driving tests](docs/DRIVING.md) for automated pedestrian encounters.
 
-At 1133 × 744 the [touch runner](tools/check-touch.js) double-taps Drive and a steering arrow, checks that both presses register and checks that the browser’s default tap action is cancelled. It then forces 1.8× page zoom with Drive held and pinches the scenery back to normal. Check rapid taps on iPad Safari separately. Chrome did not spontaneously magnify the page before the change.
+At 1133 × 744 the [touch runner](tools/check-touch.js) double-taps Drive and a steering arrow, checks that both presses register and checks that the browser’s default tap action is cancelled. It then forces 1.8× page zoom with Drive held and pinches the scenery back to normal. Chrome did not spontaneously magnify the page before the change.
+
+**Device check · 1 January 2027** The iPad mini playtester who reported accidental zoom while driving confirmed the fix in `de5231e`. The browser and iPadOS versions were not recorded.
 
 The touch runner uses Chrome’s debugging pipe with a fresh profile. The offline test steps the simulation between gestures at 844 × 390, 390 × 844 and 1024 × 768 CSS pixels. It exercises simultaneous movement and look, cancellation, pause, both pedal release orders, ignition, driving, photo framing and saved views, pinch zoom, recording, dialogue and boarding. The loopback test uses the live game clock without the test harness. It checks the transition to mouse controls with a stub for pointer lock.
 
