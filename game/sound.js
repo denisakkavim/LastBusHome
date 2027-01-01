@@ -486,7 +486,7 @@ function traffic(a,transfer,rain){
 function propulsion(ride,v,t,r){
   const diesel=ride?.type==='bus'||ride?.type==='van',pixo=ride?.type==='pixo';
   const running=ride&&(ride.running||S.passenger),cab=!!ride&&S.first;
-  const load=running&&!ride.brake&&(S.keys.has('KeyW')||S.keys.has('KeyS')||ride!==S.car&&v>0);
+  const load=running&&!ride.brake&&(S.down('KeyW','KeyS')||ride!==S.car&&v>0);
   // Allow overlap so cruising near a shift speed does not hunt between gears.
   if(ride!==lastRide)gear=0;
   while(gear<upshift.length&&v>upshift[gear])gear++;

@@ -1,0 +1,124 @@
+/* Keep the camera aperture clear for a thumb on either side. */
+#film-controls{display:none}
+html.touch #viewfinder,html.touch #sheet[data-kind=album]{
+  --film-top:max(8px,env(safe-area-inset-top));
+  --film-side:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
+  --film-bottom:max(9px,env(safe-area-inset-bottom))
+}
+html.touch #viewfinder footer,html.touch #sheet[data-kind=album] kbd{display:none}
+html.touch #viewfinder header{
+  top:var(--film-top);left:var(--film-side);right:var(--film-side);gap:5px;
+  flex-wrap:nowrap
+}
+html.touch #film-place{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.touch #viewfinder header b{min-width:0}
+html.touch #viewfinder header b i{flex-shrink:0}
+html.touch #film-info{white-space:normal;text-align:right;flex-shrink:0}
+html.touch #film-grid{inset:calc(var(--film-top) + 26px) var(--film-side) calc(var(--film-bottom) + 92px)}
+html.touch #film-message{top:calc(var(--film-top) + 30px);font-size:13px}
+html.touch #film-tag{bottom:calc(var(--film-bottom) + 63px);font-size:11px;letter-spacing:.08em}
+html.touch #film-controls{
+  position:absolute;bottom:var(--film-bottom);left:var(--film-side);right:var(--film-side);
+  display:grid;justify-items:center;gap:6px
+}
+html.touch #film-controls>div{
+  display:flex;align-items:center;justify-content:center;gap:clamp(4px,2vw,15px);
+  max-width:100%;pointer-events:auto
+}
+html.touch #film-controls button,html.touch #darkroom footer button,html.touch #postcard footer button{
+  background:#102127e8;border:1px solid #fff5dd44;
+  font-size:13px;font-weight:700;
+  padding:5px clamp(6px,1.6vw,15px);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;
+  touch-action:manipulation
+}
+html.touch #film-controls [aria-expanded=true],html.touch #film-controls button:active,
+html.touch #postcard footer [data-post=KeyS],html.touch #darkroom footer [data-key=KeyP]{
+  background:var(--mint);color:var(--ink)
+}
+html.touch #film-controls [data-film=Enter]{
+  background:var(--paper);border-radius:50%;box-shadow:0 1px 8px #0009;
+  width:58px;height:58px;border:3px solid var(--paper);background-clip:content-box;padding:3px
+}
+html.touch #film-controls [data-film=Enter]:active{background-color:var(--mint)}
+html.touch #film-adjust button:nth-child(-n+4){font-size:22px}
+html.touch #viewfinder:has(#film-adjust:not([hidden])) #film-tag{display:none}
+
+/* Keep the main picture and tray separate. Scrolling a print never
+   activates the confirmation of a pending deletion. */
+html.touch #sheet[data-kind=album]{
+  display:block;padding:0;touch-action:pan-x pan-y;overscroll-behavior:contain
+}
+html.touch #sheet[data-kind=album] button{touch-action:manipulation}
+html.touch #darkroom,html.touch #postcard{
+  padding:var(--film-top) var(--film-side) var(--film-bottom);
+  height:100%;min-height:0;gap:6px
+}
+html.touch #sheet #darkroom h1,html.touch #sheet #postcard h1{font-size:21px;margin:0}
+html.touch #sheet #darkroom h2{font-size:19px;margin:0}
+html.touch #sheet #darkroom h2 em{font-size:11px}
+html.touch #darkroom main{gap:2.2vw}
+html.touch #darkroom header,html.touch #postcard header{gap:4px}
+html.touch #darkroom article{min-width:0}
+html.touch #darkroom .first-shot{padding:1.2em;gap:.4em;width:100%;height:auto;max-height:100%;overflow:auto}
+html.touch #darkroom .first-shot strong{font-size:1.65em}
+html.touch #darkroom .first-shot span:last-child{margin:0}
+html.touch #darkroom nav button{min-height:48px}
+html.touch #darkroom .ending button{min-height:44px}
+html.touch #darkroom .negatives{
+  grid-template-columns:repeat(12,minmax(54px,1fr));overflow-x:auto;
+  padding:8px 5px;gap:5px;min-width:0
+}
+html.touch #darkroom .negatives:empty{display:none}
+html.touch #darkroom .negatives button{min-height:44px}
+html.touch #darkroom .negatives img{min-height:44px}
+html.touch #darkroom footer,html.touch #postcard footer{gap:5px;flex-wrap:wrap;justify-content:center}
+html.touch #darkroom footer [data-key=Delete]{color:var(--orange)}
+html.touch #darkroom footer button,html.touch #postcard footer button{padding-inline:9px}
+html.touch #darkroom footer strong{font-size:14px}
+html.touch #darkroom.unfold{height:auto;min-height:100%}
+html.touch #darkroom.unfold .letter{overflow:visible}
+html.touch #darkroom.enlarge{height:100%;padding:0 0 var(--film-bottom)}
+html.touch #darkroom.enlarge main{display:grid}
+html.touch #darkroom.enlarge .print{gap:0}
+html.touch #postcard .edition button{min-width:50px;min-height:44px}
+html.touch #postcard label input{font-size:16px}
+html.touch #postcard main.closeup{touch-action:pan-x pan-y}
+html.touch #postcard footer{padding-top:6px}
+html.touch #postcard footer>span:empty{display:none}
+html.touch #postcard header span,html.touch #darkroom header span{font-size:11px;letter-spacing:0}
+@media(max-height:520px) and (min-width:621px){
+  html.touch #darkroom:not(.enlarge,.unfold){grid-template-rows:minmax(0,1fr) auto auto}
+  html.touch #darkroom:not(.enlarge,.unfold) header{display:none}
+  html.touch #darkroom .print{transform:none;padding:6px;gap:2px}
+  html.touch #darkroom .print small{font-size:9px}
+  html.touch #darkroom aside{align-self:stretch}
+  html.touch #darkroom footer button{font-size:12px;padding-inline:7px}
+  html.touch #postcard{grid-template-rows:minmax(0,1fr) auto auto}
+  html.touch #postcard header{display:none}
+  html.touch #postcard main,html.touch #postcard footer{grid-column:1/-1}
+  html.touch #postcard .edition{gap:2px}
+  html.touch #postcard .edition strong{font-size:14px}
+}
+@media(max-width:620px){
+  html.touch #viewfinder header b i{display:none}
+  html.touch #film-info{font-size:10px}
+  html.touch #film-controls>div{gap:4px}
+  html.touch #film-controls button{padding-inline:5px}
+  html.touch #film-adjust button{padding-inline:3px}
+  html.touch #film-tag{font-size:10px}
+  html.touch #darkroom:not(.enlarge){height:auto;min-height:100%}
+  html.touch #darkroom:not(.enlarge,.unfold){grid-template-rows:auto auto auto auto}
+  html.touch #darkroom:not(.enlarge,.unfold) main{display:contents}
+  html.touch #darkroom aside{grid-row:4}
+  html.touch #darkroom .print{max-height:42vh;transform:none;padding:7px}
+  html.touch #darkroom .negatives{grid-row:3}
+  html.touch #darkroom .first-shot{max-height:none}
+  html.touch #darkroom.enlarge .print{max-height:100%;padding:0}
+  html.touch #sheet #darkroom h1,html.touch #sheet #postcard h1{font-size:18px}
+  html.touch #darkroom footer{position:sticky;bottom:0;background:#091d24f7;padding-block:5px}
+  html.touch #darkroom footer button{padding-inline:7px;font-size:12px}
+  html.touch #postcard .edition{gap:7px}
+  html.touch #postcard footer button{font-size:13px}
+  html.touch #postcard header span,html.touch #darkroom header span{font-size:10px}
+}

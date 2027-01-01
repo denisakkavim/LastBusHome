@@ -14,7 +14,7 @@ function turn(dx,dy){
 window.nativeLook=(dx,dy)=>{if(active)turn(dx,dy)};
 window.nativeRelease=()=>{active=false};
 function capture(){
-  if(active||S.test||S.panel||!focused)return;
+  if(active||S.test||S.panel||S.touch?.active||!focused)return;
   if(bridge){active=true;bridge.postMessage(true)}
   else if(canvas.requestPointerLock){
     try{canvas.requestPointerLock()?.catch(()=>{})}catch{}
@@ -28,9 +28,14 @@ function release(){
 document.addEventListener('pointerlockchange',()=>{active=document.pointerLockElement===canvas});
 window.addEventListener('blur',()=>{focused=false;release();S.audio?.pause()});
 window.addEventListener('focus',()=>{focused=true});
-canvas.addEventListener('pointerdown',e=>{if(e.button===0){focused=true;S.audio?.unlock();capture()}});
+canvas.addEventListener('pointerdown',e=>{
+  if(e.button===0){
+    focused=true;S.audio?.unlock();
+    if(e.pointerType!=='touch'&&!S.touch?.active)capture()
+  }
+});
 canvas.addEventListener('pointermove',e=>{
-  if((!bridge||!active)&&e.pointerType!=='touch')turn(e.movementX,e.movementY)
+  if((!bridge||!active)&&e.pointerType!=='touch'&&!S.touch?.dragging)turn(e.movementX,e.movementY)
 });
 document.addEventListener('keydown',e=>{
   if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat&&!S.panel&&/^Key[WASD]$/.test(e.code))capture()

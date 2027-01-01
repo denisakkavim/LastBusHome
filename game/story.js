@@ -254,7 +254,7 @@ function update(dt){
     }
   }
   S.canRecord=!S.room&&here()&&current().clip&&!S.recorded;
-  if(S.canRecord&&S.keys.has('Space')){
+  if(S.canRecord&&S.down('Space')){
     if(!S.take)S.audio?.snippet(current().clip);
     S.take=(S.take||0)+dt;
     if(S.take>=1.9){S.recorded=true;S.take=0;S.canRecord=false;S.audio?.click();interaction()}

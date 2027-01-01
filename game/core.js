@@ -9,7 +9,7 @@ const S=window.game={p,keys,query,test,detail:1,car:null,passenger:null,hour:15.
  yaw:PI,pitch:-.12,first:false,free:false,volume:.55,autoRain:true,headlights:0,
  goal:null,path:[],panel:null,frames:0,look:0,message:'',discovered:[],journal:[],stage:0,choices:{},jobs:{},miles:0};
 let last=0,lastRoute=-1,renderer;
-const down=(...codes)=>codes.some(c=>keys.has(c)),angle=t=>atan2(sin(t),cos(t));
+const down=S.down=(...codes)=>codes.some(c=>keys.has(c)||S.touch?.held.has(c)),angle=t=>atan2(sin(t),cos(t));
 const focus=()=>S.car||S.passenger||S.hire?.riding||p;
 function say(text,duration=3){S.message=text;S.until=S.time+duration}
 function navigate(q){
@@ -168,7 +168,7 @@ function use(){
   if(S.nearStop)return S.ui.buses(S.nearStop);
   S.story?.interact()
 }
-function key(e){
+function key(e,fromTouch=false){
   if(S.menu||e.metaKey||e.altKey||e.ctrlKey)return;
   if(S.aisle?.key(e)||S.darkroom?.key(e)||S.after?.key(e)||S.cab?.key(e)||S.orders?.key(e)||S.nightlight?.key(e)||S.activities?.key(e))return;
   if(e.target?.tagName==='INPUT'&&e.code!=='Escape')return;
@@ -181,7 +181,8 @@ function key(e){
   if(e.repeat)return;
   S.audio?.unlock();
   if(S.ui.handle(e))return;
-  let k=e.code;keys.add(k);
+  const k=e.code;
+  if(!fromTouch)keys.add(k);
   if(k==='KeyB')S.activities.open();
   if(k==='KeyE')use();
   if(k==='KeyF'&&S.passenger)S.deck?.ask();
@@ -257,6 +258,7 @@ function update(dt){
   S.local=world.parked.filter(o=>abs(a.x-o.x)<233&&abs(a.z-o.z)<233);
   const ctx={x:a.x,z:a.z,hour:S.hour,rain:S.rain,player:a===p&&!S.p.onBridge?p:null,nearby:S.local,blocked:world.blocked};
   let gas=down('KeyW'),reverse=down('KeyS'),left=down('KeyA'),right=down('KeyD');
+  const stick=S.touch?.active?S.touch:null;
   const pan=+down('ArrowRight')-down('ArrowLeft');
   S.yaw+=pan*dt*1.92;S.pitch+=dt*(+down('ArrowUp')-down('ArrowDown'));
   S.pitch=min(.91,max(-1.21,S.pitch));
@@ -271,7 +273,8 @@ function update(dt){
     c.offroad=world.nearestRoad(c.x,c.z,false).gap>1.6;
     c.wet=S.rain;c.lights=S.headlights===1||!S.headlights&&(S.hour>16.35||S.hour<7.2||S.rain>.56);
     const previousSpeed=c.speed;
-    cast.drive(c,{gas:gas&&c.running,brake:reverse&&c.running,left,right,handbrake:!c.running||down('Space')},dt,blocked);
+    cast.drive(c,{gas:gas&&c.running,brake:reverse&&c.running,left,right,
+      steering:!left&&!right&&stick?stick.x:undefined,handbrake:!c.running||down('Space')},dt,blocked);
     const miles=abs(c.speed)*dt/1609.344;
     S.miles+=miles;
     window.pixoLog?.move(c,miles,previousSpeed);
@@ -281,7 +284,13 @@ function update(dt){
     let u=+right-left,v=+gas-reverse;
     let shift=down('ShiftLeft','ShiftRight'),walking=down('KeyZ');
     const out=S.wading?.out;
-    const target=out?2.1:(u||v)?S.wading?(shift?1.85:1.26):(walking?1.55:shift?6.45:3.04):0;
+    let target=out?2.1:(u||v)?S.wading?(shift?1.85:1.26):(walking?1.55:shift?6.45:3.04):0;
+    if(!out&&!u&&!v&&stick&&(stick.x||stick.y)){
+      u=stick.x;v=stick.y;gas=v>.2;
+      const reach=min(1,hypot(u,v));
+      // The outer third sprints. Leave plenty of travel for a careful indoor step.
+      target=S.wading?1.85*reach:reach<.67?reach*4.54:3.04+(reach-.67)*10.33
+    }
     const aim=out?atan2(out.x-p.x,p.z-out.z):S.yaw+atan2(u,v);
     const moved=stride(dt,target,aim);
     // One slow airborne stride, instead of cycling the legs over the gap.
@@ -468,7 +477,13 @@ function scene(v,exposure=false){
   const stats=renderer.frame(v,groups,G.end());
   if(exposure)return;
   S.stats=stats;
-  if(!S.menu){S.ui.paint();S.markers.paint(v);if(S.episode)S.after.paint();else {S.orders?.paint();S.nightlight?.paint();S.cab?.paint()}S.darkroom?.paint()}S.frames++
+  if(!S.menu){
+    S.ui.paint();S.markers.paint(v);
+    if(S.episode)S.after.paint();else {S.orders?.paint();S.nightlight?.paint();S.cab?.paint()}
+    S.darkroom?.paint();
+    if(S.touch?.active){S.touch.paint();S.ui.touchHUD?.()}
+  }
+  S.frames++
 }
 // Only the 3D raster changes. Keep the selected scene detail, the HUD and
 // the photo canvas intact. Never infer load from the 30 fps cap or a pause.
@@ -508,6 +523,7 @@ const resolution=S.resolution=(()=>{
   }
   function scale(base){
     if(!step||fixed()||suspended()||S.detail!==preset)return base;
+    if(S.touch?.active)return base*(1-.06*step);
     return min(base,max(base*(1-.06*step),960/innerWidth,540/innerHeight))
   }
   return {observe,scale}

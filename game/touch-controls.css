@@ -1,0 +1,59 @@
+html.touch,html.touch body{overscroll-behavior:none;-webkit-user-select:none}
+html.touch #screen,#touchControls button,#touchStick{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#touchControls{position:fixed;inset:0;pointer-events:none;z-index:5;--pad:clamp(10px,2.6vmin,22px);--base:max(var(--pad),env(safe-area-inset-bottom))}
+.inMenu #touchControls{display:none}
+#touchTop,#touchActions,#touchStick{position:absolute;display:flex;align-items:center;gap:7px}
+#touchControls button,#touchStick,#touchMenu button{
+  background:rgba(7,26,34,.82);box-shadow:inset 0 0 0 1px #fff5dd60,0 2px 9px #04141d38;
+  color:var(--paper);min-height:45px;min-width:45px;font:800 14px/1.06 var(--face);
+  padding:7px 10px;border-radius:15px;pointer-events:auto;text-align:center
+}
+#touchTop{top:max(9px,env(safe-area-inset-top));left:50%;transform:translateX(-50%)}
+#touchTop button{font-size:14px;min-height:42px}
+#touchActions{right:max(var(--pad),env(safe-area-inset-right));bottom:var(--base);display:grid;grid-template-columns:repeat(2,clamp(75px,21vmin,94px));align-items:stretch}
+#touchActions button{height:clamp(48px,13vmin,60px)}
+#touchActions button:last-child{color:var(--mint)}
+#touchActions [data-touch-key=KeyE],#touchActions [data-touch-key=KeyI]{background:var(--gold);color:var(--ink)}
+#touchActions [data-touch-key=KeyW],#touchActions [data-touch-key=Space]{background:var(--mint);color:var(--ink)}
+#touchActions [data-touch-key=KeyS]{background:#9b3831ed}
+#touchActions [data-touch-key=KeyI],#touchActions [data-touch-key=KeyF]{order:-1}
+#touchActions [data-touch-key=KeyE]{order:-2}
+#touchActions [data-touch-key=KeyW],#touchActions [data-touch-key=KeyS]{order:2}
+html[data-touch-mode=car] #touchActions button{height:42px;font-size:12px;min-height:40px;padding:6px}
+html[data-touch-mode=car] #touchActions{gap:5px}
+html[data-touch-mode=car] #touchActions [data-touch-key=Space]{grid-column:1/-1;order:1;background:#102127c9;color:var(--paper)}
+html[data-touch-mode=car] #touchActions [data-touch-key=KeyW],html[data-touch-mode=car] #touchActions [data-touch-key=KeyS]{height:52px;font-size:14px}
+#touchControls .held,#touchMenu button:active{background:white;color:var(--ink);box-shadow:0 0 0 3px #87f2cba8}
+#touchStick{left:max(var(--pad),env(safe-area-inset-left));bottom:var(--base);border-radius:50%;background:radial-gradient(circle,#11282fa1 0 46%,#0d202a85 47% 100%);width:clamp(108px,29vmin,136px);aspect-ratio:1;justify-content:center}
+#touchStick i{position:absolute;width:42%;height:42%;background:#87f2cbcf;box-shadow:inset 0 0 0 2px var(--mint),0 3px 9px #0005;border-radius:50%}
+#touchStick span{position:relative;color:var(--ink);font-size:12px}
+#touchStick.held{background-color:#18303580;box-shadow:0 0 0 2px var(--mint)}
+#touchStick.held span{opacity:0}
+#touchStick:before,#touchStick:after{content:"";position:absolute;width:7px;height:7px;border-top:2px solid;border-left:2px solid;transform:rotate(-45deg);left:7%}
+#touchStick:after{transform:rotate(135deg);left:auto;right:7%}
+html[data-touch-mode=car] #touchStick{aspect-ratio:2;bottom:calc(var(--base) + 9px);border-radius:40px;background:#081b23b8}
+html[data-touch-mode=car] #touchStick i{aspect-ratio:1;height:auto}
+#sheet[data-kind=touch-menu]{display:grid;place-items:center;overflow:auto;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#touchMenu{width:min(560px,100%);margin:auto;background:#0d242bf5;border-radius:17px;padding:16px;box-shadow:0 16px 36px #0018}
+#touchMenu header{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+#touchMenu header button{margin-left:auto;color:var(--mint);padding-inline:16px}
+#touchMenu strong{font-size:22px}
+#touchMenu div{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#touchMenu button{touch-action:manipulation;background:#25414a;border-radius:10px}
+@media(max-width:545px){
+ #touchMenu div{grid-template-columns:repeat(3,1fr)}
+ #touchMenu button{font-size:13px}
+ #touchMenu header{gap:6px}
+ #touchMenu small{font-size:10px}
+}
+@media(max-width:360px),(max-height:345px){
+ #touchStick{width:94px}
+ #touchActions{grid-template-columns:repeat(2,69px);gap:4px}
+ #touchActions button{font-size:12px;padding:5px}
+}
+/* Keep Jump under the same thumb as the player moves into range of a door. */
+html[data-touch-mode=walk] #touchActions:has([data-touch-key=Space]:not([hidden])) [data-touch-key=KeyE]{grid-column:1/-1}
+html[data-touch-mode=walk] #touchActions [data-touch-key=Space]{grid-column:2}
+html[data-touch-mode=walk] #touchActions:has([data-touch-key=KeyF][hidden]) [data-touch-key=Space]{grid-column:1/-1}
+#touchMenu button[data-touch-key=Report]{color:var(--gold)}
+html.touch #sheet .playtestDetails{white-space:pre-line;font:600 15px/1.6 var(--mono);color:var(--mint);user-select:text;-webkit-user-select:text}

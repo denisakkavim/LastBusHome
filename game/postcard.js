@@ -173,7 +173,7 @@ function open(shot,index,back){
     '<main><button data-post="Enter" aria-label="Zoom photograph" aria-pressed="false" disabled><canvas hidden role="img"></canvas></button></main>'+
     '<section class="edition"><button data-post="ArrowLeft" aria-label="Previous design">←</button>'+
     '<strong aria-live="polite"></strong><button data-post="ArrowRight" aria-label="Next design">→</button></section>'+
-    '<section class="dedication"><label><kbd>F</kbd><input maxlength="64" aria-label="Add a line to this postcard" autocomplete="off" spellcheck="false" placeholder="Write a line of your own…"></label>'+
+    '<section class="dedication"><label><kbd>F</kbd><input maxlength="64" aria-label="Add a line to this postcard" enterkeyhint="done" autocomplete="off" spellcheck="false" placeholder="Write a line of your own…"></label>'+
     '<span hidden>The photo exactly as it came off the roll.</span></section>'+
     '<footer><button data-post="Escape"><kbd>Esc</kbd><span>Contact sheet</span></button>'+
     '<button data-post="Enter" disabled><kbd>↵</kbd><span>Zoom</span></button>'+
@@ -182,7 +182,8 @@ function open(shot,index,back){
   const info=root.querySelector('[role=status]'),button=root.querySelector('[data-post=KeyS]')
   const controls=root.querySelectorAll('.edition button,[data-post="Enter"]')
   const main=root.querySelector('main'),zoom=main.querySelector('button')
-  const help='Enter to finish · Esc to undo'
+  const touch=!!S.touch?.active
+  const help=touch?'Tap outside the line to finish':'Enter to finish · Esc to undo'
   const layout=root.querySelector('strong'),label=root.querySelector('label'),hint=root.querySelector('.dedication span')
   let style=0,ready=false,busy=false,previous='',painted=-1,note
   root.querySelector('header span').textContent='PRINT '+pad(index+1)+'   /   OCT 2018'
@@ -206,7 +207,7 @@ function open(shot,index,back){
     root.querySelector('footer [data-post=Enter] span').textContent=on?'Fit':'Zoom'
     main.scrollLeft=main.scrollWidth*x-main.clientWidth*.5
     main.scrollTop=main.scrollHeight*y-main.clientHeight*.5
-    info.textContent=on?'Arrows to pan':''
+    info.textContent=on?(touch?'Drag to pan':'Arrows to pan'):''
   }
   function change(){
     info.textContent=document.activeElement===line?help:'';refresh()

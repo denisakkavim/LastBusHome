@@ -6,7 +6,7 @@ const fs = require('node:fs')
 const http = require('node:http')
 const os = require('node:os')
 const path = require('node:path')
-const {randomBytes} = require('node:crypto')
+const {createHash, randomBytes} = require('node:crypto')
 const {execFile, execFileSync} = require('node:child_process')
 const {parseArgs} = require('node:util')
 const root = fs.realpathSync(path.resolve(__dirname, '..'))
@@ -52,12 +52,21 @@ function snapshot() {
     .replace('<script src="tools/lens.js"></script>', '')
     .replace('</head>', '<script>window.previewBuild='+JSON.stringify(id)+'</script></head>')
     .replace('</title>', ' · Preview '+id+'</title>')
-  const files = new Map([['', ['text/html', Buffer.from(html)]]])
+  const files = new Map()
+  const hash = createHash('sha256').update(html)
   for (const [,name] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
     if (!/^game\/[\w-]+\.(?:js|css)$/.test(name)) throw Error('Unexpected player dependency '+name)
-    files.set(name, [name.endsWith('.css') ? 'text/css' : 'text/javascript', read(name)])
+    const bytes = read(name)
+    hash.update(name+':'+bytes.length+':').update(bytes)
+    files.set(name, [name.endsWith('.css') ? 'text/css' : 'text/javascript', bytes])
   }
-  return {id, files}
+  if (!files.has('game/touch.js') || !files.has('game/touch-controls.css'))
+    throw Error('Touch controls are missing. Start the preview from the touchscreen branch.')
+  // Two phones can open the same URL while an edit lands between them.
+  // Each page must keep requesting the exact files it started with.
+  const version = hash.digest('hex').slice(0,16)
+  const page = html.replace(/(src|href)="/g, '$1="'+version+'/')
+  return {id, version, files, page:Buffer.from(page)}
 }
 
 // macOS's JavaScript bridge to Core Image reads the QR bitmap locally.
@@ -103,7 +112,9 @@ function main() {
   const port = Number(args.port)
   if (!/^\d+$/.test(args.port) || port > 65535 || (port < 1024 && port !== 0)) throw Error(usage)
   const prefix = '/'+randomBytes(8).toString('hex')+'/'
-  let player = snapshot(), authority
+  const initialID = snapshot().id
+  const versions = new Map()
+  let authority
   const server = http.createServer((req, res) => {
     res.setHeader('Cache-Control','no-store')
     res.setHeader('Referrer-Policy','no-referrer')
@@ -114,11 +125,20 @@ function main() {
     if (req.headers.host !== authority || !req.url.startsWith(prefix)) return res.writeHead(404).end()
     const [key, query, extra] = req.url.slice(prefix.length).split('?')
     if (extra !== undefined || (query && !/^touch=[01]$/.test(query))) return res.writeHead(404).end()
+    let item
     if (!key) {
+      let player
       try {player = snapshot()}
-      catch {return res.writeHead(503).end('A player file is unavailable. Refresh after saving your changes.')}
+      catch {return res.writeHead(503).end('Touch player unavailable. Check the touchscreen branch and refresh after saving all files.')}
+      // Unchanged reloads share a version. Evicted asset URLs return 404,
+      // never the same filename from another build.
+      versions.delete(player.version)
+      versions.set(player.version, player.files)
+      if (versions.size > 4) versions.delete(versions.keys().next().value)
+      item = ['text/html', player.page]
+    } else if (key.indexOf('/')===16) {
+      item = versions.get(key.slice(0,16))?.get(key.slice(17))
     }
-    const item = player.files.get(key)
     if (!item) return res.writeHead(404).end()
     const [type, bytes] = item
     res.writeHead(200, {'Content-Type':type+'; charset=utf-8', 'Content-Length':bytes.length})
@@ -131,7 +151,7 @@ function main() {
   server.listen(port, host, () => {
     authority = host+':'+server.address().port
     const url = 'http://'+authority+prefix+'?touch=1'
-    console.log('\nLast Bus Home · Touch preview · '+player.id)
+    console.log('\nLast Bus Home · Touch preview · '+initialID)
     if (!args.loopback) {
       console.log('Join the same trusted Wi-Fi on your phone or tablet. Open the link below.')
       console.log('If unreachable, check the Wi-Fi, guest isolation and Mac firewall prompts.')
