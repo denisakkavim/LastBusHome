@@ -64,7 +64,8 @@ function card(name,kicker,title,text,actions){
 }
 function help(){
   const pairs=touch()?[
-    ['Left stick','Move or steer'],['Drag the view','Look around'],
+    ['Left stick','Walk or run'],['Drag the view','Look around'],
+    ['Driving arrows','Hold or slide to steer'],['Brake','Release at rest, press to reverse'],
     ['Enter / Get in','Doors and cars'],['Talk / Inspect','People and gold dots'],
     ['Jump / Record','Hold to record'],['Tap the radar','Map and fast travel'],
     ['Menu','Camera, view and more']
@@ -81,7 +82,7 @@ function help(){
   const controls=pairs.map(([key,text])=>'<li><strong>'+key+'</strong>'+text+'</li>').join('');
   card('help','Mill Weir Studio   /   October 2018','Last Bus Home',
   '<ul class="bindings">'+controls+'</ul><p class="briefing">'+(touch()?
-    'Mint doors lead inside. At the gold marker, hold Record until the sound is captured. In a car, brake to a stop and keep braking to reverse.':
+    'Mint doors lead inside. At the gold marker, hold Record until the sound is captured. Use Menu → Controls to change size and position.':
     'Move to look freely. Walk through a mint door to go inside. Gold dots mark things to inspect. In a cab or bus, E skips ahead. In a car, S brakes then reverses. Space is the handbrake.')+'</p>',
   [['Resume'],['Open map',map],['Field book',()=>S.story.journal()],['After hours',()=>S.activities.open()],['Options',()=>settings()],['Save journey',()=>{if(S.save())S.say('Journey saved')}],['Return to the Parade',()=>S.warp(atlas.start)],['Title screen',()=>S.title.back()],['Start again',S.restart]])
 }

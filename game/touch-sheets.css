@@ -144,3 +144,24 @@ html.touch #sheet[data-kind=cab] .mmSlip{padding:12px 15px}
 @media(max-width:560px){
   html.touch #sheet[data-kind=buses] .actions{grid-template-columns:1fr}
 }
+/* A tablet held in landscape can have as little as 600px of usable height
+   with the browser bars open. Keep the larger targets in that layout too. */
+@media(min-width:600px) and (min-height:560px){
+  html.touch #opening nav{gap:8px}
+  html.touch #opening button,html.touch #opening[data-page=settings] button{
+    min-height:56px;font-size:clamp(18px,2.5vh,24px)
+  }
+  html.touch #openingDesc{font-size:16px}
+  html.touch #opening .touchGuide{font-size:15px}
+  html.touch #sheet[data-kind]>.paper .actions,
+  html.touch #sheet[data-kind]>.paper .journalRows{gap:8px}
+  html.touch #sheet[data-kind]>.paper button,
+  html.touch #sheet[data-kind=journal]>.paper:has(.bookCuts button) button{
+    min-height:54px;font-size:17px
+  }
+}
+@media(min-width:900px) and (min-height:560px) and (max-height:880px) and (orientation:landscape){
+  html.touch #opening[data-page=settings] nav{grid-template-columns:1fr 1fr;width:min(100%,540px)}
+  html.touch #opening[data-page=settings] button{font-size:17px}
+  html.touch #opening[data-page=settings] button:last-child{grid-column:1/-1}
+}

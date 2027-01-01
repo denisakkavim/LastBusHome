@@ -3,7 +3,8 @@
 html.touch #viewfinder,html.touch #sheet[data-kind=album]{
   --film-top:max(8px,env(safe-area-inset-top));
   --film-side:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
-  --film-bottom:max(9px,env(safe-area-inset-bottom))
+  --film-bottom:max(9px,env(safe-area-inset-bottom));
+  --shutter:58px
 }
 html.touch #viewfinder footer,html.touch #sheet[data-kind=album] kbd{display:none}
 html.touch #viewfinder header{
@@ -14,9 +15,9 @@ html.touch #film-place{white-space:nowrap;overflow:hidden;text-overflow:ellipsis
 html.touch #viewfinder header b{min-width:0}
 html.touch #viewfinder header b i{flex-shrink:0}
 html.touch #film-info{white-space:normal;text-align:right;flex-shrink:0}
-html.touch #film-grid{inset:calc(var(--film-top) + 26px) var(--film-side) calc(var(--film-bottom) + 92px)}
+html.touch #film-grid{inset:calc(var(--film-top) + 26px) var(--film-side) calc(var(--film-bottom) + var(--shutter) + 34px)}
 html.touch #film-message{top:calc(var(--film-top) + 30px);font-size:13px}
-html.touch #film-tag{bottom:calc(var(--film-bottom) + 63px);font-size:11px;letter-spacing:.08em}
+html.touch #film-tag{bottom:calc(var(--film-bottom) + var(--shutter) + 5px);font-size:11px;letter-spacing:.08em}
 html.touch #film-controls{
   position:absolute;bottom:var(--film-bottom);left:var(--film-side);right:var(--film-side);
   display:grid;justify-items:center;gap:6px
@@ -38,7 +39,7 @@ html.touch #postcard footer [data-post=KeyS],html.touch #darkroom footer [data-k
 }
 html.touch #film-controls [data-film=Enter]{
   background:var(--paper);border-radius:50%;box-shadow:0 1px 8px #0009;
-  width:58px;height:58px;border:3px solid var(--paper);background-clip:content-box;padding:3px
+  width:var(--shutter);height:var(--shutter);border:3px solid var(--paper);background-clip:content-box;padding:3px
 }
 html.touch #film-controls [data-film=Enter]:active{background-color:var(--mint)}
 html.touch #film-adjust button:nth-child(-n+4){font-size:22px}
@@ -121,4 +122,18 @@ html.touch #postcard header span,html.touch #darkroom header span{font-size:11px
   html.touch #postcard .edition{gap:7px}
   html.touch #postcard footer button{font-size:13px}
   html.touch #postcard header span,html.touch #darkroom header span{font-size:10px}
+}
+@media(min-width:621px) and (min-height:560px){
+  html.touch #viewfinder{
+    --film-bottom:max(6vmin,env(safe-area-inset-bottom));
+    --shutter:74px
+  }
+  html.touch #sheet[data-kind=album]{--film-bottom:max(20px,env(safe-area-inset-bottom))}
+  html.touch #film-controls{gap:10px}
+  html.touch #film-controls button,html.touch #darkroom footer button,html.touch #postcard footer button{
+    min-height:54px;min-width:54px;font-size:15px
+  }
+  html.touch #film-adjust button:nth-child(-n+4){font-size:26px}
+  html.touch #darkroom footer,html.touch #postcard footer{gap:8px}
+  html.touch #darkroom nav button,html.touch #darkroom .negatives img,html.touch #postcard .edition button{min-height:52px}
 }

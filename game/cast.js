@@ -2116,7 +2116,7 @@ function drive(c,input,dt,blocked) {
   const [wb,power,maximum,braking,lock,spring]=tune[c.type]||tune.hatch;
   const [w,l]=size(c.type),r=w*.478, reach=l*.5-r;
   const wet=clamp(c.wet||0), dirt=!!c.offroad;
-  const hand=!!input.handbrake, steer=input.steering??(+!!input.right-+!!input.left);
+  const hand=!!input.handbrake, steer=+!!input.right-+!!input.left;
   let x=c.x,z=c.z,yaw=c.yaw||0,v=c.speed||0,turn=c.steer||0;
   const n=Math.ceil(dt*60), t=dt/n;
   function hits(X,Z,R,station,lateral=0) {
@@ -2166,7 +2166,7 @@ function drive(c,input,dt,blocked) {
     const target=steer*lock/(1+speed*speed*.0037), rate=steer&&steer*turn>=0?1.51:2.24;
     turn=approach(turn,target,t*rate/(1+.04*speed));
     const dir=+!!input.gas-+!!input.brake;
-    const brake=hand || (input.gas && input.brake) || dir*v<-.08;
+    const brake=hand || (input.brake && (input.gas||input.stopOnly)) || dir*v<-.08;
     c.brake=!!(brake || (input.brake && v>=0));
     if(brake) v=approach(v,0,t*braking*grip*(hand?.83:1));
     else if(dir){

@@ -4,7 +4,7 @@
 const S=game,cross=S.query.has('seedJourney')||S.query.has('resumeJourney');
 const id='millweir:lastbus:3'+(cross?':checks:restart':S.test?':checks:'+location.search:window.previewBuild?':preview':'');
 const testReadOnly=S.test&&!cross&&!['vault','save','journey','houseCheck','cabDesk','theatres','concourse','aisle'].some(k=>S.query.has(k));
-const opts=['volume','detail','limit','sensitivity','adaptive'];
+const opts=['volume','detail','limit','sensitivity','adaptive','thumbFit'];
 S.options=()=>{try{localStorage.setItem(id+':options',JSON.stringify(Object.fromEntries(opts.map(k=>[k,S[k]]))))}catch{}};
 S.readOptions=()=>{
   try{const saved=JSON.parse(localStorage.getItem(id+':options'));

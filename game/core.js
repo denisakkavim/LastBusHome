@@ -276,7 +276,7 @@ function update(dt){
     c.wet=S.rain;c.lights=S.headlights===1||!S.headlights&&(S.hour>16.35||S.hour<7.2||S.rain>.56);
     const previousSpeed=c.speed;
     cast.drive(c,{gas:gas&&c.running,brake:reverse&&c.running,left,right,
-      steering:!left&&!right&&stick?stick.x:undefined,handbrake:!c.running||down('Space')},dt,blocked);
+      stopOnly:stick?.stopOnly,handbrake:!c.running||down('Space')},dt,blocked);
     const miles=abs(c.speed)*dt/1609.344;
     S.miles+=miles;
     window.pixoLog?.move(c,miles,previousSpeed);

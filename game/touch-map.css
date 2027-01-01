@@ -5,6 +5,7 @@ html.touch #sheet[data-kind=map]{
   overflow:hidden
 }
 html.touch .mapbook{
+  --atlas-tap:44px;
   position:relative;grid-template-columns:clamp(300px,34vw,380px) 1fr
 }
 html.touch .mapbook aside{padding:12px 0 0 12px;background:var(--ink)}
@@ -12,8 +13,8 @@ html.touch .mapbook aside header{padding-right:12px}
 html.touch .mapbook .shellHint,html.touch #sheet .mapbook kbd,html.touch .showPlaces,
 html.touch #key,html.touch #pin button:before{display:none}
 html.touch .mapbook .find{display:flex;gap:4px}
-html.touch #search{min-width:0;font-size:16px;min-height:44px;border-radius:5px}
-html.touch .mapbook button{min-height:44px;text-align:center;touch-action:manipulation}
+html.touch #search{min-width:0;font-size:16px;min-height:var(--atlas-tap);border-radius:5px}
+html.touch .mapbook button{min-height:var(--atlas-tap);text-align:center;touch-action:manipulation}
 html.touch #results button{text-align:left}
 html.touch #shortcuts,html.touch #regions{
   flex-wrap:nowrap;gap:3px;margin-top:4px;overflow:auto;overscroll-behavior:contain
@@ -23,7 +24,7 @@ html.touch #regions button{font-size:11px;padding-inline:2px}
 html.touch #regions button:first-child{min-width:35px}
 html.touch .indexNote{margin:7px 0 6px 4px}
 html.touch #tools{left:8px;top:8px;right:8px;justify-content:flex-end;gap:4px}
-html.touch #tools button{min-width:44px;padding:6px;font-size:14px;border-radius:5px}
+html.touch #tools button{min-width:var(--atlas-tap);padding:6px;font-size:14px;border-radius:5px}
 html.touch #tools button:first-child,html.touch #tools button:nth-child(2){font-size:20px}
 html.touch #tools button:last-child{color:var(--mint);padding-inline:10px}
 html.touch #pin{
@@ -43,7 +44,7 @@ html.touch #pin button.setRoute{background:var(--mint);color:var(--ink)}
 }
 @media(max-width:760px){
   html.touch .mapbook{display:block}
-  html.touch .mapbook main{top:56px;height:calc(100% - 56px)}
+  html.touch .mapbook main{top:calc(var(--atlas-tap) + 12px);height:calc(100% - var(--atlas-tap) - 12px)}
   html.touch .mapbook aside{position:absolute;inset:0 0 auto;padding:6px 8px}
   html.touch .mapbook aside.browsing{bottom:0}
   html.touch .mapbook aside header{padding:0}
@@ -58,4 +59,17 @@ html.touch .mapbook aside.compactList header>:is(small,h1,#regions,#shortcuts,.i
 @media(max-width:414px){
   html.touch #pin .directions{display:grid;grid-template-columns:repeat(2,1fr)}
   html.touch #pin button:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(min-width:600px) and (min-height:560px){
+  html.touch .mapbook{--atlas-tap:52px}
+  html.touch #tools,html.touch #pin .directions,html.touch .mapbook .find{gap:8px}
+  html.touch #tools{top:14px;right:14px}
+  html.touch #tools button,html.touch #pin button,html.touch #results button,html.touch .mapbook .showPlaces{font-size:16px}
+  html.touch #tools button:first-child,html.touch #tools button:nth-child(2){font-size:24px}
+  html.touch #shortcuts button{font-size:14px}
+  html.touch #regions button{font-size:12px}
+  html.touch #regions button:first-child{min-width:44px}
+  html.touch #pin{bottom:16px;padding:12px}
+  html.touch #pin p{font-size:14px}
+  html.touch #pin small,html.touch #results button small{font-size:11px}
 }
