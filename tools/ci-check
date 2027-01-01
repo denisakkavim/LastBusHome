@@ -11,3 +11,5 @@ tools/verify data
 for scene in smoke story save dip; do
   tools/shoot "ci-$scene" "$scene"
 done
+node tools/check-touch.js
+node tools/check-touch.js --preview
