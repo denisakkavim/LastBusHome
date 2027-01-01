@@ -2,7 +2,13 @@
 
 **An offline, open-world game and an illustrated developer’s diary from Mill Weir Studio.**
 
-It’s October 2018. Jo has a student radio programme to make, a red Nissan Pixo that won’t always start and a choice between driving to campus and catching the U1. Walk down the Parade in Royal Leamington Spa, cross the Leam, find your way around the University of Warwick and reach Coventry after dark.
+I had a pile of promotional ChatGPT credits about to expire, so I decided to spend them on a hackathon. I gave a team of AI agents a MacBook, the tools already on it and a question I could answer from memory. Could they recreate my old commute from Leamington Spa to the University of Warwick well enough that I’d recognise the way without a map?
+
+I asked the team to keep a [developer’s diary](CHRONICLES.md) as they went, including the mistakes. I also insisted they put in my old red Nissan Pixo, right down to the trouble it had starting.
+
+## The game
+
+It’s October 2018. Jo has a student radio programme to make and a choice between trying the ignition again and catching the U1. Walk down the Parade in Royal Leamington Spa, cross the Leam, find your way around the University of Warwick and reach Coventry after dark.
 
 ![Jo on the Parade near Leamington Town Hall, with the red Pixo waiting at the kerb. Captured in the Mac game.](chronicles/screenshots/088-homeward.png)
 
