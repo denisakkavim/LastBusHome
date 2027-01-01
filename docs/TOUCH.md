@@ -21,6 +21,8 @@ Start in landscape and choose **New game**. The first tap enables audio. The def
 
 Open **Menu → Controls** while walking or driving. Rest your thumbs where they feel comfortable. **Size** changes the main controls, **Height** moves them up and down, and increasing **Inset** moves both sides towards the centre. The game pauses with the controls visible while you adjust them. Your browser remembers the settings. **Reset** restores the defaults.
 
+**Page suddenly magnified?** Lift both thumbs, then pinch two fingers together on open scenery away from the buttons. At normal size you can drag to look again. Pinching on the map still changes the map scale.
+
 - **Walk and look.** Ease the left stick forward for a careful step. Push to the edge to sprint. Drag open scenery with the other thumb. Try both at once, then pause while moving and check Jo stops.
 - **Drive.** Walk towards the red Pixo and tap **Get in**. If it clicks, wait for **Start** and try again. Hold a steering arrow on the left and press the tall **Drive** pedal on the right. Slide your left thumb between the arrows or lift it to straighten up.
 - **Stop.** Slide from **Drive** to the shorter **Brake** pedal. Keep holding to stay stopped. Lift and press again to reverse. **Handbrake** is separate. If the car gives way to a pedestrian, wait for them to pass or back away.

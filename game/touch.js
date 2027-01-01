@@ -185,8 +185,22 @@ function enable(){
     S.audio?.unlock();stick.classList.add('held');axes(e)
   }
   stick.onpointermove=e=>{if(stickId===e.pointerId)axes(e)}
+  // Only hand the scenery to the browser when the page is already enlarged.
+  // At normal scale, steering and accelerating together must never be a pinch.
+  let zoomed=false
+  function syncZoom(){
+    const enlarged=window.visualViewport.scale>1.01
+    if(zoomed===enlarged)return
+    zoomed=enlarged
+    reset()
+    canvas.classList.toggle('pageZoomed',zoomed)
+  }
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',syncZoom)
+    syncZoom()
+  }
   canvas.addEventListener('pointerdown',e=>{
-    if(!touch.active||eye||S.panel||S.menu||e.button!==0||e.pointerType==='mouse'&&forced!=='1')return
+    if(!touch.active||zoomed||eye||S.panel||S.menu||e.button!==0||e.pointerType==='mouse'&&forced!=='1')return
     e.preventDefault()
     eye={id:e.pointerId,x:e.clientX,y:e.clientY};touch.dragging=true
     if(e.isTrusted)canvas.setPointerCapture(e.pointerId)
@@ -201,7 +215,14 @@ function enable(){
     document.addEventListener(name,e=>end(e.pointerId),true)
   for(const name of ['blur','pagehide','orientationchange','resize'])window.addEventListener(name,reset)
   document.addEventListener('visibilitychange',reset)
-  for(const element of [canvas,controls])element.addEventListener('contextmenu',e=>e.preventDefault())
+  for(const element of [canvas,controls]){
+    element.addEventListener('contextmenu',e=>e.preventDefault())
+    // Gameplay uses pointer events. Cancel the browser's tap, even the first
+    // in a pair, without delaying or discarding either press.
+    element.addEventListener('touchend',e=>{
+      if(touch.active&&e.cancelable&&(element===controls||!zoomed))e.preventDefault()
+    },{passive:false})
+  }
 }
 function paint(){
   if(appliedFit!==S.thumbFit)layout()

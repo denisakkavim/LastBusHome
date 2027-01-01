@@ -1,9 +1,10 @@
 html.touch,html.touch body{overscroll-behavior:none;-webkit-user-select:none}
 html.touch #screen,#touchControls button,#touchStick{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html.touch #screen.pageZoomed{touch-action:manipulation}
 /* Anchor each main thumb target at the same height in every mode.
    Leave the lower outer corners empty for hands and system gestures. */
 #touchControls{
-  position:fixed;inset:0;pointer-events:none;z-index:5;
+  position:fixed;inset:0;pointer-events:none;touch-action:manipulation;z-index:5;
   --size:1;--lift:0;--inset:0;
   --unit:min(calc(clamp(.7px,.14vmin,1.08px) * var(--size)),.193vw);
   --mid:max(calc(98 * var(--unit) + env(safe-area-inset-bottom) + 6px),calc(clamp(86px,25vmin,215px) + var(--lift)*3.6vmin));

@@ -32,6 +32,8 @@ Scripts run in order and share a few globals. Keep new helpers private in a func
 
 **Touch input.** [touch.js](game/touch.js) owns pointer IDs for the stick, camera and action buttons. A coarse primary pointer or a touch activates the layout. A mouse click on the scene gives control back. Use `?touch=1` or `?touch=0` to force a mode. Use `game.down(code)` to read held actions from either input. One-shot buttons use the same `game.key` rules as the keyboard. Opening a panel clears the stick and held touches because the frame loop can be paused indefinitely.
 
+Play controls and scenery cancel the browser’s default tap on `touchend`. Keep that handler off the document so menu clicks and map gestures stay independent. If the browser magnifies the page, a `visualViewport` resize clears held touches and gives the scenery back to the browser for pinch recovery. The camera takes over again at normal scale.
+
 The optional [preview server](tools/preview-touch.js) reads the launch manifest on each page load and keeps the last four distinct sets of resources in memory. Each set has its own URL prefix. The injected build stamp enables the [feedback card](docs/TOUCH.md) and isolates the preview save, settings and photo roll. Normal offline play requires no server.
 
 ## Add a street, facade and doorway

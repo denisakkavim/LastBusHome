@@ -138,6 +138,46 @@ async function tap(p){
   await touch('touchEnd')
   await frame()
 }
+// Chrome already honours touch-action on a double tap. Check that the
+// additional touchend guard runs, then force a page zoom to test recovery.
+async function drivingZoom(centre){
+  await page(`{
+    window.tapEnds=[]
+    document.addEventListener('touchend',function observe(e){
+      tapEnds.push(e.defaultPrevented)
+      if(tapEnds.length===4)document.removeEventListener('touchend',observe)
+    },{passive:true})
+  };void 0`)
+  for(const code of ['KeyW','KeyA']){
+    for(let n=0;n<2;n++){
+      await touch('touchStart',finger(centre[code]))
+      assert(await page("game.down('"+code+"')"),code+' press '+(n+1))
+      await touch('touchEnd')
+      assert(await page('!game.touch.held.size'),code+' release '+(n+1))
+    }
+  }
+  await frame()
+  assert.equal(await page('visualViewport.scale'),1,'Double taps keep the page at normal scale')
+  assert.deepEqual(await page('tapEnds'),[true,true,true,true],'Consume each tap, including the first')
+  await touch('touchStart',finger(centre.KeyW))
+  await send('Emulation.setPageScaleFactor',{pageScaleFactor:1.8})
+  await frame()
+  assert(await page("visualViewport.scale>1.7&&!game.down('KeyW')"),'Page zoom releases the pedal')
+  await touch('touchEnd')
+  await capture('car-recovery')
+  const scene={x:325,y:220}
+  const pinch=(type,d)=>touch(type,finger(scene,1,-d),finger(scene,2,d))
+  await pinch('touchStart',150)
+  assert(await page('!game.touch.dragging'),'A recovery pinch leaves the camera alone')
+  for(let d=130;d>=30;d-=20)await pinch('touchMove',d)
+  await touch('touchEnd')
+  await frame()
+  assert.equal(await page('visualViewport.scale'),1,'Pinch the scenery to restore the page')
+  await touch('touchStart',finger(scene))
+  assert(await page('game.touch.dragging'),'Camera resumes at normal scale')
+  await touch('touchEnd')
+  console.log('Rapid pedal and steering taps, forced page zoom and pinch recovery passed')
+}
 // Exercise the same launcher as a player, without the test harness or a
 // predictable port. Only the isolated browser profile sees this journey.
 async function preview(){
@@ -220,7 +260,7 @@ async function run(){
   await tap(point('#openingList button','New game'))
   assert(await page("!game.menu&&game.touch?.active&&document.documentElement.classList.contains('touch')"),'Start with touch controls')
   await capture('walk')
-  const tablet=()=>require('./touch-layout')({page,frame,tick,size,touch,finger,point,capture})
+  const tablet=()=>require('./touch-layout')({page,frame,tick,size,touch,finger,point,capture,drivingZoom})
   await tablet()
   const stick=await point('#touchStick'), forward=finger(stick,1,0,-48)
   const eye={x:507,y:178,id:2}, initial=await page('game.yaw')

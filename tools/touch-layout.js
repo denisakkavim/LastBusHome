@@ -4,7 +4,7 @@
 'use strict'
 const assert=require('node:assert/strict')
 
-module.exports=async function tabletLayout({page,frame,tick,size,touch,finger,point,capture}){
+module.exports=async function tabletLayout({page,frame,tick,size,touch,finger,point,capture,drivingZoom}){
   const car=await page('!!game.car'), mode=car?'car':'walk'
   const left=car?['KeyA','KeyD']:['stick']
   const right=car?['KeyS','KeyW']:['KeyF','Space']
@@ -41,6 +41,7 @@ module.exports=async function tabletLayout({page,frame,tick,size,touch,finger,po
     }
     if(car){
       assert(centre.KeyA.x<centre.KeyD.x&&centre.KeyS.x<centre.KeyW.x,label+' steering or pedals reversed')
+      if(w===1133)await drivingZoom(centre)
       const gas=finger(centre.KeyW),turn=k=>finger(centre[k],2)
       await touch('touchStart',gas)
       await touch('touchStart',gas,turn('KeyA'))
