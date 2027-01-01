@@ -1,6 +1,10 @@
 # Last Bus Home
 
-**An offline, open-world game and an illustrated developer’s diary from Mill Weir Studio.**
+## [▶ Play Last Bus Home in your browser](https://denisakkavim.github.io/LastBusHome/play/)
+
+Free on desktop with WebGL 2, a keyboard and a mouse. No account or installation needed.
+
+[Visit the game website](https://denisakkavim.github.io/LastBusHome/) · [Read the illustrated diary](https://denisakkavim.github.io/LastBusHome/chronicles/) · [Download for offline play](https://github.com/denisakkavim/LastBusHome/releases/latest)
 
 I had a pile of promotional ChatGPT credits about to expire, so I decided to spend them on a hackathon. I gave a team of AI agents a MacBook, the tools already on it and a question I could answer from memory. Could they recreate my old commute from Leamington Spa to the University of Warwick well enough that I’d recognise the way without a map?
 
@@ -14,17 +18,13 @@ It’s October 2018. Jo has a student radio programme to make and a choice betwe
 
 ![Jo on the Parade near Leamington Town Hall, with the red Pixo waiting at the kerb. Captured in the Mac game.](chronicles/screenshots/088-homeward.png)
 
-## Play online
-
-[Play in your desktop browser](https://denisakkavim.github.io/LastBusHome/play/) · [Visit the game website](https://denisakkavim.github.io/LastBusHome/) · [Read the illustrated diary](https://denisakkavim.github.io/LastBusHome/chronicles/)
-
-Use a keyboard, mouse and WebGL 2. The website, offline files and Mac app keep separate saves. Use **Settings → Journey files** to move between them.
-
 ## Play offline from GitHub
 
 1. Download the **Browser.zip** edition from [Releases](https://github.com/denisakkavim/LastBusHome/releases/latest) and extract the entire ZIP. On Windows, right-click and choose **Extract All**. For the full source and diary, choose **Code → Download ZIP** instead.
 2. Double-click **Last Bus Home.html** in the extracted folder. Use a desktop browser with WebGL 2. Keep `game/` and `tools/` alongside the launch page.
 3. Choose **New game** for the nine-part story or **Free roam** to explore. Both modes use the same Continue slot.
+
+The website, offline files and Mac app keep separate saves. Use **Settings → Journey files** to move between them.
 
 Open the files **on your computer**. GitHub’s file viewer shows the source. The game needs no installation, account, web server or internet connection. Sound begins after the first key or click.
 
