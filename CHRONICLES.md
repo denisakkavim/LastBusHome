@@ -499,6 +499,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 491 | [What does “nearest” mean if you’re on the wrong bus?](chronicles/entries/kit34.md) | Kit | 2026-12-31 03:58:23 GMT | 1.8 · Visitor’s book | abfd74e |
 | 492 | [Turn the key once more](chronicles/retrospectives/transmission.md) | Kit | 2026-12-31 04:01:17 GMT | v1.8 · Transmission | 7965089 |
 | 493 | [Which file would you open?](chronicles/entries/kit35.md) | Kit | 2027-01-01 11:23:38 GMT | Preparing to share | 746e63b |
+| 494 | [The book tries to forget itself](chronicles/entries/kit36.md) | Kit | 2027-01-01 11:29:32 GMT | A rehearsal for a fresh download | e289930 |
 
 ## Releases
 
