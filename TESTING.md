@@ -6,6 +6,7 @@
 
 - `tools/ci-check` runs the local reference and guide checks, Node simulation suite, then Chrome startup, story, save and pond tests. The Ubuntu job uses the runner’s installed Chrome with SwiftShader. It measures behaviour, not display speed.
 - `tools/ci-build` builds on the [Apple silicon macOS 15 runner](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). It checks arm64, the macOS 13 minimum in the plist and executable, the signature and all ZIP contents. A fresh GitHub-hosted Mac with the specific WebGL 2 unavailable error emits a warning and continues with package checks after Chrome passes. Other launch errors fail the build. Local builds always require native smoke. Inspect the job summary before tagging.
+- The `browser` job extracts the Mac-built Browser ZIP on Ubuntu and runs `node tools/ci-browser.js '.work/Linux player'` in Chrome with SwiftShader. It drives the Pixo, checks campus and Coventry, takes a bus, opens the map and verifies that Continue restores a Sherbourne save across two browser launches. Publication uses that same ZIP. Windows and hardware graphics performance remain untested.
 - Only a new release tag triggers [publication](docs/SHARE.md). CI uses the runners’ preinstalled software. It requires no dependency install in the game.
 
 These jobs cover a subset of the full release tests. Use the longer suites below on a real Mac for gameplay and rendering changes.

@@ -14,7 +14,7 @@ It’s October 2018. Jo has a student radio programme to make and a choice betwe
 
 ## Play from GitHub
 
-1. Choose **Code → Download ZIP** and extract the whole folder, or clone the repository.
+1. Download the **Browser.zip** edition from [Releases](https://github.com/denisakkavim/LastBusHome/releases/latest) and extract the entire ZIP. On Windows, right-click and choose **Extract All**. For the full source and diary, choose **Code → Download ZIP** instead.
 2. Double-click **Last Bus Home.html** in the extracted folder. Use a desktop browser with WebGL 2. Keep `game/` and `tools/` alongside the launch page.
 3. Choose **New game** for the nine-part story or **Free roam** to explore. Both modes use the same Continue slot.
 

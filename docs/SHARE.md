@@ -20,7 +20,7 @@ The repository holds the browser game, editable source, evidence and diary. A vi
 
 The [Actions workflow](../.github/workflows/game.yml) runs when GitHub receives a pull request, a push to main or a new numeric version tag. **Run workflow** is a non-publishing rehearsal, even when run from a tag. The workflow must be present in the selected revision.
 
-1. Merge the intended changes into main and wait for both test and Mac jobs to pass. Check the native smoke result and try the game on a physical Mac. Review GitHub Actions permissions, runner minutes and storage for your repository. Only allow trusted maintainers to create version tags.
+1. Merge the intended changes into main and wait for the `test`, `mac` and `browser` jobs to pass. Check the native smoke result and try the game on a physical Mac. Review GitHub Actions permissions, runner minutes and storage for your repository. Only allow trusted maintainers to create version tags.
 2. Pick a **new** version such as `v1.8.1` or `v1.9`. Use two or three numeric components. Push one tag at a time. The following example publishes a real release once the checks succeed.
 
 ```sh

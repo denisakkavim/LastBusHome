@@ -20,7 +20,7 @@ binary="$app/Contents/MacOS/LastBusHome"
 test "$(lipo -archs "$binary")" = arm64
 test "$(plutil -extract LSMinimumSystemVersion raw "$app/Contents/Info.plist")" = 13.0
 otool -l "$binary" | awk '$1=="minos" && $2=="13.0" {ok=1} END{exit !ok}'
-if [[ -z "$tag" ]]; then
+if [[ -z "$tag" && "${HOSTED_MAC_BUILD:-}" != 1 ]]; then
   tools/package --check
   exit 0
 fi
@@ -30,6 +30,10 @@ base="Last-Bus-Home-$tag"
 mkdir -p .work/release
 cd dist
 shasum -a 256 -c "Last Bus Home $version - SHA256.txt"
+if [[ -z "$tag" ]]; then
+  cp "Last Bus Home $version - Browser.zip" ../.work/release/Browser.zip
+  exit 0
+fi
 for edition in Mac Browser Studio; do
   cp "Last Bus Home $version - $edition.zip" "../.work/release/$base-$edition.zip"
 done
