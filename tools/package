@@ -53,6 +53,13 @@ function assemble(root,work,revision,checkOnly=false){
   const markup=fs.readFileSync(path.join(source,html),'utf8')
   const refs=[...markup.matchAll(/<(?:script|link)\s+[^>]*?(?:src|href)=["']([^"']+)["']/gi)].map(m=>m[1])
   const runtime=new Map([...src].filter(([f])=>f===html||f===lens||f.startsWith('game/')&&refs.includes(f)))
+  // Pre-licence snapshots must still package with their original app.
+  if(src.has('LICENSE.md')){
+    for(const file of ['LICENSE.md','LICENSES/PolyForm-Noncommercial-1.0.0.txt','LICENSES/CC-BY-NC-4.0.txt']){
+      requireOK(src.has(file),'Missing licence file: '+file)
+      runtime.set(file,src.get(file))
+    }
+  }
   const expected=new Map([...runtime].map(([f,sha])=>['Contents/Resources/'+f,sha]))
   for(const f of ['Info.plist','_CodeSignature/CodeResources','MacOS/LastBusHome','Resources/Bus.icns']){
     const k='Contents/'+f
@@ -60,7 +67,7 @@ function assemble(root,work,revision,checkOnly=false){
   }
   match(expected,signed,'Mac app compared with '+revision.slice(0,12))
   for(const f of refs)requireOK(runtime.has(f),'Launch page requires missing file '+f)
-  const unused=[...runtime.keys()].filter(f=>f!==html&&!refs.includes(f))
+  const unused=[...runtime.keys()].filter(f=>f!==html&&!f.startsWith('LICENSE')&&!refs.includes(f))
   if(unused.length)console.warn('Packaged support files outside direct launcher references:',unused.join(', '))
   console.log('Mac signature valid. Matched',runtime.size,'runtime files against',revision)
 
@@ -136,7 +143,7 @@ function main(){
   const work=fs.mkdtempSync(path.join(scratch,'package.'))
   try{
     fs.mkdirSync(path.join(work,'source'))
-    const extras=run(root,'git','ls-tree','--name-only',revision,'--','docs','.gitattributes','.github/workflows/game.yml').split('\n').filter(Boolean)
+    const extras=run(root,'git','ls-tree','--name-only',revision,'--','docs','LICENSES','.gitattributes','.github/workflows/game.yml').split('\n').filter(Boolean)
     run(root,'git','archive','--format=tar','--output='+path.join(work,'source.tar'),revision,'--',
       '.gitignore',':(top,glob)*.md',html,'CAMPUS-PLAN.html','game','native','tools','chronicles',...extras)
     run(work,'tar','-xf','source.tar','-C','source')

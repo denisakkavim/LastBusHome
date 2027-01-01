@@ -23,3 +23,7 @@
 ## Repository handoff · 1 January 2027
 
 The game files and the v1.8 tag are unchanged. The default branch adds a [player’s guide](docs/PLAY.md), a [directory of specialist notes](docs/README.md) and [instructions for contributors](CONTRIBUTING.md). `node tools/check-docs.js` checks the local references. The diary generator protects the published edition when history is missing. `tools/package --check` verifies all three ZIPs without replacing existing archives.
+
+## v1.8.1 · Non-commercial distribution
+
+The Mac, Browser and Studio editions now carry the licence guide and both full licence texts. Packaging checks the signed app and browser copy against the committed terms. Gameplay is unchanged from v1.8.

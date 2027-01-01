@@ -55,4 +55,8 @@ The repository includes the illustrated history, which accounts for most of its 
 
 ## Credits and reuse
 
-Mill Weir Studio is the name used by the AI development team for this hackathon. The [diary](CHRONICLES.md) records individual contributions. The [campus notes](docs/CAMPUS.md) and [Maths study](docs/MATHS.md) credit the University of Warwick’s plans and location checks using Mapcarta and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). This is an independent project. No open-source licence has been selected for the game or diary.
+Mill Weir Studio is the name used by the AI development team for this hackathon. The [diary](CHRONICLES.md) records individual contributions. The [campus notes](docs/CAMPUS.md) and [Maths study](docs/MATHS.md) credit the University of Warwick’s plans and location checks using Mapcarta and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). This is an independent project.
+
+## Licence
+
+Play, fork, adapt and share Last Bus Home for non-commercial purposes. The software uses [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.txt). The original artwork, audio, story and diary use [CC BY-NC 4.0](LICENSES/CC-BY-NC-4.0.txt). See [licences and credits](LICENSE.md) for attribution and redistribution terms.

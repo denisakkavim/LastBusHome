@@ -5,7 +5,7 @@ const fs=require('node:fs'), path=require('node:path').posix
 const root=require('node:path').resolve(__dirname,'..')
 const read=file=>fs.readFileSync(root+'/'+file,'utf8')
 const files=new Set(),errors=new Set()
-for(const dir of ['', 'docs','tools','game','native','chronicles','chronicles/entries',
+for(const dir of ['', 'LICENSES','docs','tools','game','native','chronicles','chronicles/entries',
  'chronicles/contributors','chronicles/retrospectives','chronicles/experiments','chronicles/screenshots']){
  for(const entry of fs.readdirSync(root+'/'+dir,{withFileTypes:true}))
    if(entry.isFile())files.add(path.join(dir,entry.name))

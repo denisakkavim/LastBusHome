@@ -1,6 +1,6 @@
 # Sharing Last Bus Home
 
-For **the game and diary together**, send **Last Bus Home 1.8 - Studio.zip** intact. Extract it before opening the game or journal. Both work offline.
+For **the game and diary together**, send **Last Bus Home 1.8.1 - Studio.zip** intact. Extract it before opening the game or journal. Both work offline.
 
 If you received Studio, you can pass on the original ZIP. The extracted folder includes the app, browser player, diary and editable project. A Git checkout includes the browser player and diary. The app and `dist/` are local build outputs. Look in `dist/` on the machine that prepared the release for the three separate ZIPs and their checksum list.
 
@@ -34,7 +34,7 @@ The published assets use hyphens so download names match the checksum entries. L
 
 Build jobs have read-only repository access. Only the tag publishing job receives write access. It uses the automatic GitHub token and GitHub CLI. No personal token or Apple signing credentials are required. The job checks the tag against the tested commit, verifies the three digests and asks GitHub to create a new release. It does not replace an existing release. If a transient failure occurs, inspect Releases for a draft or published copy before rerunning. The transfer artifact expires after one day. Rerun all jobs if it has expired.
 
-Before publishing, check the bylines, history, place names and photos you want to share. Review reuse terms for the code, writing and artwork separately. The project has no chosen open-source licence. See [GitHub’s licensing guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository). The real places provide a setting for a fictional student story.
+Before publishing, check the bylines, history, place names and photos you want to share. Keep [the licence guide](../LICENSE.md) and both licence texts with the game. The Mac app carries them in Contents/Resources. The real places provide a setting for a fictional student story.
 
 ## Verify a package without replacing it
 
@@ -45,7 +45,7 @@ With a matching built app in the project root, run `tools/package --check` to as
 Playing requires no developer tools. To prepare new archives, use a local Git checkout on macOS with Node and the Mac command line tools. The [browser checks](../TESTING.md) use Chrome and a native WebKit comparison on Apple silicon. The example below rebuilds 1.8. **Choose a fresh numeric version for a changed build.** Packaging the same version replaces its ZIPs and checksum list.
 
 ```sh
-tools/build-app 1.8
+tools/build-app 1.8.1
 tools/verify
 tools/verify browser
 # Commit the tested source and diary manuscripts before regenerating the indexes.
@@ -60,7 +60,7 @@ The tool takes the guides, campus comparison, launcher, .gitignore, game, native
 Every ZIP is unpacked into a separate scratch directory inside `.work/`. Only after the extracted inventories, file checksums, executable bits and app signatures pass does the tool place the archives in `dist/`. To check for transfer errors when you have **all three ZIPs and the checksum list**, run this in their folder, substituting the version you received.
 
 ```sh
-shasum -a 256 -c 'Last Bus Home 1.8 - SHA256.txt'
+shasum -a 256 -c 'Last Bus Home 1.8.1 - SHA256.txt'
 ```
 
 If the current branch has advanced since testing, specify the annotated release tag, for example `tools/package v1.8`. The app version and every launch file must still match that snapshot.
