@@ -75,3 +75,28 @@ for(const hz of [12,30,60])for(const wall of [true,false]){
   assert(p.z< -3&&abs(p.avoid)<.01,'Walker failed to continue')
 }
 console.log('Drawn offsets, walking around a parked Pixo, waiting and resuming passed')
+
+// Reduced from a diagonal crossing at the end of a junction in Canley.
+// Before projection of the shoulder margin, both parties waited forever
+// 1.23 metres short of the end of this leg.
+for(const hz of [12,30,60]){
+  const c={type:'pixo',x:0,z:0,yaw:0,speed:0}
+  const ctx={x:0,z:0,car:c,nearby:[c],hour:12,rain:0,blocked:free}
+  cast.init({signals:[],pois:[],stops:[]},[])
+  cast.update(0,ctx)
+  const next={path:true,road:{width:2},len:22,a:{x:1.43,z:-1.24},dx:1,dz:0}
+  const p={x:.768,z:-2.274,ux:.54,uz:Math.sqrt(1-.54**2),y:0,dist:1.23,pace:1.8,
+    phase:0,yaw:0,avoid:.05,k:1,threshold:.3,e:{path:false},next,join:true,margin:.64}
+  cast.people.push(p)
+  const [w,l]=cast.size(c.type)
+  let previous
+  for(let i=0;i<3*hz;i++){
+    cast.update(1/hz,ctx)
+    const x=p.x+p.uz*p.avoid,z=p.z-p.ux*p.avoid
+    assert(Math.max(abs(x)-w/2,abs(z)-l/2)>.459,'Clipped the corner on a short crossing')
+    if(previous)assert(Math.hypot(x-previous.x,z-previous.z)<3/hz,'Jumped sideways on turn')
+    previous={x,z}
+  }
+  assert(p.e===next&&p.x>4,'Car and walker both waited for the other to move')
+}
+console.log('Diagonal detour reached the next path without cutting the corner')

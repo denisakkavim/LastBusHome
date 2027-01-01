@@ -71,3 +71,28 @@ for(const run of legs)for(const hour of commute?[8.1,15.1,17.6,23.4]:[13.2]){
   }
   c.boarded=false;bus.update(.2,ctx);assert(!c.arrived);
 }
+
+// On Fletchamstead Road an 11 returning to its kerb after a parked hatch
+// swept across the Pixo's lane. Test the entire pass independent of timing.
+{
+  init()
+  const road=world.nearestRoad(374.9,-5449,false).road
+  const west=bus.cars.find(c=>c.route==='11'&&c.run.points.some((p,i,pts)=>p.x>370&&p.x<376&&p.z< -5440&&pts[i-1].x>p.x))
+  const from=west.run.points.find(p=>p.x<390&&p.x>385&&p.z< -5440)
+  Object.assign(west,{s:from.s,next:west.run.calls.findIndex(p=>p.s>from.s),hold:0,limit:9,speed:8.5})
+  const [w,l]=cast.size('bus')
+  let gap=Infinity
+  const ctx={x:0,z:0,rain:0,hour:18,nearby:[]}
+  for(let i=0;i<360;i++){
+    bus.update(1/60,ctx)
+    if(west.x<354)break
+    const s=Math.sin(west.yaw),u=Math.cos(west.yaw)
+    for(const side of [-1,1])for(const end of [-1,1]){
+      const x=west.x+side*u*w/2+end*s*l/2,z=west.z+side*s*w/2-end*u*l/2
+      // Project each corner onto the normal of the eastbound lane.
+      if(x>=357&&x<=382)gap=Math.min(gap,(x-road.x)*road.cos+(z-road.z)*road.sin+1.52-cast.size('pixo')[0]/2)
+    }
+  }
+  assert(west.x<354&&Number.isFinite(gap)&&gap>.1,'Bus tail entered the oncoming lane clearance')
+  console.log('Fletchamstead Road · minimum gap to the Pixo lane '+gap.toFixed(2)+' m')
+}

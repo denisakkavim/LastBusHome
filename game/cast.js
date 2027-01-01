@@ -2727,17 +2727,20 @@ function passDriver(p,c,ctx,dt,rate,avoid){
   const dx=c.x-p.x,dz=c.z-p.z,s=sin(c.yaw),u=cos(c.yaw),[w,l]=size(c.type);
   const clearance=(step,q)=>pedestrianGap(dx-step*p.ux-q*p.uz,dz-step*p.uz+q*p.ux,s,u,w,l);
   const current=p.avoid||0,gap=clearance(0,current);
-  if(rate&&!p.wait&&abs(c.speed)<1&&p.dist>1.3){
+  if(rate&&!p.wait&&abs(c.speed)<1){
     const side=dx*p.uz-dz*p.ux,front=dx*p.ux+dz*p.uz;
     const a=abs(p.ux*u+p.uz*s),b=abs(p.ux*s-p.uz*u);
-    const width=(w*b+l*a)*.5+shoulders+.2,depth=(l*b+w*a)*.5+shoulders;
+    // Project the whole buffered rectangle onto the walking axes. At a
+    // diagonal both margins contribute to the distance around a corner.
+    const halfW=w*.5+shoulders+.14,halfL=l*.5+shoulders+.14;
+    const width=halfW*b+halfL*a,depth=halfL*b+halfW*a;
     if(front> -depth&&front<depth+2.4&&abs(side)<width){
       const dir=Math.sign(current-side)||p.k;
       for(const q of [side+dir*width,side-dir*width]){
         if(abs(q)>2.5||(!p.e.path&&!p.join&&q*p.k+p.margin<.3))continue;
         const x=p.x+q*p.uz,z=p.z-q*p.ux;
         if(ctx.blocked?.(x,z,.3)||ctx.blocked?.(x+p.ux,z+p.uz,.3))continue;
-        avoid=q;break
+        avoid=q;p.passingCar=true;break
       }
     }
   }
@@ -2757,6 +2760,11 @@ function stroll(p,dt,ctx){
   p.umbrella=ctx.rain>p.threshold&&!atlas.priors?.inside(p.x,p.z);
   let rate=p.pace*(1+(p.travel ? .18*timetable.rush : 0)+timetable.wet*(p.umbrella ? .14 : .23));
   if(p.dist<.03){
+    // A car can occupy the last metre of a crossing. Carry the detour's
+    // actual end into the turn instead of rotating it back into the car.
+    if(p.passingCar){
+      p.x+=p.avoid*p.uz;p.z-=p.avoid*p.ux;p.avoid=0;p.passingCar=false
+    }
     if(p.join)walkSegment(p,p.next);else walkTurn(p);
   }
   if(p.rest>0){

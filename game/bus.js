@@ -107,12 +107,16 @@ function compile(line,names,graph,route){
     const bin=floor(car.x/49)*10000+floor(car.z/49);
     for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)for(const i of bins.get(bin+u*10000+v)||[]){
       const p=points[i],x=p.x-car.x,z=p.z-car.z;
-      if(abs(x)>25||abs(z)>25)continue;
-      const side=x*X+z*Z,ahead=abs(x*Z-z*X);
-      if(side<0||side>=reach||ahead>=22)continue;
+      if(abs(x)>34||abs(z)>34)continue;
+      const side=x*X+z*Z,along=x*Z-z*X;
+      // A short return to the kerb swings the tail into oncoming traffic.
+      // Keep the first eight metres clear of the parked car at both ends,
+      // then allow two bus lengths to straighten after passing it.
+      const taper=along>0?4*driverLength:14;
+      if(side<0||side>=reach||abs(along)>=8+taper)continue;
       const a=points[i-1],b=points[i+1];
       if((b.x-a.x)*Z-(b.z-a.z)*X<.76*(b.s-a.s))continue;
-      const offset=(reach-side)*smooth(clamp((22-ahead)/14));
+      const offset=(reach-side)*smooth(clamp((8+taper-abs(along))/taper));
       if(offset<=(p.offset||0))continue;
       p.offset=offset;p.ox=offset*X;p.oz=offset*Z;
     }
