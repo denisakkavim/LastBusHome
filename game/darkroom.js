@@ -4,7 +4,7 @@
 'use strict'
 const S=game, {$}=S, screen=$('screen')
 const {sin,cos,tan,abs,min,max,PI,round}=Math
-const keyName='millweir:lastbus:prints:1'+(S.test?':checks':'')
+const keyName='millweir:lastbus:prints:1'+(S.test?':checks':window.previewBuild?':preview':'')
 const count=12, cap=165000
 const stocks=[
   ['Daylight 100','none'],
@@ -29,6 +29,8 @@ const set=(id,value)=>{const text=String(value);if($(id).textContent!==text)$(id
 const hint=(k,label)=>'<span><kbd>'+k+'</kbd>'+label+'</span>'
 const action=(code,k,label)=>'<button data-key="'+code+'">'+hint(k,label)+'</button>'
 const meter=()=>number(roll.length)+' / '+count
+const touch=()=>!!S.touch?.active
+const albumHint=()=>touch()?'Open Album':'X'
 const scale=a=>cos(a)+abs(sin(a))*max(innerWidth/innerHeight,innerHeight/innerWidth)
 const findID=i=>roll.findIndex(p=>p.subject===briefs[i][0])
 const missing=()=>briefs.findIndex((_,i)=>findID(i)<0)
@@ -51,6 +53,38 @@ function status(text,duration=2.4){
   until=S.time+duration
   set('film-message',text)
 }
+// Keep the whole scene available for framing. Only an explicit shutter tap
+// can expose a frame, even if a swipe is cancelled by a second finger.
+function mountControls(){
+  const bar=document.createElement('div')
+  bar.id='film-controls'
+  bar.innerHTML='<div id="film-adjust" hidden>'+
+    '<button data-film="Minus" aria-label="Zoom out">−</button>'+
+    '<button data-film="Equal" aria-label="Zoom in">+</button>'+
+    '<button data-film="KeyQ" aria-label="Tilt left">↺</button>'+
+    '<button data-film="KeyE" aria-label="Tilt right">↻</button>'+
+    '<button data-film="KeyV">View</button><button data-film="Digit0">Reset</button></div>'+
+    '<div><button data-film="KeyC">Close</button><button data-film="KeyX">Album</button>'+
+    '<button data-film="Enter" aria-label="Take photo"></button>'+
+    '<button data-film="KeyF" aria-label="Change film">Film</button>'+
+    '<button aria-expanded="false" aria-controls="film-adjust">Adjust</button></div>'
+  bar.onclick=e=>{
+    const b=e.target.closest('button')
+    if(!b||!S.photo)return
+    const code=b.dataset.film
+    if(!code){
+      const controls=$('film-adjust')
+      controls.hidden=!controls.hidden
+      b.setAttribute('aria-expanded',String(!controls.hidden))
+      return
+    }
+    S.audio?.unlock()
+    const input=new KeyboardEvent('keydown',{code,cancelable:true})
+    if(code==='KeyV')S.key(input,true)
+    else key(input)
+  }
+  finder.append(bar)
+}
 function open(frame){
   if(S.menu||S.panel||S.photo)return
   if(!roll)read()
@@ -67,9 +101,10 @@ function open(frame){
     '<div id="film-message" role="status"></div><aside id="film-tag"></aside>'+
     '<footer>'+hint('↵','Shutter')+hint('±','Zoom')+hint('Q E','Tilt')+hint('F','Film')+
     hint('V','View')+hint('0','Reset')+hint('X','Album')+hint('C','Close')+'</footer>'
+  mountControls()
   document.body.append(finder)
   status(volatile?'Storage unavailable · this session only':roll.length===count?
-    'Full roll · X to review your prints':'Move to frame · click or press Enter to shoot')
+    'Full roll · '+albumHint()+' to review your prints':touch()?'Swipe to frame · tap the shutter':'Move to frame · click or press Enter to shoot')
   S.look=2
 }
 function close(){
@@ -183,7 +218,7 @@ function jpeg(sheet,burst=false){
   throw Error()
 }
 function shoot(i,place,a){
-  if(roll.length>=count)return status('Full roll · X to review and remove a print')
+  if(roll.length>=count)return status('Full roll · '+albumHint()+' to review and remove a print')
   let img
   try{img=print(a)}catch{return status('No picture · try another view')}
   const fresh=i>=0&&findID(i)<0
@@ -194,7 +229,7 @@ function shoot(i,place,a){
   S.audio?.pulse(750,1,.066,.18,'noise',.062)
   finder.animate?.([{backgroundColor:'#fffbdb9c'},{backgroundColor:'transparent'}],{duration:175})
   status(volatile?'Session only · storage unavailable':fresh&&missing()<0?
-    'All six · X to see how it ends':'Print '+number(roll.length)+'  /  '+place+'   ·   X to view')
+    'All six · '+albumHint()+' to see how it ends':'Print '+number(roll.length)+'  /  '+place+'   ·   '+albumHint()+' to view')
 }
 function album(print){
   if(S.menu||S.episode||S.panel&&S.panel!=='activities')return
@@ -254,8 +289,16 @@ function show(){
     'Finish the delivery for directions.':'Take a picture at each stop. Keep the prints together.')+'</blockquote>'+
     (next<0?'<p class="ending">'+action('KeyN','N','Read Jo’s letter')+'</p>':'')+'</aside></main>'+
     '<div class="negatives">'+thumb+'</div><footer>'+message+'</footer></div>'
+  if(touch()&&!large&&p){
+    const tray=sheet.querySelector('.negatives')
+    if(tray.scrollWidth>tray.clientWidth){
+      const active=tray.querySelector('[aria-current=true]').getBoundingClientRect()
+      tray.scrollLeft=active.left-tray.getBoundingClientRect().left+(active.width-tray.clientWidth)/2
+    }
+  }
   $('darkroom').onclick=e=>{
     const b=e.target.closest('button');if(!b||b.disabled)return
+    if(confirming&&!b.closest('footer'))return
     if(b.dataset.key)browse(b.dataset.key)
     else if(!confirming){
       if(b.dataset.index!=null){current=+b.dataset.index;show()}
@@ -322,6 +365,7 @@ function key(e){
   }
   if(!S.photo&&k==='KeyX'){if(!e.repeat)album();return true}
   if(!S.photo)return false
+  if(touch()&&(k==='Tab'||e.target?.tagName==='BUTTON'&&(k==='Space'||k==='Enter')))return true
   if(/^(Key[WASDZVRT]|Arrow\w+|Shift\w+)$/.test(k)||S.car&&(k==='Space'||k==='KeyI'))return false
   e.preventDefault()
   if(k==='Minus'||k==='NumpadSubtract')zoom(2)
@@ -340,14 +384,14 @@ screen.addEventListener('wheel',e=>{
   e.preventDefault();zoom(2*Math.sign(e.deltaY))
 },{passive:false})
 screen.addEventListener('pointerdown',e=>{
-  if(S.photo&&e.button===0)pending=true
+  if(S.photo&&e.button===0&&e.pointerType!=='touch'&&!touch())pending=true
 })
 // A fixed camera at the Smack height wall. Commit only on explicit
 // approval and respect the same roll, print cap and volatile storage.
 function booth(place){
   if(!S.portrait?.heightWall||S.photo)return
   if(!roll)read()
-  if(roll.length>=count)return S.say('Full roll  ·  X to review your prints',4)
+  if(roll.length>=count)return S.say('Full roll  ·  '+albumHint()+' to review your prints',4)
   S.render()
   let img
   try{img=print(0)}catch{return S.say('No picture  ·  Try again',3)}
@@ -355,7 +399,7 @@ function booth(place){
   write()
   S.audio?.pulse(2900,1,.055,.28,'noise')
   S.audio?.pulse(750,1,.066,.18,'noise',.062)
-  S.say((volatile?'This session only':'Print '+number(roll.length))+'   ·   X to see the photo',4)
+  S.say((volatile?'This session only':'Print '+number(roll.length))+'   ·   '+albumHint()+' to see the photo',4)
 }
 function latestStrip(){
   if(!roll)read()
@@ -364,15 +408,16 @@ function latestStrip(){
 }
 function space(){if(!roll)read();return roll.length<count}
 function strip(sheet){
-  if(!space())return S.say('Full roll  ·  X to review your prints',4)
+  if(!space())return S.say('Full roll  ·  '+albumHint()+' to review your prints',4)
   let img
   try{img=jpeg(sheet,true)}catch{return S.say('No picture  ·  Try again',3)}
   roll.push({img,place:'Maths Pond',district:'University of Warwick',time:S.ui.time(),setting:'Immy’s phone · Burst'})
   S.contact?.develop(sheet)
   write()
-  S.say((volatile?'This session only':'“That last one’s going on the fridge.”')+'   ·   X to see the photo strip',5)
+  S.say((volatile?'This session only':'“That last one’s going on the fridge.”')+'   ·   '+albumHint()+' to see the photo strip',5)
 }
-S.darkroom={album,key,view,paint,booth,space,strip,latestStrip}
+S.darkroom={album,key,view,paint,booth,space,strip,latestStrip,
+  get journeyView(){return S.photo&&restore.focus===S.focus()?restore.first:S.first}}
 if(S.test&&S.query.has('photo'))S.darkroom.check=()=>{
   const pass=[]
   function assert(ok,what){if(!ok)throw Error('Camera · '+what);pass.push(what)}

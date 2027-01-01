@@ -377,7 +377,7 @@ function advance(t,dt,ctx){
   }
   for(const o of cast.traffic)avoid(o);
   for(const o of bus.cars)avoid(o);
-  for(const p of cast.people)if(p.crossing&&!p.wait)avoid(p,true);
+  for(const p of cast.people)if(p.crossing&&!p.wait)avoid(cast.fallen(p)||p,true);
   if(ctx.player&&t.phase!=='riding')avoid(ctx.player,true);
   goal=min(goal,sqrt(5.8*room),t.easeEnd>t.s?1.65:Infinity);
   const speed=clamp(goal,max(0,old-dt*4),old+dt*2.84);

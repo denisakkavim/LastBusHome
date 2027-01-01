@@ -4,7 +4,7 @@
 const S=game,{sin,cos,hypot,PI,min,max,atan2}=Math
 const pub=rooms.all.find(a=>a.name==="Kelsey's"),club=rooms.all.find(a=>a.name==='Shades')
 const mat={x:-2.54,z:3.42}, landing={x:-1.14,z:4.87}
-const names=['Simon','Dan'],seeds=[139,864]
+const pair=[{role:'Simon',seed:139,streetId:'orders:0'},{role:'Dan',seed:864,streetId:'orders:1'}]
 const shift=()=>S.jobs.orders
 const night=()=>S.hour>=19||S.hour<3
 const origin=()=>!shift()&&night()
@@ -109,7 +109,7 @@ function update(dt){
     v.leg=0
   }
   v.elapsed+=dt
-  v.waiting=v.leg===1&&busy(v)
+  v.waiting=pair.some(p=>cast.fallen(p))||v.leg===1&&busy(v)
   if(v.waiting)return
   const length=position(v,0).length
   const metres=min(1.52*dt,length*(1-v.progress))
@@ -123,7 +123,7 @@ function player(i,x,z,yaw,walking=false,phase=0){
   const t=S.time+i*3.73
   const y=S.room?.floor(x,z)??world.surface(x,z)
   G.push(x,y,z,yaw+.06*sin(1.65*t),0,.028*sin(2.1*t))
-  cast.person({role:names[i],seed:seeds[i],x:0,z:0,y:0,yaw:0,phase,speed:walking?1.52:0,social:true,rest:1},0)
+  cast.person({...pair[i],x:0,z:0,y:0,yaw:0,phase,speed:walking?1.52:0,social:true,rest:1},0)
   G.pop()
 }
 function table(a,p,drinks){
@@ -148,6 +148,11 @@ function table(a,p,drinks){
   G.pop()
 }
 for(const [a,p] of [[pub,mat],[club,landing]])a.blocks.push([p.x,p.z,.747,.747])
+function walkers(){
+  const v=shift()
+  if(!S.menu&&!S.room&&v?.step===1&&v.leg>=0&&world.dist(S.focus(),pub)<84)
+    return pair.map((p,i)=>({...p,...position(v,i)}))
+}
 function draw(){
   if(S.menu)return
   const v=shift()
@@ -161,14 +166,9 @@ function draw(){
       player(1,p.x+.536,p.z+.533,-.72)
     }
     G.pop()
-  }else if(!S.room&&v?.step===1&&v.leg>=0&&world.dist(S.focus(),pub)<84){
-    for(let i=0;i<2;i++){
-      const p=position(v,i)
-      player(i,p.x,p.z,p.yaw,!v.waiting,v.metres*PI/.69+i*2.7)
-    }
-  }
+  }else walkers()?.forEach((p,i)=>player(i,p.x,p.z,p.yaw,!v.waiting,v.metres*PI/.69+i*2.7))
 }
-S.orders={key,paint,update,draw}
+S.orders={key,paint,update,draw,walkers}
 // Headless only. Use real E and F prompts, clock and card buttons, both choices.
 if(S.test)S.orders.check=()=>{
   const checks=[]

@@ -3,6 +3,7 @@
 (() => {
 'use strict'
 const S=game,{$}=S,{min,max,PI,hypot,abs,round,cos,sin}=Math;
+const touch=()=>!!S.touch?.active;
 const last=new Map();
 function html(id,text){
   if(last.get(id)!==text||!$(id).hasChildNodes()&&text){$(id).innerHTML=text;last.set(id,text)}
@@ -25,6 +26,7 @@ function close(){
   S.guide?.dismiss?.()
 }
 function panel(name,content){
+  S.touch?.reset();
   S.pointer?.release();S.audio?.pause();S.guide?.dismiss?.();
   S.keys.clear();S.panel=name;let sheet=$('sheet');sheet.dataset.kind=name;sheet.hidden=false;sheet.innerHTML=content;sheet.scrollTop=0;
   document.body.classList.toggle('talking',name==='chapter');
@@ -38,6 +40,18 @@ function mark(b,scroll=true){
 }
 const navHint=(name)=>'<footer class="shellHint">'+key(name==='journal'?'← ↑ ↓ →':'↑ ↓','Select')+key('↵','Confirm')+key('Esc','Close')+'</footer>';
 function card(name,kicker,title,text,actions){
+  if(touch()){
+    if(name==='journal')text=text.replace('Hold Space by the gold marker to record.','Hold Record at the gold marker.')
+      .replace('Press F by the gold marker on foot.','Talk at the gold marker on foot.').replace('Use F at a place.','Inspect a place to collect its stamp.');
+    if(name==='cab')text=text.replace('Press <b>H</b> on a pin','Select Book cab on a pin')
+      .replace('Press <b>E</b> in the car to skip ahead.','Tap Skip to go straight there.')
+      .replace('Press <b>E</b> beside the car','Tap Get in beside the car')
+      .replace('press <b>E</b> to get in','tap Get in');
+    // A paper without a way to decline used to rely on Escape.
+    if(!['help','options','chapter','final','after','journal'].includes(name)&&
+       !actions.some(([title,cb])=>!cb||/^(Back|Close|Leave|Cancel)\b/.test(title)))
+      actions=[...actions,['Close']];
+  }
   const box=panel(name,'<article class="paper"><small>'+wave+kicker+'</small><h1>'+title+'</h1><section class="passage">'+text+'</section><div class="actions"></div>'+navHint(name)+'</article>');
   const list=box.querySelector('.actions');
   for(let [i,[title,cb]] of actions.entries()){
@@ -49,7 +63,13 @@ function card(name,kicker,title,text,actions){
   mark(list.firstElementChild,false)
 }
 function help(){
-  const pairs=[
+  const pairs=touch()?[
+    ['Left stick','Walk or run'],['Drag the view','Look around'],
+    ['Driving arrows','Hold or slide to steer'],['Brake','Release at rest, press to reverse'],
+    ['Enter / Get in','Doors and cars'],['Talk / Inspect','People and gold dots'],
+    ['Jump / Record','Hold to record'],['Tap the radar','Map and fast travel'],
+    ['Menu','Camera, view and more']
+  ]:[
     ['W A S D','Move or drive'],['Mouse  /  ↑ ↓ ← →','Look around'],
     ['Shift  /  Z','Sprint or stroll'],['V  /  Q','View or centre'],
     ['E','Doors, vehicles, bus stops'],['F','Talk or inspect'],
@@ -61,7 +81,9 @@ function help(){
   ];
   const controls=pairs.map(([key,text])=>'<li><strong>'+key+'</strong>'+text+'</li>').join('');
   card('help','Mill Weir Studio   /   October 2018','Last Bus Home',
-  '<ul class="bindings">'+controls+'</ul><p class="briefing">Move to look freely. Walk through a mint door to go inside. Gold dots mark things to inspect. In a cab or bus, E skips ahead. In a car, S brakes then reverses. Space is the handbrake.</p>',
+  '<ul class="bindings">'+controls+'</ul><p class="briefing">'+(touch()?
+    'Mint doors lead inside. At the gold marker, hold Record until the sound is captured. Use Menu → Controls to change size and position.':
+    'Move to look freely. Walk through a mint door to go inside. Gold dots mark things to inspect. In a cab or bus, E skips ahead. In a car, S brakes then reverses. Space is the handbrake.')+'</p>',
   [['Resume'],['Open map',map],['Field book',()=>S.story.journal()],['After hours',()=>S.activities.open()],['Options',()=>settings()],['Save journey',()=>{if(S.save())S.say('Journey saved')}],['Return to the Parade',()=>S.warp(atlas.start)],['Title screen',()=>S.title.back()],['Start again',S.restart]])
 }
 function settings(selected=0){
@@ -71,7 +93,7 @@ function settings(selected=0){
   }
   const rows=[
     ['Volume',Math.round(S.volume*100)+'%','volume',[0,.25,.55,.8,1]],
-    ['Mouse sensitivity',(S.sensitivity||1)+'×','sensitivity',[.5,1,1.5,2]],
+    [touch()?'Look sensitivity':'Mouse sensitivity',(S.sensitivity||1)+'×','sensitivity',[.5,1,1.5,2]],
     ['Graphics',['Economy','Balanced','Fine'][S.detail],'detail',[0,1,2]],
     ['Frame cap',S.limit?'30':'Display','limit',[false,true]],
     ['Weather',S.autoRain?'Automatic':'Manual','autoRain',[false,true]],
@@ -91,7 +113,9 @@ function buses(p){
   for(let l of atlas.lines.filter(l=>p.lines.includes(l.name)))for(let name of l.stops){
     if(name!==p.name)actions.push([l.name+'  ·  '+name,()=>S.board(p,name)])
   }
-  actions.push(['Stay here']);card('buses','Bus stop  /  '+p.lines.join(' • '),p.name,'<p>Choose a stop. V takes you upstairs. F to talk, G to ring the bell. E skips to your stop.</p>',actions)
+  actions.push(['Stay here']);card('buses','Bus stop  /  '+p.lines.join(' • '),p.name,touch()?
+    '<p>Choose a stop. On board, try Talk, ring the bell or skip to your stop. Tap Deck to go upstairs.</p>':
+    '<p>Choose a stop. V takes you upstairs. F to talk, G to ring the bell. E skips to your stop.</p>',actions)
 }
 // Campus polygons share the same world axes as water and road segments.
 // Cache the irregular paths once and cull by their actual reach. A wing
@@ -226,6 +250,11 @@ function keys(e){
 function init(){
   $('badge').innerHTML=wave;
   const north=document.createElement('i');north.id='bearing';north.textContent='N';$('radar').append(north);
+  const openMap=document.createElement('button');openMap.id='openMap';openMap.setAttribute('aria-label','Open map');
+  openMap.onclick=()=>{
+    if(touch()&&!S.panel&&!S.menu&&!S.photo)S.key(new KeyboardEvent('keydown',{code:'KeyM'}))
+  };
+  $('radar').append(openMap);
   document.addEventListener('keydown',keys,true);
   $('sheet').addEventListener('pointermove',e=>{const b=e.target.closest('.paper button');if(b)mark(b,false)});
   $('sheet').addEventListener('focusin',e=>{const b=e.target.closest('.paper button');if(b)mark(b,false)})
@@ -235,6 +264,38 @@ function instruments(pace,passenger){
   const gear=passenger?passenger.route:!pace.running?'OFF':pace.speed<-.1?'R':mph===0?'N':'D';
   const name=passenger?'Next · '+passenger.nextStop:labels[pace.type]||pace.type;
   return '<div class="rev" style="--sweep:'+min(260,mph*2.89)+'deg"><strong>'+mph+'</strong><small>mph</small><i>'+gear+'</i></div><small>'+name+'</small>'
+}
+// Notices come from several scenes. Keep the saved message and keyboard
+// version intact, including literal names and the two sides of Jo's tape.
+function touchNotice(text){
+  return String(text).replace(/\s*\[I\]/,'').replace('M for map and fast travel','Tap the radar for the map')
+    .replace('Hold Space to record','Hold Record to capture').replace('Press J','Open the field book')
+    .replace(/J for (?:your field book|the tape library)/,'Menu → Field book').replace('J to hear','Field book to hear')
+    .replace('G in the last 100 m','Ring the bell in the last 100 m').replace('E skips','Skip ends')
+    .replace('E to skip the journey','Tap Skip to go straight there').replace('V changes view','Menu → View')
+    .replace('C for camera','Menu → Camera').replace(/X to (review|see)/,'Album to $1')
+    .replace('F to inspect','Tap Inspect').replace(/\bF(?= (at|on foot|for)\b|\.|$)/g,'Inspect')
+}
+// Run after the story, cab and activity layers have written their prompts.
+function touchHUD(){
+  if(!touch())return;
+  const task=$('task'),prompt=$('prompt');
+  const hint=task.querySelector(':scope > b');
+  if(hint?.textContent==='J'){
+    // The field book and map have permanent touch entry points.
+    const end=hint.previousSibling;
+    while(task.lastChild!==end)task.lastChild.remove();
+    if(end?.nodeName==='BR')end.remove()
+  }else if(hint?.textContent==='B')hint.textContent='Activities';
+  for(const b of prompt.querySelectorAll('b')){
+    if(b.textContent==='Hold Space')b.textContent='Hold';
+    else if(b.textContent==='W + Space')b.textContent='Move forward';
+    else if(b.textContent==='WASD')b.textContent='Stick';
+    else if(b.textContent==='G')b.textContent='Bell';
+    else if(S.passenger&&b.textContent==='F'&&b.nextSibling?.textContent.trim()!=='Ticket')b.replaceWith(' · Talk to ');
+    else if(b.previousSibling&&b.previousSibling.textContent.trim())b.replaceWith(' · ');
+    else b.remove()
+  }
 }
 function paint(){
   let a=S.focus(),street=world.nearestRoad(a.x,a.z).road;
@@ -255,7 +316,7 @@ function paint(){
   $('prompt').innerHTML=pr;
   // The permanent room title and V hint already identify a new threshold.
   const arrival=S.room&&S.message===S.room.name+'  ·  V changes view';
-  html('notice',!arrival&&S.time<S.until?S.message:'');
+  html('notice',!arrival&&S.time<S.until?(touch()?touchNotice(S.message):S.message):'');
   html('speed',pace?instruments(pace,bus):'');
   html('next',S.room?'<i class="goldDot"></i>Inspect &nbsp; <i class="doorIcon"></i>Exit':S.guide.directions());
   const draw=S.frames%3===0||S.redraw;
@@ -274,5 +335,5 @@ function paint(){
     else if(S.near)$('prompt').innerHTML+=gap+'<b>F</b> Explore'
   }
 }
-S.ui={init,paint,map,card,mark,close,panel,handle,buses,plot,insideLot,help,fmt,time};
+S.ui={init,paint,touchHUD,map,card,mark,close,panel,handle,buses,plot,insideLot,help,fmt,time};
 })();

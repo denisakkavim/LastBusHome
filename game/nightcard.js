@@ -195,7 +195,7 @@ function open(play=false){
   const buttons=[[play?'Play from the start':'Play the card',()=>open(true)],['Put it in your pocket']]
   if(play)buttons.unshift(['Next sound'])
   S.ui.card('souvenir','Night card   /   7 of 7','The eighth stamp',
-    '<p>'+intro+'</p><canvas style="display:block;width:100%" aria-label="Night card" role="img"></canvas>'+
+    '<p>'+intro+'</p><canvas class="nightStamp" style="display:block;width:100%" aria-label="Night card" role="img"></canvas>'+
     '<p style="margin-top:10px;color:var(--mint)" aria-live="polite"></p>',buttons)
   const article=S.$('sheet').querySelector('.passage')
   const canvas=article.querySelector('canvas'),caption=article.lastElementChild
@@ -203,7 +203,7 @@ function open(play=false){
   canvas.setAttribute('aria-label',order.join(', ')+', one more stop')
   if(!play){
     ticket(canvas,take.cues,-1,false)
-    caption.textContent='B  ·  Night card to hear it again.'
+    caption.textContent=(!!S.touch?.active?'After hours':'B')+'  ·  Night card to hear it again.'
     return
   }
   const actions=S.$('sheet').querySelectorAll('.actions button')

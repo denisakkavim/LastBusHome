@@ -522,17 +522,24 @@ function memorial(lod){
   C(0,1.21,0,.26,2.4,.26,iron,'metal',0,0,PI/2+.071)
   for(let i of [-1.09,-.4,.53,.91])C(i,1.21+i*.071,0,.31,.08,.31,iron,'metal',0,0,PI/2+.071)
 }
+const customers=[[4.89,-5.91,.3],[5.62,-6.72,2.8],[-4.16,-8.4,1.7],[13.3,-8.4,2.9],[14.15,-8.87,.3]].map(([u,v,yaw],i)=>{
+  const [x,z]=at(u,v)
+  return {x,z,y:.065,yaw:b.yaw+yaw,seed:40367+i,streetId:'cannon:'+i,phase:6+i,queue:true,social:i!==2,rest:1,speed:0}
+})
+function shoppers(hour){
+  if(hour<7||hour>22)return []
+  return hour>=11&&hour<19?customers:customers.slice(0,2)
+}
 function draw(S){
-  const d=hypot(S.p.x-pin.x,S.p.z-pin.z)
-  if(d>75||S.hour<7||S.hour>22)return
-  const count=S.hour>=11&&S.hour<19?5:2
-  for(let i=0;i<count;i++){
-    const [u,v,yaw]=[[4.89,-5.91,.3],[5.62,-6.72,2.8],[-4.16,-8.4,1.7],[13.3,-8.4,2.9],[14.15,-8.87,.3]][i]
-    const [x,z]=at(u,v)
-    cast.person({x,z,y:.065,yaw:b.yaw+yaw,seed:40367+i,phase:6+i,queue:true,social:i!==2,rest:1,speed:0},d>42?1:0)
+  const focus=S.focus?.()||S.p,d=hypot(focus.x-pin.x,focus.z-pin.z)
+  if(d>75)return
+  for(const [i,p] of shoppers(S.hour).entries()){
+    if(cast.fallen(p))continue
+    const {x,z}=p
+    cast.person(p,d>42?1:0)
     if(i===0||i===4){
       // Right wrist at rest. The shopper at the crossing holds a coffee.
-      T(x,i===4?.026:0,z,b.yaw+yaw)
+      T(x,i===4?.026:0,z,p.yaw)
       B(.29,.607,-.083,.172,.35,.296,i===4?0x466293:milk,'cloth')
       for(let j of both)B(.263,.841,-.083+j*.079,.021,.134,.027,blue,'cloth',0,0,.21)
       B(.251,.915,-.083,.033,.026,.182,blue,'cloth')
@@ -540,5 +547,5 @@ function draw(S){
     }
   }
 }
-A.cannon={at,b,pin,aldi,yard,draw}
+A.cannon={at,b,pin,aldi,yard,draw,shoppers}
 })()

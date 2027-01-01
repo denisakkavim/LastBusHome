@@ -1,0 +1,150 @@
+html.touch,html.touch body{overscroll-behavior:none;-webkit-user-select:none}
+html.touch #screen,#touchControls button,#touchStick{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html.touch #screen.pageZoomed{touch-action:manipulation}
+/* Anchor each main thumb target at the same height in every mode.
+   Leave the lower outer corners empty for hands and system gestures. */
+#touchControls{
+  position:fixed;inset:0;pointer-events:none;touch-action:manipulation;z-index:5;
+  --size:1;--lift:0;--inset:0;
+  --unit:min(calc(clamp(.7px,.14vmin,1.08px) * var(--size)),.193vw);
+  --mid:max(calc(98 * var(--unit) + env(safe-area-inset-bottom) + 6px),calc(clamp(86px,25vmin,215px) + var(--lift)*3.6vmin));
+  --gap:calc(12 * var(--unit));
+  --side:clamp(8px,calc(8.5vmin + var(--inset)*2vmin),calc(48vw - 232 * var(--unit)));
+  --l:max(var(--side),env(safe-area-inset-left));
+  --r:max(var(--side),env(safe-area-inset-right));
+  --pad:calc(100 * var(--unit));
+  --key:calc(76 * var(--unit));
+}
+.inMenu #touchControls{display:none}
+#touchTop,#touchActions,#touchStick,#touchSteering,#touchDash{position:absolute;display:flex;align-items:center;gap:var(--gap)}
+#touchControls button,#touchStick,#touchMenu button,#thumbFit button{
+  background:#081d27d9;box-shadow:inset 0 0 0 1.5px #fff5dd66,0 3px 12px #04141d3b;
+  color:var(--paper);min-height:46px;min-width:46px;font:800 15px/1.06 var(--face);
+  padding:7px 10px;border-radius:16px;pointer-events:auto;text-align:center
+}
+#touchTop{top:max(9px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);gap:8px}
+#touchActions{
+  right:var(--r);bottom:calc(var(--mid) - var(--key)/2);display:grid;
+  grid-template-columns:repeat(2,calc(110 * var(--unit)));align-items:stretch
+}
+#touchActions button,#touchDash button{
+  height:var(--key);padding:5px;font-size:clamp(13px,calc(17 * var(--unit)),20px);
+  border-radius:calc(21 * var(--unit))
+}
+#touchControls [data-touch-key=KeyE],#touchControls [data-touch-key=KeyI]{background:var(--gold);color:var(--ink)}
+#touchActions [data-touch-key=Space]{background:var(--mint);color:var(--ink)}
+#touchActions [data-touch-key=KeyF]{order:-1}
+#touchActions [data-touch-key=KeyE]{order:-2}
+#touchStick{
+  left:calc(var(--l) + 8 * var(--unit));bottom:calc(var(--mid) - 94 * var(--unit));
+  width:calc(188 * var(--unit));aspect-ratio:1;border-radius:50%;justify-content:center;
+  background:radial-gradient(circle,#06192399 0 42%,#06192366 43% 44%,#05192188 45% 100%);
+  box-shadow:inset 0 0 0 2px #fffa,0 4px 18px #07192138
+}
+#touchStick i{
+  position:absolute;width:44%;aspect-ratio:1;border-radius:50%;background:#87f2cbdb;
+  box-shadow:inset 0 0 0 2px var(--mint),0 4px 12px #06171f70
+}
+#touchStick span{position:relative;color:var(--ink);font-size:max(12px,calc(16 * var(--unit)))}
+#touchStick.held{background-color:#18303580;box-shadow:inset 0 0 0 3px #87f2cbcb}
+#touchStick.held span{opacity:0}
+#touchStick:before,#touchStick:after,#touchStick span:before,#touchStick span:after{
+  content:"";position:absolute;width:calc(10 * var(--unit));height:calc(10 * var(--unit));
+  border-top:3px solid;border-left:3px solid;transform:rotate(-45deg);left:7%
+}
+#touchStick:after{transform:rotate(135deg);left:auto;right:7%}
+#touchStick span:before,#touchStick span:after{color:var(--paper);left:50%;top:50%;transform:translate(-50%,-50%) translateY(calc(-68 * var(--unit))) rotate(45deg)}
+#touchStick span:after{transform:translate(-50%,-50%) translateY(calc(68 * var(--unit))) rotate(225deg)}
+
+/* Driving. Two broad chevrons, a separate handbrake and a wider, shorter
+   brake beside a tall accelerator. Neither pedal moves when the car stops. */
+#touchSteering{left:var(--l);bottom:calc(var(--mid) - var(--pad)/2)}
+#touchSteering>button{
+  height:var(--pad);width:var(--pad);border-radius:36%;
+  background:#09222eb8;box-shadow:inset 0 0 0 2px #fff5ddb8,0 4px 14px #06171f4a
+}
+#touchSteering svg{width:64%;vertical-align:middle;pointer-events:none}
+#touchSteering [data-touch-key=KeyD] svg{transform:rotate(180deg)}
+#touchDash{left:0;bottom:calc(100% + var(--gap));width:100%}
+#touchDash button{width:var(--pad);height:calc(56 * var(--unit));font-size:clamp(12px,calc(15 * var(--unit)),17px)}
+html[data-touch-mode=car] #touchActions{
+  grid-template-columns:calc(110 * var(--unit)) calc(88 * var(--unit));
+  bottom:calc(var(--mid) - var(--pad)/2);align-items:end
+}
+#touchActions [data-touch-key=KeyW],#touchActions [data-touch-key=KeyS]{
+  grid-row:2;display:flex;flex-direction:column;justify-content:space-between;
+  align-items:center;gap:6px;box-shadow:inset 0 0 0 2px currentColor,0 5px 0 #04172193;
+  height:calc(130 * var(--unit));background:#09282ce6;color:var(--mint);
+  padding:calc(13 * var(--unit)) 4px calc(11 * var(--unit))
+}
+#touchActions [data-touch-key=KeyS]{height:calc(94 * var(--unit));background:#381c22e0;color:#ffac94}
+#touchActions [data-touch-key=KeyW]:before,#touchActions [data-touch-key=KeyS]:before{
+  content:"";width:68%;flex:1;border-radius:7px;
+  background:repeating-linear-gradient(90deg,currentColor 0 11%,transparent 11% 22%);opacity:.87
+}
+#touchActions [data-touch-key=KeyS]:before{background:repeating-linear-gradient(0deg,currentColor 0 14%,transparent 14% 28%)}
+html[data-touch-mode=car] #touchActions [data-touch-key=Space]{
+  grid-column:1;grid-row:1;background:#0a1c27d4;color:var(--paper);
+  height:calc(64 * var(--unit));margin-bottom:calc(-28 * var(--unit));
+  font-size:clamp(11px,calc(14 * var(--unit)),16px);border-radius:30px
+}
+#touchControls button.held,#touchMenu button:active,#thumbFit button:active{
+  background:var(--mint);color:#071c24;box-shadow:0 0 0 3px #87f2cba8
+}
+#touchControls [data-touch-key=KeyS].held{background:#ff9d81;color:#29161a;box-shadow:0 0 0 3px #ffac9488}
+html[data-touch-mode=car] #touchActions [data-touch-key=Space].held{color:var(--ink);background:var(--gold)}
+
+#sheet[data-kind=touch-menu],#sheet[data-kind=thumb-fit]{display:grid;place-items:center;overflow:auto;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#touchMenu,#thumbFit{width:min(600px,100%);margin:auto;background:#0d242bf5;border-radius:17px;padding:16px;box-shadow:0 16px 36px #0018}
+#touchMenu header,#thumbFit header{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+#touchMenu header button,#thumbFit header button:first-of-type{margin-left:auto}
+#touchMenu header button,#thumbFit header button:last-child{color:var(--mint);padding-inline:16px}
+#touchMenu strong,#thumbFit strong{font-size:22px}
+#touchMenu div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#touchMenu button,#thumbFit button{touch-action:manipulation;background:#25414a;border-radius:10px}
+#touchMenu button[data-touch-key=Report]{color:var(--gold)}
+html.touch #sheet .playtestDetails{white-space:pre-line;font:600 15px/1.6 var(--mono);color:var(--mint);user-select:text;-webkit-user-select:text}
+/* Position the panel above the parked game. Keep the player's actual
+   controls in view, including the driving set if tuning from a vehicle. */
+#sheet[data-kind=thumb-fit]{z-index:6;align-items:start;background:transparent}
+body.inMenu:has(#sheet[data-kind=thumb-fit]) #touchControls{display:block}
+body.inMenu #touchTop{visibility:hidden}
+#thumbFit{margin:3vh 0 0;width:min(420px,100%);touch-action:manipulation}
+#thumbFit label{display:grid;grid-template-columns:64px 1fr 48px;align-items:center;gap:10px;font-weight:700}
+#thumbFit input{width:100%;margin:0;height:46px;accent-color:var(--mint)}
+#thumbFit output{font:600 15px var(--mono);text-align:right;color:var(--mint)}
+@media(min-width:621px) and (min-height:560px){
+ #touchTop button,#touchMenu button,#thumbFit button{font-size:17px;min-height:54px;min-width:54px;padding-inline:14px}
+ #touchMenu{width:min(670px,100%);padding:22px}
+ #touchMenu div{gap:11px}
+ #touchMenu div button{min-height:64px}
+}
+@media(max-height:545px){
+ #thumbFit{padding:8px 12px;margin:0;width:min(380px,100%)}
+ #thumbFit header{margin:0;gap:6px}
+ #thumbFit label{font-size:13px}
+ #thumbFit input{height:34px}
+}
+@media(max-width:545px){
+ #touchMenu div{grid-template-columns:repeat(3,1fr)}
+ #touchMenu button{font-size:13px}
+ #touchMenu header,#thumbFit header{gap:6px}
+ #touchMenu small{font-size:10px}
+ #touchMenu strong,#thumbFit strong{font-size:18px}
+ #thumbFit label{gap:4px;grid-template-columns:54px 1fr 48px}
+}
+@media(orientation:portrait) and (max-width:640px){
+ #touchControls{
+   --mid:max(calc(18vh + var(--lift)*2.5vh),calc(94 * var(--unit) + 64px + env(safe-area-inset-bottom)));
+   --unit:min(calc(.72px * var(--size)),.19vw)
+ }
+}
+@media(max-height:345px),(max-width:360px){
+ #touchTop button{min-width:42px;min-height:42px}
+ #touchActions button,#touchDash button{font-size:12px}
+ #touchControls{--gap:5px}
+}
+/* Keep Jump under the same thumb as the player moves into range of a door. */
+html[data-touch-mode=walk] #touchActions:has([data-touch-key=Space]:not([hidden])) [data-touch-key=KeyE]{grid-column:1/-1}
+html[data-touch-mode=walk] #touchActions [data-touch-key=Space]{grid-column:2}
+html[data-touch-mode=walk] #touchActions:has([data-touch-key=KeyF][hidden]) [data-touch-key=Space]{grid-column:1/-1}

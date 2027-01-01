@@ -1,0 +1,95 @@
+/* The cue is fine enough that a finger easily covers its entire guide.
+   The felt aims. The separate gold control commits the shot. */
+#baizeAim{display:none}
+html.touch #sheet:is([data-kind=pool],[data-kind=aircheck],[data-kind=railway]){
+  padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+          max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  align-content:start;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+html.touch #sheet:is([data-kind=pool],[data-kind=aircheck],[data-kind=railway]) button{
+  touch-action:manipulation;min-height:44px;
+}
+html.touch #sheet[data-kind=pool]{display:flex;align-items:flex-start}
+html.touch #baize{width:min(100%,940px);min-width:0;gap:10px;grid-template-columns:minmax(0,1fr)}
+html.touch #baize header{gap:10px}
+html.touch #baize header>div:first-child small{display:block;letter-spacing:.08em}
+html.touch #baize header #baizeFrame{font-size:clamp(20px,4.5vw,30px);margin:3px 0 0}
+html.touch #baizeGoal{font-size:13px;letter-spacing:.04em;padding-right:0}
+html.touch #baize .baizeCount{min-width:55px}
+html.touch #baize .baizeCount strong{font-size:24px}
+html.touch #baize footer{display:none}
+html.touch #baizeDeck{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0}
+html.touch #baizeDeck .baizePower,html.touch #baizeStrike,html.touch #baizeAim{grid-column:1/-1}
+html.touch #baizeAim{display:grid;grid-template-columns:1fr minmax(68px,1.6fr) 1fr;gap:6px}
+html.touch #baizeAim small{grid-column:1/-1}
+html.touch #baizeBars{height:40px;margin:0;width:100%;touch-action:none}
+html.touch #sheet #baizeDeck button{padding:5px 4px;font-size:13px;text-align:center}
+html.touch #sheet #baizeDeck #baizeAim button[aria-label]{font-size:23px;line-height:1}
+html.touch #baizeLine{font-size:14px}
+@media (orientation:landscape) and (min-width:560px){
+  html.touch #baize{
+    width:min(100%,calc(148vh + 206px),1210px);
+    grid-template-columns:minmax(0,1fr) clamp(176px,25vw,258px);
+    align-items:center;gap:6px 14px;
+  }
+  html.touch #baize header{grid-column:1/-1}
+  html.touch #baizeTable{grid-column:1;grid-row:2;width:min(100%,calc(180vh - 212px));justify-self:center}
+  html.touch #baizeDeck{grid-column:2;grid-row:2}
+  html.touch #baizeLine{grid-column:1/-1;text-align:center}
+}
+@media (max-height:380px) and (min-width:560px){
+  html.touch #baize{gap:4px 12px}
+  html.touch #baize header>div:first-child small{display:none}
+  html.touch #baizeDeck{gap:4px}
+  html.touch #baizeBars{height:32px}
+  html.touch #baizeLine{font-size:12px;min-height:1.3em}
+}
+@media(max-width:380px){
+  html.touch #baize header>div:first-child small{display:none}
+  html.touch #baizeGoal{font-size:12px}
+}
+@media(min-width:680px){
+  html.touch #sheet[data-kind=activities]:has(.actions button:nth-child(8)) .paper{width:min(92vw,820px)}
+  html.touch #sheet[data-kind=activities] .actions:has(button:nth-child(8)){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(orientation:landscape) and (min-width:560px){
+  html.touch #sheet[data-kind=souvenir] .paper:has(.nightStamp){
+    width:min(100%,920px);display:grid;grid-template-columns:1.15fr 1fr;
+    grid-template-rows:auto auto auto 1fr;column-gap:4vw;
+  }
+  html.touch #sheet .paper:has(.nightStamp) .passage{display:contents}
+  html.touch #sheet .nightStamp{grid-row:1/4;grid-column:1;align-self:center}
+  html.touch #sheet .nightStamp+p{grid-column:1;grid-row:4}
+  html.touch #sheet .paper:has(.nightStamp) .actions{grid-column:2;grid-row:4;align-self:start}
+  html.touch #sheet .paper:has(.nightStamp) .passage p{font-size:14px;line-height:1.37;margin-bottom:0}
+}
+html.touch #sheet[data-kind=aircheck]{display:flex;align-items:flex-start}
+html.touch #dub{width:min(100%,920px);gap:12px 4%;min-width:0}
+html.touch #dub .cut,html.touch #dub .cue button span{min-width:0;overflow-wrap:anywhere}
+html.touch #dub>header button,html.touch #dub>footer button{flex-shrink:0}
+html.touch #dub>header kbd,html.touch #dub>footer kbd{display:none}
+html.touch #dub>header .back{background:#19373c;color:var(--mint)}
+html.touch #dub>footer button{justify-content:center}
+html.touch #dub>footer [role=status]{overflow-wrap:anywhere;font-size:12px}
+html.touch #dub .read{letter-spacing:0}
+html.touch #dub .cue button{padding:5px}
+html.touch #dub .cue button kbd{border:none;color:var(--gold)}
+html.touch #dub .cue button:hover kbd{color:inherit}
+@media(orientation:landscape) and (max-height:520px){
+  html.touch #dub{width:min(100%,710px);gap:6px 3%;grid-template-columns:35% 1fr}
+  html.touch #dub h2{margin:0 0 4px}
+  html.touch #dub .cue{max-height:36vh;overflow-y:auto}
+  html.touch #dub .cue button{font-size:13px}
+  html.touch #dub canvas{height:32px}
+}
+@media(max-width:540px){
+  html.touch #dub{grid-template-columns:minmax(0,1fr)}
+  html.touch #dub .spool{width:min(71vw,28vh);margin:auto}
+  html.touch #dub>footer{gap:6px}
+  html.touch #dub>footer button{padding:.6em}
+  html.touch #dub>footer [role=status]{text-align:center}
+}
+html.touch #sheet[data-kind=cab] .mmItinerary{overflow-wrap:anywhere}
+html.touch #sheet[data-kind=railway] #railControls button{font-size:14px}

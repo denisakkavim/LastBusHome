@@ -1,8 +1,12 @@
 # Integration checkpoint · 1 January 2027
 
-The game remains at v1.8. The current branch reorganises the [documentation](docs/README.md) and adds a [source handoff](CONTRIBUTING.md) for GitHub. The original release ZIPs and tag keep their December layout. The counts below describe the original published edition. See [CHRONICLES.md](CHRONICLES.md) for the current diary.
+**v1.9.0** · [Touchscreen play](docs/TOUCH.md) adds multi-touch input, responsive menus and an optional Wi-Fi preview. The first iPad mini report prompted larger, raised controls, steering arrows, separate pedals and **Menu → Controls**. The same playtester confirmed the fix for accidental page zoom while driving.
 
-**Playable baseline** · 1.8. Both suites passed on the frozen export c6c69f1. The local Apple silicon app is the signed, tested bundle from that export. All later changes in this edition are in the diary, field guides, packaging and tests. Mac and browser saves are separate. [Play](README.md) · [Diary](chronicles/index.html) · [Checks](TESTING.md) · [Transfer](docs/SHARE.md).
+**Pedestrian impacts** · The player now has full control of braking. The [driving checks](docs/DRIVING.md) cover collisions in both gears and recovery. The next device playtest should check steering during contact, braking and thumb reach on a smaller phone.
+
+**Street checks** · At 076cf9b the extended simulated commute covered 6.09 game miles to Broadgate with zero bumps and no off-road samples. A stationary car can still be close to someone appearing at a change of shift. Check these transitions before release. The remaining notes describe the original playable baseline. See [CHRONICLES.md](CHRONICLES.md) for the current diary.
+
+**Earlier playable baseline** · 1.8. Both suites passed on the frozen export c6c69f1. Mac and browser saves are separate. [Play](README.md) · [Diary](chronicles/index.html) · [Checks](TESTING.md) · [Transfer](docs/SHARE.md).
 
 The game includes nine story scenes, free roam, 77 thresholds at 76 map pins, 73 interiors, jobs, photographs, a radio edit you can save, U1 and 11 journeys, trains, minicabs, both floors of the Union and the Cannon Park arcade. The regional map shortens distances deliberately. The [campus sheet](CAMPUS-PLAN.html) uses one projection anchored in Academic Square. See [Geography](GEOGRAPHY.md) for outstanding mismatches.
 

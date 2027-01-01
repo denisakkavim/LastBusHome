@@ -1,6 +1,6 @@
 # Sharing Last Bus Home
 
-For **the game and diary together**, send **Last Bus Home 1.8.1 - Studio.zip** intact. Extract it before opening the game or journal. Both work offline.
+For **the game and diary together**, share [the Studio ZIP from the latest release](https://github.com/denisakkavim/LastBusHome/releases/latest). Extract it before opening the game or journal. Both work offline. On a phone or tablet, send the [play link](https://denisakkavim.github.io/LastBusHome/play/).
 
 If you received Studio, you can pass on the original ZIP. The extracted folder includes the app, browser player, diary and editable project. A Git checkout includes the browser player and diary. The app and `dist/` are local build outputs. Look in `dist/` on the machine that prepared the release for the three separate ZIPs and their checksum list.
 

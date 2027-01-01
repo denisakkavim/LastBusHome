@@ -4,6 +4,8 @@
 
 ## The first afternoon
 
+**Touchscreen** · Use the left stick to move, swipe to look and tap the radar for the map. Open **Menu** for the field book, activities, cabs, camera and view controls. See the [touchscreen guide](TOUCH.md).
+
 Choose **New game** for Jo’s nine-part student radio story. Press **W** to head down the Parade towards the river. Follow the gold marker to Immy outside the Royal Pump Rooms. On foot, hold **Space** when Jo gets a recording cue. At the final station scene press **F**. The dialogue is written. The game creates every sound you can collect.
 
 **Free roam** uses the same save and puts the story on hold. Press **J** and choose **Resume story** to return to it. Look for mint doors on the map, follow the prompt at the threshold and inspect gold dots inside with **F**. Press **B** for pool, deliveries, campus recordings and the tea round. To play the separate [Sherbourne episode](SHERBOURNE.md), choose **B → One year later · Sherbourne** on foot.

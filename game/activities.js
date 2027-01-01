@@ -16,12 +16,13 @@ const form=(s,n)=>String(s).padStart(n,'0')
 const clock=()=>S.ui.time()
 const wins=()=>S.jobs.poolWins||0
 const rank=()=>S.jobs.chalk||0
+const touch=()=>!!S.touch?.active
 const note=['The black','The double','Last orders']
 const place=(target,when='')=>{
   const p=find(target)
   if(!p)return []
   const close=here(target)
-  if(close)return [['Keep looking',()=>S.say('Gold dots on the room plan  ·  F to inspect',4)]]
+  if(close)return [['Keep looking',()=>S.say(touch()?'Choose Inspect by a gold dot':'Gold dots on the room plan  ·  F to inspect',4)]]
   if(S.jobs.run&&S.jobs.run!==target)return [['Finish the delivery first']]
   let actions=[['Route to '+target,()=>{S.navigate(p);S.say(target+when,3)}]]
   if(!S.jobs.run)actions.push(['Fast travel',()=>S.fastTravel(p)])
@@ -40,28 +41,30 @@ function guide(){
   const delivery=left||next(["Vialli's",duck,'Gourmet Food Kitchen'],[])
   if(left)option('Delivery  ·  '+Math.ceil(jobs.left)+' s','Still hot?', 'Get to '+left+' before time runs out. You can ride the bus. Fast travel is off until the delivery is over.',left)
   option('Pool  ·  '+(wins()?wins()+' won':'Kelsey’s'),'Winner stays on',
-    'Find Fran at the green table just inside Kelsey’s. Press F by the cue. Aim with the mouse or arrow keys and pot the black last.'+
+    'Find Fran at the green table just inside Kelsey’s. '+(touch()?
+      'Tap Inspect by the cue. Drag to aim, adjust the power and tap Take shot. Pot the black last.':
+      'Press F by the cue. Aim with the mouse or arrow keys and pot the black last.')+
     (wins()?'</p><p>Personal bests in shots &nbsp; '+note.map((name,i)=>name+' '+(jobs.poolBest?.[i]||'–')).join(' &nbsp; / &nbsp; '):''),pub,
     here(pub)?[['Take the cue',()=>begin()]]:[])
   if(rank())option('Fran’s favour  ·  '+rank()+' / 3','Two in a case',
-    [null,'Check the books inside the Benjamin Satchwell. Press F at the gold dot near the window, by the left-hand door as you go in.',
-    'Take the case back to Fran at the green table in Kelsey’s. Press F next to the table.',
+    [null,'Check the books inside the Benjamin Satchwell. '+(touch()?'Tap Inspect':'Press F')+' at the gold dot near the window, by the left-hand door as you go in.',
+    'Take the case back to Fran at the green table in Kelsey’s. '+(touch()?'Tap Inspect':'Press F')+' next to the table.',
     'Returned to Fran. You’ve earned an extra shot in every frame. Listen out for a new story when you go back to play.'][rank()],rank()===3?null:pubGoal)
   if(!left)option('Deliveries  ·  £'+(jobs.pay||0)+' earned','Still hot?',
-    'Pick up a £9 run with F outside Vialli’s, the Dirty Duck or Gourmet Food Kitchen. Beat the clock on foot, by car or on a bus. If a story is waiting there, finish it first.',delivery)
+    'Pick up a £9 run with '+(touch()?'Inspect':'F')+' outside Vialli’s, the Dirty Duck or Gourmet Food Kitchen. Beat the clock on foot, by car or on a bus. If a story is waiting there, finish it first.',delivery)
   option('The tea round  ·  '+teas.length+' / '+halls.length,'Put the kettle on',
-    'Find the note in each open bedroom. Take the order into the kitchen and use F at the kettle. There’s a reply for every right answer.'+progress(halls,teas),next(halls,teas))
+    'Find the note in each open bedroom. Take the order into the kitchen and use '+(touch()?'Inspect':'F')+' at the kettle. There’s a reply for every right answer.'+progress(halls,teas),next(halls,teas))
   if(window.kitty)option(kitty.label(),'The kitty',kitty.help(),'Cannon Park Shopping Centre',kitty.actions())
   option('Campus reel  ·  '+tracks.length+' / '+labs.length,'Campus reel',
-    'Collect the sounds of a working day at Warwick. Press F by the gold dots inside the buildings and choose the recording option.'+progress(labs,tracks),next(labs,tracks))
+    'Collect the sounds of a working day at Warwick. '+(touch()?'Tap Inspect':'Press F')+' by the gold dots inside the buildings and choose the recording option.'+progress(labs,tracks),next(labs,tracks))
   option('Mina’s print  ·  '+photo+' / 3','Mina’s print',
     ['Look for a wallet just inside the station in Coventry.','Try the lost property hatch inside Pool Meadow.','Ask the printmaker at FarGo about the negatives.','The print is safe with Mina.'][photo],printTrail[photo])
   let near=next(venues,night)
   if(S.nightCard?.complete())items.push(['Night card  ·  '+venues.length+' / '+venues.length+'  ·  The eighth stamp',S.nightCard.open])
   else option('Night card  ·  '+night.length+' / '+venues.length,'Night card',
-    'Between 7 pm and 3 am press F outside each venue and punch the card. Before 7 pm you can wait there for dusk.'+progress(venues,night),near)
+    'Between 7 pm and 3 am '+(touch()?'tap Inspect':'press F')+' outside each venue and punch the card. Before 7 pm you can wait there for dusk.'+progress(venues,night),near)
   if(S.deck)items.push(['Upstairs  ·  '+S.deck.total()+' / 4 tickets',S.deck.ticket])
-  if(S.cab)items.push(['Meter & Meteor  ·  H',()=>S.cab.open()])
+  if(S.cab)items.push([touch()?'Meter & Meteor  ·  Cab':'Meter & Meteor  ·  H',()=>S.cab.open()])
   if(window.homeTable){
     const h=homeTable.help()
     option(h.label,h.title,h.body,homeTable.name)
@@ -72,7 +75,7 @@ function guide(){
   items.push(['Back to the game'])
   const s=S.story.current()
   S.ui.card('activities','JO   /   '+clock()+'   ·   £'+(jobs.pay||0)+' earned','After hours',
-    '<p>'+(s?s.task+' &nbsp; · &nbsp; J opens the field book.':'No lectures for a bit. What’s the plan?')+'</p>',items)
+    '<p>'+(s?s.task+(touch()?'':' &nbsp; · &nbsp; J opens the field book.'):'No lectures for a bit. What’s the plan?')+'</p>',items)
 }
 function progress(names,done){
   const left=names.filter(n=>!done.includes(n))
@@ -344,6 +347,7 @@ function renderStats(g){
   S.$('baizeStrike').textContent=g.over?(g.won?'Next frame':'Try again'):'Take shot'
   S.$('baizeStrike').disabled=g.moving
   S.$('baizeRetry').disabled=g.moving
+  for(const b of g.aimButtons)b.disabled=g.moving||g.over
   S.$('baizeBars').value=g.power
   S.$('baizeBars').disabled=g.moving||g.over
   S.$('baizeStrength').textContent=g.power+'%'
@@ -363,7 +367,7 @@ function update(g,dt){
     S.jobs.poolLevel=max(S.jobs.poolLevel||0,min(g.level+1,2))
     if(rank()===0){
       S.jobs.chalk=1
-      g.line='“Any chance you’re going past the Satchwell? I left a case by the books.”   B · Fran’s favour'
+      g.line='“Any chance you’re going past the Satchwell? I left a case by the books.”   '+(touch()?'After hours':'B')+' · Fran’s favour'
     }
     oldPot?.();S.say('Frame won  ·  '+g.shots+(g.shots===1?' shot':' shots'),2)
     S.save()
@@ -400,6 +404,12 @@ function begin(level=S.jobs.poolLevel||0){
     <div class="baizeCount"><small>Best</small><strong id="baizeBest"></strong></div></header>
     <canvas id="baizeTable" width="${w*2}" height="${h*2}" aria-label="A pool table with six pockets"></canvas>
     <div id="baizeDeck"><div class="baizePower"><small>Power &nbsp; <b id="baizeStrength"></b></small><input type="range" id="baizeBars" aria-label="Shot power" min="12" max="100"></div>
+      <div id="baizeAim">
+        <small>Drag to aim · Fine tune</small>
+        <button aria-label="Nudge aim anticlockwise">↶</button>
+        <button>Target</button>
+        <button aria-label="Nudge aim clockwise">↷</button>
+      </div>
       <button id="baizeStrike"></button><button id="baizeRetry">Re-rack</button><button id="baizeExit">Leave</button>
     </div>
     <p id="baizeLine" aria-live="polite"></p>
@@ -407,6 +417,12 @@ function begin(level=S.jobs.poolLevel||0){
   </div>`)
   const el=S.$('baizeTable')
   g.context=el.getContext('2d')
+  const pad=S.$('baizeAim')
+  g.aimButtons=pad.querySelectorAll('button')
+  const [anticlockwise,next,clockwise]=g.aimButtons
+  anticlockwise.onclick=()=>turn(g,-.0015)
+  next.onclick=()=>target(g)
+  clockwise.onclick=()=>turn(g,.0015)
   function point(e){
     if(g.moving||g.over)return
     const bounds=el.getBoundingClientRect()
@@ -414,8 +430,23 @@ function begin(level=S.jobs.poolLevel||0){
     if(distance(p,g.white)>1)aim(g,p)
     draw(g)
   }
-  el.onpointermove=point
-  el.onpointerdown=e=>{if(e.button===0&&!g.over){point(e);hit(g)}}
+  // A fingertip obscures both the sight line and the ball. Let the player
+  // lift it to see the preview before committing the stroke.
+  let finger=null
+  el.onpointerdown=e=>{
+    if(e.button!==0||g.over||g.moving||finger!==null)return
+    if(e.pointerType==='touch'||touch()){
+      finger=e.pointerId
+      if(e.isTrusted)el.setPointerCapture(finger)
+      point(e)
+    }else{point(e);hit(g)}
+  }
+  el.onpointermove=e=>{
+    if(finger!==null?e.pointerId===finger:e.pointerType!=='touch')point(e)
+  }
+  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
+    if(e.pointerId===finger)finger=null
+  }
   S.$('baizeStrike').onclick=()=>hit(g)
   S.$('baizeExit').onclick=leave
   S.$('baizeRetry').onclick=()=>begin(level)

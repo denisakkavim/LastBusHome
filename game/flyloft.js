@@ -510,6 +510,6 @@ const room=rooms.add({
   ],
   animate(t){scene(t);audience(t)},
   directions(q){return q.z<5.8?'Through the central doors to the cue desk':'The cue desk and green way out are behind the back row'},
-  flyloft:{call}
+  flyloft:{call,get active(){return !!run&&!run.done}}
 })
 })()

@@ -50,6 +50,14 @@ function expect(value,want,name){
   S.limit=false;replay(60);expect(scale(),1,'cap released');
   replay(240,25);S.adaptive=false;replay(1);expect(scale(),1,'fixed restored')
 }
+{
+  const {S,browser,replay,scale}=session();
+  browser.innerWidth=844;browser.innerHeight=390;
+  S.adaptive=true;S.touch={active:true};
+  replay(800,25);expect(scale(.8),.8*.82,'small touch viewport can adapt');
+  S.touch.active=false;expect(scale(.8),.8,'mouse restores desktop raster floor');
+  S.touch.active=true;S.limit=true;expect(scale(.8),.8,'capped touch stays fixed')
+}
 for(const state of ['panel','menu','photo','portrait','hidden','unfocused','scroll','overscroll','test']){
   const {S,browser,replay,scale}=session(state==='test'?'?test':'');
   S.adaptive=true;

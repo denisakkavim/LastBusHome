@@ -270,17 +270,18 @@ function directions(){
   }
   return turn+'<b>'+key(q)+' · '+U.fmt(distance(path))+'</b>'
 }
-let resize=null,keys=null;
+let resize=null,keys=null,fitList=null;
 function dismiss(){
   if(resize)window.removeEventListener('resize',resize);
-  resize=keys=null
+  if(fitList)window.visualViewport?.removeEventListener('resize',fitList);
+  resize=keys=fitList=null
 }
 function map(){
   const a=S.focus(),pixo=world.parked[0],top=S.story.dest(),shift=atlas.pois.find(p=>p.name===S.jobs.run);
   const items=[pixo,...atlas.pois,...bus.platforms].sort((p,q)=>dist(p,a)-dist(q,a));
   U.panel('map',`<div class="mapbook">
     <aside><header><small>West Midlands &nbsp; / &nbsp; ${U.time()}</small><h1>Route book</h1>
-      <div class="find"><input id="search" type="search" placeholder="Find a place, pub or bus stop" aria-label="Find a place" autocomplete="off" spellcheck="false"><kbd>/</kbd></div>
+      <div class="find"><input id="search" type="search" placeholder="Find a place, pub or bus stop" aria-label="Find a place" autocomplete="off" spellcheck="false" enterkeyhint="search"><kbd>/</kbd></div>
       <div id="shortcuts"></div><div id="regions"></div>
       <div class="indexNote"><span id="matches"></span><span>Straight line</span></div></header>
       <div id="results"></div>
@@ -294,6 +295,38 @@ function map(){
   function button(el,text,click,cls=''){
     let b=document.createElement('button');b.textContent=text;b.onclick=click;b.className=cls;el.append(b);return b
   }
+  const isTouch=()=>!!globalThis.document?.documentElement?.classList?.contains('touch');
+  let touch=isTouch(),toggle;
+  const aside=search.closest('aside');
+  // Keep search in the document, even when the list is folded. The cab
+  // desk can focus it directly when asking for a different destination.
+  function places(open){
+    if(!touch)return;
+    aside.classList.toggle('browsing',open);
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.textContent=open?'View map':'Places';
+    if(!open)search.blur()
+  }
+  function enablePlaces(){
+    toggle=button(search.parentElement,'Places',()=>places(!aside.classList.contains('browsing')),'showPlaces');
+    toggle.setAttribute('aria-controls','results');
+    toggle.setAttribute('aria-expanded','false');
+    search.onfocus=()=>places(true);
+    // A soft keyboard can cover the results without resizing the layout.
+    fitList=()=>{
+      const height=window.visualViewport?.height||innerHeight;
+      aside.style.maxHeight=height+'px';
+      aside.classList.toggle('compactList',height<290)
+    };
+    window.visualViewport?.addEventListener('resize',fitList);fitList()
+  }
+  if(touch)enablePlaces();
+  else aside.parentElement.addEventListener('pointerdown',function firstTouch(){
+    // A laptop user can switch from keyboard to touch on the open map.
+    if(!isTouch())return;
+    this.removeEventListener('pointerdown',firstTouch,true);
+    touch=true;enablePlaces();draw()
+  },true);
   function route(q,busGoal=null){
     if(!q)return;
     U.close();S.navigate(q);S.busGoal=busGoal;S.say('Route set  ·  '+key(q),1.4)
@@ -317,9 +350,19 @@ function map(){
     list.scrollTop+=first.getBoundingClientRect().top-clip.top
   }
   let previewWalk;
+  function pickPlace(o){
+    places(false);choose(o,true,true)
+  }
+  function centrePoint(o){
+    view={x:o.x,z:o.z};
+    if(touch){
+      const {h,top,bottom}=book.sheet(canvas);
+      view.z+=(h-top-bottom)/2/px
+    }
+  }
   function choose(o,centre=true,scroll=false){
     selected=o;
-    if(centre){preset=null;view={x:o.x,z:o.z};px=max(px,1.51)}
+    if(centre){preset=null;px=max(px,1.51)}
     const cab=S.hire?.riding&&S.hire.trip,aboard=cab&&cab.goal===o;
     const el=$('pin'),tr=aboard?null:trip(o);
     const drive=S.car&&carRoute(a,o);
@@ -337,17 +380,19 @@ function map(){
       button(controls,S.hire.trip?'My cab':'Book cab',()=>S.cab.book(o),'callCab');
     if(!S.jobs.run)button(controls,'Fast travel',travel,'travel');
     else button(controls,'Finish shift first',()=>{U.close();S.say('Finish the delivery to fast travel')});
+    if(centre)centrePoint(o);
     highlight(scroll);draw()
   }
   const controls=$('tools');
-  button(controls,'＋',()=>scale(1.7));button(controls,'−',()=>scale(1/1.7));
-  button(controls,'Centre',()=>{preset=null;view={x:a.x,z:a.z};px=1.48;draw()});
+  button(controls,'＋',()=>scale(1.7)).setAttribute('aria-label','Zoom in');
+  button(controls,'−',()=>scale(1/1.7)).setAttribute('aria-label','Zoom out');
+  button(controls,'Centre',()=>{preset=null;px=1.48;centrePoint(a);draw()});
   button(controls,'Clear',()=>{U.close();S.navigate(null);S.busGoal=null});
   button(controls,'Close ×',U.close);
-  if(shift)button($('shortcuts'),'Delivery',()=>choose(shift,true,true),'hot');
-  if(top)button($('shortcuts'),'Story',()=>choose(top,true,true),'hot');
-  button($('shortcuts'),'Pixo',()=>choose(pixo,true,true));
-  button($('shortcuts'),'Bus',()=>choose(bus.nearest(a.x,a.z),true,true));
+  if(shift)button($('shortcuts'),'Delivery',()=>pickPlace(shift),'hot');
+  if(top)button($('shortcuts'),'Story',()=>pickPlace(top),'hot');
+  button($('shortcuts'),'Pixo',()=>pickPlace(pixo));
+  button($('shortcuts'),'Bus',()=>pickPlace(bus.nearest(a.x,a.z)));
   button($('shortcuts'),'Inside',()=>{search.value='inside';refresh(true)},'doors');
   const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   const streets=atlas.roads.filter(r=>!['rail','path'].includes(r.kind)).map(r=>{
@@ -380,7 +425,7 @@ function map(){
     }
     matches.sort((a,b)=>a.rank-b.rank);
     for(const {p,label} of matches){
-      let b=button($('results'),'',()=>choose(p));
+      let b=button($('results'),'',()=>pickPlace(p));
       b.className=p.entry?'doorRow':p.lines?'stopRow':p===pixo?'carRow':p===top?'storyRow':'';
       b.innerHTML='<span>'+label+'<small>'+district(p)+(p.entry?' · Walk in':'')+'</small></span><span>'+U.fmt(dist(a,p))+'</span>';
       rows.push({p,button:b})
@@ -406,12 +451,12 @@ function map(){
     else if(!selected&&rows.length)choose(S.goal||shift||top||pixo,false);
     else draw()
   }
-  for(let r of districts)button($('regions'),r[0],()=>chooseRegion(r),r[0]===region?'hot':'');
+  for(let r of districts)button($('regions'),r[0],()=>{places(false);chooseRegion(r)},r[0]===region?'hot':'');
   search.oninput=()=>refresh(true);
   function scale(value){
     const {h,top,bottom}=book.sheet(canvas);
     const offset=(h-top-bottom)/2,old=px;
-    preset=null;px=min(6,max(.032,px*value));
+    preset=null;px=min(6,max(touch ? .01 : .032,px*value));
     view.z+=offset*(1/px-1/old);draw()
   }
   function draw(){
@@ -449,19 +494,46 @@ function map(){
     labels=book.ink(ctx,{page,xy,px,overview,selected,title:selected&&key(selected),route:routePreview.length&&previewWalk?routePreview.concat(previewWalk):routePreview,districts,streets:runs})
   }
   canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(max(-.35,min(.35,-e.deltaY*.005))))};
-  canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,ox:view.x,oz:view.z};canvas.setPointerCapture(e.pointerId)};
+  const fingers=new Map();
+  function contact(box){
+    const [a,b=a]=fingers.values();
+    return {
+      dx:(a.clientX+b.clientX-box.width)/2-box.left,
+      dy:(a.clientY+b.clientY-box.height)/2-box.top,
+      span:max(1,hypot(a.clientX-b.clientX,a.clientY-b.clientY))
+    }
+  }
+  function anchor(tap){
+    const [first]=fingers.values();
+    if(!first){drag=null;return}
+    const box=canvas.getBoundingClientRect(),{dx,dy,span}=contact(box);
+    drag={x:first.clientX,y:first.clientY,px,tap,box,span,ox:view.x+dx/px,oz:view.z+dy/px}
+  }
+  canvas.onpointerdown=e=>{
+    if(fingers.size>=2)return;
+    fingers.set(e.pointerId,e);canvas.setPointerCapture(e.pointerId);anchor(fingers.size===1)
+  };
   canvas.onpointermove=e=>{
-    if(!drag)return;preset=null;view.x=drag.ox-(e.clientX-drag.x)/px;view.z=drag.oz-(e.clientY-drag.y)/px;draw()
+    if(!fingers.has(e.pointerId))return;
+    fingers.set(e.pointerId,e);
+    if(drag.tap&&hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+    drag.tap=false;preset=null;
+    // Keep the point under the midpoint fixed as both fingers travel.
+    const {dx,dy,span}=contact(drag.box);
+    if(fingers.size===2)px=min(6,max(.01,drag.px*span/drag.span));
+    view.x=drag.ox-dx/px;view.z=drag.oz-dy/px;
+    draw()
   };
   canvas.onpointerup=e=>{
-    if(!drag)return;
-    let click=hypot(e.clientX-drag.x,e.clientY-drag.y)<6;drag=null;
+    if(!fingers.delete(e.pointerId))return;
+    const click=drag.tap&&hypot(e.clientX-drag.x,e.clientY-drag.y)<6;
+    anchor(false);
     if(!click)return;
     const hit=book.pick(labels,e.offsetX,e.offsetY);
     if(hit){
       const section=districts.find(r=>r[0]===hit.p.name&&r[1]===hit.p.x&&r[2]===hit.p.z);
       if(section)chooseRegion(section);
-      else if(hit.p===a&&!items.includes(a)){preset=null;view={x:a.x,z:a.z};px=1.5;draw()}
+      else if(hit.p===a&&!items.includes(a)){preset=null;px=1.5;centrePoint(a);draw()}
       else choose(hit.p,true,true);
       return
     }
@@ -475,7 +547,7 @@ function map(){
     else if(d<22)choose(p,false,true);
     else if(!world.blocked(q.x,q.z,.42))choose({...q,name:'Map pin'},false)
   };
-  canvas.onpointercancel=()=>{drag=null};
+  canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(fingers.delete(e.pointerId))anchor(false)};
   resize=draw;window.addEventListener('resize',draw);
   keys=e=>{
     const k=e.code,text=e.target===search;
@@ -486,7 +558,7 @@ function map(){
       choose(rows[(i+rows.length+(k==='ArrowUp'?-1:1))%rows.length].p,true,true)
     }else if(text){
       if(k==='Enter'||k==='NumpadEnter'){
-        search.blur();if(rows.length)choose(rows.find(r=>r.p===selected)?.p||rows[0].p,true,true)
+        search.blur();if(rows.length)pickPlace(rows.find(r=>r.p===selected)?.p||rows[0].p)
       }else return false
     }else if(k==='Slash'){search.focus();search.select()}
     else if(k==='KeyH'&&selected&&$('pin').querySelector('.callCab')){if(!e.repeat)S.cab.book(selected)}
@@ -499,6 +571,7 @@ function map(){
     return true
   };
   refresh();choose(selected,false);
+  if(touch){centrePoint(a);draw()}
   if(dist(selected,a)>550)chooseRegion(districts[0])
 }
 S.guide={map,directions,carRoute,trip,finalWalk,dismiss,keys:e=>keys?.(e)}

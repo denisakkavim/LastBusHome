@@ -21,7 +21,7 @@ function start(){
   const origin=rooms.worldPoint({...pin,yaw:s.yaw??pin.yaw},s.side,-s.forward)
   // The Promenade leaves the path fork beside the bowling greens.
   const exit=pin.entry?rooms.gates.find(g=>g.name===name):{x:pin.x-22,z:pin.z+14.14}
-  stop={...s,...origin,pin,exit,name,owner:S.jobs,arrived:null,hello:0,reach:0,parcel:false,speed:0,step:0}
+  stop={...s,...origin,pin,exit,name,streetId:'delivery:'+name,staff:true,owner:S.jobs,arrived:null,hello:0,reach:0,parcel:false,speed:0,step:0}
 }
 function finish(won){
   if(!won){stop=null;S.say('Missed the delivery. Try another shift.',4);return}
@@ -39,6 +39,7 @@ function tick(dt){
   if(!r)return
   const a=S.focus(),d=world.dist(a,r),elapsed=S.time-r.arrived
   if(r.owner!==S.jobs||!S.jobs.run&&r.arrived===null||r.arrived!==null&&(elapsed<0||d>55)){stop=null;return}
+  if(cast.fallen(r)){r.speed=0;return}
   if(r.arrived===null&&d>47)return
   if(r.arrived!==null){
     // The original automatic payment at 14 metres also works from a vehicle.
@@ -53,7 +54,7 @@ function tick(dt){
       if(left<.075){stop=null;return}
       const stride=min(dt*1.31,left)
       const x=r.x+(r.exit.x-r.x)*stride/left,z=r.z+(r.exit.z-r.z)*stride/left
-      if(hypot(x-a.x,z-a.z)<.58&&elapsed<15){r.speed=0;return}
+      if((hypot(x-a.x,z-a.z)<.58&&elapsed<15)||S.car&&life.insideCar({x,z},S.car)){r.speed=0;return}
       r.x=x;r.z=z;r.speed=1.31;r.step+=stride*4.15
     }
   }
@@ -63,14 +64,17 @@ function tick(dt){
 }
 function receipt(){return stop?.arrived!=null&&S.time-stop.arrived<5?stop.reply:''}
 function carrying(){return stop&&!stop.parcel?stop:null}
+function customer(){
+  return S.menu||S.episode||S.room?null:stop
+}
 function draw(){
-  const r=stop
-  if(!r||S.menu||S.episode||S.room)return
+  const r=customer()
+  if(!r)return
   const a=S.focus(),d=world.dist(a,r)
   if(d>47)return
   const facing=r.speed?r.exit:a,yaw=atan2(facing.x-r.x,r.z-facing.z)
-  cast.person({x:r.x,z:r.z,y:world.surface(r.x,r.z),yaw,seed:r.seed,rest:1,social:true,
-    speed:r.speed,phase:r.step,staff:true,hail:r.hello,customer:r},0)
+  cast.person({x:r.x,z:r.z,y:world.surface(r.x,r.z),yaw,seed:r.seed,streetId:r.streetId,rest:1,social:true,
+    speed:r.speed,phase:r.step,staff:r.staff,hail:r.hello,customer:r},0)
 }
 // Eight pieces. Keep the rolled top at the end of the arm as Jo moves.
 // The three shops use different paper bands that read from both sides.
@@ -87,6 +91,6 @@ function bag(order,x,y,z,swing,k){
   }
   pop()
 }
-S.delivery={start,finish,tick,draw,receipt,carrying,bag}
+S.delivery={start,finish,tick,draw,receipt,carrying,customer,bag}
 if(S.test)S.delivery.state=()=>stop
 })()
