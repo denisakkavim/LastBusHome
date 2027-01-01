@@ -46,7 +46,7 @@ function assemble(root,work,revision,checkOnly=false){
     requireOK(src.has(file),'Missing from source snapshot: '+file)
   }
   for(const file of src.keys()){
-    requireOK(file==='.gitignore'||file==='.gitattributes'||(!/(^|\/)\./.test(file)&&
+    requireOK(file==='.gitignore'||file==='.gitattributes'||file==='.github/workflows/game.yml'||(!/(^|\/)\./.test(file)&&
       (/\.(md|m|plist|js|css|html|json|png|jpe?g|wav|txt|svg)$/i.test(file)||/^tools\/[\w-]+$/.test(file))),
       'Review unexpected file before distributing: '+file)
   }
@@ -136,7 +136,7 @@ function main(){
   const work=fs.mkdtempSync(path.join(scratch,'package.'))
   try{
     fs.mkdirSync(path.join(work,'source'))
-    const extras=run(root,'git','ls-tree','--name-only',revision,'--','docs','.gitattributes').split('\n').filter(Boolean)
+    const extras=run(root,'git','ls-tree','--name-only',revision,'--','docs','.gitattributes','.github/workflows/game.yml').split('\n').filter(Boolean)
     run(root,'git','archive','--format=tar','--output='+path.join(work,'source.tar'),revision,'--',
       '.gitignore',':(top,glob)*.md',html,'CAMPUS-PLAN.html','game','native','tools','chronicles',...extras)
     run(work,'tar','-xf','source.tar','-C','source')

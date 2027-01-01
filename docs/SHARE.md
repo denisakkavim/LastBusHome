@@ -16,7 +16,23 @@ The Mac app has no Developer ID or Apple notarisation. A receiving Mac may decli
 
 The repository holds the browser game, editable source, evidence and diary. A visitor can download and extract the source ZIP, then open the local HTML files. A developer who wants to rebuild the illustrated history needs a full clone with tags. When setting up a remote, preserve the original commit history and include the annotated release tags. The diary uses them to credit chapters and display milestones. Keep `.work/`, `dist/`, the app and personal exports out of the Git tree.
 
-For a [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases), use the tested tag and the matching files from `dist/`. For v1.8 those are the Browser, Mac and Studio ZIPs plus `Last Bus Home 1.8 - SHA256.txt`. The small Browser ZIP is the simplest way to share just the game. The release files have to be attached separately. GitHub’s source archive does not contain the Mac application.
+## Automated releases
+
+The [Actions workflow](../.github/workflows/game.yml) runs when GitHub receives a pull request, a push to main or a new numeric version tag. **Run workflow** is a non-publishing rehearsal, even when run from a tag. The workflow must be present in the selected revision.
+
+1. Merge the intended changes into main and wait for both test and Mac jobs to pass. Check the native smoke result and try the game on a physical Mac. Review GitHub Actions permissions, runner minutes and storage for your repository. Only allow trusted maintainers to create version tags.
+2. Pick a **new** version such as `v1.8.1` or `v1.9`. Use two or three numeric components. Push one tag at a time. The following example publishes a real release once the checks succeed.
+
+```sh
+git tag -a v1.8.1 -m 'Last Bus Home 1.8.1'
+git push origin refs/tags/v1.8.1
+```
+
+3. Inspect the [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases). Expect `Last-Bus-Home-v1.8.1-Mac.zip`, the corresponding Browser and Studio ZIPs, and `Last-Bus-Home-v1.8.1-SHA256.txt`. Extract one before playing. With all files in one directory, run `shasum -a 256 -c Last-Bus-Home-v1.8.1-SHA256.txt`.
+
+The published assets use hyphens so download names match the checksum entries. Local packaging retains the original names with spaces. The existing v1.8 tag predates automation. Preserve it and use a fresh tag for the first automated release.
+
+Build jobs have read-only repository access. Only the tag publishing job receives write access. It uses the automatic GitHub token and GitHub CLI. No personal token or Apple signing credentials are required. The job checks the tag against the tested commit, verifies the three digests and asks GitHub to create a new release. It does not replace an existing release. If a transient failure occurs, inspect Releases for a draft or published copy before rerunning. The transfer artifact expires after one day. Rerun all jobs if it has expired.
 
 Before publishing, check the bylines, history, place names and photos you want to share. Review reuse terms for the code, writing and artwork separately. The project has no chosen open-source licence. See [GitHub’s licensing guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository). The real places provide a setting for a fictional student story.
 

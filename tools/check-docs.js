@@ -10,6 +10,9 @@ for(const dir of ['', 'docs','tools','game','native','chronicles','chronicles/en
  for(const entry of fs.readdirSync(root+'/'+dir,{withFileTypes:true}))
    if(entry.isFile())files.add(path.join(dir,entry.name))
 }
+// The Studio source bundle also includes the workflow referenced by the guides.
+const workflow='.github/workflows/game.yml'
+if(fs.existsSync(root+'/'+workflow))files.add(workflow)
 const diary='chronicles/index.html',index='docs/README.md',launcher='Last Bus Home.html'
 const page=read(diary).split('<script>')[0]
 const ids=new Set([...page.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]))

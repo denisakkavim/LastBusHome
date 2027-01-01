@@ -6,6 +6,14 @@ The Studio edition also includes the [illustrated journal](../chronicles/index.h
 
 This build targets **Apple silicon, macOS 13 or later**. It was tested on the available Mac running macOS 27.3.1. Earlier system versions and Intel Macs have not been tested. No developer tools are needed to play the built app.
 
+## Which Macs can run it?
+
+The app uses a single standard `arm64` executable. Both the macOS deployment target and the bundle minimum are 13.0. There is no M3 check or M3-specific CPU target. M1 and newer Apple silicon Macs on macOS 13 or later are intended targets. The player needs WebGL 2 in the system WebKit. macOS 11 and 12 and Intel Macs are outside the native target.
+
+The local test machine is the M3 MacBook Pro with 16 GB of memory. We have not tested every chip, memory size, display resolution or system WebKit version. On a slower machine, try the lowest graphics setting, adaptive resolution and the 30 fps cap. See [performance measurements](PERFORMANCE.md) for the distinction between background submissions and displayed frames.
+
+The local signature verifies the bundle’s integrity. It does not identify a registered developer. [Apple’s download checks](https://support.apple.com/en-us/102445) can prevent a downloaded app from opening. Use the Browser ZIP if that happens.
+
 ## Mac controls
 
 Move with WASD or click in the world to engage relative mouse or trackpad look. Move the pointer freely without holding a button. **Esc** gives you the pointer back. Press Esc again for settings. Opening a panel or leaving the active window also releases capture. Arrow keys remain available for looking. A keypress or click starts audio.

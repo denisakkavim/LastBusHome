@@ -20,7 +20,7 @@ It’s October 2018. Jo has a student radio programme to make and a choice betwe
 
 Open the files **on your computer**. GitHub’s file viewer shows the source. The game needs no installation, account, web server or internet connection. Sound begins after the first key or click.
 
-**On a Mac** the separately packaged Mac and Studio editions include a double-click app for Apple silicon on macOS 13 or later. It’s locally signed and hasn’t been notarised by Apple. If macOS declines to open it, use the browser edition. The source checkout includes [Mac build instructions](docs/MAC.md).
+**On a Mac** the separately packaged Mac and Studio editions target M1 and newer Apple silicon Macs running macOS 13 or later with WebGL 2. Local testing used an M3 MacBook Pro. It’s locally signed and hasn’t been notarised by Apple. If macOS declines to open it, use the browser edition. The source checkout includes [Mac build instructions](docs/MAC.md).
 
 | First five minutes | Controls |
 | --- | --- |
@@ -42,6 +42,8 @@ Two shorter tours also work offline. Open them from the diary cover or directly 
 | --- | --- |
 | Ride along from the Parade to Broadgate in 68 photographs | `chronicles/experiments/kit-roadbook.html` |
 | Look inside 73 places and compare walks from the U1 and 11 | `chronicles/experiments/kit-walks.html` |
+
+[CI checks](TESTING.md) · [Publishing a version to GitHub Releases](docs/SHARE.md)
 
 ## Explore the project
 
