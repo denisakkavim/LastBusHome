@@ -1,0 +1,81 @@
+name: Last Bus Home
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v[0-9]*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: game-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    if: github.event_name != 'push' || (github.event.deleted == false && (github.ref_type != 'tag' || github.event.created))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check the guides, simulation and offline Chrome gameplay
+        run: tools/ci-check
+
+  mac:
+    needs: test
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Build arm64 player and verify all three distributions
+        env:
+          HOSTED_MAC_BUILD: "1"
+          RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_type == 'tag' && github.ref_name || '' }}
+        run: tools/ci-build
+      - name: Pass verified ZIPs to publisher
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: game-${{ github.sha }}
+          path: .work/release/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+    needs: mac
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # No repository code runs in this job. Only the final step gets GH_TOKEN.
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: game-${{ github.sha }}
+          path: release
+      - name: Verify the tag and publish the tested files
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          base="Last-Bus-Home-$tag"
+          files=("$base-Mac.zip" "$base-Browser.zip" "$base-Studio.zip")
+          sha256sum "${files[@]}" | diff - "$base-SHA256.txt"
+          gh release create "$tag" "${files[@]}" "$base-SHA256.txt" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Last Bus Home $tag" \
+            --notes "Extract the ZIP before playing. **Browser** is the small offline WebGL 2 game. **Mac** is the Apple silicon application for macOS 13 or later. It is locally signed and not notarised, so macOS may block it. Use Browser if that happens. **Studio** includes both players, the source and the illustrated diary. Open chronicles/index.html locally to read it."

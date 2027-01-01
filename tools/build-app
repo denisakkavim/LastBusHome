@@ -32,8 +32,21 @@ codesign --force --sign - --timestamp=none "$work/$app"
 codesign --verify --strict --deep --verbose=2 "$work/$app"
 # A broken candidate must never displace the last working double-click build.
 # Smoke uses an isolated, disposable game state and the signed bundle in staging.
-"$work/$app/Contents/MacOS/LastBusHome" --self-test smoke > "$work/smoke.txt"
-grep -q 'cold click.*alight.*map' "$work/smoke.txt" || { cat "$work/smoke.txt"; exit 1; }
+if "$work/$app/Contents/MacOS/LastBusHome" --self-test smoke > "$work/smoke.txt" 2> "$work/smoke.err"; then
+    grep -q 'cold click.*alight.*map' "$work/smoke.txt" || { cat "$work/smoke.txt"; exit 1; }
+else
+    cat "$work/smoke.err" >&2
+    # Some hosted VMs cannot supply WebGL. Only accept that specific engine
+    # error on a fresh hosted runner after the separate Chrome gate passed.
+    if [ "${HOSTED_MAC_BUILD:-}" = 1 ] && [ "${GITHUB_ACTIONS:-}" = true ] &&
+       [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ] && [ ! -e "$app" ] &&
+       grep -Fq 'WebGL 2 unavailable. Open this file in Safari or Chrome' "$work/smoke.err"; then
+        echo '::warning::Hosted WebKit lacks WebGL 2. Native rendering was not exercised.'
+        echo 'Native rendering unavailable in the hosted VM. Chrome gameplay passed separately.' >> "$GITHUB_STEP_SUMMARY"
+    else
+        exit 1
+    fi
+fi
 if [ -e "$app" ]; then
     if [ -L "$app" ] || [ "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" != studio.millweir.LastBusHome ]; then
         echo "Leaving unfamiliar $app in place." >&2; exit 1

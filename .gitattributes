@@ -4,6 +4,8 @@
 /tools/package text eol=lf
 /tools/shoot text eol=lf
 /tools/verify text eol=lf
+/tools/ci-check text eol=lf
+/tools/ci-build text eol=lf
 
 # Keep the offline editions in Git. Review changes in their sources first.
 /CHRONICLES.md linguist-generated=true

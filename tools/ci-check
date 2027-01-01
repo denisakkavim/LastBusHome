@@ -1,0 +1,13 @@
+#!/bin/sh
+# Local and hosted source checks. Uses the installed Node and Chrome.
+set -eu
+cd "$(dirname "$0")/.."
+node --version
+node tools/check-docs.js
+node tools/visits.js --check
+node tools/campus-plan.js --check
+node tools/walks.js --check
+tools/verify data
+for scene in smoke story save dip; do
+  tools/shoot "ci-$scene" "$scene"
+done

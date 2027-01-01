@@ -1,0 +1,37 @@
+#!/bin/bash
+# Run on a clean Apple silicon checkout after tools/ci-check.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tag=${RELEASE_TAG:-}
+version=1.8
+if [[ -n "$tag" ]]; then
+  if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+    echo "Expected vMAJOR.MINOR or vMAJOR.MINOR.PATCH" >&2
+    exit 2
+  fi
+  test "$(git rev-parse --verify "refs/tags/$tag^{commit}")" = "$(git rev-parse HEAD)"
+  version=${tag#v}
+fi
+test "$(uname -m)" = arm64
+git diff --exit-code HEAD --
+tools/build-app "$version"
+app='Last Bus Home.app'
+binary="$app/Contents/MacOS/LastBusHome"
+test "$(lipo -archs "$binary")" = arm64
+test "$(plutil -extract LSMinimumSystemVersion raw "$app/Contents/Info.plist")" = 13.0
+otool -l "$binary" | awk '$1=="minos" && $2=="13.0" {ok=1} END{exit !ok}'
+if [[ -z "$tag" ]]; then
+  tools/package --check
+  exit 0
+fi
+# HEAD has already been matched to the event tag, including lightweight tags.
+tools/package
+base="Last-Bus-Home-$tag"
+mkdir -p .work/release
+cd dist
+shasum -a 256 -c "Last Bus Home $version - SHA256.txt"
+for edition in Mac Browser Studio; do
+  cp "Last Bus Home $version - $edition.zip" "../.work/release/$base-$edition.zip"
+done
+cd ../.work/release
+shasum -a 256 "$base-Mac.zip" "$base-Browser.zip" "$base-Studio.zip" > "$base-SHA256.txt"
