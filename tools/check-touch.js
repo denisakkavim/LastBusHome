@@ -310,9 +310,19 @@ async function run(){
   await keyboard('keyUp')
   assert(await page("game.down('KeyW')&&!game.keys.has('KeyW')"),'Releasing key leaves touch pedal down')
   await tick(64)
+  // Stage a paused walker one short step beyond the bonnet. The player
+  // should still be holding Drive when the second thumb starts steering.
+  const approach=await page(`(()=>{
+    const c=game.car,p=cast.people.find(o=>o.rest>0)
+    const d=cast.size(c.type)[1]/2+.55
+    Object.assign(p,{x:c.x+d*Math.sin(c.yaw),z:c.z-d*Math.cos(c.yaw),avoid:0,rest:12,speed:0})
+    return c.speed
+  })()`)
   await touch('touchStart',pedal,finger(wheel,2))
   await tick(8)
   assert(await page('game.car.speed>2&&game.car.steer>0'),'Steer while accelerating')
+  assert(await page("game.walkerHits===1&&!game.car.brake&&game.down('KeyW')&&game.car.speed>"+approach),
+    'Pedestrian contact leaves both thumbs in control')
   await touch('touchEnd')
   assert(await page("!game.down('KeyW','KeyD')"),'Release pedal and steering')
   const brake=finger(await key('KeyS'))

@@ -42,45 +42,64 @@ if(game.query.has('smoke')){
     document.body.dataset.result=pass.join(' | ')
   }
 }
-// Stage a short drive along the Parade pavement, behind a real passer-by
-// taking a break. Extend the pause so waiting for the engine and holding
-// the accelerator cannot turn this into an empty stretch of pavement.
-if(game.query.has('yieldWalker')){
+// Approach a real, paused Parade walker. Angle the line between the
+// statue and the parked bicycle so a hard obstacle cannot stop the car.
+if(game.query.has('impactWalker')){
   const capture=runTests;
   window.runTests=()=>{
     const S=game,c=world.parked[0],dt=1/60;
     const p=cast.people.find(o=>o.e.road.name==='The Parade'&&o.rest>2&&world.dist(c,o)<15);
     if(!p)throw Error('Missing paused Parade walker near the Pixo');
     p.rest=10;
-    Object.assign(c,{x:p.x,z:p.z-5.5,yaw:Math.PI});
+    const yaw=Math.PI-.26,dx=Math.sin(yaw),dz=-Math.cos(yaw);
+    const start={x:p.x,z:p.z},along=()=>(c.x-start.x)*dx+(c.z-start.z)*dz;
+    Object.assign(c,{x:p.x-5.5*dx,z:p.z-5.5*dz,yaw});
     S.enter(c);
     for(let i=0;i<140;i++){
       if(i===70)S.startEngine();
       S.update(dt)
     }
     if(!c.running)throw Error('Pixo failed to start');
-    const nose=cast.size(c.type)[1]/2;
-    let closest=Infinity,peak=0,held=0;
-    function drive(code,steps){
-      S.key({code,preventDefault(){}});
-      for(let i=0;i<steps;i++){
-        S.update(dt);
-        const x=p.x+(p.avoid||0)*p.uz,z=p.z-(p.avoid||0)*p.ux;
-        if(!cast.people.includes(p)||Math.abs(x-c.x)>.8)throw Error('Walker left the driving line');
-        closest=Math.min(closest,z-c.z-nose);
-        if(closest<.39)throw Error('Pixo crossed pedestrian clearance at step '+i);
-        peak=Math.max(peak,c.speed)
-        if(code==='KeyW')held=c.yielding&&c.brake&&Math.abs(c.speed)<.001?held+1:0
-      }
-      S.keys.delete(code)
+    // The same fixed kerbside camera for each phase of the encounter.
+    const stage=S.query.get('impactWalker');
+    function still(label){
+      S.portrait={x:start.x-4.6,y:5.3,z:start.z+.92,yaw:1.57,pitch:-.76,fov:1.01};
+      S.render();capture();
+      document.body.dataset.result='Parade walker · '+label
     }
-    drive('KeyW',180);
-    if(peak<1||closest>1.5||held<30)throw Error('Failed to stop for the pedestrian under power');
-    const stop=c.z;
-    drive('KeyS',60);
-    if(c.yielding||c.speed>=0||stop-c.z<.5)throw Error('Unable to reverse away from the pedestrian');
-    S.yaw=Math.PI-1.14;S.pitch=-.21;S.render();capture();
-    document.body.dataset.result='Parade walker · minimum clearance '+closest.toFixed(2)+' m · held at rest · reversed '+(stop-c.z).toFixed(2)+' m'
+    if(stage==='approach')return still(stage);
+    let hit;
+    S.key({code:'KeyW',preventDefault(){}});
+    for(let i=0;i<180&&along()<2.5;i++){
+      const previous=c.speed;
+      S.update(dt);
+      if(c.brake||c.speed<=previous)throw Error('Unexpected braking on the Parade at step '+i);
+      const active=cast.fallen(p);
+      if(hit&&active!==hit)throw Error('Repeated or lost contact under power');
+      if(active&&!hit){
+        hit=active;
+        const gap=-along()-cast.size(c.type)[1]/2;
+        if(gap<.16||gap>.36||hit.speed<3)throw Error('Unexpected first contact at gap '+gap);
+      }
+      if(stage==='fall'&&hit&&hit.age>=hit.land*.55)return still(stage);
+    }
+    S.keys.delete('KeyW');
+    if(!hit||along()<2.5)throw Error('Pixo did not pass the impact point');
+    S.key({code:'Space',preventDefault(){}});
+    for(let i=0;i<120&&c.speed>0;i++)S.update(dt);
+    S.keys.delete('Space');
+    if(c.speed!==0||along()<4||!c.brake)throw Error('Handbrake failed beyond the walker');
+    if(cast.fallen(p)!==hit||!(hit.age>=hit.land&&hit.age<hit.rise&&world.dist(hit,start)>.1))
+      throw Error('Missing grounded reaction on the Parade');
+    if(S.walkerHits!==1)throw Error('Unexpected contact count '+S.walkerHits);
+    if(stage==='down')return still(stage);
+    for(let i=0;i<900&&cast.fallen(p);i++){
+      S.update(dt);
+      if(stage==='rise'&&hit.age>=(hit.rise+hit.stand)/2)return still(stage);
+    }
+    if(cast.fallen(p)||!cast.people.includes(p)||!Number.isFinite(p.x+p.z))
+      throw Error('Parade walker failed to recover');
+    still('impact at '+hit.speed.toFixed(2)+' m/s · stopped '+along().toFixed(2)+' m beyond · recovered')
   }
 }
 if(game.query.has('audio')){

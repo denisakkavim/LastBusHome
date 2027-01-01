@@ -407,7 +407,7 @@ static NSMenu *submenu(NSMenu *bar, NSString *name) {
         @"if(game.query.has('postcard')&&!result.startsWith('postcard '))return 'wait';"
         @"if(game.query.has('tape')&&!result.startsWith('tape '))return 'wait';"
         @"if(game.query.has('audio')&&!result.startsWith('audio '))return 'wait';"
-        @"if(['vault','pool','seedJourney','resumeJourney','smoke','yieldWalker','story','save','bench','interiors','journey','dip','strip','bell','priors','aisle','theatres','concourse','unionWalk','northWalk','northShops','rootesWalk','unionSteps','grocerWalk','lakewalk','cabDesk','rail','houseCheck','orders','photo','after'].some(k=>game.query.has(k))&&!result&&!['view','lake'].includes(game.query.get('after')))throw Error('No test result');"
+        @"if(['vault','pool','seedJourney','resumeJourney','smoke','impactWalker','story','save','bench','interiors','journey','dip','strip','bell','priors','aisle','theatres','concourse','unionWalk','northWalk','northShops','rootesWalk','unionSteps','grocerWalk','lakewalk','cabDesk','rail','houseCheck','orders','photo','after'].some(k=>game.query.has(k))&&!result&&!['view','lake'].includes(game.query.get('after')))throw Error('No test result');"
         @"if(game.test&&!check.frame)throw Error('No test frame');"
         @"if(game.query.has('look')){let yaw=game.yaw;nativeLook(100,100);if(game.yaw!==yaw)throw Error('Release failed')}"
         @"if(check.error||gl.getError()||gl.isContextLost())throw Error('WebGL error');"
