@@ -39,6 +39,12 @@ The touch runner uses Chrome’s debugging pipe with a fresh profile. The offlin
 
 For a [physical playtest](docs/TOUCH.md), check Safari and Chrome on real phones and tablets. Check safe areas, the on-screen keyboard, changes of orientation, sound after returning from another app, downloads, Continue and sustained play. Chrome emulation cannot establish these results or Wi-Fi reachability. Report hardware and browser alongside the preview details.
 
+### Pedestrian impacts · 1 January 2027
+
+The [Parade encounter](docs/DRIVING.md) registered one hit at 4.36 m/s in Chrome and the local arm64 1.8.2 WebKit build. The car continued under power, stopped on the handbrake 6.12 m beyond the starting mark and the walker got up. The emulated touch run held Drive and steered through contact. The iPad mini confirmation above covered page zoom only.
+
+The test driver reached Broadgate via the Piazza with zero pedestrian hits and vehicle bumps in Node and Chrome. The native impact, orders, story, journey, save and offline audio checks passed. Chrome’s one-shot screenshot command returned before the audio result appeared. Waiting for the result through Chrome’s debugging pipe produced 144,000 samples. A separate isolated check recorded two sound pulses from one hit. These checks did not measure speaker output.
+
 ## Verification history
 
 Local probe in chronicles/experiments/context.m returned Metal null, Apple Software Renderer 4.1 via CGL. Headless Chrome exited 134 here. That was the first probe, before the local browser and Mac harness became available.
