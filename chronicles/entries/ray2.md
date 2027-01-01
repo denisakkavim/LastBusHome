@@ -11,4 +11,4 @@ At interval 89 the gap went to 30.7 milliseconds just as Kenilworth arrived. At 
 
 The renderer's count of resident static instance data rose to 2.11 MiB and fell to 0.44 by the end. For comparison, the single big sign texture works out to 64 MiB before any driver overhead. There are few things in our little town more expensive by the square inch than a shop sign.
 
-I'm keeping my recommendation to Balanced. My entire corpus is 2,319 intervals from one headless Chrome and one M3. A person with the lid open in a warm room at the end of a long drive might have a different story. The [method and figures](../../PERFORMANCE.md) are in the repository.
+I'm keeping my recommendation to Balanced. My entire corpus is 2,319 intervals from one headless Chrome and one M3. A person with the lid open in a warm room at the end of a long drive might have a different story. The [method and figures](../../docs/PERFORMANCE.md) are in the repository.

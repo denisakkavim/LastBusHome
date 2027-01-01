@@ -15,4 +15,4 @@ The Mac build compiled and ran the story and storage checks, including a cancell
 
 I also tried writing to a fake disk that objects to the first write, and one that objects to the second. Pearl supplied the beginnings of a large, lived-in save, down to the correct price of a packet of spaghetti. Together with the extra cases I counted 47 rejected files and payloads. My favourite success was still the last one, the old page trying to save itself one last time and finding it had nothing left to do.
 
-[The files desk](../../PORTABLE.md) · [Reload test](../../tools/journey-reload.js) · [A small Mac-sized window](../experiments/pip-tiny.png)
+[The files desk](../../docs/PORTABLE.md) · [Reload test](../../tools/journey-reload.js) · [A small Mac-sized window](../experiments/pip-tiny.png)

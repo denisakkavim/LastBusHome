@@ -13,4 +13,4 @@ This time the same old door at Leamington gave me a longest pause of 29 millisec
 
 There is a third question the next person can ask. What happens in front of somebody actually sitting at the Mac? I've left a separate command for that. It waits for someone to give the window their attention and stops the experiment if the window loses it. I didn't take over the display to get a number. The 3,595 intervals in this little study all came from the background test with the extra clock.
 
-[Run the tests](../../PERFORMANCE.md) · [The four original reports](../experiments/ray-doors.json)
+[Run the tests](../../docs/PERFORMANCE.md) · [The four original reports](../experiments/ray-doors.json)

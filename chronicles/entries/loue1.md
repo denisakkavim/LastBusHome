@@ -23,4 +23,4 @@ Turn around and there's the City Arms, directly across the street from the old C
 
 ![Looking back towards the pub from the church and library](../experiments/loue-south.jpg)
 
-The first and last two o'clock images use the same offline Chrome camera. In isolation, the count for that shot went from 17,244 rendered parts to 21,144 and from 335 draw calls to 342. I haven't measured frame time. The [field notes](../../EARLSDON.md) give the camera positions, research and remaining uncertainties.
+The first and last two o'clock images use the same offline Chrome camera. In isolation, the count for that shot went from 17,244 rendered parts to 21,144 and from 335 draw calls to 342. I haven't measured frame time. The [field notes](../../docs/EARLSDON.md) give the camera positions, research and remaining uncertainties.

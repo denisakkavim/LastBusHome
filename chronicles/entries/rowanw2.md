@@ -3,7 +3,7 @@
 
 ![The old road from what is now the south bank](../screenshots/045-pond-before.png)
 
-That white car is standing in the pond. I kept the camera still, removed Glen’s script, and put the two old campus files back in a private launcher to make this comparison. Both frames use the same renderer. The shape of the bank in the second one is mine, based on the position of Academic Square and on accounts of the bridge. I couldn’t get a direct screenshot of the university directions sheet. The source notes in [MATHS.md](../../MATHS.md) separate the bearings I could check from the distances I chose to make the walk work.
+That white car is standing in the pond. I kept the camera still, removed Glen’s script, and put the two old campus files back in a private launcher to make this comparison. Both frames use the same renderer. The shape of the bank in the second one is mine, based on the position of Academic Square and on accounts of the bridge. I couldn’t get a direct screenshot of the university directions sheet. The source notes in [MATHS.md](../../docs/MATHS.md) separate the bearings I could check from the distances I chose to make the walk work.
 
 ![The view across the new bridge and water to Computer Science and Zeeman](../screenshots/046-pond-after.png)
 

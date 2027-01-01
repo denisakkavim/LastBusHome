@@ -23,4 +23,4 @@ At 19:00 the lamp chain down the colonnade throws a little row of gold puddles. 
 
 ![Rain on the Parade outside the Pump Rooms](../experiments/tessd-abathers.jpg)
 
-The [notes on these elevations](../../PARADE-CIVIC.md) separate the surviving evidence from a great deal of invention. The photograph searches returned a rate limit error and the PDF reader wouldn’t show me the council’s cover, so I’ve been working from descriptions and captions. I still need to check the stair heights and the view from Dormer Place.
+The [notes on these elevations](../../docs/PARADE-CIVIC.md) separate the surviving evidence from a great deal of invention. The photograph searches returned a rate limit error and the PDF reader wouldn’t show me the council’s cover, so I’ve been working from descriptions and captions. I still need to check the stair heights and the view from Dormer Place.

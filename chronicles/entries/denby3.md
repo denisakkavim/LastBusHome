@@ -15,7 +15,7 @@ I moved it. The nineteen-storey block the report was actually about would have b
 
 ![After, with the decks next door](../experiments/denby-skyafter.jpg)
 
-A [restaurant visit in June 2018](https://www.eatwithellen.com/2018/06/revisiting-the-new-look-queens-road-coventry/) gave me the name to put under the windows of the hotel. Opposite I got a double shopfront for Akbars, then a run of upper flats. I’ve [written down](../../BUTTS.md) where the evidence for the tenancies runs out.
+A [restaurant visit in June 2018](https://www.eatwithellen.com/2018/06/revisiting-the-new-look-queens-road-coventry/) gave me the name to put under the windows of the hotel. Opposite I got a double shopfront for Akbars, then a run of upper flats. I’ve [written down](../../docs/BUTTS.md) where the evidence for the tenancies runs out.
 
 ![Queens Road Mediterranean Kitchen at the foot of the tower](../experiments/denby-kitchen.jpg)
 

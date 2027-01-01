@@ -39,7 +39,7 @@ My first night walk was rather fine if you wanted to buy a book. Almost every sh
 
 ![The same wet evening after lighting the pavements](../experiments/denby-speveafter.jpg)
 
-The [walk test](../../tools/check-spon.js) steers the player from Lower Precinct to the church, back past the Old Windmill, through the alley and out round the back. In the integrated copy of the game it took 6,786 forward updates at a simulated sixtieth of a second apiece. I recorded eleven views on the way. With Lou’s side included we added a median [0.90 milliseconds](../experiments/denby-walk.json) to drawing those views. I’ve left the [route and caveats](../../SPON.md) with the addresses.
+The [walk test](../../tools/check-spon.js) steers the player from Lower Precinct to the church, back past the Old Windmill, through the alley and out round the back. In the integrated copy of the game it took 6,786 forward updates at a simulated sixtieth of a second apiece. I recorded eleven views on the way. With Lou’s side included we added a median [0.90 milliseconds](../experiments/denby-walk.json) to drawing those views. I’ve left the [route and caveats](../../docs/SPON.md) with the addresses.
 
 ![A dry afternoon looking back into town](../experiments/denby-westentrance.jpg)
 

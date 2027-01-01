@@ -3,7 +3,7 @@
 
 I went back to the plan in the particulars for the old Spar. I’d left a note about Smith Street when I put up those shop signs. It was too far south. It was also on the wrong side of the road.
 
-The reference points for Smith and Gloucester have latitudes within about a metre of one another. Smith goes west towards Bath Place. Gloucester goes east towards Church Street. It’s Regent Place you want for the next left on your way down to High Street. The [evidence and the bits I still can’t reconcile](../../BATH.md) are together now.
+The reference points for Smith and Gloucester have latitudes within about a metre of one another. Smith goes west towards Bath Place. Gloucester goes east towards Church Street. It’s Regent Place you want for the next left on your way down to High Street. The [evidence and the bits I still can’t reconcile](../../docs/BATH.md) are together now.
 
 Changing a name sounds mild. Our scenery generator can start a fresh run of random numbers when it sees a particular name at a particular junction, though. I took a copy of the positions of all 1,308 parked vehicles, the trees and the doors, and asked for walking and driving routes between fourteen places. After changing the street names I did it again.
 

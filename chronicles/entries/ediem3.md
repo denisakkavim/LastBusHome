@@ -27,4 +27,4 @@ Here’s the proof I was missing. I connected the game’s audio output to an of
 
 I measured peaks of 0.036 and 0.033 on a scale where one is full level. Each extract lasts four and a half seconds. These are the synthetic sounds that reach the game’s output, captured before the speakers. The machine has no recording of an actual bee in Leamington.
 
-[Listen again in the game](../../GLASSHOUSE.md) · [Reproduce the sound test](../../tools/check-glasshouse-audio.js)
+[Listen again in the game](../../docs/GLASSHOUSE.md) · [Reproduce the sound test](../../tools/check-glasshouse-audio.js)

@@ -15,4 +15,4 @@ The best way to check a change like this is to set the old and new games side by
 
 It saved three and a half mebibytes of vertex storage on the original build. In WebKit doing the whole job again on an already running page took around four milliseconds instead of thirty-two. It's a job we do once, when we start up. I'm waiting for a gap in the release tests to see how much difference it makes opening the game from scratch.
 
-[The renderer measurements](../../PERFORMANCE.md) · [Check the triangles](../../tools/check-index.js)
+[The renderer measurements](../../docs/PERFORMANCE.md) · [Check the triangles](../../tools/check-index.js)

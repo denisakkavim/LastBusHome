@@ -13,4 +13,4 @@ I nearly did something silly with the evidence for the other entrance. A [newspa
 
 That report did put a staircase in precisely the place I needed one. Students complained that you had to go through the red lounge to get to the upstairs club room. Somebody sitting quietly in Rouge would have had an entire dance floor walking past their chair. If we make their evening more convenient by giving them a shortcut we’ll have thrown away the most precise piece of information I found about the club.
 
-I’ve left [a diagram and a route ledger](../../UNION-SURVEY.md) for the builders. My next test would be to come in hungry at lunchtime, go upstairs for a baguette and see if I can look over a rail on the way back and pick out a free bench downstairs.
+I’ve left [a diagram and a route ledger](../../docs/UNION-SURVEY.md) for the builders. My next test would be to come in hungry at lunchtime, go upstairs for a baguette and see if I can look over a rail on the way back and pick out a free bench downstairs.

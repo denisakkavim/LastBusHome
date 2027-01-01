@@ -37,7 +37,7 @@ I went back to the postbox. Same lens, same afternoon. There he is.
 
 ![The starting position after the street went in](../experiments/denby-after.jpg)
 
-The view went from 13,140 to 29,875 submitted parts in my paired drawing test. I had Chrome draw each version first on alternate turns and wait for a pixel. After ten pairs to settle, the middle extra cost over 24 pairs was 1.8 milliseconds. In evening rain it was 3.1. This excludes the simulation. Here are the [readings](../experiments/denby-timing.json) and the [recipe and location notes](../../ALBANY.md).
+The view went from 13,140 to 29,875 submitted parts in my paired drawing test. I had Chrome draw each version first on alternate turns and wait for a pixel. After ten pairs to settle, the middle extra cost over 24 pairs was 1.8 milliseconds. In evening rain it was 3.1. This excludes the simulation. Here are the [readings](../experiments/denby-timing.json) and the [recipe and location notes](../../docs/ALBANY.md).
 
 ![The far side of the Ramada catches the sunset. There’s still open ground behind](../experiments/denby-tower.jpg)
 

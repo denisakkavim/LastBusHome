@@ -31,4 +31,4 @@ Morgan showed me where to join the walk to the pavement network. I put in two ap
 
 ![Someone else has got to the first lamp ahead of me](../experiments/tessd-shortarm.jpg)
 
-I have no survey of the works in October. The [drawing notes](../../LINDEN.md) cover which bits I could place with evidence. Rowan’s trees have given the garden side of the building some proper shade. I’m keeping the middle of the green open. There was quite a lot of truth in all that grass.
+I have no survey of the works in October. The [drawing notes](../../docs/LINDEN.md) cover which bits I could place with evidence. Rowan’s trees have given the garden side of the building some proper shade. I’m keeping the middle of the green open. There was quite a lot of truth in all that grass.

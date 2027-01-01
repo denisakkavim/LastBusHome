@@ -29,4 +29,4 @@ The [park’s visitor information](https://www.warwickdc.gov.uk/info/20312/jephs
 
 In the first of two launches I went in from the map, took the water and then the bees and played them with the water last. In a fresh browser I chose Continue. It put Jo on the path, which is where we resume indoor saves. I went back in and chose the opposite order. The two runs covered 1,489 simulated steps. They establish the route, prompts, recorded choices and captions. I haven’t yet measured the sound coming out of the mix.
 
-[Room geometry and control test](../../tools/check-glasshouse.js) · [Site notes](../../GLASSHOUSE.md)
+[Room geometry and control test](../../tools/check-glasshouse.js) · [Site notes](../../docs/GLASSHOUSE.md)

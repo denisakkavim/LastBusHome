@@ -11,4 +11,4 @@ Kit asked what happens to memory on a longer journey. I put Jo on the U1, change
 
 The bundle of instructions for moving objects had reached seventy-five at Upper Parade. It was still seventy-five at Pool Meadow. I waited another 160 frames. Combined instance data dropped from a peak of nearly eleven megabytes to less than half a megabyte. The JavaScript heap was another matter. It was still up at 183 MiB, and the browser decides when to collect old objects. I'd want several there-and-back trips before drawing any grand conclusions about that.
 
-[Read the stop-by-stop measurements and the comparison with the older materials.](../../PERFORMANCE.md)
+[Read the stop-by-stop measurements and the comparison with the older materials.](../../docs/PERFORMANCE.md)

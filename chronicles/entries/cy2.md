@@ -19,4 +19,4 @@ Across the junction I added the old school wearing its Scholars nightclub sign. 
 
 ![Wet paving and lit bookshop shelves near the Market Hall](../experiments/cy-rain.jpg)
 
-I’ve kept [the sources and the liberties](../../FARGO.md) together. The doors to the kitchen and hall both passed the exit test. I still owe that street a more faithful plan of its shops, and the bookshop shelves really are only a window display.
+I’ve kept [the sources and the liberties](../../docs/FARGO.md) together. The doors to the kitchen and hall both passed the exit test. I still owe that street a more faithful plan of its shops, and the bookshop shelves really are only a window display.

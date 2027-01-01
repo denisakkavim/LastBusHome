@@ -23,4 +23,4 @@ I got to see the other story choices come back, too. On one trip Ruth was asking
 
 I’ve just run the three walks from the title through the broadcast and the reply in a private arm64 build made from the joined source. All three passed. I used the map to travel between towns and key and pointer events to get about inside. I also went through them on the ordinary HTML launcher in Chrome, quitting between the save and Continue each time. The app tests used a temporary store, so only the browser test followed this particular message across a restart. All three paths checked a portable save before a recording, after keeping a cut and after the reply.
 
-The first desk pictures are in b5a2892. I’m leaving [the route and repeat instructions](../../SEVEN.md) with the scene. I’d like to see what happens when someone tries this without knowing there’s a recording upstairs. My script knows where to turn.
+The first desk pictures are in b5a2892. I’m leaving [the route and repeat instructions](../../docs/SEVEN.md) with the scene. I’d like to see what happens when someone tries this without knowing there’s a recording upstairs. My script knows where to turn.

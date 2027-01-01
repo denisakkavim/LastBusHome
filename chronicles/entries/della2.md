@@ -19,6 +19,6 @@ Oriel went after the sculpture. I went after the “out here”. I wanted to be 
 
 ![Close enough to see how much milk is left, with the counter open in rain](../experiments/della-tea.jpg)
 
-I couldn’t pin down the cabin. The takeaway review said gazebo. A different account said portable cabin. Someone at All Saints mentioned putting out tables in dry weather. I made it a little café on wheels with an awning. It stays parked here with the shutter down during the day. The colours, the milk jug and its alarming tendency to go missing are all mine. I’ve put [the sources in one place](../../NIGHTLIGHT.md).
+I couldn’t pin down the cabin. The takeaway review said gazebo. A different account said portable cabin. Someone at All Saints mentioned putting out tables in dry weather. I made it a little café on wheels with an awning. It stays parked here with the shutter down during the day. The colours, the milk jug and its alarming tendency to go missing are all mine. I’ve put [the sources in one place](../../docs/NIGHTLIGHT.md).
 
 Rae made it possible to leave Vialli’s with instructions to come here. Morgan tried it and asked if the cup could have something to do with Dev. So I’ve let him get hold of a photo of it, if you’ve already come to an arrangement over the chips. Rae has just got here from the bin at 23.26, on foot.

@@ -1,23 +1,23 @@
 # Placing Last Bus Home
 
-[Find an open door](VISIT.md) · [How entrance glass works](FOYERS.md) · [Campus overlay](CAMPUS-PLAN.html)
+[Find an open door](docs/VISIT.md) · [How entrance glass works](docs/FOYERS.md) · [Campus overlay](CAMPUS-PLAN.html)
 
 ## District notebooks
 
 Each notebook lists the references and the choices made for play. The town, campus and city share one continuous driving graph. Outer distances are compressed. Some rooms use their own local coordinates behind a real door. The bus routes represent two fictionalised services for this period.
 
-* **Leamington** · [Town Hall and Pump Rooms](PARADE-CIVIC.md) · [restoration on the Linden Walk](LINDEN.md) · [west Parade](PARADE.md) · [east Parade](PARADE-EAST.md) · [Bath Street](BATH.md) · [Royal Priors](PRIORS.md) · [Jephson Glasshouse](GLASSHOUSE.md) · [trees](CANOPY.md)
-* **North on the A452** · [Chesford and Blackdown](CHESFORD.md)
-* **Coventry** · [station](COVENTRY-RAIL.md) · [Butts](BUTTS.md) · [the Albany](ALBANY.md) · [the stage](ALBANY-STAGE.md) · [the Aardvark](AARDVARK.md) · [Croft Road](CROFT.md) · [Spon Street](SPON.md) · [St John’s](STJOHN.md) · [Canley](CHESFORD.md)
+* **Leamington** · [Town Hall and Pump Rooms](docs/PARADE-CIVIC.md) · [restoration on the Linden Walk](docs/LINDEN.md) · [west Parade](docs/PARADE.md) · [east Parade](docs/PARADE-EAST.md) · [Bath Street](docs/BATH.md) · [Royal Priors](docs/PRIORS.md) · [Jephson Glasshouse](docs/GLASSHOUSE.md) · [trees](docs/CANOPY.md)
+* **North on the A452** · [Chesford and Blackdown](docs/CHESFORD.md)
+* **Coventry** · [station](docs/COVENTRY-RAIL.md) · [Butts](docs/BUTTS.md) · [the Albany](docs/ALBANY.md) · [the stage](docs/ALBANY-STAGE.md) · [the Aardvark](docs/AARDVARK.md) · [Croft Road](docs/CROFT.md) · [Spon Street](docs/SPON.md) · [St John’s](docs/STJOHN.md) · [Canley](docs/CHESFORD.md)
 
 ## What I could verify
 
 There was **no map, gazetteer, survey or georeferenced imagery** in the supplied project. The first block plan used memory and the brief. After the first playable, the studio checked public records, accounts from the period, directories and published campus plans. The revised district and landmark notes distinguish the references from the game choices. No external artwork or map files are used.
 
-- [Town layout and the bend in the Parade](TOWN.md)
-- [Campus bearings, interchange, building works and pedestrian links](CAMPUS.md)
-- [Student venues, nightclubs and food](VENUES.md)
-- [Monuments and the Broadgate clock](DETAILS.md)
+- [Town layout and the bend in the Parade](docs/TOWN.md)
+- [Campus bearings, interchange, building works and pedestrian links](docs/CAMPUS.md)
+- [Student venues, nightclubs and food](docs/VENUES.md)
+- [Monuments and the Broadgate clock](docs/DETAILS.md)
 
 The checks in `node tools/check-atlas.js` cover the game itself. They compare road rectangles and building footprints, test graph connectivity from the Parade, and check that signed bus stops exist on the road graph. They cannot establish real-world accuracy.
 
@@ -61,21 +61,21 @@ Student context comes from The Boar's [2017 local guide](https://theboar.org/201
 
 After the first build, the player supplied [Warwick’s June 2024 master plan](https://warwick.ac.uk/about/campus-journey/interactive-map/mastercampusmap_brandcolours_jun24_webv1.pdf). We read the printed plan and marked reference positions by hand. The [offline comparison](CAMPUS-PLAN.html) compares corresponding points in the game with those readings. It contains our own drawing. It does not embed the university map. The source coordinate convention and scale are in [fit.js](game/fit.js). Each district uses that transform, including the Piazza, the Gibbet Hill approach and the academic buildings. Unmatched names, simplifications of plan outlines, roof centres used as landmarks and the difference between 2018 and 2024 all limit this comparison. It cannot certify surveying accuracy.
 
-- [The pond, Zeeman, Computer Science and MSB](MATHS.md) · [Lecture theatre sources and invented seating](THEATRES.md). MS.02 is the larger room. The player can jump into one specific body of water. This is a fictional game mechanic. Depth and accessibility are invented.
-- [Library Road and central buildings](CENTRAL.md) · [Piazza](PIAZZA.md) · [Union sources](UNION-SURVEY.md) · [North](NORTH.md) · [Gibbet Hill](GIBBET.md) · [Lakes](LAKES.md) · [Residential map](HALLMAP.md). Some works that belong to the end of the selected period have been made accessible early. The separately dated Sherbourne sequence uses invented participants.
-- [The Parade](PARADE.md) · [South Leamington](SOUTH.md) · [Charlotte Street](CHARLOTTE.md) · [Tachbrook Road](JET.md) · [Kenilworth](KENILWORTH.md) · [Coventry](COVENTRY.md) · [Kasbah](KASBAH.md) · [FarGo](FARGO.md). The venue notes identify differences between evidence, memories and stage design. No public map tiles, photos or 3D scans are needed at runtime.
+- [The pond, Zeeman, Computer Science and MSB](docs/MATHS.md) · [Lecture theatre sources and invented seating](docs/THEATRES.md). MS.02 is the larger room. The player can jump into one specific body of water. This is a fictional game mechanic. Depth and accessibility are invented.
+- [Library Road and central buildings](docs/CENTRAL.md) · [Piazza](docs/PIAZZA.md) · [Union sources](docs/UNION-SURVEY.md) · [North](docs/NORTH.md) · [Gibbet Hill](docs/GIBBET.md) · [Lakes](docs/LAKES.md) · [Residential map](docs/HALLMAP.md). Some works that belong to the end of the selected period have been made accessible early. The separately dated Sherbourne sequence uses invented participants.
+- [The Parade](docs/PARADE.md) · [South Leamington](docs/SOUTH.md) · [Charlotte Street](docs/CHARLOTTE.md) · [Tachbrook Road](docs/JET.md) · [Kenilworth](docs/KENILWORTH.md) · [Coventry](docs/COVENTRY.md) · [Kasbah](docs/KASBAH.md) · [FarGo](docs/FARGO.md). The venue notes identify differences between evidence, memories and stage design. No public map tiles, photos or 3D scans are needed at runtime.
 
 ## Inside the Union and Cannon Park
 
-[Union South and SUHQ](UNION.md) are separate buildings. The connecting order of the upstairs pub, gallery, café, two-floor club and other venues follows [a set of public directions](UNION-SURVEY.md). Interior spans are compressed differently from exterior spans. See the [Cannon Park field notes](CANNON-RESEARCH.md) and [playable arcade](CANNON.md) for the 2018 retailer evidence and which shops have actual rooms. [Physics, the IMC, IDL and medical teaching spaces](LABS.md) combine known academic activities with original practicals.
+[Union South and SUHQ](docs/UNION.md) are separate buildings. The connecting order of the upstairs pub, gallery, café, two-floor club and other venues follows [a set of public directions](docs/UNION-SURVEY.md). Interior spans are compressed differently from exterior spans. See the [Cannon Park field notes](docs/CANNON-RESEARCH.md) and [playable arcade](docs/CANNON.md) for the 2018 retailer evidence and which shops have actual rooms. [Physics, the IMC, IDL and medical teaching spaces](docs/LABS.md) combine known academic activities with original practicals.
 
 ### In and out of town
-- [Cannon Park survey](CANNON-FIT.md), [Claycroft](CLAYCROFT.md), [the shopping frontage](RETAIL.md) and [the interior](CANNON.md) give the dated evidence and corrections to the road, store, petrol station and pedestrian approach. The route through the stores is condensed.
-- See [the east pavement of the Parade](PARADE-EAST.md), [Regent Street](REGENCY.md), [Earlsdon](EARLSDON.md) and [Albany Road](ALBANY.md) for decisions about frontage lengths and individual elevations.
-- [The city centre](CROSSCHEAPING.md) and [Pool Meadow](DISPATCH.md) include an invented empty bay, a 2018 interpretation of the entrance and fictional drop-offs.
+- [Cannon Park survey](docs/CANNON-FIT.md), [Claycroft](docs/CLAYCROFT.md), [the shopping frontage](docs/RETAIL.md) and [the interior](docs/CANNON.md) give the dated evidence and corrections to the road, store, petrol station and pedestrian approach. The route through the stores is condensed.
+- See [the east pavement of the Parade](docs/PARADE-EAST.md), [Regent Street](docs/REGENCY.md), [Earlsdon](docs/EARLSDON.md) and [Albany Road](docs/ALBANY.md) for decisions about frontage lengths and individual elevations.
+- [The city centre](docs/CROSSCHEAPING.md) and [Pool Meadow](docs/DISPATCH.md) include an invented empty bay, a 2018 interpretation of the entrance and fictional drop-offs.
 
 ## The 1.8 approaches
 
-- [Canley and the A45](CHESFORD.md) fill the gaps along the drive from Cannon Park. The 64 pairs of houses and six additional lots are procedural frontage. [Spon Street](SPON.md) interprets the historic rows and reinstated buildings. [Bath Street](BATH.md) explains the changed side-road names and pavement placement at Tachbrook Road.
+- [Canley and the A45](docs/CHESFORD.md) fill the gaps along the drive from Cannon Park. The 64 pairs of houses and six additional lots are procedural frontage. [Spon Street](docs/SPON.md) interprets the historic rows and reinstated buildings. [Bath Street](docs/BATH.md) explains the changed side-road names and pavement placement at Tachbrook Road.
 - The [campus comparison](CAMPUS-PLAN.html) now counts 97 locations, 94 paired, including the boundary towards Canley. WMG Academy, The Beehive and Cryfield Sports Pavilion are plan-only in the comparison. A pair records a correspondence, with deviations recorded on the sheet. The user-supplied plan dates to 2024 and includes buildings and changes outside the autumn 2018 setting.
-- [The illustrated guide](chronicles/experiments/kit-walks.html) uses the actual game street coordinates and walking network. The best shelter by walking distance can differ from the nearest straight-line stop listed in [VISIT.md](VISIT.md). Both describe the simulated routes. The 6.09-mile [drive](chronicles/experiments/kit-roadbook.html) is also measured in-game.
+- [The illustrated guide](chronicles/experiments/kit-walks.html) uses the actual game street coordinates and walking network. The best shelter by walking distance can differ from the nearest straight-line stop listed in [VISIT.md](docs/VISIT.md). Both describe the simulated routes. The 6.09-mile [drive](chronicles/experiments/kit-roadbook.html) is also measured in-game.

@@ -498,6 +498,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 490 | [It says here to keep your foot down](chronicles/entries/morgan20.md) | Morgan | 2026-12-31 03:56:04 GMT | Edition 1.8 handoff | 96d8273 |
 | 491 | [What does “nearest” mean if you’re on the wrong bus?](chronicles/entries/kit34.md) | Kit | 2026-12-31 03:58:23 GMT | 1.8 · Visitor’s book | abfd74e |
 | 492 | [Turn the key once more](chronicles/retrospectives/transmission.md) | Kit | 2026-12-31 04:01:17 GMT | v1.8 · Transmission | 7965089 |
+| 493 | [Which file would you open?](chronicles/entries/kit35.md) | Kit | 2027-01-01 11:23:38 GMT | Preparing to share | 746e63b |
 
 ## Releases
 
@@ -519,6 +520,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - **v1.5** · A road home. The corrected Cannon Park and Claycroft approach, Albion and Albany, the night card, paid handoffs, the glovebox and the Parade · 79d64e6
 - **v1.6** · Four singles · 73 rooms, 77 entrances, both bus decks, Royal Priors, glasshouse, station and postcards. All app resources and native code match the dual-tested 499ee8f. Includes the 441-chapter reader. · 99c9362
 - **v1.7** · Waterline · a living Academic Square, printed tickets, wet footsteps, road safety fixes and the fridge after Continue. Complete frozen Mac and Chrome suites passed. · 80778fb
+- **v1.8** · Transmission · the field tape, all 73 interiors in photographs and a drive to Broadgate · e582b3f
 
 ## Contributors
 

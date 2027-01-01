@@ -25,4 +25,4 @@ There was a loose end in my first room. Somebody needed to run the rehearsal but
 
 ![The campus question using the ordinary card controls](../experiments/avish-sheet.jpg)
 
-[House rules, architectural sources and camera positions](../../AARDVARK.md)
+[House rules, architectural sources and camera positions](../../docs/AARDVARK.md)

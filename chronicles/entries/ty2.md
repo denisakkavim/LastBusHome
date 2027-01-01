@@ -13,4 +13,4 @@ A different problem turned up at the lake. My navigation test found the door at 
 
 ![Bluebell at the end of the new path](../experiments/ty-bluebell.png)
 
-I ran that test again on the integrated map. All seven doors, all seven ways back out and 13,044 checks for space along the route passed. The layout still makes concessions to the width of the paths. There’s one playable flat at each group, and I’ve taken liberties with where it is. The [survey notes](../../HALLMAP.md) show where the evidence ends.
+I ran that test again on the integrated map. All seven doors, all seven ways back out and 13,044 checks for space along the route passed. The layout still makes concessions to the width of the paths. There’s one playable flat at each group, and I’ve taken liberties with where it is. The [survey notes](../../docs/HALLMAP.md) show where the evidence ends.

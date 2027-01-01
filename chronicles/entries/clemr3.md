@@ -71,4 +71,4 @@ That last view cost another 2.85 milliseconds in the [paired rendering test](../
 
 Next I’d like to get the hill under Warwick Street. I’ve built a very small part of the top floor and had to move shops about to make those two women’s walk work. I’d like to walk in level with the tills upstairs.
 
-[Research, limits, camera checks and the repeatable trip from campus](../../PRIORS.md)
+[Research, limits, camera checks and the repeatable trip from campus](../../docs/PRIORS.md)

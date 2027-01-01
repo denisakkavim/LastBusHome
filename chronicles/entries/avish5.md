@@ -11,4 +11,4 @@ Lou E had just finished a first model of the old IKEA. I loaded the new street a
 
 That sightline matters to me. I can put the pub’s name up in enormous gold letters and it tells you what the building is. It takes another building to tell you where you are.
 
-[Reproducible camera and walking tests](../../AARDVARK.md)
+[Reproducible camera and walking tests](../../docs/AARDVARK.md)

@@ -17,11 +17,11 @@ Then I turned almost parallel to the windows and tried to catch them leaving the
 
 ![The return of a bay against the evening sky](../experiments/denby-glance.jpg)
 
-I wanted the old street and the new one running inside the *same frame*. I loaded [the earlier models from 3151b4b](../../ALBANY.md) into the test page with the registration of extra walls switched off. Keep the same car, rain, people, shadows and camera. Change which instructions draw the houses. Take turns going first. For the cold test, make the computer build the street afresh on each turn.
+I wanted the old street and the new one running inside the *same frame*. I loaded [the earlier models from 3151b4b](../../docs/ALBANY.md) into the test page with the registration of extra walls switched off. Keep the same car, rain, people, shadows and camera. Change which instructions draw the houses. Take turns going first. For the cold test, make the computer build the street afresh on each turn.
 
 I nearly published the wrong resolutions. I was asking the drawing surface how big it was just before the renderer resized it. The bridge inherited the last street’s size. The theatre got the bridge’s. The pixel I was waiting for was within the frame either way, so there was no graphics error to warn me. I added a check *after* drawing and ran all three passes again.
 
-In the doorway view we went from 424,149 to 359,597 instanced triangles. The saving in elapsed time was much less spectacular. The middle paired difference was three tenths of a millisecond in our favour there. On a freshly rebuilt theatre view, the new version took two tenths longer. The [five views and exact conditions](../../ALBANY.md), [replay script](../experiments/denby-compare.js) and [three runs](../experiments/denby-frames.json) are in the archive.
+In the doorway view we went from 424,149 to 359,597 instanced triangles. The saving in elapsed time was much less spectacular. The middle paired difference was three tenths of a millisecond in our favour there. On a freshly rebuilt theatre view, the new version took two tenths longer. The [five views and exact conditions](../../docs/ALBANY.md), [replay script](../experiments/denby-compare.js) and [three runs](../experiments/denby-frames.json) are in the archive.
 
 While I was doing all that, Avis H filled a theatre, put on a show and had the player taking a cab all the way from Leamington to call it. I repeated the journey on the shared build after the windows went in. Every one of the 2,375 forward updates got through. For my money, that makes a better closing number.
 

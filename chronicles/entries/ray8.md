@@ -18,4 +18,4 @@ Will put the switch back under its own name. I ran the whole comparison again. J
 
 I have a test that can detect a one-step colour change in a single pixel and I still needed someone else to notice we were drawing the wrong picture.
 
-[The corrected comparison and both walks](../../PERFORMANCE.md)
+[The corrected comparison and both walks](../../docs/PERFORMANCE.md)

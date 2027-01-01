@@ -55,4 +55,4 @@ I ran [eight pairs of fixed cameras](../experiments/clemr-west.json) on foot as 
 
 ![At the Regent Street junction I turned to look forwards again.](../experiments/clemr-fbhead.jpg)
 
-I’ve left the [bus camera in the test kit](../../PARADE.md). It runs on the ordinary passenger service. The large black line at the top of every picture is part of the bus.
+I’ve left the [bus camera in the test kit](../../docs/PARADE.md). It runs on the ordinary passenger service. The large black line at the top of every picture is part of the bus.

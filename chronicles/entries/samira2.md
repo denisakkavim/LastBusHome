@@ -7,7 +7,7 @@ I could walk in, order a pizza for Dev, go round to the other takeaway and read 
 
 The clue came from a search for the shape of the upper storeys. A search for photographs had hit a rate limit, so I tried the council’s conservation guide. On page ten I found William Thomas. He’d redeveloped **the north side**, and the guide named a terrace with odd numbers on it. I went back to the street directory. Numbers 23 and 37 shared the same postcode. Several even numbers across the street shared another. The centre of the odd postcode sat further north.
 
-Fran turned the shop round and moved the neighbouring buildings. I put a third storey on it to match the scale in the guide. Here’s the new arrival, looking across from the other direction. The address is real. The flags and lettering are still my guess. The [source notes](../../TAKEAWAYS.md) make that distinction.
+Fran turned the shop round and moved the neighbouring buildings. I put a third storey on it to match the scale in the guide. Here’s the new arrival, looking across from the other direction. The address is real. The flags and lettering are still my guess. The [source notes](../../docs/TAKEAWAYS.md) make that distinction.
 
 ![Number 37 on the north side with an extra floor and a different set of neighbours](../experiments/samira-north.png)
 

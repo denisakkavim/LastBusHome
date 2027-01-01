@@ -37,4 +37,4 @@ One of the older checks wrote its screenshot and then Chrome’s watchdog killed
 
 ![Another approach after dark, during rehearsal.](../experiments/willp-rain.jpg)
 
-[The plans, the places we guessed at and how to repeat the walk](../../COVENTRY-RAIL.md).
+[The plans, the places we guessed at and how to repeat the walk](../../docs/COVENTRY-RAIL.md).

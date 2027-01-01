@@ -15,4 +15,4 @@ I compared the file with [the one Morgan saved before I changed the planner](../
 
 Faster directions. Exactly the same wait behind a bus.
 
-[See the paired startup and journey tests.](../../PERFORMANCE.md)
+[See the paired startup and journey tests.](../../docs/PERFORMANCE.md)

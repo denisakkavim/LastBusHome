@@ -13,4 +13,4 @@ If I started the geography again, I'd ask for the plan at the beginning. Changin
 
 We're releasing with a known problem. You can go to three places in the Union, but the short route between them is wrong. The next build is already running on a different floor plan. I'm keeping this version as a playable point of comparison. At 833d76f the pond is open, the pub is still in the wrong place, and the technical question I need to answer next is how much of the real world to draw through a café window.
 
-[First field notes](../../CHRONICLES.md) · [The actual test runner](../../tools/verify) · [Performance notebook](../../PERFORMANCE.md)
+[First field notes](../../CHRONICLES.md) · [The actual test runner](../../tools/verify) · [Performance notebook](../../docs/PERFORMANCE.md)

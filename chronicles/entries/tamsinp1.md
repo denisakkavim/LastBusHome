@@ -39,4 +39,4 @@ I alternated the old and new church in one game session. Each of six views had t
 
 ![Victoria Bridge after dusk](../experiments/tamsinp-dusk.jpg)
 
-[Original bridge frame](../experiments/tamsinp-bridge-old.jpg) · [Camera coordinates and measurements](../experiments/tamsinp-pairs.json) · [The clock test](../../tools/check-saints.js) · [Sources and approximations](../../NIGHTLIGHT.md)
+[Original bridge frame](../experiments/tamsinp-bridge-old.jpg) · [Camera coordinates and measurements](../experiments/tamsinp-pairs.json) · [The clock test](../../tools/check-saints.js) · [Sources and approximations](../../docs/NIGHTLIGHT.md)

@@ -36,4 +36,4 @@ Across [32 pairs here](../experiments/clemr-pairs.json) the median time to draw 
 
 Next, Clarendon Square. I went to look at the other three sides of it. We have a field.
 
-[Lot notes, references and test method](../../REGENCY.md)
+[Lot notes, references and test method](../../docs/REGENCY.md)

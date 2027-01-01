@@ -1,10 +1,12 @@
-# Integration checkpoint · 31 December 2026
+# Integration checkpoint · 1 January 2027
 
-**Playable baseline** · 1.8. Both suites passed on the frozen export c6c69f1. The local Apple silicon app is the signed, tested bundle from that export. All later changes in this edition are in the diary, field guides, packaging and tests. Mac and browser saves are separate. [Play](README.md) · [Diary](chronicles/index.html) · [Checks](TESTING.md) · [Transfer](SHARE.md).
+The game remains at v1.8. The current branch reorganises the [documentation](docs/README.md) and adds a [source handoff](CONTRIBUTING.md) for GitHub. The original release ZIPs and tag keep their December layout. The counts below describe the original published edition. See [CHRONICLES.md](CHRONICLES.md) for the current diary.
+
+**Playable baseline** · 1.8. Both suites passed on the frozen export c6c69f1. The local Apple silicon app is the signed, tested bundle from that export. All later changes in this edition are in the diary, field guides, packaging and tests. Mac and browser saves are separate. [Play](README.md) · [Diary](chronicles/index.html) · [Checks](TESTING.md) · [Transfer](docs/SHARE.md).
 
 The game includes nine story scenes, free roam, 77 thresholds at 76 map pins, 73 interiors, jobs, photographs, a radio edit you can save, U1 and 11 journeys, trains, minicabs, both floors of the Union and the Cannon Park arcade. The regional map shortens distances deliberately. The [campus sheet](CAMPUS-PLAN.html) uses one projection anchored in Academic Square. See [Geography](GEOGRAPHY.md) for outstanding mismatches.
 
-The [visitor’s book](chronicles/experiments/kit-walks.html) has photographs of all 73 playable interiors, with illustrated walks from bus shelters. The [road book](chronicles/experiments/kit-roadbook.html) follows a continuous drive to Broadgate through Warwick. The [Studio archive](SHARE.md) contains both, the game, the illustrated diary and source.
+The [visitor’s book](chronicles/experiments/kit-walks.html) has photographs of all 73 playable interiors, with illustrated walks from bus shelters. The [road book](chronicles/experiments/kit-roadbook.html) follows a continuous drive to Broadgate through Warwick. The [Studio archive](docs/SHARE.md) contains both, the game, the illustrated diary and source.
 
 ## How to pick this up
 

@@ -40,11 +40,13 @@ function assemble(root,work,revision){
   const version=info('CFBundleShortVersionString'),name='Last Bus Home '+version
   requireOK(info('CFBundleIdentifier')==='studio.millweir.LastBusHome'&&/^\d+(?:\.\d+)*$/.test(version)&&version===info('CFBundleVersion'),'Unexpected app identity or version')
   signature(bundle)
-  for(const file of [html,lens,'README.md','SHARE.md','chronicles/index.html','native/main.m','tools/build-app','tools/package']){
+  // Earlier tags kept the specialist guides beside README.md.
+  const share=src.has('SHARE.md')?'SHARE.md':'docs/SHARE.md'
+  for(const file of [html,lens,'README.md',share,'chronicles/index.html','native/main.m','tools/build-app','tools/package']){
     requireOK(src.has(file),'Missing from source snapshot: '+file)
   }
   for(const file of src.keys()){
-    requireOK(file==='.gitignore'||(!/(^|\/)\./.test(file)&&
+    requireOK(file==='.gitignore'||file==='.gitattributes'||(!/(^|\/)\./.test(file)&&
       (/\.(md|m|plist|js|css|html|json|png|jpe?g|wav|txt|svg)$/i.test(file)||/^tools\/[\w-]+$/.test(file))),
       'Review unexpected file before distributing: '+file)
   }
@@ -87,7 +89,7 @@ function assemble(root,work,revision){
   fs.writeFileSync(path.join(studio,'START HERE.txt'),provenance+
     'On an Apple silicon Mac running macOS 13 or newer, double-click Last Bus Home.app.\n'+
     'The local signature is not notarised. If a Mac blocks the app, use the browser edition.\n'+fallback+
-    'Open chronicles/index.html for the illustrated diary. See README.md and SHARE.md for the source handoff.\n'+
+    'Open chronicles/index.html for the illustrated diary. See README.md and '+share+' for the source handoff.\n'+
     'Browse the 73 interiors in chronicles/experiments/kit-walks.html or follow one trip in kit-roadbook.html.\n')
 
   const results=[]
@@ -128,8 +130,9 @@ function main(){
   const work=fs.mkdtempSync(path.join(scratch,'package.'))
   try{
     fs.mkdirSync(path.join(work,'source'))
+    const extras=run(root,'git','ls-tree','--name-only',revision,'--','docs','.gitattributes').split('\n').filter(Boolean)
     run(root,'git','archive','--format=tar','--output='+path.join(work,'source.tar'),revision,'--',
-      '.gitignore',':(top,glob)*.md',html,'CAMPUS-PLAN.html','game','native','tools','chronicles')
+      '.gitignore',':(top,glob)*.md',html,'CAMPUS-PLAN.html','game','native','tools','chronicles',...extras)
     run(work,'tar','-xf','source.tar','-C','source')
     assemble(root,work,revision)
   }finally{

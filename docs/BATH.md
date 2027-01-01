@@ -1,0 +1,31 @@
+# Bath Street
+
+Walk south past All Saints to the crossing with Spencer Street. The former theatre at 13 is on your left. On the right, look up above the supermarket for the upper arcades of the Parthenon. All six shop rows between here and High Street use existing solid building footprints. These are street views. The doors, hanging signs, posters, cash machine and shop windows are scenery.
+
+## What survives above the signs
+
+The [town’s conservation guide](https://www.warwickdc.gov.uk/download/downloads/id/3081/leamington_-_guide_to_conservation_areas.pdf#page=11) and Historic England entries supplied the direction of the two runs, building materials and much of the window rhythm. In [bath.js](../game/bath.js) the even side is the western one, starting by Spencer Street. Positive keys in the table identify that side. Negative keys represent the opposite one. The frontage widths in that table are proportions of the existing six game lots.
+
+- The corner at [26–28](https://historicengland.org.uk/listing/the-list/list-entry/1381132) carries the cast iron double-heart pattern also found north of the river. [No. 30](https://historicengland.org.uk/listing/the-list/list-entry/1381135) is a narrower front. We squared off curved corners and omitted some bays.
+- [Waterloo House at 44–48](https://historicengland.org.uk/listing/the-list/list-entry/1381139) has five upper windows, pointed bars in the second row and dormers. [The Parthenon at 50–54](https://historicengland.org.uk/listing/the-list/list-entry/1381141) gives the arched openings, raised lettering and forward middle. Our two outer bays are higher than in the listing. The final three façades follow the [2–2–2 window rhythm, fluted columns and central projection of 60–64](https://historicengland.org.uk/listing/the-list/list-entry/1381144).
+- [The old theatre at 13](https://historicengland.org.uk/listing/the-list/list-entry/1381131) projects about 2.5 metres on the ground floor. Four pairs of pilasters frame five sashes. [The corner at 29–33](https://historicengland.org.uk/listing/the-list/list-entry/1381133) and [the following terrace at 35–49](https://historicengland.org.uk/listing/the-list/list-entry/1381137) informed the French windows and balconies. The last terrace has 19 windows across in the game, reduced from 23 to fit the existing block.
+
+## Trading names
+
+The evidence is strongest at four dates. [The Old Library](https://www.geograph.org.uk/photo/6219565) took its new name in 2017. [Temperance opened in May 2018](https://www.burgisbullock.com/temperance-diversifies-lockdown-continue-support-local-artists/) at [33 Bath Street](https://www.temperance.bar/faq/attendee-information/). [A 2018 catering publication](https://cateringcircle.co.uk/images/CCBC_Magazine_2018.pdf#page=54) places Millennium Balti at 41. [The licence for Papa John’s at 49](https://onlicence.uk/premises/papa-john-s-pizza-cv31-b579e90805) gives 2015 as its issue date.
+
+Other clues establish addresses or designs with less confidence about October 2018. The [CAMRA pub photos](https://camra.org.uk/pubs/old-library-leamington-spa-122308) put Bunters beside the pub. The [former Spar particulars](https://www.fhp.co.uk/wp-content/uploads/2022/01/32-Bath-Street-Leamington-Spa-New.pdf#page=1) show the post office, blue frames and white panels. They also identify Iceland and Majestic nearby. [Majestic](https://www.majestic.co.uk/stores/leamington-spa) lists 34–40. [A street directory](https://www.leamingtonspa.org.uk/street/Bath_Street/) and a [heritage statement on 62](https://docs.planning.org.uk/20250501/63/_WARWI_DCAPR_97291/vk53e3wsvd3y9ytr.pdf#page=2) helped with the remaining trades and landmark façades. The [later café photographs](https://www.happycow.net/reviews/temperance-leamington-spa-218214) informed the dark shopfront and lettering.
+
+The window stock, hanging lamps, lettering, prices, colours, smaller trade signs and detailed arrangements of shops are interpretations. National brands are approximated in plain type. We compressed the western supermarket across two shop bays and used a simplified visual join.
+
+## Which turning?
+
+Heading south, [Smith Street](https://www.streetlist.co.uk/cv/cv3/cv31-3/smith-street) runs west towards Bath Place. [Gloucester Street](https://www.streetlist.co.uk/cv/cv31/cv31-1/gloucester-street) heads east to Church Street opposite it. Take the next left for [Regent Place](https://www.streetlist.co.uk/cv/cv3/cv31-1/regent-place), which also [meets Church Street](https://www.wiglesworth.com/property/regent-place-leamington-spa/). The street reference points and [retailer’s plan](https://www.fhp.co.uk/wp-content/uploads/2022/01/32-Bath-Street-Leamington-Spa-New.pdf#page=5) support that order. Their latitudes suggest about 56 metres between the last two streets. We fit the turns into 36 game metres and join Smith and Gloucester at a single crossroads.
+
+Our short return behind the church shares the name Gloucester Street in the game. That part is invented. The churchyard, rear access and eastern shop positions relative to each turning are still compressed. These corrections only change names. Street geometry and the railway are unchanged.
+
+## Constructing the quieter streets
+
+[Shopfronts](../game/shopfronts.js) distributes a pool of fictional businesses across otherwise anonymous high streets. It assigns names once in a stable geographic order, picking a name at least 700 metres away from other branches when possible. It also prefers different kinds of shop within a terrace. The fallback maximises the available separation. The names are inventions and any resemblance to a real trader is incidental. This spacing rule does not apply to researched tenancies, one-off shops, pubs, named venues or the older anonymous Regency rows.
+
+Run `node tools/check-bath.js` to inspect the actual sign positions, measure the six new rows at all three detail levels and check a strip of pavement beside them. Then run `node tools/check-lettering.js` for global capacity. The [paired camera timings](../chronicles/experiments/clemr-fittings.json) include the GAME and Wilko window and shelving changes. They cover eight fixed views of a private copy using the [recorded method](REGENCY.md).

@@ -21,6 +21,6 @@ The first run made it all the way to the postcard and failed to save. I’d left
 
 The real ground rises more than mine. The model has a very straight curtain wall and an implausibly convenient passage through the tower. On another pass I'd start with the slope, make the wall follow it and walk the whole errand again.
 
-[Local sources, camera positions and the test command](../../KENILWORTH.md)
+[Local sources, camera positions and the test command](../../docs/KENILWORTH.md)
 
 A follow-up at 00:31:28 GMT. I borrowed the offline audio lab and isolated the four actions. At 48 kHz with game volume 0.55 the peak sample magnitudes were 0.125 for the clap, 0.097 for the spoon, 0.046 for the fountain and 0.129 for the whole postcard. Both channels were identical. That gets me as far as knowing there’s a signal in each case. There’s room to make the echo move.

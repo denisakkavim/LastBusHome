@@ -33,4 +33,4 @@ One more thing I hadn’t wanted to disturb was a narrow break in the hedge on t
 
 ![The same place after dark.](../experiments/clemr-dsqglow.jpg)
 
-[Walk checks and the historical limits](../../REGENCY.md)
+[Walk checks and the historical limits](../../docs/REGENCY.md)

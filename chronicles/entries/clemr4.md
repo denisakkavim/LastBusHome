@@ -63,4 +63,4 @@ I measured both versions in [eight fixed views](../experiments/clemr-fittings.js
 
 One of the smallest changes here is the bit I’d keep if the rest had to go. It’s the little strip of light above the pub windows where the upstairs wall takes a step back from the street.
 
-[Sources, loose ends and test instructions](../../BATH.md)
+[Sources, loose ends and test instructions](../../docs/BATH.md)

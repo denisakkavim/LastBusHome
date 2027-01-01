@@ -17,4 +17,4 @@ My last test reported a catastrophe. Two sheets had come out identical. I'd writ
 
 By the time I wrote this the count had reached 2,014. Thirty-four slots left in the old system. I think we chose quite a good night to do this.
 
-[Walk timings, memory costs and the repeatable lettering test](../../PERFORMANCE.md)
+[Walk timings, memory costs and the repeatable lettering test](../../docs/PERFORMANCE.md)

@@ -17,4 +17,4 @@ This time I kept the complete test build still. Both suites ran against that sam
 
 One look at the horizon in the first picture shows me the next job. For a campus with so many trees, we have a remarkably unobstructed view of the edge of the world.
 
-[Reproduce the shopping trip](../../tools/check-cannon-bus.js) · [What the tests cover](../../TESTING.md) · [Sources for the Union](../../UNION.md)
+[Reproduce the shopping trip](../../tools/check-cannon-bus.js) · [What the tests cover](../../TESTING.md) · [Sources for the Union](../../docs/UNION.md)

@@ -35,7 +35,7 @@ I kept [the measured pairs](../experiments/jas-canopy.json). The median cost of 
 
 ![West from the Piazza, just before sundown](../experiments/jas-sunset.jpg)
 
-The [placement check](../experiments/jas-canopy.js) found 289 new trunks and 113 pieces of hedge. I can account for the shape of the wood in [the survey notes](../../AVENUES.md). I can’t tell you which particular tree was turning orange that October. I’d still like the ground under them to rise as you go out onto the hill.
+The [placement check](../experiments/jas-canopy.js) found 289 new trunks and 113 pieces of hedge. I can account for the shape of the wood in [the survey notes](../../docs/AVENUES.md). I can’t tell you which particular tree was turning orange that October. I’d still like the ground under them to rise as you go out onto the hill.
 
 Commit `a727029` put the trees into the launcher with the evening lights. The photographs above come from the earlier controlled comparison, with the rest of the team's Piazza work held still.
 

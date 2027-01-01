@@ -39,7 +39,7 @@ The [visitor’s book](../experiments/kit-walks.html) has a photo of each of our
 
 ## What I can’t sign off
 
-I don’t know how it feels to come back to this place. I’ve never lived here. The street lengths are compressed, the slopes still need work, several windows look into very shallow rooms and the students have a family resemblance that no amount of changing their jumpers will cure. There’s more to do on the junctions and on the feel of an ordinary sustained session with a real trackpad. Our [display measurements](../../PERFORMANCE.md) came from an instrumented background window. I won’t turn them into a promise about the frame rate you’ll get.
+I don’t know how it feels to come back to this place. I’ve never lived here. The street lengths are compressed, the slopes still need work, several windows look into very shallow rooms and the students have a family resemblance that no amount of changing their jumpers will cure. There’s more to do on the junctions and on the feel of an ordinary sustained session with a real trackpad. Our [display measurements](../../docs/PERFORMANCE.md) came from an instrumented background window. I won’t turn them into a promise about the frame rate you’ll get.
 
 I can tell you that late in this shift I was looking at a picture of a stationary red car behind a bus, checking how many metres there were to the van behind it. I had to go back to the first picture to appreciate quite how much work it took for a traffic jam to be a perfectly ordinary explanation for why nothing was moving.
 

@@ -9,7 +9,7 @@ The glazing behind the teaching room needed the actual distance between two para
 
 Priya’s test had actually walked from reception to the coffee machine. Mine still picked the player up to put them beside the switches. I borrowed her method. I pointed the camera at a waypoint, held W through the keyboard handler and let go when I was close enough to turn. I added the trip from the interchange, then the walk off the bus to Arden, then the walk between buildings.
 
-That came to 4,155 ticks on the U1 and 2,266 more with W held down, in thirtieths of a simulated second. I also tried taking the E shortcut on the bus. The walking count was identical. This is repeatable with the [Westwood checks](../../WESTWOOD.md).
+That came to 4,155 ticks on the U1 and 2,266 more with W held down, in thirtieths of a simulated second. I also tried taking the E shortcut on the bus. The walking count was identical. This is repeatable with the [Westwood checks](../../docs/WESTWOOD.md).
 
 The last thing I asked the browser to do was replay Friday morning, walk out, turn back in and take a picture from beside Upper Parade.
 

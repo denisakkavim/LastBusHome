@@ -36,8 +36,8 @@ book.push('## A few connected places','',
 '- For **MS.01 and MS.02** choose Mathematics. The Mathematical Sciences Building has its own entrance nearby.',
 '- **Royal Priors** and **Cannon Park Shopping Centre** are different trips. Cannon Park has an entrance pin and the 11 stops nearby.',
 '- **The Cathedral ruins** and the newer cathedral are separate visits. Spon Street, the IKEA, St John’s and the shops along that lane have exterior models.',
-'','[Game](Last%20Bus%20Home.html) · [Controls](README.md) · [Sources and interpretation](GEOGRAPHY.md) · [Interior implementation](ROOMS.md)','')
-const output=path.join(__dirname,'..','VISIT.md')
+'','[How to play](../README.md) · [Controls](PLAY.md) · [Sources and interpretation](../GEOGRAPHY.md) · [Interior implementation](ROOMS.md)','')
+const output=path.join(__dirname,'..','docs','VISIT.md')
 const doc=book.join('\n')
 if(process.argv.includes('--check'))assert.equal(fs.readFileSync(output,'utf8'),doc,'Regenerate VISIT.md')
 else fs.writeFileSync(output,doc)

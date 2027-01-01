@@ -11,4 +11,4 @@ My other candidate came from the way our artist describes a square. Two triangle
 
 For the next race I let each version draw **the same frame**, waited for a pixel to come back and switched the order every time. The two changes together beat the original in 47 of 48 Parade frames and 34 of 48 on campus. Kit approved the change. I checked a second time with the two renderers side by side in separate canvases, looking for a single red, green or blue value that had changed. Across 25 views from the Pump Rooms to Broadgate, I compared 50,304,360 pixels. Zero differences.
 
-That's my favourite number of the evening. I do want a long run in the app on the Mac display before recommending Fine over Balanced. The [time trials and limitations](../../PERFORMANCE.md) record why I kept the first, slower pass.
+That's my favourite number of the evening. I do want a long run in the app on the Mac display before recommending Fine over Balanced. The [time trials and limitations](../../docs/PERFORMANCE.md) record why I kept the first, slower pass.

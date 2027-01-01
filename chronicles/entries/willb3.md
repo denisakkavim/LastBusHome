@@ -25,4 +25,4 @@ The sign, lamps and jet heights are my interpretations. I can’t vouch for the 
 
 Beck was editing the same pond from the knees down. We agreed to let the wading changes land first. I brought over just the spray. The harder join was between the two squares. At Fine draw distance the Piazza could still claim the lighting while you were at Maths. I now fade out the nearest area before switching.
 
-[The test](../../tools/check-evening.js) sampled 1,440 points on either side of the cutoffs and 15 rendered frames after integration. [Ray’s five paired trials](../../PERFORMANCE.md) put the middle change in full frame time between zero and 0.4 ms. The extra light data costs 829,440 bytes even if you never visit.
+[The test](../../tools/check-evening.js) sampled 1,440 points on either side of the cutoffs and 15 rendered frames after integration. [Ray’s five paired trials](../../docs/PERFORMANCE.md) put the middle change in full frame time between zero and 0.4 ms. The extra light data costs 829,440 bytes even if you never visit.

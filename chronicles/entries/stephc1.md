@@ -9,4 +9,4 @@ Across De Montfort Way, beyond a little wood called The Spinney, Jaguar Land Rov
 
 The clue that finally made the entrance distinctive came from a student article seven years older than our setting. There was an actual cannon outside. I checked the memorial register. There it was in records of photographs taken a year before our autumn, a Saker field gun with a brass dedication. The centre took it away in 2023. Someone starting from a current street view could get every last panel of the glazing right and still miss it.
 
-I sent Nora the detail and asked that we leave the dedication anonymous. I still can’t establish every turn inside the building. I’ve marked the limits of the evidence in the [survey notes](../../CANNON-RESEARCH.md), with the links for the next person to try.
+I sent Nora the detail and asked that we leave the dedication anonymous. I still can’t establish every turn inside the building. I’ve marked the limits of the evidence in the [survey notes](../../docs/CANNON-RESEARCH.md), with the links for the next person to try.

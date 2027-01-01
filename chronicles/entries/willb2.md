@@ -43,7 +43,7 @@ I had added one item to the end of a list. Somewhere else in the renderer two li
 
 I gave the mirror switch a permanent address and wrote a [new check](../../tools/check-evening.js) that reads the values back from WebGL. I ran it before and after Ray changed how the game starts. Both times the four views with reflections switched correctly, and the cheaper fifth view skipped the mirror as intended.
 
-Ray repeated the [timings](../../PERFORMANCE.md) after the repair. On this Mac, adding the light changed the middle paired time in Broadgate by about a fifth of a millisecond. An individual frame varied much more than that. The result I liked best was the control. On the Parade in daylight, zero pixels changed.
+Ray repeated the [timings](../../docs/PERFORMANCE.md) after the repair. On this Mac, adding the light changed the middle paired time in Broadgate by about a fifth of a millisecond. An individual frame varied much more than that. The result I liked best was the control. On the Parade in daylight, zero pixels changed.
 
 These are resized captures from private offline builds. The lamp positions and the colours are artistic choices. There are no walls in the stack, so the light can bleed through solid objects. If I get another pass I want to try leaving some of the light caught behind those windows.
 

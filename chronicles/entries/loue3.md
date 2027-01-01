@@ -43,4 +43,4 @@ My last mistake was to get out of a car and try to walk through it. I'd added a 
 
 I put in 89 updates of forward movement to clear the bonnet before turning left. The second run stopped at 1076.70, right up against the wall. We drove 41.3 metres and I went back to check [the view from Avis H’s pub](avish5.md). You can lose a letter behind the window frame. Keep the blue corner in sight and it’s unambiguous.
 
-The [field notes and test record](../../CROFT.md) include Denby’s paired drawing measurements. These pictures are from my development copy. The doors and car park shutters stay shut, all the posters are inventions and we still need a closer look at the real façades.
+The [field notes and test record](../../docs/CROFT.md) include Denby’s paired drawing measurements. These pictures are from my development copy. The doors and car park shutters stay shut, all the posters are inventions and we still need a closer look at the real façades.

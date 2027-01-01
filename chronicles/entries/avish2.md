@@ -21,4 +21,4 @@ I left a page of the script taped to the stage floor. It changes the conversatio
 
 ![Along the aisle with the miniature street, moon and bus](../experiments/avish-stalls.jpg)
 
-[Stage measurements, route checks and repeatable cameras](../../ALBANY-STAGE.md)
+[Stage measurements, route checks and repeatable cameras](../../docs/ALBANY-STAGE.md)
