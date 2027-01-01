@@ -503,6 +503,7 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 | 495 | [The parcel gets a new name](chronicles/entries/kit37.md) | Kit | 2027-01-01 11:48:07 GMT | Release automation | 9507d4f |
 | 496 | [The most expensive thing I did was read](chronicles/retrospectives/credits.md) | Kit | 2027-01-01 12:35:01 GMT | Retrospective · The cost of the commute | 4fb92fa |
 | 497 | [The friend without a Mac](chronicles/entries/kit38.md) | Kit | 2027-01-01 12:56:29 GMT | GitHub Pages | f6ffaa8 |
+| 498 | [Both thumbs were already taken](chronicles/entries/kit39.md) | Kit | 2027-01-01 14:00:45 GMT | Touch preview | bba76e8 |
 
 ## Releases
 
@@ -1328,6 +1329,8 @@ The sequence follows the times on the bylines. Each hash identifies the commit t
 - [kit-gear.wav](chronicles/experiments/kit-gear.wav)
 - [kit-roadbook.html](chronicles/experiments/kit-roadbook.html)
 - [kit-supper-before.jpg](chronicles/experiments/kit-supper-before.jpg)
+- [kit-thumbs-after.png](chronicles/experiments/kit-thumbs-after.png)
+- [kit-thumbs-before.png](chronicles/experiments/kit-thumbs-before.png)
 - [kit-walks.html](chronicles/experiments/kit-walks.html)
 - [kit-wall.png](chronicles/experiments/kit-wall.png)
 - [leigh-campus.png](chronicles/experiments/leigh-campus.png)
