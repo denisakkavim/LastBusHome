@@ -8,6 +8,8 @@ At **Find parking**, pull in by the kerb, stop and press **E** to get out. Follo
 
 **W** accelerates. **A** and **D** steer. **S** brakes, then selects reverse. **Space** is the handbrake. **L** cycles the lamps through automatic, on and off. **V** switches view. Driving and walking remember separate camera choices.
 
+On the [touch preview](TOUCH.md), hold or slide between the steering arrows. The tall pedal accelerates. Hold the short pedal to brake, then lift and press again to reverse. The car gives way to pedestrians in either gear. Let them clear the road or change direction.
+
 At a stop press **E**, pick a destination and use **V** for the upper deck. **F** starts a conversation. If you promise to wake someone, ring the bell with **G** in the final 100 metres. **E** skips both the favour and the rest of the ride. At University Interchange the U1 and 11 are available from either side. Saving on a bus returns you to a nearby kerb when you continue.
 
 ## Reproduce the checks
@@ -17,6 +19,9 @@ Run these from the repository root with an existing Node runtime. Playing the ga
 | Command | Coverage |
 | --- | --- |
 | `node tools/check-driving.js --bays` | Timing, two-ended wall impacts, van contact, a real map lamp, every parked car, ignition and saved controls, live U1, transfers, fast travel during boarding and saved kerbs |
+| `node tools/check-walkers.js` | Bumper clearance, both gears, turning corners, stopping and walking around the car |
+| `node tools/check-street-folk.js` | Scheduled and named pedestrian positions, club and bus queues, delivery customers and the Maths lawn |
+| `tools/shoot yield-walker yieldWalker` | Hold the accelerator at a staged Parade walker, check the brake and clearance, then reverse away |
 | `node tools/check-tour.js` | Pixo to campus and Coventry station on closed roads with parked cars |
 | `node tools/check-commute.js` | Optional Pixo trip from the Parade to the Piazza with traffic and a final walk |
 | `node tools/check-commute.js --coventry --browser` | Optional extended trip via campus and Canley to Broadgate in installed Chrome, with comparison frames |

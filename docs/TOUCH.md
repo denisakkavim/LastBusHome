@@ -19,8 +19,11 @@ The link serves the game over local HTTP. Keep it on your own network and out of
 
 Start in landscape and choose **New game**. The first tap enables audio. The default on touch is **Economy** with a **30 fps cap**. Change either in Settings. The cap says how often the game aims to draw.
 
+Open **Menu → Controls** while walking or driving. Rest your thumbs where they feel comfortable. **Size** changes the main controls, **Height** moves them up and down, and increasing **Inset** moves both sides towards the centre. The game pauses with the controls visible while you adjust them. Your browser remembers the settings. **Reset** restores the defaults.
+
 - **Walk and look.** Ease the left stick forward for a careful step. Push to the edge to sprint. Drag open scenery with the other thumb. Try both at once, then pause while moving and check Jo stops.
-- **Drive.** Walk towards the red Pixo and tap **Get in**. If it clicks, wait for **Start** and try again. Steer with the left control while holding **Drive**. Hold **Brake / R** to stop and then reverse.
+- **Drive.** Walk towards the red Pixo and tap **Get in**. If it clicks, wait for **Start** and try again. Hold a steering arrow on the left and press the tall **Drive** pedal on the right. Slide your left thumb between the arrows or lift it to straighten up.
+- **Stop.** Slide from **Drive** to the shorter **Brake** pedal. Keep holding to stay stopped. Lift and press again to reverse. **Handbrake** is separate. If the car gives way to a pedestrian, wait for them to pass or back away.
 - **Find Immy.** Get out, tap the radar and pinch the map. Turn the phone upright. Tap **Places → Story → Fast travel** on the narrow layout. Hold **Record** at the marker and choose a reply.
 - **Go somewhere familiar.** Search for **Spoons**, **Zeeman** or **SU**. Visit a mint door. Try **Inspect** inside or take a picture with **Menu → Camera**. Swipe to frame, then tap the shutter.
 - **Come back.** Try **Pause → Save journey**, reload and choose **Continue**. Try switching apps while holding a control. Check movement and sound when you return.
@@ -29,6 +32,6 @@ Start in landscape and choose **New game**. The first tap enables audio. The def
 
 Open **Menu → Test details** during play. Send a screenshot of that card with the device model, browser and what you were trying to do. If something overlaps or disappears, a picture of the problem before opening the menu helps too. If the game never starts, send the title or error screen, leaving out the private address.
 
-The card gives the build, viewport, preset, location, play mode and, after a few seconds of uninterrupted play, a recent rendering sample. It doesn’t measure input latency, heat or how the controls feel. Those are the most useful things to tell us about. There is no automatic reporting.
+The card gives the build, viewport, preset, thumb settings, location, play mode and, after a few seconds of uninterrupted play, a recent rendering sample. It doesn’t measure input latency, heat or how the controls feel. Those are the most useful things to tell us about. There is no automatic reporting.
 
 Physical device checks are still pending. The [automated tests](../TESTING.md) use Chrome touch emulation on a computer.
